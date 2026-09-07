@@ -1,1 +1,6 @@
 PROJECT_BRIEF.md
+AGENTS.md
+docs/
+node_modules
+dist/
+*.tsbuildinfo
