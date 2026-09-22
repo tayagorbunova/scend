@@ -1,0 +1,11 @@
+.layout {
+  display: grid;
+  grid-template-columns: max-content auto;
+}
+
+.canvas {
+  position: relative;
+  width: 420px;
+  height: 600px;
+  touch-action: none;
+}
