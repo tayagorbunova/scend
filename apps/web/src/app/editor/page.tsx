@@ -1,12 +1,15 @@
 import { fraunces } from "@/styles/fonts";
 import styles from "./page.module.css";
-import StampEditor from "@/components/stamp-editor/stamp-editor";
+import StampEditor from "./_stamp-editor/stamp-editor";
+import { StampEditorStoreProvider } from "./_stamp-editor/store";
 
 export default function EditorPage() {
   return (
-    <main className={`${styles.page} ${fraunces.variable}`}>
+    <main className={styles.page}>
       <h1 className={fraunces.className}>Stamp editor</h1>
-      <StampEditor />
+      <StampEditorStoreProvider>
+        <StampEditor />
+      </StampEditorStoreProvider>
     </main>
   );
 }

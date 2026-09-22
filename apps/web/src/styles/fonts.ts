@@ -4,5 +4,4 @@ export const fraunces = Fraunces({
   subsets: ["latin"],
   style: "normal",
   display: "swap",
-  variable: "--font-fraunces",
 });

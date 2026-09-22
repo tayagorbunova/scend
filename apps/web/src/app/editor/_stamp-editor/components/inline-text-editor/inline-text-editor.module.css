@@ -1,9 +1,7 @@
 .inlineTextEditor {
   position: absolute;
   z-index: 1;
-  box-sizing: border-box;
   width: 320px;
-  margin: 0;
   padding: 4px;
   border: 0;
   border-radius: 0;
@@ -18,5 +16,4 @@
   overflow: hidden;
   resize: none;
   transform-origin: top left;
-  touch-action: auto;
 }

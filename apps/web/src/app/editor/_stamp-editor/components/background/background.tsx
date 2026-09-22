@@ -1,14 +1,13 @@
 import Konva from "konva";
 import { useEffect, useRef } from "react";
 import { Rect } from "react-konva";
-import { EDITOR_FILTERS, EDITOR_HEIGHT, EDITOR_WIDTH } from "../../utils/constants";
+import { EDITOR_FILTERS, EDITOR_HEIGHT, EDITOR_WIDTH } from "../../constants";
+import { useStampEditorStore } from "../../store";
 
-type BackgroundProps = {
-  color: string;
-  noise: number;
-};
+export default function Background() {
+  const color = useStampEditorStore((state) => state.stamp.backgroundColor);
+  const noise = useStampEditorStore((state) => state.stamp.noise);
 
-export default function Background({ color, noise }: BackgroundProps) {
   const backgroundRef = useRef<Konva.Rect>(null);
 
   useEffect(() => {

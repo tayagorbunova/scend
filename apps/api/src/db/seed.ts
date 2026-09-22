@@ -2,6 +2,12 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { brands, fragrances } from "./schema.ts";
 
+/**
+ * Seeds the sample brand and fragrances in one transaction using DATABASE_URL.
+ * Fixed IDs let repeated runs skip existing records without updating their data.
+ * Reports newly inserted fragrances and closes the pool after the insert attempt,
+ * whether the transaction succeeds or fails.
+ */
 const databaseUrl = process.env.DATABASE_URL;
 
 if (!databaseUrl) {
