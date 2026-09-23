@@ -3,6 +3,7 @@ import { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import type { Server } from "node:http";
 import { AppModule } from "./../src/app.module.js";
+import { DatabaseService } from "../src/db/index.js";
 
 describe("AppController (e2e)", () => {
   let app: INestApplication<Server>;
@@ -10,7 +11,10 @@ describe("AppController (e2e)", () => {
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(DatabaseService)
+      .useValue({})
+      .compile();
 
     app = moduleFixture.createNestApplication();
     await app.init();
