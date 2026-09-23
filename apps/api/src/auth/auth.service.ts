@@ -7,7 +7,7 @@ import { getAuthConfig } from "./auth-config.js";
 
 const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 7;
 const SESSION_UPDATE_INTERVAL_SECONDS = 60 * 60 * 24;
-const MIN_PASSWORD_LENGTH = 15;
+const MIN_PASSWORD_LENGTH = 8;
 
 @Injectable()
 export class AuthService {
