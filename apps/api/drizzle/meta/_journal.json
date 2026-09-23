@@ -15,6 +15,13 @@
       "when": 1789294497596,
       "tag": "0001_create_fragrances",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790159502156,
+      "tag": "0002_create_auth_tables",
+      "breakpoints": true
     }
   ]
 }

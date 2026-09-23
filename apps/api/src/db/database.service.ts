@@ -4,6 +4,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { getDatabaseUrl } from "./database-config.js";
 import * as schema from "./schema.js";
+import * as authSchema from "./auth-schema.js";
 
 const DATABASE_POOL_SIZE = 10;
 const DATABASE_CONNECTION_TIMEOUT_MS = 5_000;
@@ -18,7 +19,7 @@ export class DatabaseService implements OnModuleInit, OnApplicationShutdown {
     connectionTimeoutMillis: DATABASE_CONNECTION_TIMEOUT_MS,
   });
 
-  readonly db = drizzle({ client: this.pool, schema });
+  readonly db = drizzle({ client: this.pool, schema: { ...schema, ...authSchema } });
 
   constructor() {
     this.pool.on("error", () => {

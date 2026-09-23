@@ -3,7 +3,8 @@ import { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import type { Server } from "node:http";
 import { AppModule } from "./../src/app.module.js";
-import { DatabaseService } from "../src/db/index.js";
+import { DatabaseService } from "../src/db/database.service.js";
+import { AuthService } from "../src/auth/auth.service.js";
 
 describe("AppController (e2e)", () => {
   let app: INestApplication<Server>;
@@ -13,6 +14,8 @@ describe("AppController (e2e)", () => {
       imports: [AppModule],
     })
       .overrideProvider(DatabaseService)
+      .useValue({})
+      .overrideProvider(AuthService)
       .useValue({})
       .compile();
 
