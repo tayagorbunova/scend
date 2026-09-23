@@ -1,3 +1,4 @@
+import type { ChangeEvent } from "react";
 import { useStampEditorStore } from "../../store";
 
 export default function StampControls() {
@@ -10,6 +11,22 @@ export default function StampControls() {
   const setBackgroundColor = useStampEditorStore((state) => state.setBackgroundColor);
   const setNoise = useStampEditorStore((state) => state.setNoise);
 
+  function handleSelectionChange(event: ChangeEvent<HTMLSelectElement>) {
+    const value = event.currentTarget.value;
+
+    if (value === "") {
+      setSelection(null);
+      return;
+    }
+
+    if (value === "image") {
+      setSelection({ kind: "image" });
+      return;
+    }
+
+    setSelection({ kind: "text", id: value.slice("text:".length) });
+  }
+
   return (
     <div>
       <div>
@@ -17,16 +34,7 @@ export default function StampControls() {
           Selected object
           <select
             value={selection?.kind === "text" ? `text:${selection.id}` : (selection?.kind ?? "")}
-            onChange={(event) => {
-              const value = event.currentTarget.value;
-              setSelection(
-                value === ""
-                  ? null
-                  : value === "image"
-                    ? { kind: "image" }
-                    : { kind: "text", id: value.slice("text:".length) },
-              );
-            }}
+            onChange={handleSelectionChange}
           >
             <option value="">None</option>
             {hasImage && <option value="image">Bottle</option>}
