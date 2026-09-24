@@ -2,7 +2,7 @@ import Konva from "konva";
 import { useCallback, useEffect, useRef } from "react";
 import { Image as KonvaImage } from "react-konva";
 import { EDITOR_FILTERS, EDITOR_HEIGHT, EDITOR_WIDTH } from "../../constants";
-import type { StampImage as StampImageData } from "../../types";
+import type { StampImage as StampImageData } from "@scend/contracts";
 import { useStampEditorStore } from "../../store";
 import { useImage } from "../../hooks";
 

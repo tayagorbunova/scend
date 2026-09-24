@@ -1,22 +1,5 @@
-import {
-  index,
-  integer,
-  jsonb,
-  pgTable,
-  text,
-  uuid,
-} from "drizzle-orm/pg-core";
-
-type NotePyramid = {
-  top: string[];
-  heart: string[];
-  base: string[];
-};
-
-export const brands = pgTable("brands", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  name: text("name").notNull(),
-});
+import { index, integer, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { brands } from "./brand-schema.ts";
 
 export const fragrances = pgTable(
   "fragrances",
@@ -28,7 +11,6 @@ export const fragrances = pgTable(
     name: text("name").notNull(),
     releaseYear: integer("release_year"),
     type: text("type").notNull(),
-    pyramid: jsonb("pyramid").$type<NotePyramid>(),
   },
   (table) => [index("fragrances_brand_id_idx").on(table.brandId)],
 );

@@ -1,6 +1,7 @@
 import type { KeyboardEvent } from "react";
 import { useStampEditorStore } from "../store";
-import type { Selection, StampTextBlock } from "../types";
+import type { StampTextBlock } from "@scend/contracts";
+import type { Selection } from "../types";
 
 const MOVE_STEP = 5;
 const ROTATION_STEP = 5;

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { Text as KonvaText } from "react-konva";
 import { fraunces } from "@/styles/fonts";
 import { EDITOR_FILTERS } from "../../constants";
-import type { StampTextBlock } from "../../types";
+import type { StampTextBlock } from "@scend/contracts";
 import { useEditorFont } from "../../hooks";
 import { useStampEditorStore } from "../../store";
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { fraunces } from "@/styles/fonts";
-import type { StampTextBlock } from "../../types";
+import type { StampTextBlock } from "@scend/contracts";
 import styles from "./inline-text-editor.module.css";
 
 type InlineTextEditorProps = Omit<StampTextBlock, "id"> & {

@@ -2,7 +2,10 @@ import { Injectable } from "@nestjs/common";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { DatabaseService } from "../db/database.service.js";
-import * as schema from "../db/auth-schema.js";
+import { users } from "../db/user-schema.js";
+import { sessions } from "../db/session-schema.js";
+import { accounts } from "../db/account-schema.js";
+import { verifications } from "../db/verification-schema.js";
 import { getAuthConfig } from "./auth-config.js";
 
 const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 7;
@@ -22,7 +25,7 @@ export class AuthService {
       trustedOrigins: [this.config.webOrigin],
       database: drizzleAdapter(database.db, {
         provider: "pg",
-        schema,
+        schema: { users, sessions, accounts, verifications },
         usePlural: true,
         transaction: true,
       }),

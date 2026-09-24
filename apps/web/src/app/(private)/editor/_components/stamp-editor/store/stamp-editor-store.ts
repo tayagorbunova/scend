@@ -1,6 +1,7 @@
 import { createStore } from "zustand/vanilla";
 import { DEFAULT_TEXT_COLOR } from "../constants";
-import type { Selection, StampImage, Stamp, StampTextBlock } from "../types";
+import type { StampImage, StampDesign, StampTextBlock } from "@scend/contracts";
+import type { Selection } from "../types";
 
 const DEFAULT_TEXT_BLOCK: Omit<StampTextBlock, "id"> = {
   text: "New text",
@@ -18,7 +19,7 @@ type TextUpdate = Partial<Omit<StampTextBlock, "id">>;
 type ImageUpdate = Partial<StampImage> | ((current: StampImage) => Partial<StampImage>);
 
 type StampEditorState = {
-  stamp: Stamp;
+  stamp: StampDesign;
   selection: Selection;
   editingTextId: StampTextBlock["id"] | null;
 };
@@ -37,7 +38,7 @@ type StampEditorActions = {
 
 export type StampEditorStore = StampEditorState & StampEditorActions;
 
-export function createStampEditorStore(initialStamp: Stamp) {
+export function createStampEditorStore(initialStamp: StampDesign) {
   return createStore<StampEditorStore>()((set) => ({
     stamp: {
       ...initialStamp,

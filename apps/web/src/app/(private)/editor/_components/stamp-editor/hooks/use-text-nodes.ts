@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import type Konva from "konva";
-import type { StampTextBlock } from "../types";
+import type { StampTextBlock } from "@scend/contracts";
 
 export function useTextNodes() {
   const [textNodes, setTextNodes] = useState<Map<StampTextBlock["id"], Konva.Text>>(
