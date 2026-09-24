@@ -74,7 +74,7 @@ Run in `apps/api`, or from the root with `pnpm --filter @scend/api <script>`.
 
 ## Changing the database schema
 
-1. Edit the schema files in `src/db/*-schema.ts`.
+1. Edit the table files in `src/db/schema/`. For a new table, add a file named after the table and export it from `src/db/schema/index.ts`. Both the app and drizzle-kit read the schema from that file.
 2. Run `db:generate` to create a migration in `drizzle/`.
 3. Review the generated SQL.
 4. Run `db:migrate` to apply it.
