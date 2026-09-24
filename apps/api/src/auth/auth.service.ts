@@ -46,7 +46,14 @@ export class AuthService {
         database: { generateId: "uuid" },
         ipAddress: { ipAddressHeaders: ["x-scend-client-ip"] },
       },
-      rateLimit: { enabled: true },
+      rateLimit: {
+        enabled: true,
+        customRules: {
+          // Server-side session checks from the web app all arrive from the Next.js server's IP,
+          // so a per-IP limit would throttle every user at once.
+          "/get-session": false,
+        },
+      },
     });
   }
 }
