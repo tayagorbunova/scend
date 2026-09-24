@@ -30,19 +30,20 @@ export class DatabaseService implements OnModuleInit, OnApplicationShutdown {
   });
 
   constructor() {
-    this.pool.on("error", () => {
-      this.logger.error("An idle PostgreSQL connection failed");
+    this.pool.on("error", (error) => {
+      this.logger.error("An idle PostgreSQL connection failed", error.stack);
     });
   }
 
   async onModuleInit() {
     try {
       await this.pool.query("SELECT 1");
-    } catch {
+    } catch (error) {
       await this.pool.end();
 
       throw new Error(
         "Cannot connect to PostgreSQL. Check DATABASE_URL and database availability.",
+        { cause: error },
       );
     }
   }
