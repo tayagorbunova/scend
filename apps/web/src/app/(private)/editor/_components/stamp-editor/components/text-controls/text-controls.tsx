@@ -1,3 +1,4 @@
+import { MAX_TEXT_BLOCKS, MAX_TEXT_LENGTH } from "@scend/contracts";
 import { useStampEditorStore } from "../../store";
 
 export default function TextControls() {
@@ -9,6 +10,7 @@ export default function TextControls() {
       (text) => state.selection?.kind === "text" && text.id === state.selection.id,
     ),
   );
+  const canAddText = useStampEditorStore((state) => state.stamp.texts.length < MAX_TEXT_BLOCKS);
   const addText = useStampEditorStore((state) => state.addText);
   const startEditing = useStampEditorStore((state) => state.startEditing);
   const updateText = useStampEditorStore((state) => state.updateText);
@@ -21,7 +23,7 @@ export default function TextControls() {
           Enter: new line. Click outside or press Ctrl/Cmd+Enter to save. Escape: cancel.
         </p>
       )}
-      <button type="button" onClick={addText}>
+      <button type="button" disabled={!canAddText} onClick={addText}>
         Add text
       </button>
       {selectedText && (
@@ -33,6 +35,7 @@ export default function TextControls() {
             Text
             <textarea
               rows={3}
+              maxLength={MAX_TEXT_LENGTH}
               value={selectedText.text}
               onChange={(event) => updateText(selectedText.id, { text: event.target.value })}
             />

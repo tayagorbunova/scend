@@ -1,9 +1,9 @@
 import { index, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
-import type { StampDesign } from "@scend/contracts";
+import { STAMP_STATUSES, type StampDesign } from "@scend/contracts";
 import { users } from "./users.ts";
 import { fragrances } from "./fragrances.ts";
 
-export const stampStatus = pgEnum("stamp_status", ["draft", "saved"]);
+export const stampStatus = pgEnum("stamp_status", STAMP_STATUSES);
 
 export const stamps = pgTable(
   "stamps",
