@@ -1,6 +1,6 @@
 import { Controller, Get } from "@nestjs/common";
-import { CurrentUser } from "../auth/current-user.decorator.js";
-import type { SessionUser } from "../auth/auth.types.js";
+import { CurrentUser } from "../auth/current-user.decorator.ts";
+import type { SessionUser } from "../auth/auth.types.ts";
 
 @Controller("users")
 export class UsersController {

@@ -1,17 +1,17 @@
-import { Inject, Injectable, UnauthorizedException } from "@nestjs/common";
+import { Injectable, UnauthorizedException } from "@nestjs/common";
 import type { CanActivate, ExecutionContext } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { fromNodeHeaders } from "better-auth/node";
 import type { Response } from "express";
-import { AuthService } from "./auth.service.js";
-import type { AuthenticatedRequest } from "./auth.types.js";
-import { PUBLIC_ROUTE } from "./public.decorator.js";
+import { AuthService } from "./auth.service.ts";
+import type { AuthenticatedRequest } from "./auth.types.ts";
+import { PUBLIC_ROUTE } from "./public.decorator.ts";
 
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(
-    @Inject(AuthService) private readonly authService: AuthService,
-    @Inject(Reflector) private readonly reflector: Reflector,
+    private readonly authService: AuthService,
+    private readonly reflector: Reflector,
   ) {}
 
   async canActivate(context: ExecutionContext) {
@@ -31,7 +31,6 @@ export class AuthGuard implements CanActivate {
 
     const session = await this.authService.auth.api.getSession({
       headers: fromNodeHeaders(request.headers),
-      query: { disableCookieCache: true },
       returnHeaders: true,
     });
 

@@ -1,114 +1,87 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Scend API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+NestJS API for Scend. It handles authentication with Better Auth and stores data in PostgreSQL through Drizzle ORM.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Requirements
 
-## Description
+- Node.js 24
+- pnpm 12
+- Docker, for the local PostgreSQL database
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Setup
 
-## Project setup
+Run these commands from the repository root.
 
-```bash
-$ pnpm install
-```
+1. Install dependencies and start PostgreSQL:
 
-## Compile and run the project
+   ```bash
+   pnpm install
+   docker compose up -d db
+   ```
 
-```bash
-# development
-$ pnpm run start
+2. Create the environment file:
 
-# watch mode
-$ pnpm run start:dev
+   ```bash
+   cp apps/api/.env.example apps/api/.env
+   ```
 
-# production mode
-$ pnpm run start:prod
-```
+3. Generate a secret and paste it into `BETTER_AUTH_SECRET` in `apps/api/.env`:
 
-## Run tests
+   ```bash
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"
+   ```
 
-```bash
-# unit tests
-$ pnpm run test
+4. Apply the database migrations:
 
-# e2e tests
-$ pnpm run test:e2e
+   ```bash
+   pnpm --filter @scend/api db:migrate
+   ```
 
-# test coverage
-$ pnpm run test:cov
-```
+5. Start the API in watch mode at `http://localhost:3001`:
 
-## Deployment
+   ```bash
+   pnpm dev:api
+   ```
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## Environment variables
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+| Variable             | Description                                                                   |
+| -------------------- | ----------------------------------------------------------------------------- |
+| `DATABASE_URL`       | PostgreSQL connection URL. The example value matches `compose.yaml`.          |
+| `BETTER_AUTH_URL`    | Public origin of this API, without a path.                                    |
+| `WEB_ORIGIN`         | Origin of the web app. It is the only origin allowed by CORS and Better Auth. |
+| `BETTER_AUTH_SECRET` | Secret for signing auth cookies and tokens. At least 32 characters.           |
+| `PORT`               | Optional. Defaults to `3001`. Keep it consistent with `BETTER_AUTH_URL`.      |
 
-```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
-```
+`.env` is loaded from the directory the command runs in; the pnpm scripts run in `apps/api`. Variables already set in the environment take precedence over `.env`. In production, `BETTER_AUTH_URL` and `WEB_ORIGIN` must use HTTPS.
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+## Scripts
 
-## Observability
+Run in `apps/api`, or from the root with `pnpm --filter @scend/api <script>`.
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+| Script        | Description                               |
+| ------------- | ----------------------------------------- |
+| `start:dev`   | Start in watch mode.                      |
+| `build`       | Compile to `dist/`.                       |
+| `start:prod`  | Run the compiled build.                   |
+| `typecheck`   | Type-check without emitting files.        |
+| `lint`        | Lint `src/`.                              |
+| `test:run`    | Run unit tests (`*.spec.ts`).             |
+| `test:e2e`    | Run end-to-end tests (`*.e2e-spec.ts`).   |
+| `db:generate` | Generate a migration from schema changes. |
+| `db:migrate`  | Apply pending migrations.                 |
+| `db:check`    | Check migration files for consistency.    |
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+## Changing the database schema
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+1. Edit the table files in `src/db/schema/`. For a new table, add a file named after the table and export it from `src/db/schema/index.ts`. Both the app and drizzle-kit read the schema from that file.
+2. Run `db:generate` to create a migration in `drizzle/`.
+3. Review the generated SQL.
+4. Run `db:migrate` to apply it.
 
-## Resources
+## Routes
 
-Check out a few resources that may come in handy when working with NestJS:
+- `/api/auth/*`: Better Auth endpoints, such as sign-up, sign-in, sign-out and session.
+- `GET /users/me`: the current user.
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observer](https://observer.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Every NestJS route requires a signed-in session unless it is marked with `@Public()`.

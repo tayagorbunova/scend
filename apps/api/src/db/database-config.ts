@@ -1,15 +1,3 @@
-import { loadEnvFile } from "node:process";
-
-export function loadDatabaseEnv() {
-  try {
-    loadEnvFile(".env");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-      throw error;
-    }
-  }
-}
-
 export function getDatabaseUrl() {
   const databaseUrl = process.env.DATABASE_URL;
 

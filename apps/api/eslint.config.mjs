@@ -24,13 +24,5 @@ export default defineConfig(
     },
   },
 
-  {
-    files: ["**/*.spec.ts", "test/**/*.ts"],
-
-    languageOptions: {
-      globals: globals.vitest,
-    },
-  },
-
   prettier,
 );

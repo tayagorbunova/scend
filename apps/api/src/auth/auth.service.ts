@@ -1,12 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { DatabaseService } from "../db/database.service.js";
-import { users } from "../db/user-schema.js";
-import { sessions } from "../db/session-schema.js";
-import { accounts } from "../db/account-schema.js";
-import { verifications } from "../db/verification-schema.js";
-import { getAuthConfig } from "./auth-config.js";
+import { DatabaseService } from "../db/database.service.ts";
+import { accounts, sessions, users, verifications } from "../db/schema/index.ts";
+import { getAuthConfig } from "./auth-config.ts";
 
 const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 7;
 const SESSION_UPDATE_INTERVAL_SECONDS = 60 * 60 * 24;
@@ -46,7 +43,14 @@ export class AuthService {
         database: { generateId: "uuid" },
         ipAddress: { ipAddressHeaders: ["x-scend-client-ip"] },
       },
-      rateLimit: { enabled: true },
+      rateLimit: {
+        enabled: true,
+        customRules: {
+          // Server-side session checks from the web app all arrive from the Next.js server's IP,
+          // so a per-IP limit would throttle every user at once.
+          "/get-session": false,
+        },
+      },
     });
   }
 }

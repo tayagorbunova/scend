@@ -1,11 +1,11 @@
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { AppModule } from "./app.module.js";
-import { registerAuth } from "./auth/register-auth.js";
-import { loadDatabaseEnv } from "./db/database-config.js";
+import { AppModule } from "./app.module.ts";
+import { registerAuth } from "./auth/register-auth.ts";
+import { loadEnv } from "./load-env.ts";
 
 async function bootstrap() {
-  loadDatabaseEnv();
+  loadEnv();
 
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bodyParser: false,
@@ -15,7 +15,6 @@ async function bootstrap() {
   registerAuth(app);
 
   app.useBodyParser("json");
-  app.useBodyParser("urlencoded", { extended: true });
 
   await app.listen(process.env.PORT ?? 3001);
 }

@@ -1,5 +1,5 @@
 import { index, integer, pgTable, text, uuid } from "drizzle-orm/pg-core";
-import { brands } from "./brand-schema.ts";
+import { brands } from "./brands.ts";
 
 export const fragrances = pgTable(
   "fragrances",

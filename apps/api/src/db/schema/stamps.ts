@@ -1,7 +1,7 @@
 import { index, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import type { StampDesign } from "@scend/contracts";
-import { users } from "./user-schema.js";
-import { fragrances } from "./fragrance-schema.js";
+import { users } from "./users.ts";
+import { fragrances } from "./fragrances.ts";
 
 export const stampStatus = pgEnum("stamp_status", ["draft", "saved"]);
 

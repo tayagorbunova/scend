@@ -1,5 +1,5 @@
 import type { Request } from "express";
-import type { AuthService } from "./auth.service.js";
+import type { AuthService } from "./auth.service.ts";
 
 export type SessionUser = AuthService["auth"]["$Infer"]["Session"]["user"];
 
