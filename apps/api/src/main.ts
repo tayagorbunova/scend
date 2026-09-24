@@ -15,7 +15,6 @@ async function bootstrap() {
   registerAuth(app);
 
   app.useBodyParser("json");
-  app.useBodyParser("urlencoded", { extended: true });
 
   await app.listen(process.env.PORT ?? 3001);
 }
