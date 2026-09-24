@@ -1,19 +1,13 @@
-import { loadEnvFile } from "node:process";
 import { defineConfig } from "drizzle-kit";
+import { getDatabaseUrl, loadDatabaseEnv } from "./src/db/database-config.ts";
 
-loadEnvFile(".env");
-
-const databaseUrl = process.env.DATABASE_URL;
-
-if (!databaseUrl) {
-  throw new Error("DATABASE_URL is required");
-}
+loadDatabaseEnv();
 
 export default defineConfig({
   dialect: "postgresql",
-  schema: "./src/db/schema.ts",
+  schema: "./src/db/*-schema.ts",
   out: "./drizzle",
   dbCredentials: {
-    url: databaseUrl,
+    url: getDatabaseUrl(),
   },
 });
