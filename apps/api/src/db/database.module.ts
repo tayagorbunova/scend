@@ -5,5 +5,4 @@ import { DatabaseService } from "./database.service.ts";
   providers: [DatabaseService],
   exports: [DatabaseService],
 })
-
 export class DatabaseModule {}

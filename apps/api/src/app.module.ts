@@ -5,5 +5,4 @@ import { UsersModule } from "./users/users.module.ts";
 @Module({
   imports: [AuthModule, UsersModule],
 })
-
 export class AppModule {}

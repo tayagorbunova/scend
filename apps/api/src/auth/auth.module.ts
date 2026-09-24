@@ -9,5 +9,4 @@ import { AuthGuard } from "./auth.guard.ts";
   providers: [AuthService, { provide: APP_GUARD, useClass: AuthGuard }],
   exports: [AuthService],
 })
-
 export class AuthModule {}
