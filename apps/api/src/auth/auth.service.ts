@@ -1,12 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { DatabaseService } from "../db/database.service.js";
-import { users } from "../db/user-schema.js";
-import { sessions } from "../db/session-schema.js";
-import { accounts } from "../db/account-schema.js";
-import { verifications } from "../db/verification-schema.js";
-import { getAuthConfig } from "./auth-config.js";
+import { DatabaseService } from "../db/database.service.ts";
+import { users } from "../db/user-schema.ts";
+import { sessions } from "../db/session-schema.ts";
+import { accounts } from "../db/account-schema.ts";
+import { verifications } from "../db/verification-schema.ts";
+import { getAuthConfig } from "./auth-config.ts";
 
 const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 7;
 const SESSION_UPDATE_INTERVAL_SECONDS = 60 * 60 * 24;

@@ -1,8 +1,8 @@
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { AppModule } from "./app.module.js";
-import { registerAuth } from "./auth/register-auth.js";
-import { loadDatabaseEnv } from "./db/database-config.js";
+import { AppModule } from "./app.module.ts";
+import { registerAuth } from "./auth/register-auth.ts";
+import { loadDatabaseEnv } from "./db/database-config.ts";
 
 async function bootstrap() {
   loadDatabaseEnv();

@@ -1,7 +1,7 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { toNodeHandler } from "better-auth/node";
 import type { Request, Response } from "express";
-import { AuthService } from "./auth.service.js";
+import { AuthService } from "./auth.service.ts";
 
 export function registerAuth(app: NestExpressApplication) {
   const authService = app.get(AuthService);
