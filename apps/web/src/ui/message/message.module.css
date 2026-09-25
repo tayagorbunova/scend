@@ -1,0 +1,12 @@
+.status {
+  font-size: 15px;
+  color: var(--color-muted);
+}
+
+.alert {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--color-danger-tint);
+  font-size: 15px;
+  color: var(--color-danger);
+}

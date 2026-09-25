@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import Button from "./button";
 
 const meta = {
-  title: "Components/Button",
+  title: "UI/Button",
   component: Button,
   args: {
     children: "Save",
@@ -14,6 +14,20 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {};
+
+export const Secondary: Story = {
+  args: {
+    variant: "secondary",
+    children: "Cancel",
+  },
+};
+
+export const Link: Story = {
+  args: {
+    variant: "link",
+    children: "Create an account instead",
+  },
+};
 
 export const Disabled: Story = {
   args: {

@@ -1,0 +1,70 @@
+.primary,
+.secondary,
+.link {
+  font: inherit;
+  cursor: pointer;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.primary {
+  border: 0;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.primary[data-hovered],
+.primary[data-pressed] {
+  background: var(--color-accent-strong);
+}
+
+.secondary {
+  border: 1.5px solid var(--color-line);
+  background: var(--color-surface);
+  color: inherit;
+  font-weight: 500;
+}
+
+.secondary[data-hovered],
+.secondary[data-pressed] {
+  border-color: var(--color-accent-strong);
+  color: var(--color-accent-strong);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.link[data-hovered],
+.link[data-pressed] {
+  color: var(--color-accent-strong);
+}
+
+.primary[data-focus-visible],
+.secondary[data-focus-visible],
+.link[data-focus-visible] {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.primary[data-disabled],
+.secondary[data-disabled],
+.link[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
