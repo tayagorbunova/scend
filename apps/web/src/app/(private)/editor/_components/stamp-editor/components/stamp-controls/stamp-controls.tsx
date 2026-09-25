@@ -1,5 +1,12 @@
-import type { ChangeEvent } from "react";
+import type { Key } from "react-aria-components";
+import { ColorPicker } from "@/ui/color-picker";
+import { Select } from "@/ui/select";
+import { Slider } from "@/ui/slider";
 import { useStampEditorStore } from "../../store";
+
+const NO_SELECTION_KEY = "none";
+const IMAGE_KEY = "image";
+const TEXT_KEY_PREFIX = "text:";
 
 export default function StampControls() {
   const texts = useStampEditorStore((state) => state.stamp.texts);
@@ -11,65 +18,61 @@ export default function StampControls() {
   const setBackgroundColor = useStampEditorStore((state) => state.setBackgroundColor);
   const setNoise = useStampEditorStore((state) => state.setNoise);
 
-  function handleSelectionChange(event: ChangeEvent<HTMLSelectElement>) {
-    const value = event.currentTarget.value;
+  const items = [{ id: NO_SELECTION_KEY, label: "None" }];
 
-    if (value === "") {
+  if (hasImage) {
+    items.push({ id: IMAGE_KEY, label: "Bottle" });
+  }
+
+  texts.forEach((text, index) => {
+    items.push({
+      id: `${TEXT_KEY_PREFIX}${text.id}`,
+      label: text.text || `Empty text ${index + 1}`,
+    });
+  });
+
+  let selectedKey = NO_SELECTION_KEY;
+
+  if (selection?.kind === "image") {
+    selectedKey = IMAGE_KEY;
+  } else if (selection?.kind === "text") {
+    selectedKey = `${TEXT_KEY_PREFIX}${selection.id}`;
+  }
+
+  function handleSelectionChange(key: Key) {
+    const value = String(key);
+
+    if (value === NO_SELECTION_KEY) {
       setSelection(null);
       return;
     }
 
-    if (value === "image") {
+    if (value === IMAGE_KEY) {
       setSelection({ kind: "image" });
       return;
     }
 
-    setSelection({ kind: "text", id: value.slice("text:".length) });
+    setSelection({ kind: "text", id: value.slice(TEXT_KEY_PREFIX.length) });
   }
 
   return (
-    <div>
-      <div>
-        <label>
-          Selected object
-          <select
-            value={selection?.kind === "text" ? `text:${selection.id}` : (selection?.kind ?? "")}
-            onChange={handleSelectionChange}
-          >
-            <option value="">None</option>
-            {hasImage && <option value="image">Bottle</option>}
-            {texts.map((text, index) => (
-              <option key={text.id} value={`text:${text.id}`}>
-                {text.text || `Empty text ${index + 1}`}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <div>
-        <label>
-          Background color: {backgroundColor}
-          <input
-            type="color"
-            value={backgroundColor}
-            onChange={(event) => setBackgroundColor(event.currentTarget.value)}
-          />
-        </label>
-      </div>
-      <div>
-        <label>
-          Noise: {Math.round(noise * 100)}%
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.01}
-            value={noise}
-            aria-valuetext={`${Math.round(noise * 100)}%`}
-            onChange={(event) => setNoise(event.currentTarget.valueAsNumber)}
-          />
-        </label>
-      </div>
-    </div>
+    <>
+      <Select
+        label="Selected object"
+        items={items}
+        selectedKey={selectedKey}
+        onSelectionChange={handleSelectionChange}
+      />
+      <ColorPicker label="Background color" value={backgroundColor} onChange={setBackgroundColor} />
+      <Slider
+        label="Noise"
+        value={noise}
+        minValue={0}
+        maxValue={1}
+        step={0.01}
+        formatOptions={{ style: "percent" }}
+        onChange={setNoise}
+      />
+    </>
   );
 }

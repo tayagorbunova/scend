@@ -18,3 +18,11 @@ describe("TextField", () => {
     expect(screen.getByLabelText("Password")).toHaveAccessibleDescription("Use 8–128 characters.");
   });
 });
+
+describe("TextField multiline", () => {
+  it("renders a textarea", () => {
+    render(<TextField label="Text" multiline rows={3} />);
+
+    expect(screen.getByLabelText("Text").tagName).toBe("TEXTAREA");
+  });
+});

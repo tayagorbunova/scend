@@ -39,3 +39,14 @@ export const Disabled: Story = {
     isDisabled: true,
   },
 };
+
+export const Multiline: Story = {
+  args: {
+    label: "Text",
+    name: "text",
+    type: undefined,
+    placeholder: "",
+    multiline: true,
+    rows: 3,
+  },
+};

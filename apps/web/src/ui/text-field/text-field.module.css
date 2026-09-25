@@ -9,8 +9,8 @@
   font-weight: 500;
 }
 
-.input {
-  height: 48px;
+.input,
+.textarea {
   padding: 0 14px;
   border: 1.5px solid var(--color-line);
   border-radius: 6px;
@@ -20,17 +20,29 @@
   color: inherit;
 }
 
-.input[data-focused] {
+.input {
+  height: 48px;
+}
+
+.textarea {
+  padding: 10px 14px;
+  resize: vertical;
+}
+
+.input[data-focused],
+.textarea[data-focused] {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
   border-color: var(--color-accent);
 }
 
-.input[data-invalid] {
+.input[data-invalid],
+.textarea[data-invalid] {
   border-color: var(--color-danger);
 }
 
-.input[data-disabled] {
+.input[data-disabled],
+.textarea[data-disabled] {
   opacity: 0.5;
 }
 
