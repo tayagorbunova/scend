@@ -38,9 +38,12 @@ export default function PrivateAccess({ children, userId }: PrivateAccessProps) 
     );
   }
 
-  if (isPending || !session || session.user.id !== userId) {
+  const isSignedOut = !isPending && !session;
+  const isDifferentUser = !isPending && session !== null && session.user.id !== userId;
+
+  if (isSignedOut || isDifferentUser) {
     return <p role="status">Checking your session…</p>;
   }
 
-  return <Fragment key={session.user.id}>{children}</Fragment>;
+  return <Fragment key={userId}>{children}</Fragment>;
 }

@@ -1,13 +1,8 @@
 import { createAuthClient } from "better-auth/react";
-
-const apiURL = process.env.NEXT_PUBLIC_API_URL;
-
-if (!apiURL) {
-  throw new Error("NEXT_PUBLIC_API_URL is required. See apps/web/.env.example.");
-}
+import { API_URL } from "./api-url";
 
 export const authClient = createAuthClient({
-  baseURL: apiURL,
+  baseURL: API_URL,
   fetchOptions: { credentials: "include" },
   sessionOptions: {
     refetchOnWindowFocus: true,
