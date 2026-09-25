@@ -1,18 +1,9 @@
 import { requireSession } from "@/lib/require-session";
-import { fraunces } from "@/styles/fonts";
-import styles from "./page.module.css";
-import { StampEditor } from "./_components";
-import { StampEditorStoreProvider } from "./_components/stamp-editor/store";
+import { StampEditorScreen } from "./_components";
+import { INITIAL_STAMP } from "./_components/stamp-editor/constants";
 
 export default async function EditorPage() {
   await requireSession();
 
-  return (
-    <main className={styles.page}>
-      <h1 className={fraunces.className}>Stamp editor</h1>
-      <StampEditorStoreProvider>
-        <StampEditor />
-      </StampEditorStoreProvider>
-    </main>
-  );
+  return <StampEditorScreen editedStamp={{ kind: "new" }} initialDesign={INITIAL_STAMP} />;
 }

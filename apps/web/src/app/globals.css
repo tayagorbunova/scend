@@ -19,3 +19,8 @@ body {
   flex-direction: column;
   font-family: system-ui, sans-serif;
 }
+
+button[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

@@ -11,7 +11,7 @@ export default function SelectionTransformer({ node }: SelectionTransformerProps
 
   useEffect(() => {
     const transformer = transformerRef.current;
-    
+
     if (!transformer) {
       return;
     }

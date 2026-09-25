@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { fraunces } from "@/styles/fonts";
-import type { StampTextBlock } from "@scend/contracts";
+import { MAX_TEXT_LENGTH, type StampTextBlock } from "@scend/contracts";
 import styles from "./inline-text-editor.module.css";
 
 type InlineTextEditorProps = Omit<StampTextBlock, "id"> & {
@@ -42,7 +42,7 @@ export default function InlineTextEditor({ onFinish, ...textBlock }: InlineTextE
     if (finished.current) {
       return;
     }
-    
+
     finished.current = true;
     onFinish(action === "save" ? draft : null, restoreFocus);
   }
@@ -70,6 +70,7 @@ export default function InlineTextEditor({ onFinish, ...textBlock }: InlineTextE
       aria-label="Edit stamp text"
       aria-describedby="inline-text-instructions"
       value={draft}
+      maxLength={MAX_TEXT_LENGTH}
       spellCheck={false}
       style={{
         left: textBlock.x,

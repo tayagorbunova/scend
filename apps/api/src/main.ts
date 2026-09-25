@@ -1,7 +1,7 @@
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { AppModule } from "./app.module.ts";
-import { registerAuth } from "./auth/register-auth.ts";
+import { configureApp } from "./configure-app.ts";
 import { loadEnv } from "./load-env.ts";
 
 async function bootstrap() {
@@ -12,9 +12,7 @@ async function bootstrap() {
   });
   app.enableShutdownHooks();
 
-  registerAuth(app);
-
-  app.useBodyParser("json");
+  configureApp(app);
 
   await app.listen(process.env.PORT ?? 3001);
 }
