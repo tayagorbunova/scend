@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import type { Stamp } from "@scend/contracts";
-import { Dialog } from "../../../_components";
+import { Button } from "@/ui/button";
+import { Dialog } from "@/ui/dialog";
+import { Message } from "@/ui/message";
 import { useDeleteStamp } from "./hooks";
 
 type DeleteStampButtonProps = {
@@ -22,21 +24,31 @@ export default function DeleteStampButton({ stampId, label }: DeleteStampButtonP
     setIsDialogOpen(true);
   }
 
+  const actions = (
+    <>
+      <Button variant="secondary" onPress={() => setIsDialogOpen(false)}>
+        Cancel
+      </Button>
+      <Button variant="danger" isPending={isPending} onPress={confirmDelete}>
+        Delete
+      </Button>
+    </>
+  );
+
   return (
     <>
-      <button type="button" aria-label={`Delete ${label}`} onClick={handleDeleteClick}>
+      <Button variant="secondary" aria-label={`Delete ${label}`} onPress={handleDeleteClick}>
         Delete
-      </button>
-      <Dialog open={isDialogOpen} title="Delete this stamp?" onClose={() => setIsDialogOpen(false)}>
+      </Button>
+      <Dialog
+        open={isDialogOpen}
+        title="Delete this stamp?"
+        actions={actions}
+        onClose={() => setIsDialogOpen(false)}
+      >
         <p>This can&apos;t be undone.</p>
-        {deleteState.status === "error" && <p role="alert">{deleteState.message}</p>}
-        <p role="status">{isPending && "Deleting…"}</p>
-        <button type="button" onClick={() => setIsDialogOpen(false)}>
-          Cancel
-        </button>
-        <button type="button" aria-disabled={isPending} onClick={confirmDelete}>
-          Delete
-        </button>
+        {deleteState.status === "error" && <Message kind="alert">{deleteState.message}</Message>}
+        <Message kind="status">{isPending && "Deleting…"}</Message>
       </Dialog>
     </>
   );

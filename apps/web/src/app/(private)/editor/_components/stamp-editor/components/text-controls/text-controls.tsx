@@ -1,5 +1,9 @@
 import { MAX_TEXT_BLOCKS, MAX_TEXT_LENGTH } from "@scend/contracts";
+import { Button } from "@/ui/button";
+import { ColorPicker } from "@/ui/color-picker";
+import { TextField } from "@/ui/text-field";
 import { useStampEditorStore } from "../../store";
+import styles from "../controls.module.css";
 
 export default function TextControls() {
   const isEditing = useStampEditorStore((state) =>
@@ -19,39 +23,39 @@ export default function TextControls() {
   return (
     <>
       {isEditing && (
-        <p id="inline-text-instructions">
+        <p id="inline-text-instructions" className={styles.hint}>
           Enter: new line. Click outside or press Ctrl/Cmd+Enter to save. Escape: cancel.
         </p>
       )}
-      <button type="button" disabled={!canAddText} onClick={addText}>
-        Add text
-      </button>
+      <div className={styles.row}>
+        <Button variant="secondary" isDisabled={!canAddText} onPress={addText}>
+          Add text
+        </Button>
+      </div>
       {selectedText && (
-        <div>
-          <button type="button" onClick={() => startEditing(selectedText.id)}>
-            Edit on stamp
-          </button>
-          <label>
-            Text
-            <textarea
-              rows={3}
-              maxLength={MAX_TEXT_LENGTH}
-              value={selectedText.text}
-              onChange={(event) => updateText(selectedText.id, { text: event.target.value })}
-            />
-          </label>
-          <label>
-            Text color
-            <input
-              type="color"
-              value={selectedText.fill}
-              onChange={(event) => updateText(selectedText.id, { fill: event.target.value })}
-            />
-          </label>
-          <button type="button" onClick={() => deleteText(selectedText.id)}>
-            Delete text
-          </button>
-        </div>
+        <>
+          <TextField
+            label="Text"
+            multiline
+            rows={3}
+            maxLength={MAX_TEXT_LENGTH}
+            value={selectedText.text}
+            onChange={(text) => updateText(selectedText.id, { text })}
+          />
+          <ColorPicker
+            label="Text color"
+            value={selectedText.fill}
+            onChange={(fill) => updateText(selectedText.id, { fill })}
+          />
+          <div className={styles.row}>
+            <Button variant="secondary" onPress={() => startEditing(selectedText.id)}>
+              Edit on stamp
+            </Button>
+            <Button variant="secondary" onPress={() => deleteText(selectedText.id)}>
+              Delete text
+            </Button>
+          </div>
+        </>
       )}
     </>
   );

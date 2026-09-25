@@ -75,8 +75,10 @@ export default function StampEditor() {
   }
 
   return (
-    <section aria-label="Stamp editor">
-      <p id="editor-instructions">{EDITOR_INSTRUCTIONS}</p>
+    <section aria-label="Stamp editor" className={styles.editor}>
+      <p id="editor-instructions" className={styles.instructions}>
+        {EDITOR_INSTRUCTIONS}
+      </p>
       <div className={styles.layout}>
         <div
           ref={canvasRef}
@@ -110,9 +112,9 @@ export default function StampEditor() {
             />
           )}
         </div>
-        <div>
-          <TextControls />
+        <div className={styles.panel}>
           <StampControls />
+          <TextControls />
         </div>
       </div>
     </section>

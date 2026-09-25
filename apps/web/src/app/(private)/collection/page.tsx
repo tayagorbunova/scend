@@ -1,8 +1,9 @@
-import Link from "next/link";
 import type { StampList } from "@scend/contracts";
 import { fetchApiFromServer } from "@/lib/fetch-api-from-server";
 import { requireSession } from "@/lib/require-session";
+import { ButtonLink } from "@/ui/button-link";
 import { StampListSection } from "./_components";
+import styles from "./collection.module.css";
 
 export default async function CollectionPage() {
   await requireSession();
@@ -18,9 +19,11 @@ export default async function CollectionPage() {
   const drafts = items.filter((stamp) => stamp.status === "draft");
 
   return (
-    <main>
-      <h1>Your stamps</h1>
-      <Link href="/editor">Create a stamp</Link>
+    <main className={styles.page}>
+      <div className={styles.heading}>
+        <h1>Your stamps</h1>
+        <ButtonLink href="/editor">Create a stamp</ButtonLink>
+      </div>
       <StampListSection
         title="Collection"
         stamps={savedStamps}

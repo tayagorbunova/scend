@@ -13,11 +13,27 @@ html {
   height: 100%;
 }
 
+:root {
+  --color-paper: #f5efe4;
+  --color-surface: #ffffff;
+  --color-ink: #1f1b16;
+  --color-muted: #5e554b;
+  --color-line: #cfc4b3;
+  --color-accent: #b52d72;
+  --color-accent-strong: #8f2159;
+  --color-on-accent: #ffffff;
+  --color-danger: #a3271f;
+  --color-danger-strong: #7f1d17;
+  --color-danger-tint: #fbe9e6;
+}
+
 body {
   min-height: 100%;
   display: flex;
   flex-direction: column;
   font-family: system-ui, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
 }
 
 button[aria-disabled="true"] {

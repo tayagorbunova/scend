@@ -3,7 +3,10 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { Button } from "@/ui/button";
+import { Message } from "@/ui/message";
 import { AuthForm } from "./_components";
+import styles from "./login.module.css";
 
 export default function LoginPage() {
   const { data: session, isPending, error, refetch } = authClient.useSession();
@@ -19,24 +22,24 @@ export default function LoginPage() {
   let content;
 
   if (isPending) {
-    content = <p role="status">Checking your session…</p>;
+    content = <Message kind="status">Checking your session…</Message>;
   } else if (error) {
     content = (
       <section>
-        <p role="alert">Could not check your session. Please try again.</p>
-        <button type="button" onClick={() => refetch()}>
+        <Message kind="alert">Could not check your session. Please try again.</Message>
+        <Button variant="secondary" onPress={() => refetch()}>
           Retry
-        </button>
+        </Button>
       </section>
     );
   } else if (session) {
-    content = <p role="status">Opening your account…</p>;
+    content = <Message kind="status">Opening your account…</Message>;
   } else {
     content = <AuthForm />;
   }
 
   return (
-    <main>
+    <main className={styles.page}>
       <h1>Login</h1>
       {content}
     </main>

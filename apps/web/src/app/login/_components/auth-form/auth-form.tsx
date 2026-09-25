@@ -1,6 +1,10 @@
 "use client";
 
+import { Button } from "@/ui/button";
+import { Message } from "@/ui/message";
+import { TextField } from "@/ui/text-field";
 import { useAuthForm } from "./hooks";
+import styles from "./auth-form.module.css";
 
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_LENGTH = 128;
@@ -11,46 +15,37 @@ export default function AuthForm() {
 
   const submitLabel = isSignUp ? "Create account" : "Sign in";
 
+  let passwordDescription;
+
+  if (isSignUp) {
+    passwordDescription = `Use ${MIN_PASSWORD_LENGTH}–${MAX_PASSWORD_LENGTH} characters.`;
+  }
+
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>{isSignUp ? "Create an account" : "Sign in"}</h2>
-      <fieldset key={mode} disabled={isSubmitting}>
-        <legend>{isSignUp ? "Account details" : "Sign-in details"}</legend>
-        {isSignUp && (
-          <p>
-            <label htmlFor="name">Name</label>{" "}
-            <input id="name" name="name" autoComplete="name" required />
-          </p>
-        )}
-        <p>
-          <label htmlFor="email">Email</label>{" "}
-          <input id="email" name="email" type="email" autoComplete="email" required />
-        </p>
-        <p>
-          <label htmlFor="password">Password</label>{" "}
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete={isSignUp ? "new-password" : "current-password"}
-            minLength={isSignUp ? MIN_PASSWORD_LENGTH : undefined}
-            maxLength={MAX_PASSWORD_LENGTH}
-            aria-describedby={isSignUp ? "password-hint" : undefined}
-            required
-          />
-        </p>
-        {isSignUp && (
-          <p id="password-hint">
-            Use {MIN_PASSWORD_LENGTH}–{MAX_PASSWORD_LENGTH} characters.
-          </p>
-        )}
-        <button type="submit">{isSubmitting ? "Please wait…" : submitLabel}</button>
+    <form className={styles.form} onSubmit={handleSubmit}>
+      <fieldset key={mode} className={styles.fields} disabled={isSubmitting}>
+        <legend>{isSignUp ? "Create an account" : "Sign in"}</legend>
+        {isSignUp && <TextField label="Name" name="name" autoComplete="name" isRequired />}
+        <TextField label="Email" name="email" type="email" autoComplete="email" isRequired />
+        <TextField
+          label="Password"
+          name="password"
+          type="password"
+          autoComplete={isSignUp ? "new-password" : "current-password"}
+          minLength={isSignUp ? MIN_PASSWORD_LENGTH : undefined}
+          maxLength={MAX_PASSWORD_LENGTH}
+          description={passwordDescription}
+          isRequired
+        />
+        <Button type="submit">{isSubmitting ? "Please wait…" : submitLabel}</Button>
       </fieldset>
-      {isSubmitting && <p role="status">Submitting your details…</p>}
-      {submissionState.status === "error" && <p role="alert">{submissionState.message}</p>}
-      <button type="button" onClick={handleModeChange} disabled={isSubmitting}>
+      {isSubmitting && <Message kind="status">Submitting your details…</Message>}
+      {submissionState.status === "error" && (
+        <Message kind="alert">{submissionState.message}</Message>
+      )}
+      <Button variant="link" isDisabled={isSubmitting} onPress={handleModeChange}>
         {isSignUp ? "Sign in instead" : "Create an account instead"}
-      </button>
+      </Button>
     </form>
   );
 }
