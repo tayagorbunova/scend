@@ -13,12 +13,12 @@ type DeleteStampButtonProps = {
 export default function DeleteStampButton({ stampId, label }: DeleteStampButtonProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const { deleteState, confirmDelete, resetDeleteState } = useDeleteStamp(stampId);
+  const { deleteState, confirmDelete, clearDeleteError } = useDeleteStamp(stampId);
 
   const isPending = deleteState.status === "pending";
 
   function handleDeleteClick() {
-    resetDeleteState();
+    clearDeleteError();
     setIsDialogOpen(true);
   }
 

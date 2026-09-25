@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Stamp } from "@scend/contracts";
+import { ApiError } from "@/lib/send-api-request";
 import { deleteStamp } from "@/lib/stamps-api";
 
 type DeleteState =
@@ -23,21 +24,31 @@ export function useDeleteStamp(id: Stamp["id"]) {
 
     try {
       await deleteStamp(id);
-    } catch {
-      isDeletingRef.current = false;
-      setDeleteState({
-        status: "error",
-        message: "Could not delete this stamp. Please try again.",
-      });
-      return;
+    } catch (error) {
+      const isAlreadyDeleted = error instanceof ApiError && error.status === 404;
+
+      if (!isAlreadyDeleted) {
+        isDeletingRef.current = false;
+        setDeleteState({
+          status: "error",
+          message: "Could not delete this stamp. Please try again.",
+        });
+        return;
+      }
     }
 
     router.refresh();
   }
 
-  function resetDeleteState() {
-    setDeleteState({ status: "idle" });
+  function clearDeleteError() {
+    setDeleteState((state) => {
+      if (state.status === "error") {
+        return { status: "idle" };
+      }
+
+      return state;
+    });
   }
 
-  return { deleteState, confirmDelete, resetDeleteState };
+  return { deleteState, confirmDelete, clearDeleteError };
 }

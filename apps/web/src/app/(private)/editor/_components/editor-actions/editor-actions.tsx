@@ -21,6 +21,7 @@ type NavigationEvent = {
 
 export default function EditorActions({ editedStamp, initialDesign }: EditorActionsProps) {
   const design = useStampEditorStore((state) => state.stamp);
+  const isEditingText = useStampEditorStore((state) => state.editingTextId !== null);
   const router = useRouter();
 
   const { saveState, saveStamp } = useSaveStamp(editedStamp);
@@ -39,7 +40,7 @@ export default function EditorActions({ editedStamp, initialDesign }: EditorActi
     dialogSaveLabel = "Save changes";
   }
 
-  useUnsavedChangesWarning(hasUnsavedChanges);
+  useUnsavedChangesWarning(hasUnsavedChanges || isEditingText);
 
   function handleBackNavigate(event: NavigationEvent) {
     if (!hasUnsavedChanges) {

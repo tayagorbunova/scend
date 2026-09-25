@@ -20,6 +20,14 @@ export default function UnsavedChangesDialog({
 }: UnsavedChangesDialogProps) {
   const isSaving = saveState.status === "saving";
 
+  function handleDiscardClick() {
+    if (isSaving) {
+      return;
+    }
+
+    onDiscard();
+  }
+
   return (
     <Dialog open={open} title="You have unsaved changes" onClose={onKeepEditing}>
       <p>Save them before going back to your collection?</p>
@@ -28,7 +36,7 @@ export default function UnsavedChangesDialog({
       <button type="button" onClick={onKeepEditing}>
         Keep editing
       </button>
-      <button type="button" onClick={onDiscard}>
+      <button type="button" aria-disabled={isSaving} onClick={handleDiscardClick}>
         Discard changes
       </button>
       <button type="button" aria-disabled={isSaving} onClick={onSave}>
