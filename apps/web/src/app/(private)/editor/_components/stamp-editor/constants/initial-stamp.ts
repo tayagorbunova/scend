@@ -1,7 +1,7 @@
 import type { StampDesign } from "@scend/contracts";
 import { DEFAULT_TEXT_COLOR, EDITOR_HEIGHT, EDITOR_WIDTH } from "./editor-config";
 
-const DEFAULT_BACKGROUND_COLOR = "#E0458B";
+const DEFAULT_BACKGROUND_COLOR = "#e0458b";
 const DEFAULT_NOISE = 0.25;
 const DEFAULT_SCALE = 1;
 const DEFAULT_ROTATION = 0;

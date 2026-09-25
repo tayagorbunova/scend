@@ -3,7 +3,6 @@
 import { useState } from "react";
 import type { Stamp } from "@scend/contracts";
 import { Dialog } from "../../../_components";
-import styles from "./delete-stamp-button.module.css";
 import { useDeleteStamp } from "./hooks";
 
 type DeleteStampButtonProps = {
@@ -35,12 +34,7 @@ export default function DeleteStampButton({ stampId, label }: DeleteStampButtonP
         <button type="button" onClick={() => setIsDialogOpen(false)}>
           Cancel
         </button>
-        <button
-          type="button"
-          className={styles.action}
-          aria-disabled={isPending}
-          onClick={confirmDelete}
-        >
+        <button type="button" aria-disabled={isPending} onClick={confirmDelete}>
           Delete
         </button>
       </Dialog>

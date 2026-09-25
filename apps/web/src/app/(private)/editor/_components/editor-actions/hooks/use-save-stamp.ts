@@ -5,7 +5,8 @@ import { createStamp, updateStamp } from "@/lib/stamps-api";
 import { useStampEditorStore } from "../../stamp-editor/store";
 import type { EditedStamp } from "../../types";
 
-type SaveState = { status: "idle" } | { status: "saving" } | { status: "error"; message: string };
+export type SaveState =
+  { status: "idle" } | { status: "saving" } | { status: "error"; message: string };
 
 export function useSaveStamp(editedStamp: EditedStamp) {
   const design = useStampEditorStore((state) => state.stamp);

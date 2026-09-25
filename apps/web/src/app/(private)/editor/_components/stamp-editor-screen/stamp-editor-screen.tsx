@@ -16,7 +16,7 @@ export default function StampEditorScreen({ editedStamp, initialDesign }: StampE
     <main className={styles.page}>
       <h1 className={fraunces.className}>Stamp editor</h1>
       <StampEditorStoreProvider initialStamp={initialDesign}>
-        <EditorActions editedStamp={editedStamp} />
+        <EditorActions editedStamp={editedStamp} initialDesign={initialDesign} />
         <StampEditor />
       </StampEditorStoreProvider>
     </main>

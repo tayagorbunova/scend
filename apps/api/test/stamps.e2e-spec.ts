@@ -10,7 +10,7 @@ import { createTestApp } from "./create-test-app.ts";
 import { signUpTestUser, type TestUser } from "./test-users.ts";
 
 const DESIGN: StampDesign = {
-  backgroundColor: "#E0458B",
+  backgroundColor: "#e0458b",
   noise: 0.25,
   image: null,
   texts: [
@@ -23,7 +23,7 @@ const DESIGN: StampDesign = {
       scaleX: 1,
       scaleY: 1,
       fontSize: 32,
-      fill: "#FFFFFF",
+      fill: "#ffffff",
     },
   ],
 };
@@ -165,6 +165,23 @@ describe("stamps", () => {
       });
     });
 
+    it("stores hex colors in lower case", async () => {
+      const response = await owner.agent
+        .post("/stamps")
+        .set("Origin", webOrigin)
+        .send({
+          status: "draft",
+          design: {
+            ...DESIGN,
+            backgroundColor: "#E0458B",
+            texts: [{ ...DESIGN.texts[0], fill: "#FFFFFF" }],
+          },
+        })
+        .expect(201);
+
+      expect((response.body as Stamp).design).toEqual(DESIGN);
+    });
+
     it("drops unknown fields", async () => {
       const response = await owner.agent
         .post("/stamps")
@@ -185,7 +202,7 @@ describe("stamps", () => {
 
   describe("PATCH and DELETE /stamps/:id", () => {
     it("creates a draft, saves it, moves it back to drafts, and deletes it", async () => {
-      const changedDesign: StampDesign = { ...DESIGN, backgroundColor: "#1F6FEB" };
+      const changedDesign: StampDesign = { ...DESIGN, backgroundColor: "#1f6feb" };
 
       const created = await owner.agent
         .post("/stamps")

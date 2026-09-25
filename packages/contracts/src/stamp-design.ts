@@ -5,7 +5,10 @@ const MAX_FONT_SIZE = 200;
 const MAX_TEXT_ID_LENGTH = 100;
 const MAX_IMAGE_SRC_LENGTH = 500;
 
-const hexColorSchema = z.string().regex(/^#[0-9a-f]{6}$/i, "Expected a hex color like #E0458B");
+const hexColorSchema = z
+  .string()
+  .regex(/^#[0-9a-f]{6}$/i, "Expected a hex color like #e0458b")
+  .toLowerCase();
 
 const webAppPathSchema = z
   .string()
