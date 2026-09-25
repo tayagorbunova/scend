@@ -1,5 +1,5 @@
 import Konva from "konva";
-import { EDITOR_HEIGHT, EDITOR_WIDTH } from "./constants";
+import { STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
 
 const STAMP_NOTCH_RADIUS = 5;
 const STAMP_NOTCH_SPACING = 15;
@@ -19,39 +19,39 @@ export function drawStampOutline(context: Konva.Context) {
 
   for (
     let x = STAMP_CORNER_TO_NOTCH_CENTER;
-    x <= EDITOR_WIDTH - STAMP_CORNER_TO_NOTCH_CENTER;
+    x <= STAMP_WIDTH - STAMP_CORNER_TO_NOTCH_CENTER;
     x += STAMP_NOTCH_SPACING
   ) {
     context.lineTo(x - STAMP_NOTCH_RADIUS, 0);
     context.arc(x, 0, STAMP_NOTCH_RADIUS, Math.PI, 0, true);
   }
 
-  context.lineTo(EDITOR_WIDTH, 0);
+  context.lineTo(STAMP_WIDTH, 0);
 
   for (
     let y = STAMP_CORNER_TO_NOTCH_CENTER;
-    y <= EDITOR_HEIGHT - STAMP_CORNER_TO_NOTCH_CENTER;
+    y <= STAMP_HEIGHT - STAMP_CORNER_TO_NOTCH_CENTER;
     y += STAMP_NOTCH_SPACING
   ) {
-    context.lineTo(EDITOR_WIDTH, y - STAMP_NOTCH_RADIUS);
-    context.arc(EDITOR_WIDTH, y, STAMP_NOTCH_RADIUS, -Math.PI / 2, Math.PI / 2, true);
+    context.lineTo(STAMP_WIDTH, y - STAMP_NOTCH_RADIUS);
+    context.arc(STAMP_WIDTH, y, STAMP_NOTCH_RADIUS, -Math.PI / 2, Math.PI / 2, true);
   }
 
-  context.lineTo(EDITOR_WIDTH, EDITOR_HEIGHT);
+  context.lineTo(STAMP_WIDTH, STAMP_HEIGHT);
 
   for (
-    let x = EDITOR_WIDTH - STAMP_CORNER_TO_NOTCH_CENTER;
+    let x = STAMP_WIDTH - STAMP_CORNER_TO_NOTCH_CENTER;
     x >= STAMP_CORNER_TO_NOTCH_CENTER;
     x -= STAMP_NOTCH_SPACING
   ) {
-    context.lineTo(x + STAMP_NOTCH_RADIUS, EDITOR_HEIGHT);
-    context.arc(x, EDITOR_HEIGHT, STAMP_NOTCH_RADIUS, 0, -Math.PI, true);
+    context.lineTo(x + STAMP_NOTCH_RADIUS, STAMP_HEIGHT);
+    context.arc(x, STAMP_HEIGHT, STAMP_NOTCH_RADIUS, 0, -Math.PI, true);
   }
 
-  context.lineTo(0, EDITOR_HEIGHT);
+  context.lineTo(0, STAMP_HEIGHT);
 
   for (
-    let y = EDITOR_HEIGHT - STAMP_CORNER_TO_NOTCH_CENTER;
+    let y = STAMP_HEIGHT - STAMP_CORNER_TO_NOTCH_CENTER;
     y >= STAMP_CORNER_TO_NOTCH_CENTER;
     y -= STAMP_NOTCH_SPACING
   ) {

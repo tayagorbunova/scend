@@ -1,7 +1,8 @@
 import Konva from "konva";
 import { useEffect, useRef } from "react";
 import { Rect } from "react-konva";
-import { EDITOR_FILTERS, EDITOR_HEIGHT, EDITOR_WIDTH } from "../../constants";
+import { STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
+import { EDITOR_FILTERS } from "../../constants";
 import { useStampEditorStore } from "../../store";
 
 export default function Background() {
@@ -22,8 +23,8 @@ export default function Background() {
   return (
     <Rect
       ref={backgroundRef}
-      width={EDITOR_WIDTH}
-      height={EDITOR_HEIGHT}
+      width={STAMP_WIDTH}
+      height={STAMP_HEIGHT}
       fill={color}
       listening={false}
       filters={EDITOR_FILTERS}

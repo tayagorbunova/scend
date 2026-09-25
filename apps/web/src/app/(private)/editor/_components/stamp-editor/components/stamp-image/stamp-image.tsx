@@ -1,8 +1,8 @@
 import Konva from "konva";
 import { useCallback, useEffect, useRef } from "react";
 import { Image as KonvaImage } from "react-konva";
-import { EDITOR_FILTERS, EDITOR_HEIGHT, EDITOR_WIDTH } from "../../constants";
-import type { StampImage as StampImageData } from "@scend/contracts";
+import { EDITOR_FILTERS } from "../../constants";
+import { STAMP_HEIGHT, STAMP_WIDTH, type StampImage as StampImageData } from "@scend/contracts";
 import { useStampEditorStore } from "../../store";
 import { useImage } from "../../hooks";
 
@@ -30,8 +30,8 @@ export default function StampImage({ image, onNodeChange }: StampImageProps) {
 
   const imageScale = loadedImage
     ? Math.min(
-        (EDITOR_WIDTH * 0.7) / loadedImage.naturalWidth,
-        (EDITOR_HEIGHT * 0.7) / loadedImage.naturalHeight,
+        (STAMP_WIDTH * 0.7) / loadedImage.naturalWidth,
+        (STAMP_HEIGHT * 0.7) / loadedImage.naturalHeight,
       )
     : 1;
   const imageWidth = loadedImage ? loadedImage.naturalWidth * imageScale : 0;

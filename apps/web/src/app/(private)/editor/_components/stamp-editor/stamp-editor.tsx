@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import styles from "./stamp-editor.module.css";
 import { Group, Layer, Stage } from "react-konva";
-import { EDITOR_HEIGHT, EDITOR_WIDTH } from "./constants";
+import { STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
 import { drawStampOutline } from "./draw-stamp-outline";
 import {
   Background,
@@ -90,8 +90,8 @@ export default function StampEditor() {
           onKeyDown={handleKeyDown}
         >
           <Stage
-            width={EDITOR_WIDTH}
-            height={EDITOR_HEIGHT}
+            width={STAMP_WIDTH}
+            height={STAMP_HEIGHT}
             onMouseDown={handleStagePress}
             onTouchStart={handleStagePress}
           >
