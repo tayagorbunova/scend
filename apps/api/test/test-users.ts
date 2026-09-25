@@ -11,24 +11,19 @@ export type TestUser = {
   agent: ReturnType<typeof request.agent>;
 };
 
-type SignUpResponse = {
-  user: Pick<SessionUser, "id">;
-};
-
 export async function signUpTestUser(app: NestExpressApplication): Promise<TestUser> {
-  const agent = request.agent(app.getHttpServer());
-
-  const response = await agent
-    .post("/api/auth/sign-up/email")
-    .set("Origin", app.get(AuthService).config.webOrigin)
-    .send({
+  const result = await app.get(AuthService).auth.api.signUpEmail({
+    body: {
       name: "Test user",
       email: `test-${randomUUID()}@example.com`,
       password: TEST_PASSWORD,
-    })
-    .expect(200);
+    },
+    returnHeaders: true,
+  });
+  const sessionCookies = result.headers.getSetCookie().map((cookie) => cookie.split(";")[0]);
 
-  const body = response.body as SignUpResponse;
+  const agent = request.agent(app.getHttpServer());
+  agent.set("Cookie", sessionCookies.join("; "));
 
-  return { id: body.user.id, agent };
+  return { id: result.response.user.id, agent };
 }

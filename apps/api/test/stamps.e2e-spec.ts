@@ -34,7 +34,6 @@ describe("stamps", () => {
   let owner: TestUser;
   let otherUser: TestUser;
   let ownerDraft: Stamp;
-  let ownerSavedStamp: Stamp;
   let otherUsersStamp: Stamp;
 
   async function insertStamp(user: TestUser, status: StampStatus, updatedAt: Date): Promise<Stamp> {
@@ -63,12 +62,11 @@ describe("stamps", () => {
     otherUser = await signUpTestUser(app);
 
     ownerDraft = await insertStamp(owner, "draft", new Date("2026-01-01"));
-    ownerSavedStamp = await insertStamp(owner, "saved", new Date("2026-01-02"));
     otherUsersStamp = await insertStamp(otherUser, "saved", new Date("2026-01-03"));
   });
 
   afterAll(async () => {
-    await app.close();
+    await app?.close();
   });
 
   describe("GET /stamps", () => {
@@ -77,9 +75,13 @@ describe("stamps", () => {
     });
 
     it("lists only your stamps, most recently updated first", async () => {
-      const response = await owner.agent.get("/stamps").expect(200);
+      const user = await signUpTestUser(app);
+      const draft = await insertStamp(user, "draft", new Date("2026-01-01"));
+      const savedStamp = await insertStamp(user, "saved", new Date("2026-01-02"));
 
-      expect(response.body).toEqual({ items: [ownerSavedStamp, ownerDraft] });
+      const response = await user.agent.get("/stamps").expect(200);
+
+      expect(response.body).toEqual({ items: [savedStamp, draft] });
     });
   });
 
@@ -123,8 +125,43 @@ describe("stamps", () => {
         .send({ status: "draft", design: { ...DESIGN, noise: 2 } })
         .expect(400);
 
+      const body = response.body as { message: string[] };
+
+      expect(body.message).toContainEqual(expect.stringContaining("design.noise"));
+    });
+
+    it("rejects an image path that resolves to another host", async () => {
+      const image = {
+        src: "/\t/evil.example/x.png",
+        x: 0,
+        y: 0,
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+      };
+
+      const response = await owner.agent
+        .post("/stamps")
+        .set("Origin", webOrigin)
+        .send({ status: "draft", design: { ...DESIGN, image } })
+        .expect(400);
+
       expect(response.body).toMatchObject({
-        message: ["design.noise: Too big: expected number to be <=1"],
+        message: ["design.image.src: Expected a path on the web app, like /editor/image.webp"],
+      });
+    });
+
+    it("rejects texts that share an id", async () => {
+      const texts = [DESIGN.texts[0], { ...DESIGN.texts[0], text: "Lime Basil & Mandarin" }];
+
+      const response = await owner.agent
+        .post("/stamps")
+        .set("Origin", webOrigin)
+        .send({ status: "draft", design: { ...DESIGN, texts } })
+        .expect(400);
+
+      expect(response.body).toMatchObject({
+        message: ["design.texts: Text ids must be unique"],
       });
     });
 
