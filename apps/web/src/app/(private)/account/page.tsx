@@ -1,7 +1,10 @@
 "use client";
 
 import { authClient } from "@/lib/auth-client";
+import { Button } from "@/ui/button";
+import { Message } from "@/ui/message";
 import { SignedInAccount } from "./_components";
+import styles from "./account.module.css";
 
 export default function AccountPage() {
   const { data: session, isPending, error, refetch } = authClient.useSession();
@@ -9,14 +12,14 @@ export default function AccountPage() {
   let content;
 
   if (isPending) {
-    content = <p role="status">Checking your session…</p>;
+    content = <Message kind="status">Checking your session…</Message>;
   } else if (error) {
     content = (
       <section>
-        <p role="alert">Could not check your session. Please try again.</p>
-        <button type="button" onClick={() => refetch()}>
+        <Message kind="alert">Could not check your session. Please try again.</Message>
+        <Button variant="secondary" onPress={() => refetch()}>
           Retry
-        </button>
+        </Button>
       </section>
     );
   } else if (session) {
@@ -26,7 +29,7 @@ export default function AccountPage() {
   }
 
   return (
-    <main>
+    <main className={styles.page}>
       <h1>Account</h1>
       {content}
     </main>
