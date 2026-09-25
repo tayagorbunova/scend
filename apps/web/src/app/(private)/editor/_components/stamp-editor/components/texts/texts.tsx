@@ -21,7 +21,7 @@ function TextBlock({ text, onNodeChange }: TextBlockProps) {
   const setSelection = useStampEditorStore((state) => state.setSelection);
   const startEditing = useStampEditorStore((state) => state.startEditing);
   const updateText = useStampEditorStore((state) => state.updateText);
-  
+
   const textRef = useRef<Konva.Text>(null);
 
   const registerNode = useCallback(

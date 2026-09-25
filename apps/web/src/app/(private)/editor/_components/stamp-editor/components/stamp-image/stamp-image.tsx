@@ -19,7 +19,7 @@ export default function StampImage({ image, onNodeChange }: StampImageProps) {
   const { image: loadedImage } = useImage(image.src);
 
   const imageRef = useRef<Konva.Image>(null);
-  
+
   const registerNode = useCallback(
     (node: Konva.Image | null) => {
       imageRef.current = node;
