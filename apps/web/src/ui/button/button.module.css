@@ -1,12 +1,15 @@
 .primary,
 .secondary,
+.danger,
 .link {
   font: inherit;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .primary,
-.secondary {
+.secondary,
+.danger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -17,15 +20,29 @@
   font-weight: 600;
 }
 
-.primary {
+.primary,
+.danger {
   border: 0;
-  background: var(--color-accent);
   color: var(--color-on-accent);
 }
 
+.primary {
+  background: var(--color-accent);
+}
+
+.primary:hover,
 .primary[data-hovered],
 .primary[data-pressed] {
   background: var(--color-accent-strong);
+}
+
+.danger {
+  background: var(--color-danger);
+}
+
+.danger[data-hovered],
+.danger[data-pressed] {
+  background: var(--color-danger-strong);
 }
 
 .secondary {
@@ -35,6 +52,7 @@
   font-weight: 500;
 }
 
+.secondary:hover,
 .secondary[data-hovered],
 .secondary[data-pressed] {
   border-color: var(--color-accent-strong);
@@ -55,8 +73,11 @@
   color: var(--color-accent-strong);
 }
 
+.primary:focus-visible,
+.secondary:focus-visible,
 .primary[data-focus-visible],
 .secondary[data-focus-visible],
+.danger[data-focus-visible],
 .link[data-focus-visible] {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
@@ -64,7 +85,16 @@
 
 .primary[data-disabled],
 .secondary[data-disabled],
+.danger[data-disabled],
 .link[data-disabled] {
   cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.primary[data-pending],
+.secondary[data-pending],
+.danger[data-pending],
+.link[data-pending] {
+  cursor: progress;
   opacity: 0.5;
 }

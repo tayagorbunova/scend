@@ -22,6 +22,13 @@ export const Secondary: Story = {
   },
 };
 
+export const Danger: Story = {
+  args: {
+    variant: "danger",
+    children: "Delete",
+  },
+};
+
 export const Link: Story = {
   args: {
     variant: "link",
@@ -32,5 +39,12 @@ export const Link: Story = {
 export const Disabled: Story = {
   args: {
     isDisabled: true,
+  },
+};
+
+export const Pending: Story = {
+  args: {
+    isPending: true,
+    children: "Saving…",
   },
 };

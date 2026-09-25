@@ -4,7 +4,7 @@ import { Button as AriaButton, type ButtonProps as AriaButtonProps } from "react
 import styles from "./button.module.css";
 
 type ButtonProps = Omit<AriaButtonProps, "className" | "style"> & {
-  variant?: "primary" | "secondary" | "link";
+  variant?: "primary" | "secondary" | "danger" | "link";
 };
 
 export default function Button({ variant = "primary", ...props }: ButtonProps) {

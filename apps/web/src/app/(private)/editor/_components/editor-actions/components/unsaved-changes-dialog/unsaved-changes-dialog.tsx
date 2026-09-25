@@ -1,4 +1,6 @@
-import { Dialog } from "@/app/(private)/_components";
+import { Button } from "@/ui/button";
+import { Dialog } from "@/ui/dialog";
+import { Message } from "@/ui/message";
 import type { SaveState } from "../../hooks";
 
 type UnsavedChangesDialogProps = {
@@ -20,28 +22,25 @@ export default function UnsavedChangesDialog({
 }: UnsavedChangesDialogProps) {
   const isSaving = saveState.status === "saving";
 
-  function handleDiscardClick() {
-    if (isSaving) {
-      return;
-    }
-
-    onDiscard();
-  }
+  const actions = (
+    <>
+      <Button variant="secondary" onPress={onKeepEditing}>
+        Keep editing
+      </Button>
+      <Button variant="secondary" isDisabled={isSaving} onPress={onDiscard}>
+        Discard changes
+      </Button>
+      <Button isPending={isSaving} onPress={onSave}>
+        {saveLabel}
+      </Button>
+    </>
+  );
 
   return (
-    <Dialog open={open} title="You have unsaved changes" onClose={onKeepEditing}>
+    <Dialog open={open} title="You have unsaved changes" actions={actions} onClose={onKeepEditing}>
       <p>Save them before going back to your collection?</p>
-      {saveState.status === "error" && <p role="alert">{saveState.message}</p>}
-      <p role="status">{isSaving && "Saving…"}</p>
-      <button type="button" onClick={onKeepEditing}>
-        Keep editing
-      </button>
-      <button type="button" aria-disabled={isSaving} onClick={handleDiscardClick}>
-        Discard changes
-      </button>
-      <button type="button" aria-disabled={isSaving} onClick={onSave}>
-        {saveLabel}
-      </button>
+      {saveState.status === "error" && <Message kind="alert">{saveState.message}</Message>}
+      <Message kind="status">{isSaving && "Saving…"}</Message>
     </Dialog>
   );
 }
