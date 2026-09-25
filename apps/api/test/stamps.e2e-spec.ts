@@ -3,6 +3,7 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import type { Stamp, StampDesign, StampStatus } from "@scend/contracts";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { AuthService } from "../src/auth/auth.service.ts";
 import { DatabaseService } from "../src/db/database.service.ts";
 import { stamps } from "../src/db/schema/index.ts";
 import { createTestApp } from "./create-test-app.ts";
@@ -29,6 +30,7 @@ const DESIGN: StampDesign = {
 
 describe("stamps", () => {
   let app: NestExpressApplication;
+  let webOrigin: string;
   let owner: TestUser;
   let otherUser: TestUser;
   let ownerDraft: Stamp;
@@ -55,6 +57,7 @@ describe("stamps", () => {
 
   beforeAll(async () => {
     app = await createTestApp();
+    webOrigin = app.get(AuthService).config.webOrigin;
 
     owner = await signUpTestUser(app);
     otherUser = await signUpTestUser(app);
@@ -97,6 +100,113 @@ describe("stamps", () => {
 
     it("rejects an id that isn't a UUID", async () => {
       await owner.agent.get("/stamps/not-a-uuid").expect(400);
+    });
+  });
+
+  describe("POST /stamps", () => {
+    it("rejects requests from another website", async () => {
+      await owner.agent
+        .post("/stamps")
+        .set("Origin", "https://attacker.example")
+        .send({ status: "draft", design: DESIGN })
+        .expect(403);
+    });
+
+    it("rejects requests without an origin", async () => {
+      await owner.agent.post("/stamps").send({ status: "draft", design: DESIGN }).expect(403);
+    });
+
+    it("rejects an invalid design and names the field", async () => {
+      const response = await owner.agent
+        .post("/stamps")
+        .set("Origin", webOrigin)
+        .send({ status: "draft", design: { ...DESIGN, noise: 2 } })
+        .expect(400);
+
+      expect(response.body).toMatchObject({
+        message: ["design.noise: Too big: expected number to be <=1"],
+      });
+    });
+
+    it("drops unknown fields", async () => {
+      const response = await owner.agent
+        .post("/stamps")
+        .set("Origin", webOrigin)
+        .send({
+          status: "draft",
+          design: { ...DESIGN, font: "Comic Sans", texts: [{ ...DESIGN.texts[0], bold: true }] },
+          userId: otherUser.id,
+        })
+        .expect(201);
+      const created = response.body as Stamp;
+
+      const stored = await owner.agent.get(`/stamps/${created.id}`).expect(200);
+
+      expect((stored.body as Stamp).design).toEqual(DESIGN);
+    });
+  });
+
+  describe("PATCH and DELETE /stamps/:id", () => {
+    it("creates a draft, saves it, moves it back to drafts, and deletes it", async () => {
+      const changedDesign: StampDesign = { ...DESIGN, backgroundColor: "#1F6FEB" };
+
+      const created = await owner.agent
+        .post("/stamps")
+        .set("Origin", webOrigin)
+        .send({ status: "draft", design: DESIGN })
+        .expect(201);
+      const stamp = created.body as Stamp;
+
+      expect(stamp).toMatchObject({ status: "draft", design: DESIGN });
+
+      const saved = await owner.agent
+        .patch(`/stamps/${stamp.id}`)
+        .set("Origin", webOrigin)
+        .send({ status: "saved", design: changedDesign })
+        .expect(200);
+
+      expect(saved.body).toMatchObject({ id: stamp.id, status: "saved", design: changedDesign });
+
+      const movedBack = await owner.agent
+        .patch(`/stamps/${stamp.id}`)
+        .set("Origin", webOrigin)
+        .send({ status: "draft" })
+        .expect(200);
+
+      expect(movedBack.body).toMatchObject({ status: "draft", design: changedDesign });
+
+      const deleted = await owner.agent
+        .delete(`/stamps/${stamp.id}`)
+        .set("Origin", webOrigin)
+        .expect(204);
+
+      expect(deleted.text).toBe("");
+
+      await owner.agent.get(`/stamps/${stamp.id}`).expect(404);
+    });
+
+    it("rejects an empty update", async () => {
+      await owner.agent
+        .patch(`/stamps/${ownerDraft.id}`)
+        .set("Origin", webOrigin)
+        .send({})
+        .expect(400);
+    });
+
+    it("can't change or delete someone else's stamp", async () => {
+      await owner.agent
+        .patch(`/stamps/${otherUsersStamp.id}`)
+        .set("Origin", webOrigin)
+        .send({ status: "draft" })
+        .expect(404);
+      await owner.agent
+        .delete(`/stamps/${otherUsersStamp.id}`)
+        .set("Origin", webOrigin)
+        .expect(404);
+
+      const response = await otherUser.agent.get(`/stamps/${otherUsersStamp.id}`).expect(200);
+
+      expect(response.body).toEqual(otherUsersStamp);
     });
   });
 });

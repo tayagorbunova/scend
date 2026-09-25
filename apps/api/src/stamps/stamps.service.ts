@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
-import type { Stamp } from "@scend/contracts";
+import type { CreateStampRequest, Stamp, UpdateStampRequest } from "@scend/contracts";
 import { and, desc, eq } from "drizzle-orm";
 import type { SessionUser } from "../auth/auth.types.ts";
 import { DatabaseService } from "../db/database.service.ts";
@@ -44,5 +44,43 @@ export class StampsService {
     }
 
     return toStamp(row);
+  }
+
+  async createStamp(userId: SessionUser["id"], stamp: CreateStampRequest): Promise<Stamp> {
+    const [row] = await this.database.db
+      .insert(stamps)
+      .values({ userId, status: stamp.status, design: stamp.design })
+      .returning();
+
+    return toStamp(row);
+  }
+
+  async updateStamp(
+    userId: SessionUser["id"],
+    id: Stamp["id"],
+    changes: UpdateStampRequest,
+  ): Promise<Stamp> {
+    const [row] = await this.database.db
+      .update(stamps)
+      .set({ status: changes.status, design: changes.design })
+      .where(and(eq(stamps.id, id), eq(stamps.userId, userId)))
+      .returning();
+
+    if (!row) {
+      throw new NotFoundException("Stamp not found");
+    }
+
+    return toStamp(row);
+  }
+
+  async deleteStamp(userId: SessionUser["id"], id: Stamp["id"]): Promise<void> {
+    const [row] = await this.database.db
+      .delete(stamps)
+      .where(and(eq(stamps.id, id), eq(stamps.userId, userId)))
+      .returning({ id: stamps.id });
+
+    if (!row) {
+      throw new NotFoundException("Stamp not found");
+    }
   }
 }
