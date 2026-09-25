@@ -1,7 +1,9 @@
-import Link from "next/link";
 import type { Stamp } from "@scend/contracts";
+import { ButtonLink } from "@/ui/button-link";
+import { Message } from "@/ui/message";
 import DeleteStampButton from "../delete-stamp-button/delete-stamp-button";
 import { getStampLabel } from "./get-stamp-label";
+import styles from "./stamp-list-section.module.css";
 
 type StampListSectionProps = {
   title: string;
@@ -13,20 +15,26 @@ export default function StampListSection({ title, stamps, emptyMessage }: StampL
   let content;
 
   if (stamps.length === 0) {
-    content = <p>{emptyMessage}</p>;
+    content = <Message kind="status">{emptyMessage}</Message>;
   } else {
     content = (
-      <ul>
+      <ul className={styles.list}>
         {stamps.map((stamp) => {
           const label = getStampLabel(stamp.design);
 
           return (
-            <li key={stamp.id}>
-              <span>{label}</span>{" "}
-              <Link href={`/editor/${stamp.id}`} aria-label={`Edit ${label}`}>
-                Edit
-              </Link>{" "}
-              <DeleteStampButton stampId={stamp.id} label={label} />
+            <li key={stamp.id} className={styles.item}>
+              <span className={styles.label}>{label}</span>
+              <div className={styles.actions}>
+                <ButtonLink
+                  variant="secondary"
+                  href={`/editor/${stamp.id}`}
+                  aria-label={`Edit ${label}`}
+                >
+                  Edit
+                </ButtonLink>
+                <DeleteStampButton stampId={stamp.id} label={label} />
+              </div>
             </li>
           );
         })}
@@ -35,7 +43,7 @@ export default function StampListSection({ title, stamps, emptyMessage }: StampL
   }
 
   return (
-    <section>
+    <section className={styles.section}>
       <h2>{title}</h2>
       {content}
     </section>
