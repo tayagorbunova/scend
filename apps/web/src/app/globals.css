@@ -13,6 +13,12 @@ html {
   height: 100%;
 }
 
+:root {
+  --color-accent: #b52d72;
+  --color-accent-strong: #8f2159;
+  --color-on-accent: #ffffff;
+}
+
 body {
   min-height: 100%;
   display: flex;
