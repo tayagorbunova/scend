@@ -3,17 +3,11 @@ import { MAX_TEXT_BLOCKS, MAX_TEXT_LENGTH } from "./stamp-design-limits.ts";
 
 const MAX_FONT_SIZE = 200;
 const MAX_TEXT_ID_LENGTH = 100;
-const MAX_IMAGE_SRC_LENGTH = 500;
 
 const hexColorSchema = z
   .string()
   .regex(/^#[0-9a-f]{6}$/i, "Expected a hex color like #e0458b")
   .toLowerCase();
-
-const webAppPathSchema = z
-  .string()
-  .max(MAX_IMAGE_SRC_LENGTH)
-  .regex(/^\/(?!\/)[A-Za-z0-9._~/-]+$/, "Expected a path on the web app, like /editor/image.webp");
 
 const stampTransformSchema = z.object({
   x: z.number(),
@@ -31,7 +25,7 @@ const stampTextBlockSchema = stampTransformSchema.extend({
 });
 
 const stampImageSchema = stampTransformSchema.extend({
-  src: webAppPathSchema,
+  imageId: z.uuid(),
 });
 
 export const stampDesignSchema = z.object({

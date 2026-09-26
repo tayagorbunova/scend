@@ -2,6 +2,7 @@ import Konva from "konva";
 import { useCallback, useEffect, useRef } from "react";
 import { Text as KonvaText } from "react-konva";
 import { fraunces } from "@/styles/fonts";
+import { cacheForExport } from "../../cache-for-export";
 import { EDITOR_FILTERS } from "../../constants";
 import type { StampTextBlock } from "@scend/contracts";
 import { useEditorFont } from "../../hooks";
@@ -39,7 +40,7 @@ function TextBlock({ text, onNodeChange }: TextBlockProps) {
       return;
     }
 
-    node.cache();
+    cacheForExport(node);
 
     return () => {
       node.clearCache();

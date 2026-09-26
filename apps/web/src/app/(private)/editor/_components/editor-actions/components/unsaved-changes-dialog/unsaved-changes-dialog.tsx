@@ -7,6 +7,7 @@ type UnsavedChangesDialogProps = {
   open: boolean;
   saveLabel: string;
   saveState: SaveState;
+  isSaveDisabled: boolean;
   onKeepEditing: () => void;
   onDiscard: () => void;
   onSave: () => void;
@@ -16,6 +17,7 @@ export default function UnsavedChangesDialog({
   open,
   saveLabel,
   saveState,
+  isSaveDisabled,
   onKeepEditing,
   onDiscard,
   onSave,
@@ -30,7 +32,7 @@ export default function UnsavedChangesDialog({
       <Button variant="secondary" isDisabled={isSaving} onPress={onDiscard}>
         Discard changes
       </Button>
-      <Button isPending={isSaving} onPress={onSave}>
+      <Button isPending={isSaving} isDisabled={isSaveDisabled} onPress={onSave}>
         {saveLabel}
       </Button>
     </>

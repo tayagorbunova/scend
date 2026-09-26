@@ -1,13 +1,17 @@
 import { randomUUID } from "node:crypto";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import type { Stamp, StampDesign, StampStatus } from "@scend/contracts";
+import { eq } from "drizzle-orm";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AuthService } from "../src/auth/auth.service.ts";
 import { DatabaseService } from "../src/db/database.service.ts";
-import { stamps } from "../src/db/schema/index.ts";
+import { images, stamps } from "../src/db/schema/index.ts";
 import { createTestApp } from "./create-test-app.ts";
+import { FakeStorage } from "./fake-storage.ts";
 import { signUpTestUser, type TestUser } from "./test-users.ts";
+
+type ImageRow = typeof images.$inferSelect;
 
 const DESIGN: StampDesign = {
   backgroundColor: "#e0458b",
@@ -28,19 +32,85 @@ const DESIGN: StampDesign = {
   ],
 };
 
+function withPhoto(photo: ImageRow): StampDesign {
+  return {
+    ...DESIGN,
+    image: { imageId: photo.id, x: 210, y: 300, rotation: 0, scaleX: 1, scaleY: 1 },
+  };
+}
+
 describe("stamps", () => {
   let app: NestExpressApplication;
+  let storage: FakeStorage;
   let webOrigin: string;
   let owner: TestUser;
   let otherUser: TestUser;
   let ownerDraft: Stamp;
   let otherUsersStamp: Stamp;
 
+  async function insertImage(user: TestUser, kind: ImageRow["kind"]): Promise<ImageRow> {
+    const id = randomUUID();
+    let thumbnailStorageKey: string | null = null;
+
+    if (kind === "stamp_picture") {
+      thumbnailStorageKey = `users/${user.id}/${id}-thumbnail.webp`;
+    }
+
+    const [row] = await app
+      .get(DatabaseService)
+      .db.insert(images)
+      .values({
+        id,
+        userId: user.id,
+        kind,
+        storageKey: `users/${user.id}/${id}.webp`,
+        thumbnailStorageKey,
+        width: 840,
+        height: 1200,
+      })
+      .returning();
+
+    return row;
+  }
+
+  function createPicture(user: TestUser) {
+    return insertImage(user, "stamp_picture");
+  }
+
+  function createPhoto(user: TestUser) {
+    return insertImage(user, "photo");
+  }
+
+  async function findImage(id: ImageRow["id"]) {
+    const [row] = await app.get(DatabaseService).db.select().from(images).where(eq(images.id, id));
+
+    return row;
+  }
+
+  function getPictureKeys(picture: ImageRow) {
+    if (!picture.thumbnailStorageKey) {
+      throw new Error("A stamp picture needs a thumbnail");
+    }
+
+    return [picture.storageKey, picture.thumbnailStorageKey];
+  }
+
+  async function getPictureLinks(picture: ImageRow) {
+    const [pictureKey, thumbnailKey] = getPictureKeys(picture);
+
+    return {
+      pictureUrl: await storage.createSignedReadUrl(pictureKey),
+      thumbnailUrl: await storage.createSignedReadUrl(thumbnailKey),
+    };
+  }
+
   async function insertStamp(user: TestUser, status: StampStatus, updatedAt: Date): Promise<Stamp> {
+    const picture = await createPicture(user);
+
     const [row] = await app
       .get(DatabaseService)
       .db.insert(stamps)
-      .values({ userId: user.id, status, design: DESIGN, updatedAt })
+      .values({ userId: user.id, status, design: DESIGN, pictureImageId: picture.id, updatedAt })
       .returning();
 
     return {
@@ -48,14 +118,20 @@ describe("stamps", () => {
       status: row.status,
       design: row.design,
       fragranceId: row.fragranceId,
-      imageUrl: row.imageUrl,
+      ...(await getPictureLinks(picture)),
+      photoUrl: null,
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
     };
   }
 
+  function postStamp(user: TestUser, body: object) {
+    return user.agent.post("/stamps").set("Origin", webOrigin).send(body);
+  }
+
   beforeAll(async () => {
-    app = await createTestApp();
+    storage = new FakeStorage();
+    app = await createTestApp(storage);
     webOrigin = app.get(AuthService).config.webOrigin;
 
     owner = await signUpTestUser(app);
@@ -130,35 +206,23 @@ describe("stamps", () => {
       expect(body.message).toContainEqual(expect.stringContaining("design.noise"));
     });
 
-    it("rejects an image path that resolves to another host", async () => {
-      const image = {
-        src: "/\t/evil.example/x.png",
-        x: 0,
-        y: 0,
-        rotation: 0,
-        scaleX: 1,
-        scaleY: 1,
-      };
+    it("rejects a stamp without a picture", async () => {
+      const response = await postStamp(owner, { status: "draft", design: DESIGN }).expect(400);
 
-      const response = await owner.agent
-        .post("/stamps")
-        .set("Origin", webOrigin)
-        .send({ status: "draft", design: { ...DESIGN, image } })
-        .expect(400);
+      const body = response.body as { message: string[] };
 
-      expect(response.body).toMatchObject({
-        message: ["design.image.src: Expected a path on the web app, like /editor/image.webp"],
-      });
+      expect(body.message).toContainEqual(expect.stringContaining("pictureImageId"));
     });
 
     it("rejects texts that share an id", async () => {
+      const picture = await createPicture(owner);
       const texts = [DESIGN.texts[0], { ...DESIGN.texts[0], text: "Lime Basil & Mandarin" }];
 
-      const response = await owner.agent
-        .post("/stamps")
-        .set("Origin", webOrigin)
-        .send({ status: "draft", design: { ...DESIGN, texts } })
-        .expect(400);
+      const response = await postStamp(owner, {
+        status: "draft",
+        design: { ...DESIGN, texts },
+        pictureImageId: picture.id,
+      }).expect(400);
 
       expect(response.body).toMatchObject({
         message: ["design.texts: Text ids must be unique"],
@@ -166,49 +230,127 @@ describe("stamps", () => {
     });
 
     it("stores hex colors in lower case", async () => {
-      const response = await owner.agent
-        .post("/stamps")
-        .set("Origin", webOrigin)
-        .send({
-          status: "draft",
-          design: {
-            ...DESIGN,
-            backgroundColor: "#E0458B",
-            texts: [{ ...DESIGN.texts[0], fill: "#FFFFFF" }],
-          },
-        })
-        .expect(201);
+      const picture = await createPicture(owner);
+
+      const response = await postStamp(owner, {
+        status: "draft",
+        design: {
+          ...DESIGN,
+          backgroundColor: "#E0458B",
+          texts: [{ ...DESIGN.texts[0], fill: "#FFFFFF" }],
+        },
+        pictureImageId: picture.id,
+      }).expect(201);
 
       expect((response.body as Stamp).design).toEqual(DESIGN);
     });
 
     it("drops unknown fields", async () => {
-      const response = await owner.agent
-        .post("/stamps")
-        .set("Origin", webOrigin)
-        .send({
-          status: "draft",
-          design: { ...DESIGN, font: "Comic Sans", texts: [{ ...DESIGN.texts[0], bold: true }] },
-          userId: otherUser.id,
-        })
-        .expect(201);
+      const picture = await createPicture(owner);
+
+      const response = await postStamp(owner, {
+        status: "draft",
+        design: { ...DESIGN, font: "Comic Sans", texts: [{ ...DESIGN.texts[0], bold: true }] },
+        pictureImageId: picture.id,
+        userId: otherUser.id,
+      }).expect(201);
       const created = response.body as Stamp;
 
       const stored = await owner.agent.get(`/stamps/${created.id}`).expect(200);
 
       expect((stored.body as Stamp).design).toEqual(DESIGN);
     });
+
+    it("returns links to the picture, its thumbnail, and the photo", async () => {
+      const picture = await createPicture(owner);
+      const photo = await createPhoto(owner);
+
+      const response = await postStamp(owner, {
+        status: "saved",
+        design: withPhoto(photo),
+        pictureImageId: picture.id,
+      }).expect(201);
+
+      expect(response.body).toMatchObject({
+        ...(await getPictureLinks(picture)),
+        photoUrl: await storage.createSignedReadUrl(photo.storageKey),
+      });
+    });
+
+    it("returns no photo link for a stamp without a photo", async () => {
+      const picture = await createPicture(owner);
+
+      const response = await postStamp(owner, {
+        status: "draft",
+        design: DESIGN,
+        pictureImageId: picture.id,
+      }).expect(201);
+
+      expect((response.body as Stamp).photoUrl).toBeNull();
+    });
+
+    it("rejects someone else's photo or picture", async () => {
+      const othersPhoto = await createPhoto(otherUser);
+      const othersPicture = await createPicture(otherUser);
+
+      await postStamp(owner, {
+        status: "draft",
+        design: withPhoto(othersPhoto),
+        pictureImageId: (await createPicture(owner)).id,
+      }).expect(400);
+
+      await postStamp(owner, {
+        status: "draft",
+        design: DESIGN,
+        pictureImageId: othersPicture.id,
+      }).expect(400);
+    });
+
+    it("rejects images of the wrong kind", async () => {
+      const photo = await createPhoto(owner);
+      const picture = await createPicture(owner);
+
+      await postStamp(owner, {
+        status: "draft",
+        design: DESIGN,
+        pictureImageId: photo.id,
+      }).expect(400);
+
+      await postStamp(owner, {
+        status: "draft",
+        design: withPhoto(picture),
+        pictureImageId: (await createPicture(owner)).id,
+      }).expect(400);
+    });
+
+    it("rejects a picture that another stamp already uses", async () => {
+      const picture = await createPicture(owner);
+
+      await postStamp(owner, {
+        status: "draft",
+        design: DESIGN,
+        pictureImageId: picture.id,
+      }).expect(201);
+
+      await postStamp(owner, {
+        status: "draft",
+        design: DESIGN,
+        pictureImageId: picture.id,
+      }).expect(400);
+    });
   });
 
   describe("PATCH and DELETE /stamps/:id", () => {
     it("creates a draft, saves it, moves it back to drafts, and deletes it", async () => {
       const changedDesign: StampDesign = { ...DESIGN, backgroundColor: "#1f6feb" };
+      const firstPicture = await createPicture(owner);
+      const secondPicture = await createPicture(owner);
 
-      const created = await owner.agent
-        .post("/stamps")
-        .set("Origin", webOrigin)
-        .send({ status: "draft", design: DESIGN })
-        .expect(201);
+      const created = await postStamp(owner, {
+        status: "draft",
+        design: DESIGN,
+        pictureImageId: firstPicture.id,
+      }).expect(201);
       const stamp = created.body as Stamp;
 
       expect(stamp).toMatchObject({ status: "draft", design: DESIGN });
@@ -216,10 +358,15 @@ describe("stamps", () => {
       const saved = await owner.agent
         .patch(`/stamps/${stamp.id}`)
         .set("Origin", webOrigin)
-        .send({ status: "saved", design: changedDesign })
+        .send({ status: "saved", design: changedDesign, pictureImageId: secondPicture.id })
         .expect(200);
 
-      expect(saved.body).toMatchObject({ id: stamp.id, status: "saved", design: changedDesign });
+      expect(saved.body).toMatchObject({
+        id: stamp.id,
+        status: "saved",
+        design: changedDesign,
+        ...(await getPictureLinks(secondPicture)),
+      });
 
       const movedBack = await owner.agent
         .patch(`/stamps/${stamp.id}`)
@@ -245,6 +392,107 @@ describe("stamps", () => {
         .set("Origin", webOrigin)
         .send({})
         .expect(400);
+    });
+
+    it("requires a new picture with a new design", async () => {
+      const picture = await createPicture(owner);
+      const created = await postStamp(owner, {
+        status: "draft",
+        design: DESIGN,
+        pictureImageId: picture.id,
+      }).expect(201);
+      const stamp = created.body as Stamp;
+      const changedDesign: StampDesign = { ...DESIGN, backgroundColor: "#1f6feb" };
+
+      await owner.agent
+        .patch(`/stamps/${stamp.id}`)
+        .set("Origin", webOrigin)
+        .send({ design: changedDesign })
+        .expect(400);
+
+      await owner.agent
+        .patch(`/stamps/${stamp.id}`)
+        .set("Origin", webOrigin)
+        .send({ design: changedDesign, pictureImageId: picture.id })
+        .expect(400);
+    });
+
+    it("deletes the files of a replaced picture and photo", async () => {
+      const firstPicture = await createPicture(owner);
+      const secondPicture = await createPicture(owner);
+      const firstPhoto = await createPhoto(owner);
+      const secondPhoto = await createPhoto(owner);
+
+      const created = await postStamp(owner, {
+        status: "draft",
+        design: withPhoto(firstPhoto),
+        pictureImageId: firstPicture.id,
+      }).expect(201);
+      const stamp = created.body as Stamp;
+
+      await owner.agent
+        .patch(`/stamps/${stamp.id}`)
+        .set("Origin", webOrigin)
+        .send({ design: withPhoto(secondPhoto), pictureImageId: secondPicture.id })
+        .expect(200);
+
+      for (const key of [...getPictureKeys(firstPicture), firstPhoto.storageKey]) {
+        expect(storage.deletedKeys).toContain(key);
+      }
+
+      for (const key of [...getPictureKeys(secondPicture), secondPhoto.storageKey]) {
+        expect(storage.deletedKeys).not.toContain(key);
+      }
+
+      expect(await findImage(firstPicture.id)).toBeUndefined();
+      expect(await findImage(firstPhoto.id)).toBeUndefined();
+    });
+
+    it("keeps a photo that another stamp still uses", async () => {
+      const photo = await createPhoto(owner);
+
+      const created = await postStamp(owner, {
+        status: "draft",
+        design: withPhoto(photo),
+        pictureImageId: (await createPicture(owner)).id,
+      }).expect(201);
+      const stamp = created.body as Stamp;
+
+      await postStamp(owner, {
+        status: "draft",
+        design: withPhoto(photo),
+        pictureImageId: (await createPicture(owner)).id,
+      }).expect(201);
+
+      await owner.agent
+        .patch(`/stamps/${stamp.id}`)
+        .set("Origin", webOrigin)
+        .send({ design: DESIGN, pictureImageId: (await createPicture(owner)).id })
+        .expect(200);
+
+      expect(storage.deletedKeys).not.toContain(photo.storageKey);
+      expect(await findImage(photo.id)).toBeDefined();
+    });
+
+    it("deletes a stamp's picture and photo files with the stamp", async () => {
+      const picture = await createPicture(owner);
+      const photo = await createPhoto(owner);
+
+      const created = await postStamp(owner, {
+        status: "saved",
+        design: withPhoto(photo),
+        pictureImageId: picture.id,
+      }).expect(201);
+      const stamp = created.body as Stamp;
+
+      await owner.agent.delete(`/stamps/${stamp.id}`).set("Origin", webOrigin).expect(204);
+
+      for (const key of [...getPictureKeys(picture), photo.storageKey]) {
+        expect(storage.deletedKeys).toContain(key);
+      }
+
+      expect(await findImage(picture.id)).toBeUndefined();
+      expect(await findImage(photo.id)).toBeUndefined();
     });
 
     it("can't change or delete someone else's stamp", async () => {

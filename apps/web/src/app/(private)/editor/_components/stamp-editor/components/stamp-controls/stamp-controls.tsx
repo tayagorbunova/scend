@@ -1,4 +1,3 @@
-import type { Key } from "react-aria-components";
 import { ColorPicker } from "@/ui/color-picker";
 import { Select } from "@/ui/select";
 import { Slider } from "@/ui/slider";
@@ -39,20 +38,18 @@ export default function StampControls() {
     selectedKey = `${TEXT_KEY_PREFIX}${selection.id}`;
   }
 
-  function handleSelectionChange(key: Key) {
-    const value = String(key);
-
-    if (value === NO_SELECTION_KEY) {
+  function handleSelectionChange(key: string) {
+    if (key === NO_SELECTION_KEY) {
       setSelection(null);
       return;
     }
 
-    if (value === IMAGE_KEY) {
+    if (key === IMAGE_KEY) {
       setSelection({ kind: "image" });
       return;
     }
 
-    setSelection({ kind: "text", id: value.slice(TEXT_KEY_PREFIX.length) });
+    setSelection({ kind: "text", id: key.slice(TEXT_KEY_PREFIX.length) });
   }
 
   return (

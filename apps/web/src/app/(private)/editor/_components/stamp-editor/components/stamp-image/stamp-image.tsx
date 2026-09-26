@@ -1,22 +1,21 @@
 import Konva from "konva";
 import { useCallback, useEffect, useRef } from "react";
 import { Image as KonvaImage } from "react-konva";
+import { cacheForExport } from "../../cache-for-export";
 import { EDITOR_FILTERS } from "../../constants";
 import { STAMP_HEIGHT, STAMP_WIDTH, type StampImage as StampImageData } from "@scend/contracts";
 import { useStampEditorStore } from "../../store";
-import { useImage } from "../../hooks";
 
 type StampImageProps = {
   image: StampImageData;
+  loadedImage: HTMLImageElement;
   onNodeChange: (node: Konva.Image | null) => void;
 };
 
-export default function StampImage({ image, onNodeChange }: StampImageProps) {
+export default function StampImage({ image, loadedImage, onNodeChange }: StampImageProps) {
   const noise = useStampEditorStore((state) => state.stamp.noise);
   const setSelection = useStampEditorStore((state) => state.setSelection);
   const updateImage = useStampEditorStore((state) => state.updateImage);
-
-  const { image: loadedImage } = useImage(image.src);
 
   const imageRef = useRef<Konva.Image>(null);
 
@@ -28,31 +27,24 @@ export default function StampImage({ image, onNodeChange }: StampImageProps) {
     [onNodeChange],
   );
 
-  const imageScale = loadedImage
-    ? Math.min(
-        (STAMP_WIDTH * 0.7) / loadedImage.naturalWidth,
-        (STAMP_HEIGHT * 0.7) / loadedImage.naturalHeight,
-      )
-    : 1;
-  const imageWidth = loadedImage ? loadedImage.naturalWidth * imageScale : 0;
-  const imageHeight = loadedImage ? loadedImage.naturalHeight * imageScale : 0;
+  const imageScale = Math.min(
+    (STAMP_WIDTH * 0.7) / loadedImage.naturalWidth,
+    (STAMP_HEIGHT * 0.7) / loadedImage.naturalHeight,
+  );
+  const imageWidth = loadedImage.naturalWidth * imageScale;
+  const imageHeight = loadedImage.naturalHeight * imageScale;
 
   useEffect(() => {
-    if (!loadedImage) {
-      return;
-    }
-
     const node = imageRef.current;
-    node?.cache();
+
+    if (node) {
+      cacheForExport(node);
+    }
 
     return () => {
       node?.clearCache();
     };
   }, [loadedImage, imageWidth, imageHeight]);
-
-  if (!loadedImage) {
-    return null;
-  }
 
   return (
     <KonvaImage

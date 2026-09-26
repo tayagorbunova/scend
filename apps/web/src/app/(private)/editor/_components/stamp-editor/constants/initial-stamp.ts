@@ -1,4 +1,4 @@
-import { STAMP_HEIGHT, STAMP_WIDTH, type StampDesign } from "@scend/contracts";
+import type { StampDesign } from "@scend/contracts";
 import { DEFAULT_TEXT_COLOR } from "./editor-config";
 
 const DEFAULT_BACKGROUND_COLOR = "#e0458b";
@@ -9,14 +9,7 @@ const DEFAULT_ROTATION = 0;
 export const INITIAL_STAMP: StampDesign = {
   backgroundColor: DEFAULT_BACKGROUND_COLOR,
   noise: DEFAULT_NOISE,
-  image: {
-    src: "/editor/test-bottle.webp",
-    x: STAMP_WIDTH / 2,
-    y: STAMP_HEIGHT / 2,
-    scaleX: DEFAULT_SCALE,
-    scaleY: DEFAULT_SCALE,
-    rotation: DEFAULT_ROTATION,
-  },
+  image: null,
   texts: [
     {
       id: "brand",

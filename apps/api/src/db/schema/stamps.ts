@@ -1,8 +1,9 @@
 import { sql } from "drizzle-orm";
-import { index, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, jsonb, pgEnum, pgTable, timestamp, uuid } from "drizzle-orm/pg-core";
 import { STAMP_STATUSES, type StampDesign } from "@scend/contracts";
 import { users } from "./users.ts";
 import { fragrances } from "./fragrances.ts";
+import { images } from "./images.ts";
 
 export const stampStatus = pgEnum("stamp_status", STAMP_STATUSES);
 
@@ -18,7 +19,10 @@ export const stamps = pgTable(
     }),
     status: stampStatus("status").default("draft").notNull(),
     design: jsonb("design").$type<StampDesign>().notNull(),
-    imageUrl: text("image_url"),
+    pictureImageId: uuid("picture_image_id")
+      .notNull()
+      .unique()
+      .references(() => images.id, { onDelete: "restrict" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .defaultNow()

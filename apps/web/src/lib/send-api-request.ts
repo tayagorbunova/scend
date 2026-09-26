@@ -30,14 +30,23 @@ async function readErrorMessage(response: Response) {
   }
 }
 
-export async function sendApiRequest(method: ChangingMethod, path: `/${string}`, body?: unknown) {
-  const hasBody = body !== undefined;
+function getRequestBody(body: unknown): Pick<RequestInit, "headers" | "body"> {
+  if (body === undefined) {
+    return {};
+  }
 
+  if (body instanceof FormData) {
+    return { body };
+  }
+
+  return { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+}
+
+export async function sendApiRequest(method: ChangingMethod, path: `/${string}`, body?: unknown) {
   const response = await fetch(`${API_URL}${path}`, {
     method,
     credentials: "include",
-    headers: hasBody ? { "Content-Type": "application/json" } : undefined,
-    body: hasBody ? JSON.stringify(body) : undefined,
+    ...getRequestBody(body),
   });
 
   if (!response.ok) {

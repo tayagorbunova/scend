@@ -1,21 +1,29 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useImperativeHandle, useRef, useState, type Ref } from "react";
 import styles from "./stamp-editor.module.css";
 import { Group, Layer, Stage } from "react-konva";
 import { STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
 import { drawStampOutline } from "./draw-stamp-outline";
+import { exportStampPicture } from "./export-stamp-picture";
 import {
   Background,
   StampImage,
   Texts,
   TextControls,
   StampControls,
+  PhotoControls,
   InlineTextEditor,
   SelectionTransformer,
 } from "./components";
 import type Konva from "konva";
-import { useEditorKeyboardControls, useTextNodes } from "./hooks";
+import {
+  useEditorFont,
+  useEditorKeyboardControls,
+  useImage,
+  useTextNodes,
+  type ImageStatus,
+} from "./hooks";
 import { useStampEditorStore } from "./store";
 
 const EDITOR_INSTRUCTIONS = `Select an object to edit it. Drag to move, corners to resize, and the top handle to rotate.
@@ -23,8 +31,19 @@ const EDITOR_INSTRUCTIONS = `Select an object to edit it. Drag to move, corners 
                             Tab at the last object leaves the canvas; Shift+Tab at the first goes back. Double-click or
                             double-tap text to type directly on the stamp.`;
 
-export default function StampEditor() {
+export type StampEditorHandle = {
+  exportPicture: () => Promise<Blob>;
+};
+
+type StampEditorProps = {
+  ref?: Ref<StampEditorHandle>;
+};
+
+export default function StampEditor({ ref }: StampEditorProps) {
   const image = useStampEditorStore((state) => state.stamp.image);
+  const photoUrl = useStampEditorStore((state) =>
+    state.stamp.image ? state.photoUrls[state.stamp.image.imageId] : undefined,
+  );
   const selection = useStampEditorStore((state) => state.selection);
   const setSelection = useStampEditorStore((state) => state.setSelection);
   const stopEditing = useStampEditorStore((state) => state.stopEditing);
@@ -34,10 +53,23 @@ export default function StampEditor() {
   );
 
   const { textNodes, handleTextNodeChange } = useTextNodes();
+  const fontStatus = useEditorFont();
+  const photo = useImage(photoUrl);
 
   const [imageNode, setImageNode] = useState<Konva.Image | null>(null);
 
   const canvasRef = useRef<HTMLDivElement>(null);
+  const stampRef = useRef<Konva.Group>(null);
+
+  let photoStatus: ImageStatus | null = null;
+
+  if (image) {
+    photoStatus = photo.status;
+  }
+
+  useImperativeHandle(ref, () => ({
+    exportPicture: () => exportStampPicture(stampRef.current, { fontStatus, photoStatus }),
+  }));
 
   let selectedNode: Konva.Image | Konva.Text | null = null;
 
@@ -96,9 +128,16 @@ export default function StampEditor() {
             onTouchStart={handleStagePress}
           >
             <Layer>
-              <Group clipFunc={drawStampOutline}>
+              <Group ref={stampRef} clipFunc={drawStampOutline}>
                 <Background />
-                {image && <StampImage key={image.src} onNodeChange={setImageNode} image={image} />}
+                {image && photo.image && (
+                  <StampImage
+                    key={image.imageId}
+                    image={image}
+                    loadedImage={photo.image}
+                    onNodeChange={setImageNode}
+                  />
+                )}
                 <Texts onNodeChange={handleTextNodeChange} />
               </Group>
               {selectedNode && !editingText && <SelectionTransformer node={selectedNode} />}
@@ -114,6 +153,7 @@ export default function StampEditor() {
         </div>
         <div className={styles.panel}>
           <StampControls />
+          <PhotoControls />
           <TextControls />
         </div>
       </div>

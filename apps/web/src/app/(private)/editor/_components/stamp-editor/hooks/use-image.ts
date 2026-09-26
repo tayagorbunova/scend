@@ -7,10 +7,14 @@ export type ImageResult = {
   status: ImageStatus;
 };
 
-export function useImage(src: string): ImageResult {
+export function useImage(src: string | undefined): ImageResult {
   const [result, setResult] = useState<(ImageResult & { src: string }) | null>(null);
 
   useEffect(() => {
+    if (!src) {
+      return;
+    }
+
     const image = new window.Image();
 
     image.onload = () => {
@@ -21,6 +25,7 @@ export function useImage(src: string): ImageResult {
       setResult({ src, image: null, status: "error" });
     };
 
+    image.crossOrigin = "anonymous";
     image.src = src;
 
     return () => {
@@ -29,7 +34,13 @@ export function useImage(src: string): ImageResult {
     };
   }, [src]);
 
-  return result?.src === src
-    ? { image: result.image, status: result.status }
-    : { image: null, status: "loading" };
+  if (!src) {
+    return { image: null, status: "error" };
+  }
+
+  if (result?.src !== src) {
+    return { image: null, status: "loading" };
+  }
+
+  return { image: result.image, status: result.status };
 }
