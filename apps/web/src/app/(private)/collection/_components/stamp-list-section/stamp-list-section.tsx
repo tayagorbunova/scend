@@ -1,4 +1,5 @@
-import type { Stamp } from "@scend/contracts";
+import Image from "next/image";
+import { STAMP_THUMBNAIL_HEIGHT, STAMP_THUMBNAIL_WIDTH, type Stamp } from "@scend/contracts";
 import { ButtonLink } from "@/ui/button-link";
 import { Message } from "@/ui/message";
 import DeleteStampButton from "../delete-stamp-button/delete-stamp-button";
@@ -24,7 +25,14 @@ export default function StampListSection({ title, stamps, emptyMessage }: StampL
 
           return (
             <li key={stamp.id} className={styles.item}>
-              <span className={styles.label}>{label}</span>
+              <Image
+                className={styles.picture}
+                src={stamp.thumbnailUrl}
+                alt={label}
+                width={STAMP_THUMBNAIL_WIDTH}
+                height={STAMP_THUMBNAIL_HEIGHT}
+                unoptimized
+              />
               <div className={styles.actions}>
                 <ButtonLink
                   variant="secondary"

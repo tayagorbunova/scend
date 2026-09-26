@@ -20,8 +20,8 @@ type SelectItem = {
 type SelectProps = {
   label: string;
   items: SelectItem[];
-  selectedKey: Key;
-  onSelectionChange: (key: Key) => void;
+  selectedKey: SelectItem["id"];
+  onSelectionChange: (id: SelectItem["id"]) => void;
 };
 
 export default function Select({ label, items, selectedKey, onSelectionChange }: SelectProps) {
@@ -30,7 +30,7 @@ export default function Select({ label, items, selectedKey, onSelectionChange }:
       return;
     }
 
-    onSelectionChange(key);
+    onSelectionChange(String(key));
   }
 
   return (

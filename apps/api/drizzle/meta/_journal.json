@@ -43,6 +43,34 @@
       "when": 1790238738397,
       "tag": "0005_remove_fragrance_pyramid",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1790416995623,
+      "tag": "0006_create_images",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1790420831398,
+      "tag": "0007_add_stamp_picture",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1790420843369,
+      "tag": "0008_remove_stamp_image_url",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1790426520952,
+      "tag": "0009_add_stamp_photo_unique_index",
+      "breakpoints": true
     }
   ]
 }

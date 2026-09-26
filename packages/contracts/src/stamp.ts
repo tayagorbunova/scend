@@ -7,18 +7,25 @@ export const stampStatusSchema = z.enum(STAMP_STATUSES);
 
 export const stampIdSchema = z.uuid();
 
+const pictureImageIdSchema = z.uuid();
+
 export const createStampSchema = z.object({
   status: stampStatusSchema,
   design: stampDesignSchema,
+  pictureImageId: pictureImageIdSchema,
 });
 
 export const updateStampSchema = z
   .object({
     status: stampStatusSchema.optional(),
     design: stampDesignSchema.optional(),
+    pictureImageId: pictureImageIdSchema.optional(),
   })
   .refine((update) => update.status !== undefined || update.design !== undefined, {
     message: "Provide status, design, or both",
+  })
+  .refine((update) => (update.design === undefined) === (update.pictureImageId === undefined), {
+    message: "A new design needs a new stamp picture, and a stamp picture needs a design",
   });
 
 export type StampStatus = z.infer<typeof stampStatusSchema>;
@@ -30,7 +37,9 @@ export type Stamp = {
   status: StampStatus;
   design: StampDesign;
   fragranceId: string | null;
-  imageUrl: string | null;
+  pictureUrl: string;
+  thumbnailUrl: string;
+  photoUrl: string | null;
   createdAt: string;
   updatedAt: string;
 };

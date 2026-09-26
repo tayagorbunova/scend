@@ -1,27 +1,208 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
-import type { CreateStampRequest, Stamp, UpdateStampRequest } from "@scend/contracts";
-import { and, desc, eq } from "drizzle-orm";
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from "@nestjs/common";
+import type { CreateStampRequest, Stamp, StampDesign, UpdateStampRequest } from "@scend/contracts";
+import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import type { SessionUser } from "../auth/auth.types.ts";
 import { DatabaseService } from "../db/database.service.ts";
-import { stamps } from "../db/schema/index.ts";
+import { getPhotoImageId, images, stamps } from "../db/schema/index.ts";
+import { StorageService } from "../storage/storage.service.ts";
 
 type StampRow = typeof stamps.$inferSelect;
+type ImageRow = typeof images.$inferSelect;
+type DatabaseTransaction = Parameters<Parameters<DatabaseService["db"]["transaction"]>[0]>[0];
 
-function toStamp(row: StampRow): Stamp {
-  return {
-    id: row.id,
-    status: row.status,
-    design: row.design,
-    fragranceId: row.fragranceId,
-    imageUrl: row.imageUrl,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
-  };
+function getPhotoId(design: StampDesign) {
+  return design.image?.imageId ?? null;
+}
+
+function getImageIds(design: StampDesign, pictureImageId: StampRow["pictureImageId"]) {
+  const imageIds = [pictureImageId];
+  const photoId = getPhotoId(design);
+
+  if (photoId) {
+    imageIds.push(photoId);
+  }
+
+  return imageIds;
+}
+
+function getReplacedImageIds(previous: StampRow, updated: StampRow) {
+  const replacedImageIds: ImageRow["id"][] = [];
+  const previousPhotoId = getPhotoId(previous.design);
+
+  if (previous.pictureImageId !== updated.pictureImageId) {
+    replacedImageIds.push(previous.pictureImageId);
+  }
+
+  if (previousPhotoId && previousPhotoId !== getPhotoId(updated.design)) {
+    replacedImageIds.push(previousPhotoId);
+  }
+
+  return replacedImageIds;
+}
+
+function getStorageKeys(image: ImageRow) {
+  const keys = [image.storageKey];
+
+  if (image.thumbnailStorageKey) {
+    keys.push(image.thumbnailStorageKey);
+  }
+
+  return keys;
 }
 
 @Injectable()
 export class StampsService {
-  constructor(private readonly database: DatabaseService) {}
+  private readonly logger = new Logger(StampsService.name);
+
+  constructor(
+    private readonly database: DatabaseService,
+    private readonly storage: StorageService,
+  ) {}
+
+  private async buildStamp(
+    row: StampRow,
+    imagesById: Map<ImageRow["id"], ImageRow>,
+  ): Promise<Stamp> {
+    const picture = imagesById.get(row.pictureImageId);
+
+    if (!picture?.thumbnailStorageKey) {
+      throw new Error(`Stamp ${row.id} has no stamp picture`);
+    }
+
+    const photoId = getPhotoId(row.design);
+    const photo = photoId ? imagesById.get(photoId) : undefined;
+    let photoUrl: string | null = null;
+
+    if (photo) {
+      photoUrl = await this.storage.createSignedReadUrl(photo.storageKey);
+    }
+
+    return {
+      id: row.id,
+      status: row.status,
+      design: row.design,
+      fragranceId: row.fragranceId,
+      pictureUrl: await this.storage.createSignedReadUrl(picture.storageKey),
+      thumbnailUrl: await this.storage.createSignedReadUrl(picture.thumbnailStorageKey),
+      photoUrl,
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString(),
+    };
+  }
+
+  private async toStamps(rows: StampRow[]): Promise<Stamp[]> {
+    const imageIds = rows.flatMap((row) => getImageIds(row.design, row.pictureImageId));
+    let imageRows: ImageRow[] = [];
+
+    if (imageIds.length > 0) {
+      imageRows = await this.database.db.select().from(images).where(inArray(images.id, imageIds));
+    }
+
+    const imagesById = new Map(imageRows.map((image) => [image.id, image]));
+
+    return Promise.all(rows.map((row) => this.buildStamp(row, imagesById)));
+  }
+
+  private async toStamp(row: StampRow): Promise<Stamp> {
+    const [stamp] = await this.toStamps([row]);
+
+    return stamp;
+  }
+
+  private async checkImages(
+    userId: SessionUser["id"],
+    design: StampDesign,
+    pictureImageId: StampRow["pictureImageId"],
+    savedStampId?: StampRow["id"],
+  ) {
+    const photoId = getPhotoId(design);
+    const imageIds = getImageIds(design, pictureImageId);
+
+    const ownImages = await this.database.db
+      .select()
+      .from(images)
+      .where(and(inArray(images.id, imageIds), eq(images.userId, userId)));
+
+    const hasPicture = ownImages.some(
+      (image) => image.id === pictureImageId && image.kind === "stamp_picture",
+    );
+
+    if (!hasPicture) {
+      throw new BadRequestException("pictureImageId must be one of your stamp pictures");
+    }
+
+    const photo = ownImages.find((image) => image.id === photoId);
+
+    if (photoId && !photo) {
+      throw new ConflictException("This photo is no longer available");
+    }
+
+    if (photo && photo.kind !== "photo") {
+      throw new BadRequestException("design.image.imageId must be a photo");
+    }
+
+    const [stampWithPicture] = await this.database.db
+      .select({ id: stamps.id })
+      .from(stamps)
+      .where(eq(stamps.pictureImageId, pictureImageId))
+      .limit(1);
+
+    if (stampWithPicture) {
+      throw new BadRequestException("This stamp picture is already in use");
+    }
+
+    if (!photoId) {
+      return;
+    }
+
+    const [otherStampWithPhoto] = await this.database.db
+      .select({ id: stamps.id })
+      .from(stamps)
+      .where(
+        and(
+          eq(getPhotoImageId(stamps.design), photoId),
+          savedStampId ? ne(stamps.id, savedStampId) : undefined,
+        ),
+      )
+      .limit(1);
+
+    if (otherStampWithPhoto) {
+      throw new BadRequestException("This photo is already used by another stamp");
+    }
+  }
+
+  private async deleteImages(tx: DatabaseTransaction, imageIds: ImageRow["id"][]) {
+    if (imageIds.length === 0) {
+      return [];
+    }
+
+    const deletedImages = await tx.delete(images).where(inArray(images.id, imageIds)).returning();
+
+    return deletedImages.flatMap(getStorageKeys);
+  }
+
+  private async deleteFiles(keys: string[]) {
+    const results = await Promise.allSettled(keys.map((key) => this.storage.deleteFile(key)));
+
+    results.forEach((result, index) => {
+      if (result.status === "fulfilled") {
+        return;
+      }
+
+      const error: unknown = result.reason;
+
+      this.logger.error(
+        `Could not delete the file ${keys[index]}`,
+        error instanceof Error ? error.stack : undefined,
+      );
+    });
+  }
 
   async listStamps(userId: SessionUser["id"]): Promise<Stamp[]> {
     const rows = await this.database.db
@@ -30,7 +211,7 @@ export class StampsService {
       .where(eq(stamps.userId, userId))
       .orderBy(desc(stamps.updatedAt));
 
-    return rows.map(toStamp);
+    return this.toStamps(rows);
   }
 
   async getStamp(userId: SessionUser["id"], id: Stamp["id"]): Promise<Stamp> {
@@ -43,16 +224,23 @@ export class StampsService {
       throw new NotFoundException("Stamp not found");
     }
 
-    return toStamp(row);
+    return this.toStamp(row);
   }
 
   async createStamp(userId: SessionUser["id"], stamp: CreateStampRequest): Promise<Stamp> {
+    await this.checkImages(userId, stamp.design, stamp.pictureImageId);
+
     const [row] = await this.database.db
       .insert(stamps)
-      .values({ userId, status: stamp.status, design: stamp.design })
+      .values({
+        userId,
+        status: stamp.status,
+        design: stamp.design,
+        pictureImageId: stamp.pictureImageId,
+      })
       .returning();
 
-    return toStamp(row);
+    return this.toStamp(row);
   }
 
   async updateStamp(
@@ -60,27 +248,55 @@ export class StampsService {
     id: Stamp["id"],
     changes: UpdateStampRequest,
   ): Promise<Stamp> {
-    const [row] = await this.database.db
-      .update(stamps)
-      .set({ status: changes.status, design: changes.design })
-      .where(and(eq(stamps.id, id), eq(stamps.userId, userId)))
-      .returning();
-
-    if (!row) {
-      throw new NotFoundException("Stamp not found");
+    if (changes.design && changes.pictureImageId) {
+      await this.checkImages(userId, changes.design, changes.pictureImageId, id);
     }
 
-    return toStamp(row);
+    const { row, replacedKeys } = await this.database.db.transaction(async (tx) => {
+      const [previous] = await tx
+        .select()
+        .from(stamps)
+        .where(and(eq(stamps.id, id), eq(stamps.userId, userId)))
+        .for("update");
+
+      if (!previous) {
+        throw new NotFoundException("Stamp not found");
+      }
+
+      const [updated] = await tx
+        .update(stamps)
+        .set({
+          status: changes.status,
+          design: changes.design,
+          pictureImageId: changes.pictureImageId,
+        })
+        .where(eq(stamps.id, id))
+        .returning();
+
+      const keys = await this.deleteImages(tx, getReplacedImageIds(previous, updated));
+
+      return { row: updated, replacedKeys: keys };
+    });
+
+    await this.deleteFiles(replacedKeys);
+
+    return this.toStamp(row);
   }
 
   async deleteStamp(userId: SessionUser["id"], id: Stamp["id"]): Promise<void> {
-    const [row] = await this.database.db
-      .delete(stamps)
-      .where(and(eq(stamps.id, id), eq(stamps.userId, userId)))
-      .returning({ id: stamps.id });
+    const removedKeys = await this.database.db.transaction(async (tx) => {
+      const [row] = await tx
+        .delete(stamps)
+        .where(and(eq(stamps.id, id), eq(stamps.userId, userId)))
+        .returning();
 
-    if (!row) {
-      throw new NotFoundException("Stamp not found");
-    }
+      if (!row) {
+        throw new NotFoundException("Stamp not found");
+      }
+
+      return this.deleteImages(tx, getImageIds(row.design, row.pictureImageId));
+    });
+
+    await this.deleteFiles(removedKeys);
   }
 }

@@ -1,8 +1,22 @@
 import { sql } from "drizzle-orm";
-import { index, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  index,
+  jsonb,
+  pgEnum,
+  pgTable,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  type PgColumn,
+} from "drizzle-orm/pg-core";
 import { STAMP_STATUSES, type StampDesign } from "@scend/contracts";
 import { users } from "./users.ts";
 import { fragrances } from "./fragrances.ts";
+import { images } from "./images.ts";
+
+export function getPhotoImageId(design: PgColumn) {
+  return sql`(${design}->'image'->>'imageId')`;
+}
 
 export const stampStatus = pgEnum("stamp_status", STAMP_STATUSES);
 
@@ -18,7 +32,10 @@ export const stamps = pgTable(
     }),
     status: stampStatus("status").default("draft").notNull(),
     design: jsonb("design").$type<StampDesign>().notNull(),
-    imageUrl: text("image_url"),
+    pictureImageId: uuid("picture_image_id")
+      .notNull()
+      .unique()
+      .references(() => images.id, { onDelete: "restrict" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .defaultNow()
@@ -28,5 +45,6 @@ export const stamps = pgTable(
   (table) => [
     index("stamps_user_id_status_idx").on(table.userId, table.status),
     index("stamps_fragrance_id_idx").on(table.fragranceId),
+    uniqueIndex("stamps_photo_image_id_unique").on(getPhotoImageId(table.design)),
   ],
 );

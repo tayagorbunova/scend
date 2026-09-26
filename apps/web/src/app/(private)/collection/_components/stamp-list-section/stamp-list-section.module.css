@@ -19,8 +19,10 @@
   gap: 12px;
 }
 
-.label {
-  font-weight: 500;
+.picture {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .actions {

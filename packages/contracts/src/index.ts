@@ -1,4 +1,13 @@
+export { MAX_IMAGE_UPLOAD_BYTES, MAX_PHOTO_SIZE, PHOTO_TYPES } from "./image-upload.ts";
+export type { PhotoType, UploadedPhoto, UploadedStampPicture } from "./image-upload.ts";
 export { MAX_TEXT_BLOCKS, MAX_TEXT_LENGTH } from "./stamp-design-limits.ts";
+export {
+  STAMP_EXPORT_SCALE,
+  STAMP_HEIGHT,
+  STAMP_THUMBNAIL_HEIGHT,
+  STAMP_THUMBNAIL_WIDTH,
+  STAMP_WIDTH,
+} from "./stamp-size.ts";
 export { stampDesignSchema } from "./stamp-design.ts";
 export type { StampDesign, StampImage, StampTextBlock, StampTransform } from "./stamp-design.ts";
 export {

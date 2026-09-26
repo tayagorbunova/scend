@@ -5,7 +5,14 @@ import { isSameDesign } from "./is-same-design";
 const DESIGN: StampDesign = {
   backgroundColor: "#e0458b",
   noise: 0.25,
-  image: { src: "/editor/test-bottle.webp", x: 210, y: 300, rotation: 0, scaleX: 1, scaleY: 1 },
+  image: {
+    imageId: "9b2f6c1e-4a3d-4e8b-9f1a-2c7d5e8b3a41",
+    x: 210,
+    y: 300,
+    rotation: 0,
+    scaleX: 1,
+    scaleY: 1,
+  },
   texts: [
     {
       id: "brand",
