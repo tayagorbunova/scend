@@ -6,3 +6,5 @@ export type UploadedPhoto = {
   width: number;
   height: number;
 };
+
+export type UploadedStampPicture = Pick<UploadedPhoto, "id">;
