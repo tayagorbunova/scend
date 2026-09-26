@@ -1,11 +1,10 @@
+import { PHOTO_TYPES } from "@scend/contracts";
 import { Button } from "@/ui/button";
 import { FileButton } from "@/ui/file-button";
 import { Message } from "@/ui/message";
 import { usePhotoUpload } from "../../hooks";
 import { useStampEditorStore } from "../../store";
 import styles from "../controls.module.css";
-
-const PHOTO_FILE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export default function PhotoControls() {
   const hasPhoto = useStampEditorStore((state) => state.stamp.image !== null);
@@ -38,7 +37,7 @@ export default function PhotoControls() {
         <FileButton
           variant="secondary"
           isPending={isUploading}
-          acceptedFileTypes={PHOTO_FILE_TYPES}
+          acceptedFileTypes={[...PHOTO_TYPES]}
           onSelect={handleSelect}
         >
           {chooseLabel}

@@ -6,12 +6,17 @@ import {
   STAMP_THUMBNAIL_HEIGHT,
   STAMP_THUMBNAIL_WIDTH,
   STAMP_WIDTH,
+  type PhotoType,
 } from "@scend/contracts";
 import sharp, { type FormatEnum, type Sharp } from "sharp";
 
 const MAX_PHOTO_PIXELS = 64_000_000;
 const PHOTO_QUALITY = 80;
-const PHOTO_FORMATS: ReadonlyArray<keyof FormatEnum> = ["jpeg", "png", "webp"];
+const PHOTO_FORMATS: Record<PhotoType, keyof FormatEnum> = {
+  "image/jpeg": "jpeg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
 
 const FULL_PICTURE_WIDTH = STAMP_WIDTH * STAMP_EXPORT_SCALE;
 const FULL_PICTURE_HEIGHT = STAMP_HEIGHT * STAMP_EXPORT_SCALE;
@@ -50,7 +55,7 @@ export async function processPhoto(file: Buffer): Promise<ProcessedImage> {
     throw new UnsupportedMediaTypeException(HEIC_MESSAGE);
   }
 
-  if (!format || !PHOTO_FORMATS.includes(format)) {
+  if (!format || !Object.values(PHOTO_FORMATS).includes(format)) {
     throw new UnsupportedMediaTypeException(UNSUPPORTED_PHOTO_MESSAGE);
   }
 
