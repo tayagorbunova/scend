@@ -64,6 +64,13 @@
       "when": 1790420843369,
       "tag": "0008_remove_stamp_image_url",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1790426520952,
+      "tag": "0009_add_stamp_photo_unique_index",
+      "breakpoints": true
     }
   ]
 }

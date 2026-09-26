@@ -448,15 +448,8 @@ describe("stamps", () => {
       expect(await findImage(firstPhoto.id)).toBeUndefined();
     });
 
-    it("keeps a photo that another stamp still uses", async () => {
+    it("rejects a photo that another stamp already uses", async () => {
       const photo = await createPhoto(owner);
-
-      const created = await postStamp(owner, {
-        status: "draft",
-        design: withPhoto(photo),
-        pictureImageId: (await createPicture(owner)).id,
-      }).expect(201);
-      const stamp = created.body as Stamp;
 
       await postStamp(owner, {
         status: "draft",
@@ -464,14 +457,51 @@ describe("stamps", () => {
         pictureImageId: (await createPicture(owner)).id,
       }).expect(201);
 
+      const created = await postStamp(owner, {
+        status: "draft",
+        design: DESIGN,
+        pictureImageId: (await createPicture(owner)).id,
+      }).expect(201);
+      const otherStamp = created.body as Stamp;
+
+      await postStamp(owner, {
+        status: "draft",
+        design: withPhoto(photo),
+        pictureImageId: (await createPicture(owner)).id,
+      }).expect(400);
+
       await owner.agent
+        .patch(`/stamps/${otherStamp.id}`)
+        .set("Origin", webOrigin)
+        .send({ design: withPhoto(photo), pictureImageId: (await createPicture(owner)).id })
+        .expect(400);
+    });
+
+    it("keeps a stamp's own photo when its design changes", async () => {
+      const firstPicture = await createPicture(owner);
+      const photo = await createPhoto(owner);
+      const changedDesign: StampDesign = { ...withPhoto(photo), backgroundColor: "#1f6feb" };
+
+      const created = await postStamp(owner, {
+        status: "draft",
+        design: withPhoto(photo),
+        pictureImageId: firstPicture.id,
+      }).expect(201);
+      const stamp = created.body as Stamp;
+
+      const updated = await owner.agent
         .patch(`/stamps/${stamp.id}`)
         .set("Origin", webOrigin)
-        .send({ design: DESIGN, pictureImageId: (await createPicture(owner)).id })
+        .send({ design: changedDesign, pictureImageId: (await createPicture(owner)).id })
         .expect(200);
 
+      expect(updated.body).toMatchObject({
+        design: changedDesign,
+        photoUrl: await storage.createSignedReadUrl(photo.storageKey),
+      });
       expect(storage.deletedKeys).not.toContain(photo.storageKey);
       expect(await findImage(photo.id)).toBeDefined();
+      expect(await findImage(firstPicture.id)).toBeUndefined();
     });
 
     it("deletes a stamp's picture and photo files with the stamp", async () => {

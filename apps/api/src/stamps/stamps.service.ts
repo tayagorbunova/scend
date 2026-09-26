@@ -1,9 +1,9 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import type { CreateStampRequest, Stamp, StampDesign, UpdateStampRequest } from "@scend/contracts";
-import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import type { SessionUser } from "../auth/auth.types.ts";
 import { DatabaseService } from "../db/database.service.ts";
-import { images, stamps } from "../db/schema/index.ts";
+import { getPhotoImageId, images, stamps } from "../db/schema/index.ts";
 import { StorageService } from "../storage/storage.service.ts";
 
 type StampRow = typeof stamps.$inferSelect;
@@ -113,6 +113,7 @@ export class StampsService {
     userId: SessionUser["id"],
     design: StampDesign,
     pictureImageId: StampRow["pictureImageId"],
+    savedStampId?: StampRow["id"],
   ) {
     const photoId = getPhotoId(design);
     const imageIds = [pictureImageId];
@@ -147,35 +148,35 @@ export class StampsService {
     if (stampWithPicture) {
       throw new BadRequestException("This stamp picture is already in use");
     }
-  }
 
-  private async deleteUnusedImages(tx: DatabaseTransaction, imageIds: ImageRow["id"][]) {
-    const keys: string[] = [];
-
-    for (const imageId of imageIds) {
-      const [stampUsingImage] = await tx
-        .select({ id: stamps.id })
-        .from(stamps)
-        .where(
-          or(
-            eq(stamps.pictureImageId, imageId),
-            sql`${stamps.design}->'image'->>'imageId' = ${imageId}`,
-          ),
-        )
-        .limit(1);
-
-      if (stampUsingImage) {
-        continue;
-      }
-
-      const [deletedImage] = await tx.delete(images).where(eq(images.id, imageId)).returning();
-
-      if (deletedImage) {
-        keys.push(...getStorageKeys(deletedImage));
-      }
+    if (!photoId) {
+      return;
     }
 
-    return keys;
+    const [otherStampWithPhoto] = await this.database.db
+      .select({ id: stamps.id })
+      .from(stamps)
+      .where(
+        and(
+          eq(getPhotoImageId(stamps.design), photoId),
+          savedStampId ? ne(stamps.id, savedStampId) : undefined,
+        ),
+      )
+      .limit(1);
+
+    if (otherStampWithPhoto) {
+      throw new BadRequestException("This photo is already used by another stamp");
+    }
+  }
+
+  private async deleteImages(tx: DatabaseTransaction, imageIds: ImageRow["id"][]) {
+    if (imageIds.length === 0) {
+      return [];
+    }
+
+    const deletedImages = await tx.delete(images).where(inArray(images.id, imageIds)).returning();
+
+    return deletedImages.flatMap(getStorageKeys);
   }
 
   private async deleteFiles(keys: string[]) {
@@ -240,7 +241,7 @@ export class StampsService {
     changes: UpdateStampRequest,
   ): Promise<Stamp> {
     if (changes.design && changes.pictureImageId) {
-      await this.checkImages(userId, changes.design, changes.pictureImageId);
+      await this.checkImages(userId, changes.design, changes.pictureImageId, id);
     }
 
     const { row, replacedKeys } = await this.database.db.transaction(async (tx) => {
@@ -264,7 +265,7 @@ export class StampsService {
         .where(eq(stamps.id, id))
         .returning();
 
-      const keys = await this.deleteUnusedImages(tx, getReplacedImageIds(previous, updated));
+      const keys = await this.deleteImages(tx, getReplacedImageIds(previous, updated));
 
       return { row: updated, replacedKeys: keys };
     });
@@ -285,7 +286,7 @@ export class StampsService {
         throw new NotFoundException("Stamp not found");
       }
 
-      return this.deleteUnusedImages(tx, getImageIds(row));
+      return this.deleteImages(tx, getImageIds(row));
     });
 
     await this.deleteFiles(removedKeys);
