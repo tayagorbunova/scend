@@ -1,5 +1,6 @@
 import { BadRequestException, UnsupportedMediaTypeException } from "@nestjs/common";
 import {
+  MAX_PHOTO_SIZE,
   STAMP_EXPORT_SCALE,
   STAMP_HEIGHT,
   STAMP_THUMBNAIL_HEIGHT,
@@ -8,7 +9,6 @@ import {
 } from "@scend/contracts";
 import sharp, { type FormatEnum, type Sharp } from "sharp";
 
-const MAX_PHOTO_SIZE = 2048;
 const MAX_PHOTO_PIXELS = 64_000_000;
 const PHOTO_QUALITY = 80;
 const PHOTO_FORMATS: ReadonlyArray<keyof FormatEnum> = ["jpeg", "png", "webp"];

@@ -1,4 +1,4 @@
-export { MAX_IMAGE_UPLOAD_BYTES } from "./image-upload.ts";
+export { MAX_IMAGE_UPLOAD_BYTES, MAX_PHOTO_SIZE } from "./image-upload.ts";
 export type { UploadedPhoto, UploadedStampPicture } from "./image-upload.ts";
 export { MAX_TEXT_BLOCKS, MAX_TEXT_LENGTH } from "./stamp-design-limits.ts";
 export {

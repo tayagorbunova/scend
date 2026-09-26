@@ -1,6 +1,7 @@
 import { MAX_IMAGE_UPLOAD_BYTES, type UploadedPhoto } from "@scend/contracts";
 import { uploadPhoto } from "@/lib/images-api";
 import { ApiError } from "@/lib/send-api-request";
+import { shrinkPhoto } from "../shrink-photo";
 import { useStampEditorStore } from "../store";
 
 const MAX_UPLOAD_MEGABYTES = MAX_IMAGE_UPLOAD_BYTES / (1024 * 1024);
@@ -31,17 +32,19 @@ export function usePhotoUpload() {
   const placePhoto = useStampEditorStore((state) => state.placePhoto);
 
   async function uploadPhotoFile(file: File) {
-    if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
+    startPhotoUpload();
+
+    const fileToUpload = await shrinkPhoto(file);
+
+    if (fileToUpload.size > MAX_IMAGE_UPLOAD_BYTES) {
       failPhotoUpload(TOO_BIG_MESSAGE);
       return;
     }
 
-    startPhotoUpload();
-
     let photo: UploadedPhoto;
 
     try {
-      photo = await uploadPhoto(file);
+      photo = await uploadPhoto(fileToUpload);
     } catch (error) {
       failPhotoUpload(getPhotoUploadErrorMessage(error));
       return;
