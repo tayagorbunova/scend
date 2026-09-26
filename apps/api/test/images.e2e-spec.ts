@@ -24,9 +24,11 @@ import { signUpTestUser, type TestUser } from "./test-users.ts";
 type ImageRow = typeof images.$inferSelect;
 
 const MAX_PHOTO_SIZE = 2048;
+const MAX_PHOTO_PIXELS = 64_000_000;
 const HEIC_MESSAGE = "HEIC photos aren't supported yet, please use JPEG or PNG";
 const PICTURE_WIDTH = STAMP_WIDTH * STAMP_EXPORT_SCALE;
 const PICTURE_HEIGHT = STAMP_HEIGHT * STAMP_EXPORT_SCALE;
+const MAX_STAMP_PICTURE_PIXELS = 2 * PICTURE_WIDTH * PICTURE_HEIGHT;
 
 function getFixturePath(name: string) {
   return fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));
@@ -164,6 +166,19 @@ describe("images", () => {
         .attach("file", Buffer.alloc(MAX_IMAGE_UPLOAD_BYTES + 1), "huge.jpg")
         .expect(413);
     });
+
+    it("rejects a small file that decodes into more pixels than the limit", async () => {
+      const side = Math.sqrt(MAX_PHOTO_PIXELS) + 1;
+      const upload = await sharp({
+        create: { width: side, height: side, channels: 3, background: "#e0458b" },
+      })
+        .png()
+        .toBuffer();
+
+      expect(upload.length).toBeLessThan(MAX_IMAGE_UPLOAD_BYTES);
+
+      await postPhoto(owner).attach("file", upload, "huge-pixels.png").expect(400);
+    });
   });
 
   describe("POST /images/stamp-pictures", () => {
@@ -221,6 +236,16 @@ describe("images", () => {
 
     it("rejects a file that isn't an image", async () => {
       await postStampPicture(owner).attach("file", TEXT_FILE).expect(400);
+    });
+
+    it("rejects a picture with more pixels than the limit", async () => {
+      const upload = await createStampPicture(
+        "png",
+        PICTURE_WIDTH * 2,
+        MAX_STAMP_PICTURE_PIXELS / (PICTURE_WIDTH * 2) + 1,
+      );
+
+      await postStampPicture(owner).attach("file", upload, "stamp.png").expect(400);
     });
   });
 });

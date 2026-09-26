@@ -6,12 +6,16 @@ import {
   STAMP_THUMBNAIL_WIDTH,
   STAMP_WIDTH,
 } from "@scend/contracts";
-import sharp, { type FormatEnum } from "sharp";
+import sharp, { type FormatEnum, type Sharp } from "sharp";
 
 const MAX_PHOTO_SIZE = 2048;
+const MAX_PHOTO_PIXELS = 64_000_000;
 const PHOTO_QUALITY = 80;
 const PHOTO_FORMATS: ReadonlyArray<keyof FormatEnum> = ["jpeg", "png", "webp"];
 
+const FULL_PICTURE_WIDTH = STAMP_WIDTH * STAMP_EXPORT_SCALE;
+const FULL_PICTURE_HEIGHT = STAMP_HEIGHT * STAMP_EXPORT_SCALE;
+const MAX_STAMP_PICTURE_PIXELS = 2 * FULL_PICTURE_WIDTH * FULL_PICTURE_HEIGHT;
 const STAMP_PICTURE_QUALITY = 80;
 const STAMP_PICTURE_FORMATS: ReadonlyArray<keyof FormatEnum> = ["png", "webp"];
 
@@ -51,7 +55,7 @@ export async function processPhoto(file: Buffer): Promise<ProcessedImage> {
   }
 
   try {
-    const { data, info } = await sharp(file)
+    const { data, info } = await sharp(file, { limitInputPixels: MAX_PHOTO_PIXELS })
       .autoOrient()
       .resize(MAX_PHOTO_SIZE, MAX_PHOTO_SIZE, { fit: "inside", withoutEnlargement: true })
       .webp({ quality: PHOTO_QUALITY })
@@ -63,13 +67,8 @@ export async function processPhoto(file: Buffer): Promise<ProcessedImage> {
   }
 }
 
-async function resizeStampPicture(
-  file: Buffer,
-  width: number,
-  height: number,
-): Promise<ProcessedImage> {
-  const { data, info } = await sharp(file)
-    .resize(width, height, { fit: "fill" })
+async function encodeStampPicture(pixels: Sharp): Promise<ProcessedImage> {
+  const { data, info } = await pixels
     .webp({ quality: STAMP_PICTURE_QUALITY })
     .toBuffer({ resolveWithObject: true });
 
@@ -84,9 +83,25 @@ export async function processStampPicture(file: Buffer): Promise<ProcessedStampP
   }
 
   try {
+    const resized = await sharp(file, { limitInputPixels: MAX_STAMP_PICTURE_PIXELS })
+      .resize(FULL_PICTURE_WIDTH, FULL_PICTURE_HEIGHT, { fit: "fill" })
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const rawInput = {
+      raw: {
+        width: resized.info.width,
+        height: resized.info.height,
+        channels: resized.info.channels,
+      },
+    };
+
     const [full, thumbnail] = await Promise.all([
-      resizeStampPicture(file, STAMP_WIDTH * STAMP_EXPORT_SCALE, STAMP_HEIGHT * STAMP_EXPORT_SCALE),
-      resizeStampPicture(file, STAMP_THUMBNAIL_WIDTH, STAMP_THUMBNAIL_HEIGHT),
+      encodeStampPicture(sharp(resized.data, rawInput)),
+      encodeStampPicture(
+        sharp(resized.data, rawInput).resize(STAMP_THUMBNAIL_WIDTH, STAMP_THUMBNAIL_HEIGHT, {
+          fit: "fill",
+        }),
+      ),
     ]);
 
     return { full, thumbnail };
