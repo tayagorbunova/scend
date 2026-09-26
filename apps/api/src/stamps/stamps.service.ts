@@ -14,9 +14,9 @@ function getPhotoId(design: StampDesign) {
   return design.image?.imageId ?? null;
 }
 
-function getImageIds(row: StampRow) {
-  const imageIds = [row.pictureImageId];
-  const photoId = getPhotoId(row.design);
+function getImageIds(design: StampDesign, pictureImageId: StampRow["pictureImageId"]) {
+  const imageIds = [pictureImageId];
+  const photoId = getPhotoId(design);
 
   if (photoId) {
     imageIds.push(photoId);
@@ -91,7 +91,7 @@ export class StampsService {
   }
 
   private async toStamps(rows: StampRow[]): Promise<Stamp[]> {
-    const imageIds = rows.flatMap(getImageIds);
+    const imageIds = rows.flatMap((row) => getImageIds(row.design, row.pictureImageId));
     let imageRows: ImageRow[] = [];
 
     if (imageIds.length > 0) {
@@ -116,11 +116,7 @@ export class StampsService {
     savedStampId?: StampRow["id"],
   ) {
     const photoId = getPhotoId(design);
-    const imageIds = [pictureImageId];
-
-    if (photoId) {
-      imageIds.push(photoId);
-    }
+    const imageIds = getImageIds(design, pictureImageId);
 
     const ownImages = await this.database.db
       .select()
@@ -286,7 +282,7 @@ export class StampsService {
         throw new NotFoundException("Stamp not found");
       }
 
-      return this.deleteImages(tx, getImageIds(row));
+      return this.deleteImages(tx, getImageIds(row.design, row.pictureImageId));
     });
 
     await this.deleteFiles(removedKeys);
