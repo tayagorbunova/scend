@@ -1,4 +1,10 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from "@nestjs/common";
 import type { CreateStampRequest, Stamp, StampDesign, UpdateStampRequest } from "@scend/contracts";
 import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import type { SessionUser } from "../auth/auth.types.ts";
@@ -131,8 +137,14 @@ export class StampsService {
       throw new BadRequestException("pictureImageId must be one of your stamp pictures");
     }
 
-    if (photoId && !ownImages.some((image) => image.id === photoId && image.kind === "photo")) {
-      throw new BadRequestException("design.image.imageId must be one of your photos");
+    const photo = ownImages.find((image) => image.id === photoId);
+
+    if (photoId && !photo) {
+      throw new ConflictException("This photo is no longer available");
+    }
+
+    if (photo && photo.kind !== "photo") {
+      throw new BadRequestException("design.image.imageId must be a photo");
     }
 
     const [stampWithPicture] = await this.database.db

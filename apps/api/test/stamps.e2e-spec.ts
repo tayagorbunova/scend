@@ -297,7 +297,7 @@ describe("stamps", () => {
         status: "draft",
         design: withPhoto(othersPhoto),
         pictureImageId: (await createPicture(owner)).id,
-      }).expect(400);
+      }).expect(409);
 
       await postStamp(owner, {
         status: "draft",
@@ -415,6 +415,31 @@ describe("stamps", () => {
         .set("Origin", webOrigin)
         .send({ design: changedDesign, pictureImageId: picture.id })
         .expect(400);
+    });
+
+    it("answers 409 when a save sends back a photo that an earlier save removed", async () => {
+      const photo = await createPhoto(owner);
+
+      const created = await postStamp(owner, {
+        status: "draft",
+        design: withPhoto(photo),
+        pictureImageId: (await createPicture(owner)).id,
+      }).expect(201);
+      const stamp = created.body as Stamp;
+
+      await owner.agent
+        .patch(`/stamps/${stamp.id}`)
+        .set("Origin", webOrigin)
+        .send({ design: DESIGN, pictureImageId: (await createPicture(owner)).id })
+        .expect(200);
+
+      const response = await owner.agent
+        .patch(`/stamps/${stamp.id}`)
+        .set("Origin", webOrigin)
+        .send({ design: withPhoto(photo), pictureImageId: (await createPicture(owner)).id })
+        .expect(409);
+
+      expect(response.body).toMatchObject({ message: "This photo is no longer available" });
     });
 
     it("deletes the files of a replaced picture and photo", async () => {

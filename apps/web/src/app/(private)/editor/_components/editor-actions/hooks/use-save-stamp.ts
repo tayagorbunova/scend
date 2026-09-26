@@ -21,6 +21,10 @@ function getSaveErrorMessage(error: unknown) {
     return "This stamp no longer exists. It may have been deleted in another tab.";
   }
 
+  if (error instanceof ApiError && error.status === 409) {
+    return "Your photo is no longer available. It may have been removed in another tab. Remove the photo or add it again, then save.";
+  }
+
   if (error instanceof ApiError && error.status === 401) {
     return "Your session has expired. Please sign in again.";
   }
