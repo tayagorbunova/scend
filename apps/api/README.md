@@ -59,18 +59,19 @@ Run these commands from the repository root.
 
 Run in `apps/api`, or from the root with `pnpm --filter @scend/api <script>`.
 
-| Script        | Description                               |
-| ------------- | ----------------------------------------- |
-| `start:dev`   | Start in watch mode.                      |
-| `build`       | Compile to `dist/`.                       |
-| `start:prod`  | Run the compiled build.                   |
-| `typecheck`   | Type-check without emitting files.        |
-| `lint`        | Lint `src/`.                              |
-| `test:run`    | Run unit tests (`*.spec.ts`).             |
-| `test:e2e`    | Run end-to-end tests (`*.e2e-spec.ts`).   |
-| `db:generate` | Generate a migration from schema changes. |
-| `db:migrate`  | Apply pending migrations.                 |
-| `db:check`    | Check migration files for consistency.    |
+| Script        | Description                                                                   |
+| ------------- | ----------------------------------------------------------------------------- |
+| `start:dev`   | Start in watch mode.                                                          |
+| `build`       | Compile to `dist/`.                                                           |
+| `start:prod`  | Run the compiled build.                                                       |
+| `typecheck`   | Type-check without emitting files.                                            |
+| `lint`        | Lint `src/`.                                                                  |
+| `test:run`    | Run unit tests (`*.spec.ts`).                                                 |
+| `test:e2e`    | Run end-to-end tests (`*.e2e-spec.ts`).                                       |
+| `db:generate` | Generate a migration from schema changes.                                     |
+| `db:migrate`  | Apply pending migrations.                                                     |
+| `db:check`    | Check migration files for consistency.                                        |
+| `db:seed`     | Add and update the shared perfume catalog from `src/db/seed/fragrances.json`. |
 
 ## Changing the database schema
 

@@ -1,3 +1,21 @@
+export {
+  CONCENTRATIONS,
+  MAX_BRAND_NAME_LENGTH,
+  MAX_FRAGRANCE_NAME_LENGTH,
+  MAX_SEARCH_QUERY_LENGTH,
+  MIN_SEARCH_QUERY_LENGTH,
+  addPrivateFragranceSchema,
+  concentrationSchema,
+  fragranceNotesSchema,
+  fragranceSearchQuerySchema,
+} from "./fragrance.ts";
+export type {
+  AddPrivateFragranceRequest,
+  Concentration,
+  Fragrance,
+  FragranceList,
+  FragranceNotes,
+} from "./fragrance.ts";
 export { MAX_IMAGE_UPLOAD_BYTES, MAX_PHOTO_SIZE, PHOTO_TYPES } from "./image-upload.ts";
 export type { PhotoType, UploadedPhoto, UploadedStampPicture } from "./image-upload.ts";
 export { MAX_TEXT_BLOCKS, MAX_TEXT_LENGTH } from "./stamp-design-limits.ts";

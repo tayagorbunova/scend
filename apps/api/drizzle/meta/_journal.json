@@ -71,6 +71,13 @@
       "when": 1790426520952,
       "tag": "0009_add_stamp_photo_unique_index",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1790508501730,
+      "tag": "0010_rebuild_fragrance_catalog",
+      "breakpoints": true
     }
   ]
 }
