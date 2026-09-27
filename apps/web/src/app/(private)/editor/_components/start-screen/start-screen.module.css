@@ -13,14 +13,3 @@
   font-size: 28px;
   font-weight: 600;
 }
-
-.search {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.search > :first-child {
-  width: 100%;
-}

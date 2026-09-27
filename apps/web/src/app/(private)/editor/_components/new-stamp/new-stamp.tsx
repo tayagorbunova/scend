@@ -1,33 +1,31 @@
 "use client";
 
 import { useState } from "react";
-import type { Fragrance, StampDesign } from "@scend/contracts";
-import StampEditorScreen from "../stamp-editor-screen/stamp-editor-screen";
+import type { Fragrance } from "@scend/contracts";
+import { usePhotoCutout } from "../start-screen/hooks";
 import StartScreen from "../start-screen/start-screen";
-import { buildStartingStamp } from "./build-starting-stamp";
-
-type NewStampStep =
-  | { step: "choosing" }
-  | { step: "editing"; fragranceId: Fragrance["id"]; initialDesign: StampDesign };
+import StartingStampEditor from "./starting-stamp-editor";
 
 export default function NewStamp() {
-  const [currentStep, setCurrentStep] = useState<NewStampStep>({ step: "choosing" });
+  const { photoState, makeCutout, removePhoto } = usePhotoCutout();
 
-  async function handleChoose(fragrance: Fragrance) {
-    const initialDesign = await buildStartingStamp(fragrance, new Date());
+  const [chosenFragrance, setChosenFragrance] = useState<Fragrance | null>(null);
 
-    setCurrentStep({ step: "editing", fragranceId: fragrance.id, initialDesign });
+  if (chosenFragrance && photoState.status === "ready") {
+    return <StartingStampEditor fragrance={chosenFragrance} cutout={photoState.cutout} />;
   }
 
-  if (currentStep.step === "choosing") {
-    return <StartScreen onChoose={handleChoose} />;
+  if (chosenFragrance && photoState.status === "none") {
+    return <StartingStampEditor fragrance={chosenFragrance} cutout={null} />;
   }
 
   return (
-    <StampEditorScreen
-      editedStamp={{ kind: "new", fragranceId: currentStep.fragranceId }}
-      initialDesign={currentStep.initialDesign}
-      focusHeadingOnMount
+    <StartScreen
+      photoState={photoState}
+      isWaitingForCutout={chosenFragrance !== null}
+      onPhotoSelect={makeCutout}
+      onContinueWithoutPhoto={removePhoto}
+      onChoose={setChosenFragrance}
     />
   );
 }

@@ -1,90 +1,69 @@
 "use client";
 
-import { useState, type SubmitEvent } from "react";
-import { MAX_SEARCH_QUERY_LENGTH, MIN_SEARCH_QUERY_LENGTH, type Fragrance } from "@scend/contracts";
+import { useRef, useState } from "react";
+import type { Fragrance } from "@scend/contracts";
 import { fraunces } from "@/styles/fonts";
-import { Button } from "@/ui/button";
-import { Message } from "@/ui/message";
-import { TextField } from "@/ui/text-field";
-import { FragranceResults, PrivateFragranceForm } from "./components";
-import { useFragranceSearch, type FragranceSearchState } from "./hooks";
+import { FragranceSearch, PhotoPreview, StartChoices } from "./components";
+import type { PhotoState } from "./hooks";
 import styles from "./start-screen.module.css";
 
 type StartScreenProps = {
+  photoState: PhotoState;
+  isWaitingForCutout: boolean;
+  onPhotoSelect: (photo: File) => void;
+  onContinueWithoutPhoto: () => void;
   onChoose: (fragrance: Fragrance) => void;
 };
 
-function validateQuery(query: string) {
-  if (query !== "" && query.trim().length < MIN_SEARCH_QUERY_LENGTH) {
-    return `Enter at least ${MIN_SEARCH_QUERY_LENGTH} characters.`;
+type StartStep = "choosing" | "searching";
+
+export default function StartScreen({
+  photoState,
+  isWaitingForCutout,
+  onPhotoSelect,
+  onContinueWithoutPhoto,
+  onChoose,
+}: StartScreenProps) {
+  const [step, setStep] = useState<StartStep>("choosing");
+
+  const searchFormRef = useRef<HTMLFormElement>(null);
+
+  function focusSearchField() {
+    const field = searchFormRef.current?.elements.namedItem("query");
+
+    if (field instanceof HTMLInputElement) {
+      field.focus();
+    }
   }
 
-  return null;
-}
-
-function getStatusMessage(searchState: FragranceSearchState) {
-  if (searchState.status === "searching") {
-    return "Searching…";
+  function handlePhotoSelect(photo: File) {
+    setStep("searching");
+    onPhotoSelect(photo);
+    focusSearchField();
   }
 
-  if (searchState.status !== "done") {
-    return "";
+  function handleContinueWithoutPhoto() {
+    onContinueWithoutPhoto();
+    focusSearchField();
   }
 
-  const count = searchState.fragrances.length;
-
-  if (count === 0) {
-    return "No perfumes found";
-  }
-
-  if (count === 1) {
-    return "1 perfume found";
-  }
-
-  return `${count} perfumes found`;
-}
-
-export default function StartScreen({ onChoose }: StartScreenProps) {
-  const { searchState, search } = useFragranceSearch();
-
-  const [isFormOpen, setIsFormOpen] = useState(false);
-
-  const hasSearched = searchState.status === "done";
-  const fragrances = searchState.status === "done" ? searchState.fragrances : [];
-
-  function handleSearchSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const query = String(new FormData(event.currentTarget).get("query") ?? "");
-
-    void search(query);
+  function showSearch() {
+    setStep("searching");
   }
 
   return (
     <main className={styles.page}>
       <h1 className={fraunces.className}>Create a stamp</h1>
-      <form role="search" className={styles.search} onSubmit={handleSearchSubmit}>
-        <TextField
-          label="Perfume"
-          name="query"
-          description="Brand and name, for example Tom Ford Oud Wood"
-          maxLength={MAX_SEARCH_QUERY_LENGTH}
-          validate={validateQuery}
-          isRequired
-        />
-        <Button type="submit" isPending={searchState.status === "searching"}>
-          Search
-        </Button>
-      </form>
-      <Message kind="status">{getStatusMessage(searchState)}</Message>
-      {searchState.status === "error" && <Message kind="alert">{searchState.message}</Message>}
-      {fragrances.length > 0 && <FragranceResults fragrances={fragrances} onChoose={onChoose} />}
-      {hasSearched && !isFormOpen && (
-        <Button variant="link" onPress={() => setIsFormOpen(true)}>
-          Not in the list? Add it yourself
-        </Button>
+      {step === "choosing" && (
+        <StartChoices onPhotoSelect={handlePhotoSelect} onSearchByName={showSearch} />
       )}
-      {isFormOpen && <PrivateFragranceForm onAdd={onChoose} />}
+      <PhotoPreview
+        photoState={photoState}
+        isWaitingForCutout={isWaitingForCutout}
+        onPhotoSelect={handlePhotoSelect}
+        onContinueWithoutPhoto={handleContinueWithoutPhoto}
+      />
+      {step === "searching" && <FragranceSearch ref={searchFormRef} onChoose={onChoose} />}
     </main>
   );
 }
