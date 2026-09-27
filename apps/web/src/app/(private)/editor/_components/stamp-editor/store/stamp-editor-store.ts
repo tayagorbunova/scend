@@ -1,14 +1,12 @@
 import { createStore } from "zustand/vanilla";
-import { DEFAULT_TEXT_COLOR } from "../constants";
+import { DEFAULT_PHOTO_PLACEMENT, DEFAULT_TEXT_COLOR } from "../constants";
 import {
-  STAMP_HEIGHT,
-  STAMP_WIDTH,
   type StampImage,
   type StampDesign,
   type StampTextBlock,
   type UploadedPhoto,
 } from "@scend/contracts";
-import type { PhotoUpload, PhotoUrls, Selection } from "../types";
+import type { PhotoUpload, PhotoUrls, PhotoWarnings, Selection } from "../types";
 
 const DEFAULT_TEXT_BLOCK: Omit<StampTextBlock, "id"> = {
   text: "New text",
@@ -16,14 +14,6 @@ const DEFAULT_TEXT_BLOCK: Omit<StampTextBlock, "id"> = {
   y: 260,
   fontSize: 24,
   fill: DEFAULT_TEXT_COLOR,
-  scaleX: 1,
-  scaleY: 1,
-  rotation: 0,
-};
-
-const DEFAULT_PHOTO_PLACEMENT: Omit<StampImage, "imageId"> = {
-  x: STAMP_WIDTH / 2,
-  y: STAMP_HEIGHT / 2,
   scaleX: 1,
   scaleY: 1,
   rotation: 0,
@@ -38,6 +28,7 @@ type StampEditorState = {
   selection: Selection;
   editingTextId: StampTextBlock["id"] | null;
   photoUrls: PhotoUrls;
+  photoWarnings: PhotoWarnings;
   photoUpload: PhotoUpload;
 };
 
@@ -72,6 +63,8 @@ export function createStampEditorStore(initialStamp: StampDesign, initialPhotoUr
     editingTextId: null,
 
     photoUrls: { ...initialPhotoUrls },
+
+    photoWarnings: {},
 
     photoUpload: { status: "idle" },
 
@@ -146,6 +139,7 @@ export function createStampEditorStore(initialStamp: StampDesign, initialPhotoUr
         return {
           stamp: { ...state.stamp, image: { ...placement, imageId: photo.id } },
           photoUrls: { ...state.photoUrls, [photo.id]: photo.url },
+          photoWarnings: { ...state.photoWarnings, [photo.id]: photo.warning },
           photoUpload: { status: "idle" },
           selection: { kind: "image" },
         };

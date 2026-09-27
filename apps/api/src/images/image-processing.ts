@@ -9,9 +9,11 @@ import {
   type PhotoType,
 } from "@scend/contracts";
 import sharp, { type FormatEnum, type Sharp } from "sharp";
+import type { PreparedPhoto } from "../background-removal/background-remover.ts";
 
 const MAX_PHOTO_PIXELS = 64_000_000;
 const PHOTO_QUALITY = 80;
+const PREPARED_PHOTO_QUALITY = 90;
 const PHOTO_FORMATS: Record<PhotoType, keyof FormatEnum> = {
   "image/jpeg": "jpeg",
   "image/png": "png",
@@ -48,8 +50,8 @@ async function readImageMetadata(file: Buffer) {
   }
 }
 
-export async function processPhoto(file: Buffer): Promise<ProcessedImage> {
-  const { format, compression } = await readImageMetadata(file);
+export async function preparePhoto(file: Buffer): Promise<PreparedPhoto> {
+  const { format, compression, hasAlpha } = await readImageMetadata(file);
 
   if (format === "heif" && compression === "hevc") {
     throw new UnsupportedMediaTypeException(HEIC_MESSAGE);
@@ -60,16 +62,29 @@ export async function processPhoto(file: Buffer): Promise<ProcessedImage> {
   }
 
   try {
-    const { data, info } = await sharp(file, { limitInputPixels: MAX_PHOTO_PIXELS })
+    const pixels = sharp(file, { limitInputPixels: MAX_PHOTO_PIXELS })
       .autoOrient()
-      .resize(MAX_PHOTO_SIZE, MAX_PHOTO_SIZE, { fit: "inside", withoutEnlargement: true })
-      .webp({ quality: PHOTO_QUALITY })
-      .toBuffer({ resolveWithObject: true });
+      .resize(MAX_PHOTO_SIZE, MAX_PHOTO_SIZE, { fit: "inside", withoutEnlargement: true });
 
-    return { data, width: info.width, height: info.height };
+    if (hasAlpha) {
+      return { data: await pixels.png().toBuffer(), type: "image/png" };
+    }
+
+    return {
+      data: await pixels.jpeg({ quality: PREPARED_PHOTO_QUALITY }).toBuffer(),
+      type: "image/jpeg",
+    };
   } catch {
     throw new BadRequestException(UNREADABLE_IMAGE_MESSAGE);
   }
+}
+
+export async function encodeCutout(cutout: Buffer): Promise<ProcessedImage> {
+  const { data, info } = await sharp(cutout)
+    .webp({ quality: PHOTO_QUALITY })
+    .toBuffer({ resolveWithObject: true });
+
+  return { data, width: info.width, height: info.height };
 }
 
 async function encodeStampPicture(pixels: Sharp): Promise<ProcessedImage> {

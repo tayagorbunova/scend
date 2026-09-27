@@ -1,6 +1,10 @@
 import type { Fragrance } from "@scend/contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { STAMP_TEMPLATE, TEXT_LINE_HEIGHT } from "../stamp-editor/constants";
+import {
+  DEFAULT_PHOTO_PLACEMENT,
+  STAMP_TEMPLATE,
+  TEXT_LINE_HEIGHT,
+} from "../stamp-editor/constants";
 import { buildStartingStamp } from "./build-starting-stamp";
 
 const { countTextLines } = vi.hoisted(() => ({ countTextLines: vi.fn() }));
@@ -23,8 +27,10 @@ const BACCARAT_ROUGE: Fragrance = {
   isPrivate: false,
 };
 
+const CUTOUT_ID = "9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d";
+
 async function getDateText(date: Date) {
-  const stamp = await buildStartingStamp(OUD_WOOD, date);
+  const stamp = await buildStartingStamp(OUD_WOOD, null, date);
 
   return stamp.texts.find((text) => text.id === "date")?.text;
 }
@@ -35,7 +41,7 @@ describe("buildStartingStamp", () => {
   });
 
   it("puts the brand, the name and the date in the template's places, with no image", async () => {
-    const stamp = await buildStartingStamp(OUD_WOOD, new Date(2026, 8, 27));
+    const stamp = await buildStartingStamp(OUD_WOOD, null, new Date(2026, 8, 27));
 
     expect(stamp).toEqual({
       backgroundColor: STAMP_TEMPLATE.backgroundColor,
@@ -53,7 +59,7 @@ describe("buildStartingStamp", () => {
   it("moves the name below a brand that wraps", async () => {
     countTextLines.mockResolvedValue(2);
 
-    const stamp = await buildStartingStamp(BACCARAT_ROUGE, new Date(2026, 8, 27));
+    const stamp = await buildStartingStamp(BACCARAT_ROUGE, null, new Date(2026, 8, 27));
     const lineHeight = STAMP_TEMPLATE.texts.brand.fontSize * TEXT_LINE_HEIGHT;
 
     expect(stamp.texts).toEqual([
@@ -66,6 +72,13 @@ describe("buildStartingStamp", () => {
       },
       { ...STAMP_TEMPLATE.texts.date, id: "date", text: "Sep 27, 2026" },
     ]);
+  });
+
+  it("places the cutout centered at the default size", async () => {
+    const stamp = await buildStartingStamp(OUD_WOOD, { id: CUTOUT_ID }, new Date(2026, 8, 27));
+
+    expect(stamp.image).toEqual({ ...DEFAULT_PHOTO_PLACEMENT, imageId: CUTOUT_ID });
+    expect(stamp.texts.map((text) => text.id)).toEqual(["brand", "perfume", "date"]);
   });
 
   it("writes the date with English month names and no leading zeros", async () => {
