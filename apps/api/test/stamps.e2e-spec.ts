@@ -9,6 +9,7 @@ import { DatabaseService } from "../src/db/database.service.ts";
 import { images, stamps } from "../src/db/schema/index.ts";
 import { createTestApp } from "./create-test-app.ts";
 import { FakeStorage } from "./fake-storage.ts";
+import { createPrivateFragrance, ensureSharedFragrance } from "./test-fragrances.ts";
 import { signUpTestUser, type TestUser } from "./test-users.ts";
 
 type ImageRow = typeof images.$inferSelect;
@@ -337,6 +338,54 @@ describe("stamps", () => {
         design: DESIGN,
         pictureImageId: picture.id,
       }).expect(400);
+    });
+
+    it("links a shared perfume or one of your own", async () => {
+      const sharedFragrance = await ensureSharedFragrance(app, {
+        brandName: "Jo Malone London",
+        name: "Lime Basil & Mandarin",
+        concentration: "eau_de_cologne",
+      });
+      const ownFragrance = await createPrivateFragrance(app, owner, {
+        brandName: "Stamp Test House",
+        name: "Own Scent",
+        concentration: "unknown",
+      });
+
+      for (const fragrance of [sharedFragrance, ownFragrance]) {
+        const response = await postStamp(owner, {
+          status: "draft",
+          design: DESIGN,
+          pictureImageId: (await createPicture(owner)).id,
+          fragranceId: fragrance.id,
+        }).expect(201);
+
+        expect((response.body as Stamp).fragranceId).toBe(fragrance.id);
+      }
+    });
+
+    it("answers someone else's private perfume like a missing one", async () => {
+      const othersFragrance = await createPrivateFragrance(app, otherUser, {
+        brandName: "Stamp Test House",
+        name: "Their Scent",
+        concentration: "unknown",
+      });
+
+      const othersResponse = await postStamp(owner, {
+        status: "draft",
+        design: DESIGN,
+        pictureImageId: (await createPicture(owner)).id,
+        fragranceId: othersFragrance.id,
+      }).expect(400);
+
+      const missingResponse = await postStamp(owner, {
+        status: "draft",
+        design: DESIGN,
+        pictureImageId: (await createPicture(owner)).id,
+        fragranceId: randomUUID(),
+      }).expect(400);
+
+      expect(othersResponse.body).toEqual(missingResponse.body);
     });
   });
 

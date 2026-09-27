@@ -1,4 +1,4 @@
-import type { StampDesign } from "@scend/contracts";
+import type { StampDesign, StampTextBlock } from "@scend/contracts";
 import { DEFAULT_TEXT_COLOR } from "./editor-config";
 
 const DEFAULT_BACKGROUND_COLOR = "#e0458b";
@@ -6,14 +6,17 @@ const DEFAULT_NOISE = 0.25;
 const DEFAULT_SCALE = 1;
 const DEFAULT_ROTATION = 0;
 
-export const INITIAL_STAMP: StampDesign = {
+type TemplateText = Omit<StampTextBlock, "id" | "text">;
+
+type StampTemplate = Pick<StampDesign, "backgroundColor" | "noise"> & {
+  texts: Record<"brand" | "perfume" | "date", TemplateText>;
+};
+
+export const STAMP_TEMPLATE: StampTemplate = {
   backgroundColor: DEFAULT_BACKGROUND_COLOR,
   noise: DEFAULT_NOISE,
-  image: null,
-  texts: [
-    {
-      id: "brand",
-      text: "Jo Malone",
+  texts: {
+    brand: {
       x: 32,
       y: 32,
       fontSize: 32,
@@ -22,9 +25,7 @@ export const INITIAL_STAMP: StampDesign = {
       scaleY: DEFAULT_SCALE,
       rotation: DEFAULT_ROTATION,
     },
-    {
-      id: "perfume",
-      text: "Lime Basil & Mandarin",
+    perfume: {
       x: 32,
       y: 75,
       fontSize: 24,
@@ -33,9 +34,7 @@ export const INITIAL_STAMP: StampDesign = {
       scaleY: DEFAULT_SCALE,
       rotation: DEFAULT_ROTATION,
     },
-    {
-      id: "date",
-      text: "Sep 16 2026",
+    date: {
       x: 32,
       y: 548,
       fontSize: 20,
@@ -44,5 +43,5 @@ export const INITIAL_STAMP: StampDesign = {
       scaleY: DEFAULT_SCALE,
       rotation: DEFAULT_ROTATION,
     },
-  ],
+  },
 };

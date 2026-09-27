@@ -18,6 +18,8 @@ export const MAX_FRAGRANCE_NAME_LENGTH = 100;
 
 export const concentrationSchema = z.enum(CONCENTRATIONS);
 
+export const fragranceIdSchema = z.uuid();
+
 const noteNamesSchema = z.array(z.string().trim().min(1));
 
 export const fragranceNotesSchema = z.discriminatedUnion("kind", [
