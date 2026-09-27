@@ -27,9 +27,9 @@ export const stamps = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "restrict" }),
-    fragranceId: uuid("fragrance_id").references(() => fragrances.id, {
-      onDelete: "restrict",
-    }),
+    fragranceId: uuid("fragrance_id")
+      .notNull()
+      .references(() => fragrances.id, { onDelete: "restrict" }),
     status: stampStatus("status").default("draft").notNull(),
     design: jsonb("design").$type<StampDesign>().notNull(),
     pictureImageId: uuid("picture_image_id")

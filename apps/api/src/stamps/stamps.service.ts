@@ -6,10 +6,10 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import type { CreateStampRequest, Stamp, StampDesign, UpdateStampRequest } from "@scend/contracts";
-import { and, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, or } from "drizzle-orm";
 import type { SessionUser } from "../auth/auth.types.ts";
 import { DatabaseService } from "../db/database.service.ts";
-import { getPhotoImageId, images, stamps } from "../db/schema/index.ts";
+import { fragrances, getPhotoImageId, images, stamps } from "../db/schema/index.ts";
 import { StorageService } from "../storage/storage.service.ts";
 
 type StampRow = typeof stamps.$inferSelect;
@@ -177,6 +177,23 @@ export class StampsService {
     }
   }
 
+  private async checkFragrance(userId: SessionUser["id"], fragranceId: StampRow["fragranceId"]) {
+    const [fragrance] = await this.database.db
+      .select({ id: fragrances.id })
+      .from(fragrances)
+      .where(
+        and(
+          eq(fragrances.id, fragranceId),
+          or(isNull(fragrances.ownerId), eq(fragrances.ownerId, userId)),
+        ),
+      )
+      .limit(1);
+
+    if (!fragrance) {
+      throw new BadRequestException("fragranceId must be a shared perfume or one of yours");
+    }
+  }
+
   private async deleteImages(tx: DatabaseTransaction, imageIds: ImageRow["id"][]) {
     if (imageIds.length === 0) {
       return [];
@@ -230,10 +247,13 @@ export class StampsService {
   async createStamp(userId: SessionUser["id"], stamp: CreateStampRequest): Promise<Stamp> {
     await this.checkImages(userId, stamp.design, stamp.pictureImageId);
 
+    await this.checkFragrance(userId, stamp.fragranceId);
+
     const [row] = await this.database.db
       .insert(stamps)
       .values({
         userId,
+        fragranceId: stamp.fragranceId,
         status: stamp.status,
         design: stamp.design,
         pictureImageId: stamp.pictureImageId,

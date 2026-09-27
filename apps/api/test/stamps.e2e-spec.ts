@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import type { Stamp, StampDesign, StampStatus } from "@scend/contracts";
+import type { Fragrance, Stamp, StampDesign, StampStatus } from "@scend/contracts";
 import { eq } from "drizzle-orm";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -9,6 +9,7 @@ import { DatabaseService } from "../src/db/database.service.ts";
 import { images, stamps } from "../src/db/schema/index.ts";
 import { createTestApp } from "./create-test-app.ts";
 import { FakeStorage } from "./fake-storage.ts";
+import { createPrivateFragrance, ensureSharedFragrance } from "./test-fragrances.ts";
 import { signUpTestUser, type TestUser } from "./test-users.ts";
 
 type ImageRow = typeof images.$inferSelect;
@@ -45,6 +46,7 @@ describe("stamps", () => {
   let webOrigin: string;
   let owner: TestUser;
   let otherUser: TestUser;
+  let sharedFragrance: Fragrance;
   let ownerDraft: Stamp;
   let otherUsersStamp: Stamp;
 
@@ -110,7 +112,14 @@ describe("stamps", () => {
     const [row] = await app
       .get(DatabaseService)
       .db.insert(stamps)
-      .values({ userId: user.id, status, design: DESIGN, pictureImageId: picture.id, updatedAt })
+      .values({
+        userId: user.id,
+        fragranceId: sharedFragrance.id,
+        status,
+        design: DESIGN,
+        pictureImageId: picture.id,
+        updatedAt,
+      })
       .returning();
 
     return {
@@ -126,7 +135,10 @@ describe("stamps", () => {
   }
 
   function postStamp(user: TestUser, body: object) {
-    return user.agent.post("/stamps").set("Origin", webOrigin).send(body);
+    return user.agent
+      .post("/stamps")
+      .set("Origin", webOrigin)
+      .send({ fragranceId: sharedFragrance.id, ...body });
   }
 
   beforeAll(async () => {
@@ -136,6 +148,12 @@ describe("stamps", () => {
 
     owner = await signUpTestUser(app);
     otherUser = await signUpTestUser(app);
+
+    sharedFragrance = await ensureSharedFragrance(app, {
+      brandName: "Jo Malone London",
+      name: "Lime Basil & Mandarin",
+      concentration: "eau_de_cologne",
+    });
 
     ownerDraft = await insertStamp(owner, "draft", new Date("2026-01-01"));
     otherUsersStamp = await insertStamp(otherUser, "saved", new Date("2026-01-03"));
@@ -337,6 +355,62 @@ describe("stamps", () => {
         design: DESIGN,
         pictureImageId: picture.id,
       }).expect(400);
+    });
+
+    it("rejects a stamp without a perfume", async () => {
+      const response = await postStamp(owner, {
+        status: "draft",
+        design: DESIGN,
+        pictureImageId: (await createPicture(owner)).id,
+        fragranceId: undefined,
+      }).expect(400);
+
+      const body = response.body as { message: string[] };
+
+      expect(body.message).toContainEqual(expect.stringContaining("fragranceId"));
+    });
+
+    it("links a shared perfume or one of your own", async () => {
+      const ownFragrance = await createPrivateFragrance(app, owner, {
+        brandName: "Stamp Test House",
+        name: "Own Scent",
+        concentration: "unknown",
+      });
+
+      for (const fragrance of [sharedFragrance, ownFragrance]) {
+        const response = await postStamp(owner, {
+          status: "draft",
+          design: DESIGN,
+          pictureImageId: (await createPicture(owner)).id,
+          fragranceId: fragrance.id,
+        }).expect(201);
+
+        expect((response.body as Stamp).fragranceId).toBe(fragrance.id);
+      }
+    });
+
+    it("answers someone else's private perfume like a missing one", async () => {
+      const othersFragrance = await createPrivateFragrance(app, otherUser, {
+        brandName: "Stamp Test House",
+        name: "Their Scent",
+        concentration: "unknown",
+      });
+
+      const othersResponse = await postStamp(owner, {
+        status: "draft",
+        design: DESIGN,
+        pictureImageId: (await createPicture(owner)).id,
+        fragranceId: othersFragrance.id,
+      }).expect(400);
+
+      const missingResponse = await postStamp(owner, {
+        status: "draft",
+        design: DESIGN,
+        pictureImageId: (await createPicture(owner)).id,
+        fragranceId: randomUUID(),
+      }).expect(400);
+
+      expect(othersResponse.body).toEqual(missingResponse.body);
     });
   });
 

@@ -56,7 +56,12 @@ export function useSaveStamp(
       const { id: pictureImageId } = await uploadStampPicture(picture);
 
       if (editedStamp.kind === "new") {
-        await createStamp({ status, design, pictureImageId });
+        await createStamp({
+          status,
+          design,
+          pictureImageId,
+          fragranceId: editedStamp.fragranceId,
+        });
       } else {
         await updateStamp(editedStamp.id, { status, design, pictureImageId });
       }

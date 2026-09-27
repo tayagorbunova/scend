@@ -2,7 +2,6 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
-import { INITIAL_STAMP } from "../constants";
 import type { StampDesign } from "@scend/contracts";
 import type { PhotoUrls } from "../types";
 import { createStampEditorStore, type StampEditorStore } from "./stamp-editor-store";
@@ -13,7 +12,7 @@ const StampEditorStoreContext = createContext<StampEditorStoreApi | null>(null);
 
 type StampEditorStoreProviderProps = {
   children: ReactNode;
-  initialStamp?: StampDesign;
+  initialStamp: StampDesign;
   initialPhotoUrls?: PhotoUrls;
 };
 
@@ -27,7 +26,7 @@ type StampEditorStoreProviderProps = {
 
 export function StampEditorStoreProvider({
   children,
-  initialStamp = INITIAL_STAMP,
+  initialStamp,
   initialPhotoUrls = {},
 }: StampEditorStoreProviderProps) {
   const [store] = useState(() => createStampEditorStore(initialStamp, initialPhotoUrls));

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { Text as KonvaText } from "react-konva";
 import { fraunces } from "@/styles/fonts";
 import { cacheForExport } from "../../cache-for-export";
-import { EDITOR_FILTERS } from "../../constants";
+import { EDITOR_FILTERS, TEXT_BOX_WIDTH, TEXT_LINE_HEIGHT, TEXT_PADDING } from "../../constants";
 import type { StampTextBlock } from "@scend/contracts";
 import { useEditorFont } from "../../hooks";
 import { useStampEditorStore } from "../../store";
@@ -52,9 +52,9 @@ function TextBlock({ text, onNodeChange }: TextBlockProps) {
       {...text}
       ref={registerNode}
       fontFamily={fraunces.style.fontFamily}
-      width={320}
-      padding={4}
-      lineHeight={1.2}
+      width={TEXT_BOX_WIDTH}
+      padding={TEXT_PADDING}
+      lineHeight={TEXT_LINE_HEIGHT}
       filters={EDITOR_FILTERS}
       noise={noise}
       visible={!isEditing}

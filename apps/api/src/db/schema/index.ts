@@ -1,6 +1,6 @@
 export { accounts } from "./accounts.ts";
 export { brands } from "./brands.ts";
-export { fragrances } from "./fragrances.ts";
+export { fragranceConcentration, fragrances } from "./fragrances.ts";
 export { imageKind, images } from "./images.ts";
 export { sessions } from "./sessions.ts";
 export { getPhotoImageId, stamps, stampStatus } from "./stamps.ts";
