@@ -85,6 +85,13 @@
       "when": 1790515516832,
       "tag": "0011_require_stamp_fragrance",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1790524540262,
+      "tag": "0012_create_cutout_usage",
+      "breakpoints": true
     }
   ]
 }
