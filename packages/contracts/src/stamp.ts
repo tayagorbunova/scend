@@ -14,7 +14,7 @@ export const createStampSchema = z.object({
   status: stampStatusSchema,
   design: stampDesignSchema,
   pictureImageId: pictureImageIdSchema,
-  fragranceId: fragranceIdSchema.optional(),
+  fragranceId: fragranceIdSchema,
 });
 
 export const updateStampSchema = z
@@ -38,7 +38,7 @@ export type Stamp = {
   id: string;
   status: StampStatus;
   design: StampDesign;
-  fragranceId: string | null;
+  fragranceId: string;
   pictureUrl: string;
   thumbnailUrl: string;
   photoUrl: string | null;

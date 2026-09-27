@@ -177,10 +177,7 @@ export class StampsService {
     }
   }
 
-  private async checkFragrance(
-    userId: SessionUser["id"],
-    fragranceId: NonNullable<StampRow["fragranceId"]>,
-  ) {
+  private async checkFragrance(userId: SessionUser["id"], fragranceId: StampRow["fragranceId"]) {
     const [fragrance] = await this.database.db
       .select({ id: fragrances.id })
       .from(fragrances)
@@ -250,9 +247,7 @@ export class StampsService {
   async createStamp(userId: SessionUser["id"], stamp: CreateStampRequest): Promise<Stamp> {
     await this.checkImages(userId, stamp.design, stamp.pictureImageId);
 
-    if (stamp.fragranceId) {
-      await this.checkFragrance(userId, stamp.fragranceId);
-    }
+    await this.checkFragrance(userId, stamp.fragranceId);
 
     const [row] = await this.database.db
       .insert(stamps)
