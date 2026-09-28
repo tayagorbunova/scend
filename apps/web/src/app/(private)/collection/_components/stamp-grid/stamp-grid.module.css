@@ -1,0 +1,76 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 10rem));
+  justify-content: center;
+  gap: var(--space-6) var(--space-8);
+  padding-block-end: var(--space-12);
+  list-style: none;
+}
+
+.item:nth-child(3n + 1),
+.item:nth-child(3n) {
+  translate: 0 var(--space-12);
+}
+
+.link {
+  --tilt-direction: 1;
+
+  display: block;
+  transform-origin: 50% 60%;
+}
+
+.link[data-tilt="left"] {
+  --tilt-direction: -1;
+}
+
+.link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  rotate: calc(4deg * var(--tilt-direction));
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    rotate: calc(4deg * var(--tilt-direction));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .link {
+    transition: rotate var(--duration-fast) var(--easing-out);
+  }
+
+  .link:focus-visible {
+    transition: none;
+    animation: stamp-wobble var(--duration-medium) var(--easing-out);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .link:hover {
+    transition: none;
+    animation: stamp-wobble var(--duration-medium) var(--easing-out);
+  }
+}
+
+@keyframes stamp-wobble {
+  0% {
+    rotate: 0deg;
+  }
+
+  30% {
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    rotate: calc(6deg * var(--tilt-direction));
+  }
+
+  65% {
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    rotate: calc(3deg * var(--tilt-direction));
+  }
+}
