@@ -52,6 +52,8 @@ html {
   --color-wordmark: var(--neutral-800);
   --color-avatar: var(--blush-100);
   --color-on-avatar: var(--neutral-800);
+  --color-tooltip: var(--neutral-800);
+  --color-on-tooltip: var(--neutral-0);
   --color-stamp-placeholder: var(--blush-50);
   --color-error: var(--red-600);
 

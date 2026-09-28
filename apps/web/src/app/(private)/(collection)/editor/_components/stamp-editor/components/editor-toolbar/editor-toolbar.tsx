@@ -22,7 +22,7 @@ export default function EditorToolbar() {
         anchorRef={toolbarRef}
         title="Layers"
         trigger={
-          <IconButton variant="ghost" label="Layers">
+          <IconButton variant="ghost" label="Layers" tooltipPlacement="top">
             <LayersIcon />
           </IconButton>
         }
@@ -33,21 +33,27 @@ export default function EditorToolbar() {
         anchorRef={toolbarRef}
         title="Effects"
         trigger={
-          <IconButton variant="ghost" label="Effects">
+          <IconButton variant="ghost" label="Effects" tooltipPlacement="top">
             <EffectIcon />
           </IconButton>
         }
       >
         <EffectsControls />
       </PopoverTrigger>
-      <IconButton variant="ghost" label="Add text" isDisabled={!canAddText} onPress={addText}>
+      <IconButton
+        variant="ghost"
+        label="Add text"
+        tooltipPlacement="top"
+        isDisabled={!canAddText}
+        onPress={addText}
+      >
         <TextIcon />
       </IconButton>
       <PopoverTrigger
         anchorRef={toolbarRef}
         title="Photo"
         trigger={
-          <IconButton variant="ghost" label="Photo">
+          <IconButton variant="ghost" label="Photo" tooltipPlacement="top">
             <ImageIcon />
           </IconButton>
         }

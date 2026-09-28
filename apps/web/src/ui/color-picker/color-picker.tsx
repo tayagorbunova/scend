@@ -18,11 +18,12 @@ import { IconButton } from "../icon-button";
 import { PopoverTrigger } from "../popover";
 import styles from "./color-picker.module.css";
 
-type ColorPickerProps = Pick<ComponentProps<typeof PopoverTrigger>, "anchorRef" | "placement"> & {
-  label: string;
-  value: string;
-  onChange: (hex: string) => void;
-};
+type ColorPickerProps = Pick<ComponentProps<typeof PopoverTrigger>, "anchorRef" | "placement"> &
+  Pick<ComponentProps<typeof IconButton>, "tooltipPlacement"> & {
+    label: string;
+    value: string;
+    onChange: (hex: string) => void;
+  };
 
 export default function ColorPicker({
   label,
@@ -30,6 +31,7 @@ export default function ColorPicker({
   onChange,
   anchorRef,
   placement,
+  tooltipPlacement,
 }: ColorPickerProps) {
   function handleChange(color: Color) {
     onChange(color.toString("hex").toLowerCase());
@@ -42,7 +44,7 @@ export default function ColorPicker({
         placement={placement}
         title={label}
         trigger={
-          <IconButton variant="ghost" label={label}>
+          <IconButton variant="ghost" label={label} tooltipPlacement={tooltipPlacement}>
             <ColorSwatch className={styles.swatch} />
           </IconButton>
         }

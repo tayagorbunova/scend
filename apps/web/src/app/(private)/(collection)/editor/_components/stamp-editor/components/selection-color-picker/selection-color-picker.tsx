@@ -19,6 +19,7 @@ export default function SelectionColorPicker() {
     <ColorPicker
       anchorRef={panelRef}
       placement="left top"
+      tooltipPlacement="left"
       label="Background color"
       value={backgroundColor}
       onChange={setBackgroundColor}
@@ -30,6 +31,7 @@ export default function SelectionColorPicker() {
       <ColorPicker
         anchorRef={panelRef}
         placement="left top"
+        tooltipPlacement="left"
         label="Text color"
         value={selectedText.fill}
         onChange={(fill) => updateText(selectedText.id, { fill })}

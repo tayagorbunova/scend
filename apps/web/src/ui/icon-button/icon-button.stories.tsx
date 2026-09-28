@@ -89,3 +89,11 @@ export const GhostPressed: Story = {
   },
   play: pressButton,
 };
+
+export const GhostWithTooltip: Story = {
+  args: {
+    variant: "ghost",
+    tooltipPlacement: "top",
+  },
+  play: focusButtonWithKeyboard,
+};

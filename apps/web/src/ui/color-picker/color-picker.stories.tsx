@@ -10,6 +10,7 @@ const meta = {
     value: "#1e3a8a",
     onChange: () => {},
     placement: "right top",
+    tooltipPlacement: "bottom",
   },
   render: function Render(args) {
     const [value, setValue] = useState(args.value);
