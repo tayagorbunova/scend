@@ -4,7 +4,7 @@ import { useImperativeHandle, useRef, useState, type Ref } from "react";
 import styles from "./stamp-editor.module.css";
 import { Group, Layer, Stage } from "react-konva";
 import { STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
-import { drawStampOutline } from "./draw-stamp-outline";
+import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import { exportStampPicture } from "./export-stamp-picture";
 import {
   Background,
@@ -17,6 +17,7 @@ import {
   SelectionTransformer,
 } from "./components";
 import type Konva from "konva";
+import type { ClipFuncOutput } from "konva/lib/Container";
 import {
   useEditorFont,
   useEditorKeyboardControls,
@@ -30,6 +31,10 @@ const EDITOR_INSTRUCTIONS = `Select an object to edit it. Drag to move, corners 
                             Focus the canvas: Tab/Shift+Tab select objects, arrow keys move, +/− resize, [ and ] rotate.
                             Tab at the last object leaves the canvas; Shift+Tab at the first goes back. Double-click or
                             double-tap text to type directly on the stamp.`;
+
+function clipToStampOutline(): ClipFuncOutput {
+  return [new Path2D(STAMP_OUTLINE_PATH)];
+}
 
 export type StampEditorHandle = {
   exportPicture: () => Promise<Blob>;
@@ -128,7 +133,7 @@ export default function StampEditor({ ref }: StampEditorProps) {
             onTouchStart={handleStagePress}
           >
             <Layer>
-              <Group ref={stampRef} clipFunc={drawStampOutline}>
+              <Group ref={stampRef} clipFunc={clipToStampOutline}>
                 <Background />
                 {image && photo.image && (
                   <StampImage

@@ -43,7 +43,7 @@ export function useSaveStamp(
 
   const isSavingRef = useRef(false);
 
-  async function saveStamp(status: StampStatus) {
+  async function saveStamp(status: StampStatus, destination = "/collection") {
     if (isSavingRef.current) {
       return;
     }
@@ -71,7 +71,8 @@ export function useSaveStamp(
       return;
     }
 
-    router.push("/collection");
+    router.push(destination);
+    router.refresh();
   }
 
   return { saveState, saveStamp };

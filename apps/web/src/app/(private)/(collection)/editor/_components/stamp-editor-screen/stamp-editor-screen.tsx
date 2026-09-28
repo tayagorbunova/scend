@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { StampDesign } from "@scend/contracts";
-import { fraunces } from "@/styles/fonts";
+import type { StampDesign, StampFragrance } from "@scend/contracts";
 import EditorActions from "../editor-actions/editor-actions";
 import { PictureExportError } from "../stamp-editor/export-stamp-picture";
 import StampEditor, { type StampEditorHandle } from "../stamp-editor/stamp-editor";
@@ -15,6 +14,7 @@ const EDITOR_NOT_READY_MESSAGE = "The editor is still loading. Please try again 
 
 type StampEditorScreenProps = {
   editedStamp: EditedStamp;
+  fragrance: StampFragrance;
   initialDesign: StampDesign;
   initialPhotoUrls?: PhotoUrls;
   focusHeadingOnMount?: boolean;
@@ -22,6 +22,7 @@ type StampEditorScreenProps = {
 
 export default function StampEditorScreen({
   editedStamp,
+  fragrance,
   initialDesign,
   initialPhotoUrls,
   focusHeadingOnMount = false,
@@ -52,18 +53,23 @@ export default function StampEditorScreen({
   }
 
   return (
-    <main className={styles.page}>
-      <h1 ref={headingRef} className={fraunces.className} tabIndex={headingTabIndex}>
-        Stamp editor
-      </h1>
+    <div className={styles.screen}>
       <StampEditorStoreProvider initialStamp={initialDesign} initialPhotoUrls={initialPhotoUrls}>
+        <header className={styles.header}>
+          <h1 ref={headingRef} className={styles.title} tabIndex={headingTabIndex}>
+            {fragrance.name}
+          </h1>
+          <p className={styles.brand}>{fragrance.brand.name}</p>
+        </header>
         <EditorActions
           editedStamp={editedStamp}
           initialDesign={initialDesign}
           exportPicture={exportPicture}
         />
-        <StampEditor ref={editorRef} />
+        <div className={styles.editor}>
+          <StampEditor ref={editorRef} />
+        </div>
       </StampEditorStoreProvider>
-    </main>
+    </div>
   );
 }

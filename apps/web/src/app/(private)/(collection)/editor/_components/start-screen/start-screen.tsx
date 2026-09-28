@@ -52,7 +52,7 @@ export default function StartScreen({
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <h1 className={fraunces.className}>Create a stamp</h1>
       {step === "choosing" && (
         <StartChoices onPhotoSelect={handlePhotoSelect} onSearchByName={showSearch} />
@@ -64,6 +64,6 @@ export default function StartScreen({
         onContinueWithoutPhoto={handleContinueWithoutPhoto}
       />
       {step === "searching" && <FragranceSearch ref={searchFormRef} onChoose={onChoose} />}
-    </main>
+    </div>
   );
 }

@@ -1,1 +1,1 @@
-export { default as UnsavedChangesDialog } from "./unsaved-changes-dialog/unsaved-changes-dialog";
+export { default as UnsavedChangesPanel } from "./unsaved-changes-panel/unsaved-changes-panel";

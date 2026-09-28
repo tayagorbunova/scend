@@ -1,18 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { StampDesign, StampStatus } from "@scend/contracts";
-import { Button } from "@/ui/button";
-import { ButtonLink } from "@/ui/button-link";
+import { IconButton } from "@/ui/icon-button";
 import { Message } from "@/ui/message";
+import { useLeaveGuard } from "../../../_components/leave-guard";
 import type { StampEditorHandle } from "../stamp-editor/stamp-editor";
 import { useStampEditorStore } from "../stamp-editor/store";
 import type { EditedStamp } from "../types";
-import { UnsavedChangesDialog } from "./components";
+import { UnsavedChangesPanel } from "./components";
 import { useSaveStamp, useUnsavedChangesWarning } from "./hooks";
 import { isSameDesign } from "./is-same-design";
 import styles from "./editor-actions.module.css";
+
+const COLLECTION_HREF = "/collection";
 
 type EditorActionsProps = {
   editedStamp: EditedStamp;
@@ -20,9 +22,27 @@ type EditorActionsProps = {
   exportPicture: StampEditorHandle["exportPicture"];
 };
 
-type NavigationEvent = {
-  preventDefault: () => void;
-};
+function CloseIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M5 12.5l4.5 4.5L19 7.5"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 export default function EditorActions({
   editedStamp,
@@ -34,60 +54,91 @@ export default function EditorActions({
   const isUploadingPhoto = useStampEditorStore((state) => state.photoUpload.status === "uploading");
   const router = useRouter();
 
+  const saveButtonRef = useRef<HTMLButtonElement>(null);
+
   const { saveState, saveStamp } = useSaveStamp(editedStamp, exportPicture);
 
-  const [isUnsavedChangesDialogOpen, setIsUnsavedChangesDialogOpen] = useState(false);
+  const [leaveTarget, setLeaveTarget] = useState<string | null>(null);
 
   const hasUnsavedChanges = !isSameDesign(design, initialDesign);
   const isSaving = saveState.status === "saving";
   const isSavedStamp = editedStamp.kind === "existing" && editedStamp.status === "saved";
+  const isLeaving = leaveTarget !== null;
 
-  let dialogSaveStatus: StampStatus = "draft";
-  let dialogSaveLabel = "Save as draft";
+  let leaveSaveStatus: StampStatus = "draft";
+  let leaveSaveLabel = "Save as draft";
 
   if (isSavedStamp) {
-    dialogSaveStatus = "saved";
-    dialogSaveLabel = "Save changes";
+    leaveSaveStatus = "saved";
+    leaveSaveLabel = "Save changes";
   }
 
   useUnsavedChangesWarning(hasUnsavedChanges || isEditingText);
 
-  function handleBackNavigate(event: NavigationEvent) {
+  function requestLeave(href: string) {
     if (!hasUnsavedChanges) {
+      return false;
+    }
+
+    setLeaveTarget(href);
+    return true;
+  }
+
+  useLeaveGuard(requestLeave);
+
+  function handleClose() {
+    if (requestLeave(COLLECTION_HREF)) {
       return;
     }
 
-    event.preventDefault();
-    setIsUnsavedChangesDialogOpen(true);
+    router.push(COLLECTION_HREF);
+  }
+
+  function handleDiscard() {
+    if (leaveTarget) {
+      router.push(leaveTarget);
+    }
+  }
+
+  function handleSaveAndLeave() {
+    if (leaveTarget) {
+      saveStamp(leaveSaveStatus, leaveTarget);
+    }
   }
 
   return (
-    <div className={styles.actions}>
-      <ButtonLink variant="secondary" href="/collection" onNavigate={handleBackNavigate}>
-        Back to collection
-      </ButtonLink>
-      <Button
-        variant="secondary"
-        isPending={isSaving}
-        isDisabled={isUploadingPhoto}
-        onPress={() => saveStamp("draft")}
-      >
-        Save as draft
-      </Button>
-      <Button isPending={isSaving} isDisabled={isUploadingPhoto} onPress={() => saveStamp("saved")}>
-        Save
-      </Button>
-      <Message kind="status">{isSaving && "Saving…"}</Message>
-      {saveState.status === "error" && <Message kind="alert">{saveState.message}</Message>}
-      <UnsavedChangesDialog
-        open={isUnsavedChangesDialogOpen}
-        saveLabel={dialogSaveLabel}
+    <>
+      <div className={styles.close}>
+        <IconButton label="Close" onPress={handleClose}>
+          <CloseIcon />
+        </IconButton>
+      </div>
+      <div className={styles.save}>
+        <Message kind="status">{isSaving && !isLeaving && "Saving…"}</Message>
+        {saveState.status === "error" && !isLeaving && (
+          <Message kind="alert">{saveState.message}</Message>
+        )}
+        <IconButton
+          ref={saveButtonRef}
+          variant="brand"
+          label="Save"
+          isPending={isSaving}
+          isDisabled={isUploadingPhoto}
+          onPress={() => saveStamp("saved")}
+        >
+          <CheckIcon />
+        </IconButton>
+      </div>
+      <UnsavedChangesPanel
+        triggerRef={saveButtonRef}
+        open={isLeaving}
+        saveLabel={leaveSaveLabel}
         saveState={saveState}
         isSaveDisabled={isUploadingPhoto}
-        onKeepEditing={() => setIsUnsavedChangesDialogOpen(false)}
-        onDiscard={() => router.push("/collection")}
-        onSave={() => saveStamp(dialogSaveStatus)}
+        onKeepEditing={() => setLeaveTarget(null)}
+        onDiscard={handleDiscard}
+        onSave={handleSaveAndLeave}
       />
-    </div>
+    </>
   );
 }

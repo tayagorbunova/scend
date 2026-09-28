@@ -41,6 +41,7 @@ export default function StartingStampEditor({ fragrance, cutout }: StartingStamp
   return (
     <StampEditorScreen
       editedStamp={{ kind: "new", fragranceId: fragrance.id }}
+      fragrance={fragrance}
       initialDesign={initialDesign}
       initialPhotoUrls={getInitialPhotoUrls(cutout)}
       focusHeadingOnMount

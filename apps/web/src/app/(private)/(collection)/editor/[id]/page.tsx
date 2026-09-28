@@ -27,7 +27,9 @@ export default async function ExistingStampEditorPage({ params }: PageProps<"/ed
 
   return (
     <StampEditorScreen
+      key={stamp.id}
       editedStamp={{ kind: "existing", id: stamp.id, status: stamp.status }}
+      fragrance={stamp.fragrance}
       initialDesign={stamp.design}
       initialPhotoUrls={initialPhotoUrls}
     />
