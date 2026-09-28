@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { fragranceIdSchema } from "./fragrance.ts";
+import { fragranceIdSchema, type Fragrance } from "./fragrance.ts";
 import { stampDesignSchema, type StampDesign } from "./stamp-design.ts";
 
 export const STAMP_STATUSES = ["draft", "saved"] as const;
@@ -34,11 +34,13 @@ export type StampStatus = z.infer<typeof stampStatusSchema>;
 export type CreateStampRequest = z.infer<typeof createStampSchema>;
 export type UpdateStampRequest = z.infer<typeof updateStampSchema>;
 
+export type StampFragrance = Pick<Fragrance, "id" | "name" | "brand">;
+
 export type Stamp = {
   id: string;
   status: StampStatus;
   design: StampDesign;
-  fragranceId: string;
+  fragrance: StampFragrance;
   pictureUrl: string;
   thumbnailUrl: string;
   photoUrl: string | null;
