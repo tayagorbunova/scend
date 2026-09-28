@@ -18,6 +18,27 @@ export class PictureExportError extends Error {
   }
 }
 
+function drawUnscaledStamp(stamp: Konva.Group) {
+  const stage = stamp.getStage();
+  const displayScale = stage?.scaleX() ?? 1;
+
+  stage?.scale({ x: 1, y: 1 });
+
+  try {
+    return stamp.toCanvas({
+      x: 0,
+      y: 0,
+      width: STAMP_WIDTH,
+      height: STAMP_HEIGHT,
+      pixelRatio: STAMP_EXPORT_SCALE,
+    });
+  } catch {
+    throw new PictureExportError(EXPORT_FAILED_MESSAGE);
+  } finally {
+    stage?.scale({ x: displayScale, y: displayScale });
+  }
+}
+
 export async function exportStampPicture(
   stamp: Konva.Group | null,
   { fontStatus, photoStatus }: StampReadiness,
@@ -34,17 +55,19 @@ export async function exportStampPicture(
     throw new PictureExportError(STILL_LOADING_MESSAGE);
   }
 
-  try {
-    return await stamp.toBlob({
-      x: 0,
-      y: 0,
-      width: STAMP_WIDTH,
-      height: STAMP_HEIGHT,
-      pixelRatio: STAMP_EXPORT_SCALE,
-      mimeType: PICTURE_TYPE,
-      quality: PICTURE_QUALITY,
-    });
-  } catch {
-    throw new PictureExportError(EXPORT_FAILED_MESSAGE);
-  }
+  const picture = drawUnscaledStamp(stamp);
+
+  return new Promise((resolve, reject) => {
+    picture.toBlob(
+      (blob) => {
+        if (blob) {
+          resolve(blob);
+        } else {
+          reject(new PictureExportError(EXPORT_FAILED_MESSAGE));
+        }
+      },
+      PICTURE_TYPE,
+      PICTURE_QUALITY,
+    );
+  });
 }

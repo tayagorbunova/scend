@@ -11,6 +11,8 @@ export const DEFAULT_PHOTO_PLACEMENT: Omit<StampImage, "imageId"> = {
   rotation: 0,
 };
 
+export const MAX_STAMP_SCALE = 1.25;
+
 export const TEXT_BOX_WIDTH = 320;
 export const TEXT_PADDING = 4;
 export const TEXT_LINE_HEIGHT = 1.2;

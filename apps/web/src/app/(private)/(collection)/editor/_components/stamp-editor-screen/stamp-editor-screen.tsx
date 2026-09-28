@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type { Stamp, StampDesign, StampFragrance } from "@scend/contracts";
 import EditorActions from "../editor-actions/editor-actions";
 import { PictureExportError } from "../stamp-editor/export-stamp-picture";
+import { PhotoControls, StampControls, TextControls } from "../stamp-editor/components";
 import StampEditor, { type StampEditorHandle } from "../stamp-editor/stamp-editor";
 import { StampEditorStoreProvider } from "../stamp-editor/store";
 import type { PhotoUrls } from "../stamp-editor/types";
@@ -55,8 +56,8 @@ export default function StampEditorScreen({
   }
 
   return (
-    <div className={styles.screen}>
-      <StampEditorStoreProvider initialStamp={initialDesign} initialPhotoUrls={initialPhotoUrls}>
+    <StampEditorStoreProvider initialStamp={initialDesign} initialPhotoUrls={initialPhotoUrls}>
+      <div className={styles.screen}>
         <header className={styles.header}>
           <h1 ref={headingRef} className={styles.title} tabIndex={headingTabIndex}>
             {fragrance.name}
@@ -71,7 +72,12 @@ export default function StampEditorScreen({
         <div className={styles.editor}>
           <StampEditor ref={editorRef} placeholderThumbnailUrl={placeholderThumbnailUrl} />
         </div>
-      </StampEditorStoreProvider>
-    </div>
+      </div>
+      <div className={styles.legacyControls}>
+        <StampControls />
+        <PhotoControls />
+        <TextControls />
+      </div>
+    </StampEditorStoreProvider>
   );
 }

@@ -1,20 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import { useImperativeHandle, useRef, useState, type Ref } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import styles from "./stamp-editor.module.css";
 import { Group, Layer, Stage } from "react-konva";
 import { STAMP_HEIGHT, STAMP_WIDTH, type Stamp } from "@scend/contracts";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
+import { cacheForExport } from "./cache-for-export";
 import { exportStampPicture } from "./export-stamp-picture";
 import { isCanvasReady } from "./is-canvas-ready";
 import {
   Background,
   StampImage,
   Texts,
-  TextControls,
-  StampControls,
-  PhotoControls,
   InlineTextEditor,
   SelectionTransformer,
 } from "./components";
@@ -24,6 +22,7 @@ import {
   useEditorFont,
   useEditorKeyboardControls,
   useImage,
+  useStampScale,
   useTextNodes,
   type ImageStatus,
 } from "./hooks";
@@ -66,8 +65,13 @@ export default function StampEditor({ ref, placeholderThumbnailUrl }: StampEdito
 
   const [imageNode, setImageNode] = useState<Konva.Image | null>(null);
 
+  const areaRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const stampRef = useRef<Konva.Group>(null);
+
+  const scale = useStampScale(areaRef);
+  const stageWidth = STAMP_WIDTH * scale;
+  const stageHeight = STAMP_HEIGHT * scale;
 
   let photoStatus: ImageStatus | null = null;
 
@@ -76,6 +80,10 @@ export default function StampEditor({ ref, placeholderThumbnailUrl }: StampEdito
   }
 
   const canvasReady = isCanvasReady({ fontStatus, photoStatus });
+
+  useEffect(() => {
+    stampRef.current?.find((node: Konva.Node) => node.isCached()).forEach(cacheForExport);
+  }, [scale]);
 
   useImperativeHandle(ref, () => ({
     exportPicture: () => exportStampPicture(stampRef.current, { fontStatus, photoStatus }),
@@ -121,10 +129,11 @@ export default function StampEditor({ ref, placeholderThumbnailUrl }: StampEdito
       <p id="editor-instructions" className={styles.instructions}>
         {EDITOR_INSTRUCTIONS}
       </p>
-      <div className={styles.layout}>
+      <div ref={areaRef} className={styles.area}>
         <div
           ref={canvasRef}
           className={styles.canvas}
+          style={{ width: stageWidth, height: stageHeight }}
           role="group"
           aria-label="Perfume bottle on a stamp background"
           aria-describedby="editor-instructions"
@@ -132,8 +141,10 @@ export default function StampEditor({ ref, placeholderThumbnailUrl }: StampEdito
           onKeyDown={handleKeyDown}
         >
           <Stage
-            width={STAMP_WIDTH}
-            height={STAMP_HEIGHT}
+            width={stageWidth}
+            height={stageHeight}
+            scaleX={scale}
+            scaleY={scale}
             onMouseDown={handleStagePress}
             onTouchStart={handleStagePress}
           >
@@ -153,29 +164,29 @@ export default function StampEditor({ ref, placeholderThumbnailUrl }: StampEdito
               {selectedNode && !editingText && <SelectionTransformer node={selectedNode} />}
             </Layer>
           </Stage>
-          {placeholderThumbnailUrl && !canvasReady && (
-            <Image
-              className={styles.placeholder}
-              src={placeholderThumbnailUrl}
-              alt=""
-              width={STAMP_WIDTH}
-              height={STAMP_HEIGHT}
-              loading="eager"
-              unoptimized
-            />
-          )}
-          {editingText && (
-            <InlineTextEditor
-              key={editingText.id}
-              {...editingText}
-              onFinish={handleTextEditingFinish}
-            />
-          )}
-        </div>
-        <div className={styles.panel}>
-          <StampControls />
-          <PhotoControls />
-          <TextControls />
+          <div
+            className={styles.overlay}
+            style={{ width: STAMP_WIDTH, height: STAMP_HEIGHT, scale }}
+          >
+            {placeholderThumbnailUrl && !canvasReady && (
+              <Image
+                className={styles.placeholder}
+                src={placeholderThumbnailUrl}
+                alt=""
+                width={STAMP_WIDTH}
+                height={STAMP_HEIGHT}
+                loading="eager"
+                unoptimized
+              />
+            )}
+            {editingText && (
+              <InlineTextEditor
+                key={editingText.id}
+                {...editingText}
+                onFinish={handleTextEditingFinish}
+              />
+            )}
+          </div>
         </div>
       </div>
     </section>
