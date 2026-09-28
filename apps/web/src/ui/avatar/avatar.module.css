@@ -1,0 +1,14 @@
+.avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.625rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-avatar);
+  color: var(--color-on-avatar);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+}

@@ -41,6 +41,8 @@ html {
   --color-brand: var(--pink-500);
   --color-on-brand: var(--neutral-0);
   --color-wordmark: var(--neutral-800);
+  --color-avatar: var(--blush-100);
+  --color-on-avatar: var(--neutral-800);
   --color-error: var(--red-600);
 
   --font-family-sans: var(--font-google-sans-flex), sans-serif;
@@ -53,6 +55,7 @@ html {
   --line-height-normal: 1.5;
   --letter-spacing-wide: 0.2em;
 
+  --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-4: 1rem;
   --space-6: 1.5rem;

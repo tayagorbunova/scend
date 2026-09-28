@@ -2,14 +2,14 @@ import "server-only";
 
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { getSessionUserId } from "./get-session-user-id";
+import { getSessionUser } from "./get-session-user";
 
 export const requireSession = cache(async () => {
-  const userId = await getSessionUserId();
+  const user = await getSessionUser();
 
-  if (!userId) {
+  if (!user) {
     redirect("/login");
   }
 
-  return { userId };
+  return { user };
 });
