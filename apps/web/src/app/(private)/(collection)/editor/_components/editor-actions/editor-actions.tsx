@@ -76,6 +76,15 @@ export default function EditorActions({
     }
   }
 
+  function handleSave() {
+    if (isSavedStamp && !hasUnsavedChanges) {
+      router.push(COLLECTION_HREF);
+      return;
+    }
+
+    saveStamp("saved");
+  }
+
   function handleDiscard() {
     if (leaveTarget) {
       router.push(leaveTarget);
@@ -111,7 +120,7 @@ export default function EditorActions({
           label="Save"
           isPending={isSaving}
           isDisabled={isUploadingPhoto}
-          onPress={() => saveStamp("saved")}
+          onPress={handleSave}
         >
           <CheckIcon />
         </IconButton>
