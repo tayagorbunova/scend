@@ -1,0 +1,78 @@
+.layout {
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  width: 100%;
+  margin-block: auto;
+}
+
+.envelope {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 40rem);
+  min-height: 27.75rem;
+  border-radius: var(--radius-sm);
+  outline: var(--border-width-thin) solid transparent;
+  background: var(--color-surface);
+}
+
+.flap {
+  position: relative;
+  min-height: 8.5rem;
+  padding: var(--space-6) var(--space-8) 0;
+}
+
+.flap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transform: perspective(32rem) rotateX(-12deg);
+  transform-origin: top;
+}
+
+.wordmark {
+  position: relative;
+  width: 6rem;
+}
+
+.stamp {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-8);
+  width: 4rem;
+  rotate: 4deg;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-8) var(--space-8);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.action {
+  display: grid;
+  width: min(100%, 14rem);
+}

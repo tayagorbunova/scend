@@ -2,20 +2,14 @@ import "server-only";
 
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { fetchApiFromServer } from "./fetch-api-from-server";
+import { getSessionUserId } from "./get-session-user-id";
 
 export const requireSession = cache(async () => {
-  const response = await fetchApiFromServer("/api/auth/get-session?disableRefresh=true");
+  const userId = await getSessionUserId();
 
-  if (!response.ok) {
-    throw new Error("Could not check your session.");
-  }
-
-  const session = (await response.json()) as { user?: { id?: unknown } } | null;
-
-  if (typeof session?.user?.id !== "string" || !session.user.id) {
+  if (!userId) {
     redirect("/login");
   }
 
-  return { userId: session.user.id };
+  return { userId };
 });

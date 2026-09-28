@@ -1,26 +1,20 @@
 .form {
+  flex: 1;
+  align-self: stretch;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  width: 100%;
-  max-width: 400px;
-  padding: 32px;
-  border-radius: 6px;
-  background: var(--color-surface);
 }
 
-.fields {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin: 0;
-  padding: 0;
+.fieldset {
+  min-inline-size: 0;
   border: 0;
 }
 
-.fields > legend {
-  padding: 0;
-  margin-bottom: 16px;
-  font-size: 24px;
-  font-weight: 600;
+.legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

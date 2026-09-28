@@ -1,16 +1,21 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
+import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
 const TOO_MANY_REQUESTS_STATUS = 429;
+
+type AuthMode = "sign-in" | "sign-up";
 
 type SubmissionState =
   { status: "idle" } | { status: "pending" } | { status: "error"; message: string };
 
 export function useAuthForm() {
-  const [mode, setMode] = useState<"sign-in" | "sign-up">("sign-in");
+  const [mode, setMode] = useState<AuthMode>("sign-in");
   const [submissionState, setSubmissionState] = useState<SubmissionState>({ status: "idle" });
+
+  const router = useRouter();
 
   const isSubmitting = submissionState.status === "pending";
   const isSignUp = mode === "sign-up";
@@ -64,7 +69,7 @@ export function useAuthForm() {
         return;
       }
 
-      setSubmissionState({ status: "idle" });
+      router.replace("/collection");
     } catch {
       setSubmissionState({
         status: "error",
@@ -73,5 +78,5 @@ export function useAuthForm() {
     }
   }
 
-  return { mode, submissionState, isSubmitting, isSignUp, handleSubmit, handleModeChange };
+  return { mode, submissionState, handleSubmit, handleModeChange };
 }
