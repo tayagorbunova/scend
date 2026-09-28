@@ -1,35 +1,34 @@
-import { useEffect, useState, type RefObject } from "react";
-import { STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
-import { MAX_STAMP_SCALE } from "../constants";
+import { useLayoutEffect, useState, type RefObject } from "react";
+import { STAMP_WIDTH } from "@scend/contracts";
 
-function getFitScale(width: number, height: number) {
-  return Math.min(width / STAMP_WIDTH, height / STAMP_HEIGHT, MAX_STAMP_SCALE);
-}
+export function useStampScale(canvasRef: RefObject<HTMLElement | null>) {
+  const [scale, setScale] = useState<number | null>(null);
 
-export function useStampScale(areaRef: RefObject<HTMLElement | null>) {
-  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current;
 
-  useEffect(() => {
-    const area = areaRef.current;
-
-    if (!area) {
+    if (!canvas) {
       return;
     }
 
-    const observer = new ResizeObserver(([entry]) => {
-      const fitScale = getFitScale(entry.contentRect.width, entry.contentRect.height);
-
-      if (fitScale > 0) {
-        setScale(fitScale);
+    function updateScale(canvasWidth: number) {
+      if (canvasWidth > 0) {
+        setScale(canvasWidth / STAMP_WIDTH);
       }
+    }
+
+    updateScale(canvas.getBoundingClientRect().width);
+
+    const observer = new ResizeObserver(([entry]) => {
+      updateScale(entry.contentRect.width);
     });
 
-    observer.observe(area);
+    observer.observe(canvas);
 
     return () => {
       observer.disconnect();
     };
-  }, [areaRef]);
+  }, [canvasRef]);
 
   return scale;
 }

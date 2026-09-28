@@ -1,12 +1,20 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type CSSProperties,
+  type Ref,
+} from "react";
 import styles from "./stamp-editor.module.css";
 import { Group, Layer, Stage } from "react-konva";
 import { STAMP_HEIGHT, STAMP_WIDTH, type Stamp } from "@scend/contracts";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import { cacheForExport } from "./cache-for-export";
+import { MAX_STAMP_SCALE } from "./constants";
 import { exportStampPicture } from "./export-stamp-picture";
 import { isCanvasReady } from "./is-canvas-ready";
 import {
@@ -32,6 +40,12 @@ const EDITOR_INSTRUCTIONS = `Select an object to edit it. Drag to move, corners 
                             Focus the canvas: Tab/Shift+Tab select objects, arrow keys move, +/− resize, [ and ] rotate.
                             Tab at the last object leaves the canvas; Shift+Tab at the first goes back. Double-click or
                             double-tap text to type directly on the stamp.`;
+
+const STAMP_SIZE_STYLE = {
+  "--stamp-width": STAMP_WIDTH,
+  "--stamp-height": STAMP_HEIGHT,
+  "--stamp-max-scale": MAX_STAMP_SCALE,
+} as CSSProperties;
 
 function clipToStampOutline(): ClipFuncOutput {
   return [new Path2D(STAMP_OUTLINE_PATH)];
@@ -65,13 +79,10 @@ export default function StampEditor({ ref, placeholderThumbnailUrl }: StampEdito
 
   const [imageNode, setImageNode] = useState<Konva.Image | null>(null);
 
-  const areaRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const stampRef = useRef<Konva.Group>(null);
 
-  const scale = useStampScale(areaRef);
-  const stageWidth = STAMP_WIDTH * scale;
-  const stageHeight = STAMP_HEIGHT * scale;
+  const scale = useStampScale(canvasRef);
 
   let photoStatus: ImageStatus | null = null;
 
@@ -79,7 +90,7 @@ export default function StampEditor({ ref, placeholderThumbnailUrl }: StampEdito
     photoStatus = photo.status;
   }
 
-  const canvasReady = isCanvasReady({ fontStatus, photoStatus });
+  const canvasReady = scale !== null && isCanvasReady({ fontStatus, photoStatus });
 
   useEffect(() => {
     stampRef.current?.find((node: Konva.Node) => node.isCached()).forEach(cacheForExport);
@@ -129,64 +140,66 @@ export default function StampEditor({ ref, placeholderThumbnailUrl }: StampEdito
       <p id="editor-instructions" className={styles.instructions}>
         {EDITOR_INSTRUCTIONS}
       </p>
-      <div ref={areaRef} className={styles.area}>
+      <div className={styles.area}>
         <div
           ref={canvasRef}
           className={styles.canvas}
-          style={{ width: stageWidth, height: stageHeight }}
+          style={STAMP_SIZE_STYLE}
           role="group"
           aria-label="Perfume bottle on a stamp background"
           aria-describedby="editor-instructions"
           tabIndex={0}
           onKeyDown={handleKeyDown}
         >
-          <Stage
-            width={stageWidth}
-            height={stageHeight}
-            scaleX={scale}
-            scaleY={scale}
-            onMouseDown={handleStagePress}
-            onTouchStart={handleStagePress}
-          >
-            <Layer>
-              <Group ref={stampRef} clipFunc={clipToStampOutline}>
-                <Background />
-                {image && photo.image && (
-                  <StampImage
-                    key={image.imageId}
-                    image={image}
-                    loadedImage={photo.image}
-                    onNodeChange={setImageNode}
-                  />
-                )}
-                <Texts onNodeChange={handleTextNodeChange} />
-              </Group>
-              {selectedNode && !editingText && <SelectionTransformer node={selectedNode} />}
-            </Layer>
-          </Stage>
-          <div
-            className={styles.overlay}
-            style={{ width: STAMP_WIDTH, height: STAMP_HEIGHT, scale }}
-          >
-            {placeholderThumbnailUrl && !canvasReady && (
-              <Image
-                className={styles.placeholder}
-                src={placeholderThumbnailUrl}
-                alt=""
-                width={STAMP_WIDTH}
-                height={STAMP_HEIGHT}
-                loading="eager"
-                unoptimized
-              />
-            )}
-            {editingText && (
+          {scale !== null && (
+            <Stage
+              width={STAMP_WIDTH * scale}
+              height={STAMP_HEIGHT * scale}
+              scaleX={scale}
+              scaleY={scale}
+              onMouseDown={handleStagePress}
+              onTouchStart={handleStagePress}
+            >
+              <Layer>
+                <Group ref={stampRef} clipFunc={clipToStampOutline}>
+                  <Background />
+                  {image && photo.image && (
+                    <StampImage
+                      key={image.imageId}
+                      image={image}
+                      loadedImage={photo.image}
+                      onNodeChange={setImageNode}
+                    />
+                  )}
+                  <Texts onNodeChange={handleTextNodeChange} />
+                </Group>
+                {selectedNode && !editingText && <SelectionTransformer node={selectedNode} />}
+              </Layer>
+            </Stage>
+          )}
+          {placeholderThumbnailUrl && !canvasReady && (
+            <Image
+              className={styles.placeholder}
+              src={placeholderThumbnailUrl}
+              alt=""
+              width={STAMP_WIDTH}
+              height={STAMP_HEIGHT}
+              loading="eager"
+              unoptimized
+            />
+          )}
+          {scale !== null && editingText && (
+            <div
+              className={styles.overlay}
+              style={{ width: STAMP_WIDTH, height: STAMP_HEIGHT, scale }}
+            >
               <InlineTextEditor
                 key={editingText.id}
                 {...editingText}
                 onFinish={handleTextEditingFinish}
               />
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </section>
