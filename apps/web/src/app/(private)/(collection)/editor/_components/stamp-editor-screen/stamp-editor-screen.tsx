@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { StampDesign, StampFragrance } from "@scend/contracts";
+import type { Stamp, StampDesign, StampFragrance } from "@scend/contracts";
 import EditorActions from "../editor-actions/editor-actions";
 import { PictureExportError } from "../stamp-editor/export-stamp-picture";
 import StampEditor, { type StampEditorHandle } from "../stamp-editor/stamp-editor";
@@ -17,6 +17,7 @@ type StampEditorScreenProps = {
   fragrance: StampFragrance;
   initialDesign: StampDesign;
   initialPhotoUrls?: PhotoUrls;
+  placeholderThumbnailUrl?: Stamp["thumbnailUrl"];
   focusHeadingOnMount?: boolean;
 };
 
@@ -25,6 +26,7 @@ export default function StampEditorScreen({
   fragrance,
   initialDesign,
   initialPhotoUrls,
+  placeholderThumbnailUrl,
   focusHeadingOnMount = false,
 }: StampEditorScreenProps) {
   const editorRef = useRef<StampEditorHandle>(null);
@@ -67,7 +69,7 @@ export default function StampEditorScreen({
           exportPicture={exportPicture}
         />
         <div className={styles.editor}>
-          <StampEditor ref={editorRef} />
+          <StampEditor ref={editorRef} placeholderThumbnailUrl={placeholderThumbnailUrl} />
         </div>
       </StampEditorStoreProvider>
     </div>

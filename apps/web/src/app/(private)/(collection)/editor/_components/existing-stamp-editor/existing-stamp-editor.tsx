@@ -24,6 +24,7 @@ export default function ExistingStampEditor({ id }: ExistingStampEditorProps) {
       fragrance={stamp.fragrance}
       initialDesign={stamp.design}
       initialPhotoUrls={getSavedPhotoUrls(stamp)}
+      placeholderThumbnailUrl={stamp.thumbnailUrl}
     />
   );
 }

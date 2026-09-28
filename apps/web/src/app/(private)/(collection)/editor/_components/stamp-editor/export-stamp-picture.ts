@@ -1,6 +1,6 @@
 import type Konva from "konva";
 import { STAMP_EXPORT_SCALE, STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
-import type { FontStatus, ImageStatus } from "./hooks";
+import type { StampReadiness } from "./types";
 
 const PICTURE_TYPE = "image/webp";
 const PICTURE_QUALITY = 0.9;
@@ -10,11 +10,6 @@ const FONT_FAILED_MESSAGE =
   "The stamp font couldn't be loaded. Please reload the page and try again.";
 const PHOTO_FAILED_MESSAGE = "Your photo couldn't be loaded. Remove it or add it again, then save.";
 const EXPORT_FAILED_MESSAGE = "Could not create the stamp picture. Please try again.";
-
-type StampReadiness = {
-  fontStatus: FontStatus;
-  photoStatus: ImageStatus | null;
-};
 
 export class PictureExportError extends Error {
   constructor(message: string) {

@@ -1,11 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import { useImperativeHandle, useRef, useState, type Ref } from "react";
 import styles from "./stamp-editor.module.css";
 import { Group, Layer, Stage } from "react-konva";
-import { STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
+import { STAMP_HEIGHT, STAMP_WIDTH, type Stamp } from "@scend/contracts";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import { exportStampPicture } from "./export-stamp-picture";
+import { isCanvasReady } from "./is-canvas-ready";
 import {
   Background,
   StampImage,
@@ -42,9 +44,10 @@ export type StampEditorHandle = {
 
 type StampEditorProps = {
   ref?: Ref<StampEditorHandle>;
+  placeholderThumbnailUrl?: Stamp["thumbnailUrl"];
 };
 
-export default function StampEditor({ ref }: StampEditorProps) {
+export default function StampEditor({ ref, placeholderThumbnailUrl }: StampEditorProps) {
   const image = useStampEditorStore((state) => state.stamp.image);
   const photoUrl = useStampEditorStore((state) =>
     state.stamp.image ? state.photoUrls[state.stamp.image.imageId] : undefined,
@@ -71,6 +74,8 @@ export default function StampEditor({ ref }: StampEditorProps) {
   if (image) {
     photoStatus = photo.status;
   }
+
+  const canvasReady = isCanvasReady({ fontStatus, photoStatus });
 
   useImperativeHandle(ref, () => ({
     exportPicture: () => exportStampPicture(stampRef.current, { fontStatus, photoStatus }),
@@ -148,6 +153,17 @@ export default function StampEditor({ ref }: StampEditorProps) {
               {selectedNode && !editingText && <SelectionTransformer node={selectedNode} />}
             </Layer>
           </Stage>
+          {placeholderThumbnailUrl && !canvasReady && (
+            <Image
+              className={styles.placeholder}
+              src={placeholderThumbnailUrl}
+              alt=""
+              width={STAMP_WIDTH}
+              height={STAMP_HEIGHT}
+              loading="eager"
+              unoptimized
+            />
+          )}
           {editingText && (
             <InlineTextEditor
               key={editingText.id}
