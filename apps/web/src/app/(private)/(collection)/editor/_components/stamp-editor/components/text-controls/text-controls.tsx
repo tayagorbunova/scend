@@ -1,4 +1,4 @@
-import { MAX_TEXT_BLOCKS, MAX_TEXT_LENGTH } from "@scend/contracts";
+import { MAX_TEXT_LENGTH } from "@scend/contracts";
 import { Button } from "@/ui/button";
 import { ColorPicker } from "@/ui/color-picker";
 import { TextField } from "@/ui/text-field";
@@ -14,8 +14,6 @@ export default function TextControls() {
       (text) => state.selection?.kind === "text" && text.id === state.selection.id,
     ),
   );
-  const canAddText = useStampEditorStore((state) => state.stamp.texts.length < MAX_TEXT_BLOCKS);
-  const addText = useStampEditorStore((state) => state.addText);
   const startEditing = useStampEditorStore((state) => state.startEditing);
   const updateText = useStampEditorStore((state) => state.updateText);
   const deleteText = useStampEditorStore((state) => state.deleteText);
@@ -27,11 +25,6 @@ export default function TextControls() {
           Enter: new line. Click outside or press Ctrl/Cmd+Enter to save. Escape: cancel.
         </p>
       )}
-      <div className={styles.row}>
-        <Button variant="secondary" isDisabled={!canAddText} onPress={addText}>
-          Add text
-        </Button>
-      </div>
       {selectedText && (
         <>
           <TextField

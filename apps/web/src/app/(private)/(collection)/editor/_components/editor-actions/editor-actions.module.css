@@ -1,5 +1,6 @@
 .close {
   grid-area: close;
+  justify-self: end;
 }
 
 .save {

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { StampDesign, StampStatus } from "@scend/contracts";
 import { IconButton } from "@/ui/icon-button";
 import { IconButtonLink } from "@/ui/icon-button-link";
+import { CheckIcon, CloseIcon } from "@/ui/icons";
 import { Message } from "@/ui/message";
 import { useLeaveGuard } from "../../../_components/leave-guard";
 import type { StampEditorHandle } from "../stamp-editor/stamp-editor";
@@ -26,28 +27,6 @@ type EditorActionsProps = {
 type NavigateEvent = Parameters<
   NonNullable<ComponentProps<typeof IconButtonLink>["onNavigate"]>
 >[0];
-
-function CloseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M5 12.5l4.5 4.5L19 7.5"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 export default function EditorActions({
   editedStamp,

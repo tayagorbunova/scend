@@ -1,13 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { CloseIcon } from "../icons";
 import IconButton from "./icon-button";
-
-function CloseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 const meta = {
   title: "UI/IconButton",
@@ -75,4 +68,24 @@ export const BrandPending: Story = {
     label: "Save",
     isPending: true,
   },
+};
+
+export const Ghost: Story = {
+  args: {
+    variant: "ghost",
+  },
+};
+
+export const GhostHovered: Story = {
+  args: {
+    variant: "ghost",
+  },
+  play: hoverButton,
+};
+
+export const GhostPressed: Story = {
+  args: {
+    variant: "ghost",
+  },
+  play: pressButton,
 };

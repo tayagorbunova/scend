@@ -1,0 +1,40 @@
+"use client";
+
+import type { PropsWithChildren, ReactNode, RefObject } from "react";
+import {
+  Dialog as AriaDialog,
+  DialogTrigger,
+  Heading,
+  Popover as AriaPopover,
+  type PopoverProps as AriaPopoverProps,
+} from "react-aria-components";
+import styles from "./popover-trigger.module.css";
+
+type PopoverTriggerProps = PropsWithChildren<{
+  trigger: ReactNode;
+  anchorRef?: RefObject<Element | null>;
+  title: string;
+  placement?: AriaPopoverProps["placement"];
+}>;
+
+export default function PopoverTrigger({
+  trigger,
+  anchorRef,
+  title,
+  placement = "top start",
+  children,
+}: PopoverTriggerProps) {
+  return (
+    <DialogTrigger>
+      {trigger}
+      <AriaPopover triggerRef={anchorRef} placement={placement} offset={8} className={styles.panel}>
+        <AriaDialog className={styles.dialog}>
+          <Heading slot="title" className={styles.title}>
+            {title}
+          </Heading>
+          {children}
+        </AriaDialog>
+      </AriaPopover>
+    </DialogTrigger>
+  );
+}

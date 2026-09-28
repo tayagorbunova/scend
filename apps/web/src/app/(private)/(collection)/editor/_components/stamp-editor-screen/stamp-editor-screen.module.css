@@ -3,7 +3,7 @@
   grid-template-areas:
     "header close"
     "editor editor"
-    "save save";
+    "tools save";
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: var(--space-6);
@@ -40,6 +40,11 @@
 .editor {
   grid-area: editor;
   min-width: 0;
+}
+
+.tools {
+  grid-area: tools;
+  align-self: end;
 }
 
 .legacyControls {

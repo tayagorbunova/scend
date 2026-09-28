@@ -8,7 +8,7 @@ import styles from "./icon-button.module.css";
 type IconButtonProps = Omit<AriaButtonProps, "className" | "style" | "children"> & {
   ref?: Ref<HTMLButtonElement>;
   label: string;
-  variant?: "tertiary" | "brand";
+  variant?: "tertiary" | "brand" | "ghost";
   children: ReactNode;
 };
 
