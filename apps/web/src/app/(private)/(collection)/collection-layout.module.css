@@ -47,7 +47,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--stamp-grid-width) minmax(0, 1fr);
     column-gap: var(--space-16);
-    padding: 0 var(--space-16);
+    padding: 0 var(--space-8);
   }
 
   .rail,
@@ -56,7 +56,7 @@
     top: 0;
     align-self: start;
     height: 100dvh;
-    padding-block: var(--space-16);
+    padding-block: var(--space-8);
   }
 
   .rail {
@@ -79,7 +79,7 @@
   .main {
     grid-column: 2;
     grid-row: 1;
-    padding-block: var(--space-16);
+    padding-block: var(--space-8);
   }
 
   .page[data-mode="editor"] {
@@ -88,7 +88,6 @@
     grid-template-columns:
       minmax(max-content, 1fr) var(--stamp-grid-width)
       minmax(0, var(--editor-panel-width));
-    padding-inline-end: var(--space-8);
   }
 
   .page[data-mode="editor"] .main {
