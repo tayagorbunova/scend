@@ -39,7 +39,10 @@ import { useStampEditorStore } from "./store";
 const EDITOR_INSTRUCTIONS = `Select an object to edit it. Drag to move, corners to resize, and the top handle to rotate.
                             Focus the canvas: Tab/Shift+Tab select objects, arrow keys move, +/− resize, [ and ] rotate.
                             Tab at the last object leaves the canvas; Shift+Tab at the first goes back. Double-click or
-                            double-tap text to type directly on the stamp.`;
+                            double-tap text, or press Enter, to type directly on the stamp. Delete removes the selected text.`;
+
+const INLINE_TEXT_INSTRUCTIONS =
+  "Enter: new line. Click outside or press Ctrl/Cmd+Enter to save. Escape: cancel.";
 
 const STAMP_SIZE_STYLE = {
   "--stamp-width": STAMP_WIDTH,
@@ -139,6 +142,9 @@ export default function StampEditor({ ref, placeholderThumbnailUrl }: StampEdito
     <section aria-label="Stamp editor" className={styles.editor}>
       <p id="editor-instructions" className={styles.instructions}>
         {EDITOR_INSTRUCTIONS}
+      </p>
+      <p id="inline-text-instructions" className={styles.instructions}>
+        {INLINE_TEXT_INSTRUCTIONS}
       </p>
       <div className={styles.area}>
         <div

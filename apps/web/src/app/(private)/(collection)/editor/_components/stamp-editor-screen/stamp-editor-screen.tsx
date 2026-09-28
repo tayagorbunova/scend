@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import type { Stamp, StampDesign, StampFragrance } from "@scend/contracts";
 import EditorActions from "../editor-actions/editor-actions";
 import { PictureExportError } from "../stamp-editor/export-stamp-picture";
-import { EditorToolbar, StampControls, TextControls } from "../stamp-editor/components";
+import { EditorToolbar, SelectionColorPicker } from "../stamp-editor/components";
 import StampEditor, { type StampEditorHandle } from "../stamp-editor/stamp-editor";
 import { StampEditorStoreProvider } from "../stamp-editor/store";
 import type { PhotoUrls } from "../stamp-editor/types";
@@ -72,13 +72,12 @@ export default function StampEditorScreen({
         <div className={styles.editor}>
           <StampEditor ref={editorRef} placeholderThumbnailUrl={placeholderThumbnailUrl} />
         </div>
+        <div className={styles.colors}>
+          <SelectionColorPicker />
+        </div>
         <div className={styles.tools}>
           <EditorToolbar />
         </div>
-      </div>
-      <div className={styles.legacyControls}>
-        <StampControls />
-        <TextControls />
       </div>
     </StampEditorStoreProvider>
   );

@@ -4,8 +4,3 @@
   align-items: center;
   gap: 8px;
 }
-
-.hint {
-  font-size: 13px;
-  color: var(--color-muted);
-}
