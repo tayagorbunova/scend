@@ -30,19 +30,30 @@
 
 .flap {
   position: relative;
+  isolation: isolate;
   min-height: 8.5rem;
   padding: var(--space-6) var(--space-8) 0;
 }
 
-.flap::before {
+.flap::before,
+.flap::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
   transform: perspective(32rem) rotateX(-12deg);
   transform-origin: top;
+}
+
+.flap::before {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.flap::after {
+  z-index: -1;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
 }
 
 .wordmark {
@@ -88,6 +99,10 @@
     transform-origin: top;
     animation: flap-lift calc(var(--duration-long) + var(--duration-fast)) var(--easing-out);
   }
+
+  .flap::after {
+    animation: flap-shadow calc(var(--duration-long) + var(--duration-fast)) var(--easing-out);
+  }
 }
 
 @keyframes envelope-hop {
@@ -106,5 +121,16 @@
   75% {
     animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
     transform: rotateX(-3deg);
+  }
+}
+
+@keyframes flap-shadow {
+  40% {
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    opacity: 1;
+  }
+
+  75% {
+    opacity: 0;
   }
 }
