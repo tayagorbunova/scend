@@ -1,6 +1,10 @@
-import type { PropsWithChildren } from "react";
+import { ViewTransition, type PropsWithChildren } from "react";
 import styles from "./editor-layout.module.css";
 
 export default function EditorLayout({ children }: PropsWithChildren) {
-  return <div className={styles.panel}>{children}</div>;
+  return (
+    <ViewTransition enter="collection-panel-rise" exit="collection-panel-sink" default="none">
+      <div className={styles.panel}>{children}</div>
+    </ViewTransition>
+  );
 }

@@ -7,18 +7,12 @@ export default function AddStampLink() {
   return (
     <Link href="/editor" prefetch className={styles.addStampLink}>
       <svg
-        className={styles.nextStamp}
+        className={styles.shape}
         viewBox={`0 0 ${STAMP_WIDTH} ${STAMP_HEIGHT}`}
         aria-hidden="true"
       >
-        <path d={STAMP_OUTLINE_PATH} />
-      </svg>
-      <svg
-        className={styles.outline}
-        viewBox={`0 0 ${STAMP_WIDTH} ${STAMP_HEIGHT}`}
-        aria-hidden="true"
-      >
-        <path d={STAMP_OUTLINE_PATH} />
+        <path className={styles.paper} d={STAMP_OUTLINE_PATH} />
+        <path className={styles.outline} d={STAMP_OUTLINE_PATH} />
       </svg>
       <svg className={styles.plus} viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 4v16M4 12h16" />

@@ -1,5 +1,9 @@
-import { NewStamp } from "./_components";
+import { EditorContentTransition, NewStamp } from "./_components";
 
 export default function EditorPage() {
-  return <NewStamp />;
+  return (
+    <EditorContentTransition>
+      <NewStamp />
+    </EditorContentTransition>
+  );
 }

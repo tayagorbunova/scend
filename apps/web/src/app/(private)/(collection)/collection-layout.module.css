@@ -9,6 +9,18 @@
   padding: var(--space-6);
 }
 
+.page[data-mode="editor"] {
+  --collection-direction: collection-opening;
+}
+
+.page[data-mode="collection"] {
+  --collection-direction: collection-closing;
+}
+
+.page[data-mode="editor"][data-previous-mode="editor"] {
+  --collection-direction: collection-switching;
+}
+
 .rail {
   display: flex;
   flex-wrap: wrap;

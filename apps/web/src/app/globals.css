@@ -96,6 +96,7 @@ html {
   --duration-medium: 300ms;
   --duration-long: 600ms;
   --duration-slow: 1s;
+  --duration-wobble: 450ms;
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --easing-out: cubic-bezier(0.33, 1, 0.68, 1);
   --easing-out-soft: cubic-bezier(0.61, 1, 0.88, 1);
@@ -158,4 +159,17 @@ body {
 button[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.5;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
 }

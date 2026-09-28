@@ -5,6 +5,7 @@ import { requireSession } from "@/lib/require-session";
 import { Logo } from "@/ui/logo";
 import { CollectionShell, ProfileLink, StampGrid, StampsProvider } from "./_components";
 import styles from "./collection-layout.module.css";
+import "./collection-transitions.css";
 
 export default async function CollectionLayout({ children }: PropsWithChildren) {
   const { user } = await requireSession();
