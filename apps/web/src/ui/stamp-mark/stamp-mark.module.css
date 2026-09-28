@@ -1,0 +1,17 @@
+.mark {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.stamp {
+  fill: var(--color-brand);
+}
+
+.bottle {
+  fill: var(--color-on-brand);
+}
+
+.glass {
+  stroke: var(--color-brand);
+}

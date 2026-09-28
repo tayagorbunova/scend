@@ -1,0 +1,136 @@
+.layout {
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  width: 100%;
+  margin-block: auto;
+}
+
+.envelope {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 40rem);
+  min-height: 27.75rem;
+  border-radius: var(--radius-sm);
+  outline: var(--border-width-thin) solid transparent;
+  background: var(--color-surface);
+  perspective: 120rem;
+  perspective-origin: top;
+}
+
+.flap {
+  position: relative;
+  isolation: isolate;
+  min-height: 8.5rem;
+  padding: var(--space-6) var(--space-8) 0;
+}
+
+.flap::before,
+.flap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+  transform: perspective(32rem) rotateX(-12deg);
+  transform-origin: top;
+}
+
+.flap::before {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.flap::after {
+  z-index: -1;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+}
+
+.wordmark {
+  position: relative;
+  width: 6rem;
+}
+
+.stamp {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-8);
+  width: 4rem;
+  rotate: 4deg;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-8) var(--space-8);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.action {
+  display: grid;
+  width: min(100%, 14rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .envelope {
+    animation: envelope-hop var(--duration-long) var(--easing-out);
+  }
+
+  .flap {
+    transform-origin: top;
+    animation: flap-lift calc(var(--duration-long) + var(--duration-fast)) var(--easing-out);
+  }
+
+  .flap::after {
+    animation: flap-shadow calc(var(--duration-long) + var(--duration-fast)) var(--easing-out);
+  }
+}
+
+@keyframes envelope-hop {
+  45% {
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    translate: 0 calc(-1 * var(--space-2));
+  }
+}
+
+@keyframes flap-lift {
+  40% {
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    transform: rotateX(16deg);
+  }
+
+  75% {
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+    transform: rotateX(-3deg);
+  }
+}
+
+@keyframes flap-shadow {
+  40% {
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    opacity: 1;
+  }
+
+  75% {
+    opacity: 0;
+  }
+}
