@@ -10,7 +10,7 @@ import { AccentRing } from "../accent-ring";
 import styles from "./button.module.css";
 
 type ButtonProps = Omit<AriaButtonProps, "className" | "style" | "children"> & {
-  variant?: "primary" | "secondary" | "danger" | "link";
+  variant?: "primary" | "secondary" | "link";
   children: ReactNode;
 };
 

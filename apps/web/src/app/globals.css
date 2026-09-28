@@ -58,6 +58,7 @@ html {
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-10: 2.5rem;
+  --space-16: 4rem;
 
   --size-control-md: 3.25rem;
 
@@ -90,15 +91,11 @@ html {
   --accent-ring-offset: 3px;
 
   --color-paper: #f5efe4;
-  --color-ink: #1f1b16;
   --color-muted: #5e554b;
   --color-line: #cfc4b3;
   --color-accent: #b52d72;
   --color-accent-strong: #8f2159;
-  --color-on-accent: #ffffff;
   --color-danger: #a3271f;
-  --color-danger-strong: #7f1d17;
-  --color-danger-tint: #fbe9e6;
 }
 
 body {

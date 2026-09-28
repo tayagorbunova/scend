@@ -12,7 +12,3 @@ export async function updateStamp(id: Stamp["id"], changes: UpdateStampRequest):
 
   return (await response.json()) as Stamp;
 }
-
-export async function deleteStamp(id: Stamp["id"]): Promise<void> {
-  await sendApiRequest("DELETE", `/stamps/${encodeURIComponent(id)}`);
-}

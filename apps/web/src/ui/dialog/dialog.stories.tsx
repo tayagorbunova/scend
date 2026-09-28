@@ -13,7 +13,7 @@ const meta = {
     actions: (
       <>
         <Button variant="secondary">Cancel</Button>
-        <Button variant="danger">Delete</Button>
+        <Button>Delete</Button>
       </>
     ),
   },
