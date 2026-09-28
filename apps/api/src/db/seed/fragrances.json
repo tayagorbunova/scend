@@ -183,6 +183,19 @@
     "checkedOn": "2026-09-27"
   },
   {
+    "brand": "Jo Malone London",
+    "name": "Lime Basil & Mandarin",
+    "concentration": "eau_de_cologne",
+    "notes": {
+      "kind": "pyramid",
+      "top": ["Mandarin"],
+      "heart": ["Basil"],
+      "base": ["Amberwood"]
+    },
+    "sourceUrl": "https://www.jomalone.com/product/25946/10101/colognes/lime-basil-mandarin-cologne",
+    "checkedOn": "2026-09-27"
+  },
+  {
     "brand": "Guerlain",
     "name": "Shalimar",
     "concentration": "eau_de_parfum",
@@ -364,7 +377,7 @@
   {
     "brand": "Amouage",
     "name": "Interlude Man",
-    "concentration": "unknown",
+    "concentration": "eau_de_parfum",
     "notes": {
       "kind": "pyramid",
       "top": ["Bergamot", "Oregano", "Pimento Berry Oil"],
@@ -372,6 +385,19 @@
       "base": ["Leather", "Agarwood Smoke", "Patchouli", "Sandalwood"]
     },
     "sourceUrl": "https://amouage.com/products/interlude-man-100ml",
+    "checkedOn": "2026-09-27"
+  },
+  {
+    "brand": "Amouage",
+    "name": "Sunshine Woman",
+    "concentration": "eau_de_parfum",
+    "notes": {
+      "kind": "pyramid",
+      "top": ["Blackcurrant Liquor", "Almond", "Davana"],
+      "heart": ["Osmanthus Absolute", "Jasmine", "Vanilla", "Magnolia"],
+      "base": ["Cade", "Patchouli", "Blond Tobacco", "Papyrus"]
+    },
+    "sourceUrl": "https://amouage.com/products/sunshine-woman",
     "checkedOn": "2026-09-27"
   },
   {
@@ -485,6 +511,31 @@
       ]
     },
     "sourceUrl": "https://us.kayali.com/products/vanilla-28",
+    "checkedOn": "2026-09-27"
+  },
+  {
+    "brand": "Kayali",
+    "name": "The Wedding Silk Santal | 36",
+    "concentration": "unknown",
+    "notes": {
+      "kind": "list",
+      "notes": [
+        "Sparkling Champagne",
+        "White Freesia",
+        "Blackcurrant",
+        "Pink Praline",
+        "Jasmine",
+        "Rose Damascena",
+        "Orange Blossom",
+        "White Nectarine",
+        "Sugared Musk",
+        "Sandalwood",
+        "Oakmoss",
+        "Vanilla Absolute",
+        "Amber"
+      ]
+    },
+    "sourceUrl": "https://us.kayali.com/products/the-wedding-silk-santal-36",
     "checkedOn": "2026-09-27"
   },
   {
@@ -615,6 +666,32 @@
       "base": ["Sandalwood", "Oriental Woods", "Rose"]
     },
     "sourceUrl": "https://alrehabstore.com/en/choco-musk-perfume/p316733642",
+    "checkedOn": "2026-09-27"
+  },
+  {
+    "brand": "Acqua di Parma",
+    "name": "Fico di Amalfi",
+    "concentration": "eau_de_toilette",
+    "notes": {
+      "kind": "pyramid",
+      "top": ["Italian Lemon", "Italian Bergamot", "Grapefruit"],
+      "heart": ["Fig Nectar", "Pink Pepper", "Jasmine Petals"],
+      "base": ["Fig Wood", "Cedarwood", "Benzoin"]
+    },
+    "sourceUrl": "https://www.acquadiparma.com/en/us/fico-di-amalfi/FICOEDTSPRAY.html",
+    "checkedOn": "2026-09-27"
+  },
+  {
+    "brand": "Björk and Berries",
+    "name": "White Forest",
+    "concentration": "eau_de_parfum",
+    "notes": {
+      "kind": "pyramid",
+      "top": ["Bergamot", "Black currant", "Lemon"],
+      "heart": ["Violet", "Lily of the Valley"],
+      "base": ["Vetiver", "Tonka bean", "Cedarwood"]
+    },
+    "sourceUrl": "https://eu.bjorkandberries.com/products/white-forest-eau-de-parfum",
     "checkedOn": "2026-09-27"
   }
 ]
