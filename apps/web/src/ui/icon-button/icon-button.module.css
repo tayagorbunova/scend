@@ -10,6 +10,7 @@
   border: var(--border-width-thin) solid transparent;
   border-radius: var(--radius-sm);
   font-size: var(--font-size-lg);
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -30,8 +31,15 @@
 }
 
 .tertiary[data-hovered],
-.tertiary[data-pressed] {
+.tertiary[data-pressed],
+a.tertiary:active {
   background: var(--color-action-tertiary-hover);
+}
+
+@media (hover: hover) {
+  a.tertiary:hover {
+    background: var(--color-action-tertiary-hover);
+  }
 }
 
 .brand[data-hovered],
@@ -40,7 +48,8 @@
 }
 
 .tertiary[data-focus-visible],
-.brand[data-focus-visible] {
+.brand[data-focus-visible],
+a.tertiary:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: var(--focus-ring-offset);
 }
@@ -64,7 +73,8 @@
   }
 
   .tertiary[data-pressed],
-  .brand[data-pressed] {
+  .brand[data-pressed],
+  a.tertiary:active {
     scale: 0.94;
   }
 }

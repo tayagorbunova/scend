@@ -16,6 +16,7 @@ export default function StampGrid({ stamps }: StampGridProps) {
         <li key={stamp.id} className={styles.item}>
           <GuardedLink
             href={`/editor/${stamp.id}`}
+            prefetch
             className={styles.link}
             data-tilt={getTiltDirection(stamp.id)}
           >

@@ -3,7 +3,7 @@ import type { StampList } from "@scend/contracts";
 import { fetchApiFromServer } from "@/lib/fetch-api-from-server";
 import { requireSession } from "@/lib/require-session";
 import { Logo } from "@/ui/logo";
-import { CollectionShell, ProfileLink, StampGrid } from "./_components";
+import { CollectionShell, ProfileLink, StampGrid, StampsProvider } from "./_components";
 import styles from "./collection-layout.module.css";
 
 export default async function CollectionLayout({ children }: PropsWithChildren) {
@@ -20,14 +20,16 @@ export default async function CollectionLayout({ children }: PropsWithChildren) 
 
   return (
     <CollectionShell className={styles.page}>
-      <header className={styles.rail}>
-        <Logo />
-        <ProfileLink name={user.name} />
-      </header>
-      <div className={styles.aside}>{children}</div>
-      <main className={styles.main}>
-        <StampGrid stamps={savedStamps} />
-      </main>
+      <StampsProvider stamps={items}>
+        <header className={styles.rail}>
+          <Logo />
+          <ProfileLink name={user.name} />
+        </header>
+        <div className={styles.aside}>{children}</div>
+        <main className={styles.main}>
+          <StampGrid stamps={savedStamps} />
+        </main>
+      </StampsProvider>
     </CollectionShell>
   );
 }

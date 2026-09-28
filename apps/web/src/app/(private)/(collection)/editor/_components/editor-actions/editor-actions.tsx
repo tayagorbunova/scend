@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentProps } from "react";
 import { useRouter } from "next/navigation";
 import type { StampDesign, StampStatus } from "@scend/contracts";
 import { IconButton } from "@/ui/icon-button";
+import { IconButtonLink } from "@/ui/icon-button-link";
 import { Message } from "@/ui/message";
 import { useLeaveGuard } from "../../../_components/leave-guard";
 import type { StampEditorHandle } from "../stamp-editor/stamp-editor";
@@ -21,6 +22,10 @@ type EditorActionsProps = {
   initialDesign: StampDesign;
   exportPicture: StampEditorHandle["exportPicture"];
 };
+
+type NavigateEvent = Parameters<
+  NonNullable<ComponentProps<typeof IconButtonLink>["onNavigate"]>
+>[0];
 
 function CloseIcon() {
   return (
@@ -86,12 +91,10 @@ export default function EditorActions({
 
   useLeaveGuard(requestLeave);
 
-  function handleClose() {
+  function handleCloseNavigate(event: NavigateEvent) {
     if (requestLeave(COLLECTION_HREF)) {
-      return;
+      event.preventDefault();
     }
-
-    router.push(COLLECTION_HREF);
   }
 
   function handleDiscard() {
@@ -109,9 +112,14 @@ export default function EditorActions({
   return (
     <>
       <div className={styles.close}>
-        <IconButton label="Close" onPress={handleClose}>
+        <IconButtonLink
+          href={COLLECTION_HREF}
+          label="Close"
+          prefetch
+          onNavigate={handleCloseNavigate}
+        >
           <CloseIcon />
-        </IconButton>
+        </IconButtonLink>
       </div>
       <div className={styles.save}>
         <Message kind="status">{isSaving && !isLeaving && "Saving…"}</Message>

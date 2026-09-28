@@ -1,8 +1,5 @@
-import { requireSession } from "@/lib/require-session";
 import { NewStamp } from "./_components";
 
-export default async function EditorPage() {
-  await requireSession();
-
+export default function EditorPage() {
   return <NewStamp />;
 }

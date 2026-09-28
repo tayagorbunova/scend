@@ -5,7 +5,7 @@ import styles from "./add-stamp-link.module.css";
 
 export default function AddStampLink() {
   return (
-    <Link href="/editor" className={styles.addStampLink}>
+    <Link href="/editor" prefetch className={styles.addStampLink}>
       <svg
         className={styles.nextStamp}
         viewBox={`0 0 ${STAMP_WIDTH} ${STAMP_HEIGHT}`}
