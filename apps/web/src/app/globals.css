@@ -22,6 +22,7 @@ html {
   --neutral-1000: #000000;
   --blush-50: #faf6f8;
   --blush-100: #f1e7ec;
+  --pink-200: #eec7d8;
   --pink-500: #e0458b;
   --pink-600: #c2206a;
   --red-600: #b3261e;
@@ -56,6 +57,8 @@ html {
   --color-on-tooltip: var(--neutral-0);
   --color-stamp-placeholder: var(--blush-50);
   --color-stamp-upload: var(--neutral-100);
+  --color-slider-track: var(--pink-200);
+  --color-slider-fill: var(--pink-500);
   --color-error: var(--red-600);
 
   --font-family-sans: var(--font-google-sans-flex), sans-serif;
