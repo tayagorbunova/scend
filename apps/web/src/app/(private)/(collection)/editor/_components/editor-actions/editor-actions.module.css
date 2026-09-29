@@ -1,0 +1,12 @@
+.close {
+  grid-area: close;
+  justify-self: end;
+}
+
+.save {
+  grid-area: save;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}

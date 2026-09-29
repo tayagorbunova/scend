@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
-import { getSessionUserId } from "@/lib/get-session-user-id";
+import { getSessionUser } from "@/lib/get-session-user";
 import { AuthForm } from "./_components";
 import styles from "./login.module.css";
 
 async function isSignedIn() {
   try {
-    return (await getSessionUserId()) !== null;
+    return (await getSessionUser()) !== null;
   } catch {
     return false;
   }

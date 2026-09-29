@@ -126,7 +126,11 @@ describe("stamps", () => {
       id: row.id,
       status: row.status,
       design: row.design,
-      fragranceId: row.fragranceId,
+      fragrance: {
+        id: sharedFragrance.id,
+        name: sharedFragrance.name,
+        brand: sharedFragrance.brand,
+      },
       ...(await getPictureLinks(picture)),
       photoUrl: null,
       createdAt: row.createdAt.toISOString(),
@@ -385,7 +389,11 @@ describe("stamps", () => {
           fragranceId: fragrance.id,
         }).expect(201);
 
-        expect((response.body as Stamp).fragranceId).toBe(fragrance.id);
+        expect((response.body as Stamp).fragrance).toEqual({
+          id: fragrance.id,
+          name: fragrance.name,
+          brand: fragrance.brand,
+        });
       }
     });
 

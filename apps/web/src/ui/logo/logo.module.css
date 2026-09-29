@@ -1,0 +1,14 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stamp {
+  width: 1.5rem;
+  rotate: 4deg;
+}
+
+.wordmark {
+  width: 5.25rem;
+}

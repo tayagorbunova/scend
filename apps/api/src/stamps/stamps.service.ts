@@ -5,11 +5,17 @@ import {
   Logger,
   NotFoundException,
 } from "@nestjs/common";
-import type { CreateStampRequest, Stamp, StampDesign, UpdateStampRequest } from "@scend/contracts";
+import type {
+  CreateStampRequest,
+  Stamp,
+  StampDesign,
+  StampFragrance,
+  UpdateStampRequest,
+} from "@scend/contracts";
 import { and, desc, eq, inArray, isNull, ne, or } from "drizzle-orm";
 import type { SessionUser } from "../auth/auth.types.ts";
 import { DatabaseService } from "../db/database.service.ts";
-import { fragrances, getPhotoImageId, images, stamps } from "../db/schema/index.ts";
+import { brands, fragrances, getPhotoImageId, images, stamps } from "../db/schema/index.ts";
 import { StorageService } from "../storage/storage.service.ts";
 
 type StampRow = typeof stamps.$inferSelect;
@@ -68,11 +74,18 @@ export class StampsService {
   private async buildStamp(
     row: StampRow,
     imagesById: Map<ImageRow["id"], ImageRow>,
+    fragrancesById: Map<StampFragrance["id"], StampFragrance>,
   ): Promise<Stamp> {
     const picture = imagesById.get(row.pictureImageId);
 
     if (!picture?.thumbnailStorageKey) {
       throw new Error(`Stamp ${row.id} has no stamp picture`);
+    }
+
+    const fragrance = fragrancesById.get(row.fragranceId);
+
+    if (!fragrance) {
+      throw new Error(`Stamp ${row.id} has no perfume`);
     }
 
     const photoId = getPhotoId(row.design);
@@ -87,13 +100,31 @@ export class StampsService {
       id: row.id,
       status: row.status,
       design: row.design,
-      fragranceId: row.fragranceId,
+      fragrance,
       pictureUrl: await this.storage.createSignedReadUrl(picture.storageKey),
       thumbnailUrl: await this.storage.createSignedReadUrl(picture.thumbnailStorageKey),
       photoUrl,
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
     };
+  }
+
+  private async findStampFragrances(fragranceIds: StampFragrance["id"][]) {
+    if (fragranceIds.length === 0) {
+      return new Map<StampFragrance["id"], StampFragrance>();
+    }
+
+    const fragranceRows = await this.database.db
+      .select({
+        id: fragrances.id,
+        name: fragrances.name,
+        brand: { id: brands.id, name: brands.name },
+      })
+      .from(fragrances)
+      .innerJoin(brands, eq(brands.id, fragrances.brandId))
+      .where(inArray(fragrances.id, fragranceIds));
+
+    return new Map(fragranceRows.map((fragrance) => [fragrance.id, fragrance]));
   }
 
   private async toStamps(rows: StampRow[]): Promise<Stamp[]> {
@@ -105,8 +136,11 @@ export class StampsService {
     }
 
     const imagesById = new Map(imageRows.map((image) => [image.id, image]));
+    const fragrancesById = await this.findStampFragrances([
+      ...new Set(rows.map((row) => row.fragranceId)),
+    ]);
 
-    return Promise.all(rows.map((row) => this.buildStamp(row, imagesById)));
+    return Promise.all(rows.map((row) => this.buildStamp(row, imagesById, fragrancesById)));
   }
 
   private async toStamp(row: StampRow): Promise<Stamp> {

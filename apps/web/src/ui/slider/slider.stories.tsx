@@ -17,3 +17,9 @@ const meta = {
 export default meta;
 
 export const Default: StoryObj<typeof meta> = {};
+
+export const Disabled: StoryObj<typeof meta> = {
+  args: {
+    isDisabled: true,
+  },
+};

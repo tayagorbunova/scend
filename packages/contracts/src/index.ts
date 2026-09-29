@@ -48,6 +48,7 @@ export {
 export type {
   CreateStampRequest,
   Stamp,
+  StampFragrance,
   StampList,
   StampStatus,
   UpdateStampRequest,

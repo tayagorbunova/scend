@@ -1,0 +1,140 @@
+"use client";
+
+import { useRef, useState, type ComponentProps } from "react";
+import { useRouter } from "next/navigation";
+import type { StampDesign, StampStatus } from "@scend/contracts";
+import { IconButton } from "@/ui/icon-button";
+import { IconButtonLink } from "@/ui/icon-button-link";
+import { CheckIcon, CloseIcon } from "@/ui/icons";
+import { Message } from "@/ui/message";
+import { useLeaveGuard } from "../../../_components/leave-guard";
+import type { StampEditorHandle } from "../stamp-editor/stamp-editor";
+import { useStampEditorStore } from "../stamp-editor/store";
+import type { EditedStamp } from "../types";
+import { DeleteStampButton, UnsavedChangesPanel } from "./components";
+import { useSaveStamp, useUnsavedChangesWarning } from "./hooks";
+import { isSameDesign } from "./is-same-design";
+import styles from "./editor-actions.module.css";
+
+const COLLECTION_HREF = "/collection";
+
+type EditorActionsProps = {
+  editedStamp: EditedStamp;
+  initialDesign: StampDesign;
+  exportPicture: StampEditorHandle["exportPicture"];
+};
+
+type NavigateEvent = Parameters<
+  NonNullable<ComponentProps<typeof IconButtonLink>["onNavigate"]>
+>[0];
+
+export default function EditorActions({
+  editedStamp,
+  initialDesign,
+  exportPicture,
+}: EditorActionsProps) {
+  const design = useStampEditorStore((state) => state.stamp);
+  const isEditingText = useStampEditorStore((state) => state.editingTextId !== null);
+  const isUploadingPhoto = useStampEditorStore((state) => state.photoUpload.status === "uploading");
+  const router = useRouter();
+
+  const saveButtonRef = useRef<HTMLButtonElement>(null);
+
+  const { saveState, saveStamp } = useSaveStamp(editedStamp, exportPicture);
+
+  const [leaveTarget, setLeaveTarget] = useState<string | null>(null);
+
+  const hasUnsavedChanges = editedStamp.kind === "new" || !isSameDesign(design, initialDesign);
+  const isSaving = saveState.status === "saving";
+  const isSavedStamp = editedStamp.kind === "existing" && editedStamp.status === "saved";
+  const isLeaving = leaveTarget !== null;
+
+  let leaveSaveStatus: StampStatus = "draft";
+  let leaveSaveLabel = "Save as draft";
+
+  if (isSavedStamp) {
+    leaveSaveStatus = "saved";
+    leaveSaveLabel = "Save changes";
+  }
+
+  useUnsavedChangesWarning(hasUnsavedChanges || isEditingText);
+
+  function requestLeave(href: string) {
+    if (!hasUnsavedChanges) {
+      return false;
+    }
+
+    setLeaveTarget(href);
+    return true;
+  }
+
+  useLeaveGuard(requestLeave);
+
+  function handleCloseNavigate(event: NavigateEvent) {
+    if (requestLeave(COLLECTION_HREF)) {
+      event.preventDefault();
+    }
+  }
+
+  function handleSave() {
+    if (isSavedStamp && !hasUnsavedChanges) {
+      router.push(COLLECTION_HREF);
+      return;
+    }
+
+    saveStamp("saved");
+  }
+
+  function handleDiscard() {
+    if (leaveTarget) {
+      router.push(leaveTarget);
+    }
+  }
+
+  function handleSaveAndLeave() {
+    if (leaveTarget) {
+      saveStamp(leaveSaveStatus, leaveTarget);
+    }
+  }
+
+  return (
+    <>
+      <div className={styles.close}>
+        <IconButtonLink
+          href={COLLECTION_HREF}
+          label="Close"
+          prefetch
+          onNavigate={handleCloseNavigate}
+        >
+          <CloseIcon />
+        </IconButtonLink>
+      </div>
+      <div className={styles.save}>
+        {saveState.status === "error" && !isLeaving && (
+          <Message kind="alert">{saveState.message}</Message>
+        )}
+        {editedStamp.kind === "existing" && <DeleteStampButton stampId={editedStamp.id} />}
+        <IconButton
+          ref={saveButtonRef}
+          variant="brand"
+          label="Save"
+          isPending={isSaving}
+          isDisabled={isUploadingPhoto}
+          onPress={handleSave}
+        >
+          <CheckIcon />
+        </IconButton>
+      </div>
+      <UnsavedChangesPanel
+        triggerRef={saveButtonRef}
+        open={isLeaving}
+        saveLabel={leaveSaveLabel}
+        saveState={saveState}
+        isSaveDisabled={isUploadingPhoto}
+        onKeepEditing={() => setLeaveTarget(null)}
+        onDiscard={handleDiscard}
+        onSave={handleSaveAndLeave}
+      />
+    </>
+  );
+}

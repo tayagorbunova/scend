@@ -5,17 +5,59 @@ const meta = {
   title: "UI/Select",
   component: Select,
   args: {
-    label: "Selected object",
+    label: "Concentration",
     items: [
-      { id: "none", label: "None" },
-      { id: "image", label: "Bottle" },
-      { id: "brand", label: "Jo Malone" },
+      { id: "unknown", label: "Not sure" },
+      { id: "eau_de_toilette", label: "Eau de toilette" },
+      { id: "eau_de_parfum", label: "Eau de parfum" },
     ],
-    selectedKey: "image",
+    selectedKey: "unknown",
     onSelectionChange: () => {},
   },
+  decorators: [
+    (Story) => (
+      <div style={{ maxWidth: "15rem" }}>
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof Select>;
 
 export default meta;
 
-export const Default: StoryObj<typeof meta> = {};
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+
+export const Hovered: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.hover(canvas.getByRole("button"));
+  },
+};
+
+export const FocusVisible: Story = {
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
+  },
+};
+
+export const Open: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button"));
+  },
+};
+
+export const Filled: Story = {
+  args: {
+    variant: "filled",
+  },
+};
+
+export const FilledFocusVisible: Story = {
+  args: {
+    variant: "filled",
+  },
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
+  },
+};

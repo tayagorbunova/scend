@@ -414,6 +414,19 @@
     "checkedOn": "2026-09-27"
   },
   {
+    "brand": "Maison Margiela",
+    "name": "Replica by the Fireplace",
+    "concentration": "eau_de_toilette",
+    "notes": {
+      "kind": "pyramid",
+      "top": ["Pink Pepper essence", "Orange Flower absolute", "Clove Oil"],
+      "heart": ["Chestnut Accord", "Guaïac Wood Oil", "Cade Oil"],
+      "base": ["Vanilla accord", "Peru Balsam resinoïd", "Cashmeran"]
+    },
+    "sourceUrl": "https://www.maisonmargiela-fragrances.us/fragrances/replica-eau-de-toilette/replica-by-the-fireplace/MM005.html",
+    "checkedOn": "2026-09-29"
+  },
+  {
     "brand": "Serge Lutens",
     "name": "Chergui",
     "concentration": "eau_de_parfum",
@@ -693,5 +706,42 @@
     },
     "sourceUrl": "https://eu.bjorkandberries.com/products/white-forest-eau-de-parfum",
     "checkedOn": "2026-09-27"
+  },
+  {
+    "brand": "Memo Paris",
+    "name": "Ithaque",
+    "concentration": "eau_de_parfum",
+    "notes": {
+      "kind": "pyramid",
+      "top": [
+        "Bergamot essence",
+        "Orange Bitter essence",
+        "Pepper Timut absolute",
+        "Juniper Berries essence",
+        "Cinnamon Bark essence"
+      ],
+      "heart": [
+        "Redcurrant accord",
+        "Blackcurrant Buds absolute",
+        "Cassis Celeste",
+        "Jasmine absolute"
+      ],
+      "base": ["Cedarwood essence", "Patchouli Heart"]
+    },
+    "sourceUrl": "https://us.memoparis.com/products/ithaque-eau-de-parfum-75ml",
+    "checkedOn": "2026-09-29"
+  },
+  {
+    "brand": "Milano Fragranze",
+    "name": "Basilica",
+    "concentration": "eau_de_parfum",
+    "notes": {
+      "kind": "pyramid",
+      "top": ["Thyme E.O.", "Rosemary E.O."],
+      "heart": ["Warm Milk accord", "Labdanum Hyperessence", "Incense Resinoid"],
+      "base": ["Cypriol E.O.", "Cedarwood Virginia E.O.", "SantamanolTM"]
+    },
+    "sourceUrl": "https://www.milanofragranze.com/product/basilica/",
+    "checkedOn": "2026-09-29"
   }
 ]

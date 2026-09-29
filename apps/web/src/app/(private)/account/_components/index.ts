@@ -1,1 +1,1 @@
-export { default as SignedInAccount } from "./signed-in-account/signed-in-account";
+export { default as SignOutButton } from "./sign-out-button/sign-out-button";

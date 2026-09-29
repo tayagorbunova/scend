@@ -20,16 +20,8 @@ export default function SignUpFields({ isReadOnly }: SignUpFieldsProps) {
 
   return (
     <div className={styles.fields}>
+      <TextField label="Name" name="name" autoComplete="name" isRequired isReadOnly={isReadOnly} />
       <TextField
-        variant="underlined"
-        label="Name"
-        name="name"
-        autoComplete="name"
-        isRequired
-        isReadOnly={isReadOnly}
-      />
-      <TextField
-        variant="underlined"
         label="Email"
         name="email"
         type="email"
@@ -38,7 +30,6 @@ export default function SignUpFields({ isReadOnly }: SignUpFieldsProps) {
         isReadOnly={isReadOnly}
       />
       <TextField
-        variant="underlined"
         label="Password"
         name="password"
         type="password"
@@ -51,7 +42,6 @@ export default function SignUpFields({ isReadOnly }: SignUpFieldsProps) {
         isReadOnly={isReadOnly}
       />
       <TextField
-        variant="underlined"
         label="Confirm password"
         name="confirmPassword"
         type="password"

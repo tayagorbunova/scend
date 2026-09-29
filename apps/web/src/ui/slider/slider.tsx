@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import {
   Label,
   Slider as AriaSlider,
@@ -14,6 +15,10 @@ type SliderProps = Omit<AriaSliderProps<number>, "className" | "style" | "childr
   label: string;
 };
 
+function getFillStyle(thumbPercent: number) {
+  return { "--thumb-percent": thumbPercent } as CSSProperties;
+}
+
 export default function Slider({ label, ...props }: SliderProps) {
   return (
     <AriaSlider {...props} className={styles.slider}>
@@ -22,7 +27,12 @@ export default function Slider({ label, ...props }: SliderProps) {
         <SliderOutput className={styles.output} />
       </div>
       <SliderTrack className={styles.track}>
-        <SliderThumb className={styles.thumb} />
+        {({ state }) => (
+          <>
+            <div className={styles.fill} style={getFillStyle(state.getThumbPercent(0))} />
+            <SliderThumb className={styles.thumb} />
+          </>
+        )}
       </SliderTrack>
     </AriaSlider>
   );

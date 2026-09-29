@@ -1,2 +1,2 @@
-export { useElementSize } from "./use-element-size";
-export type { ElementSize } from "./use-element-size";
+export { useRingGeometry } from "./use-ring-geometry";
+export type { RingGeometry } from "./use-ring-geometry";

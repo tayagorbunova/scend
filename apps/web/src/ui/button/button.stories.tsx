@@ -98,13 +98,6 @@ export const SecondaryPending: Story = {
   },
 };
 
-export const Danger: Story = {
-  args: {
-    variant: "danger",
-    children: "Delete",
-  },
-};
-
 export const Link: Story = {
   args: {
     variant: "link",
