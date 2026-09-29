@@ -10,7 +10,7 @@ import styles from "./icon-button.module.css";
 type IconButtonProps = Omit<AriaButtonProps, "className" | "style" | "children"> & {
   ref?: Ref<HTMLButtonElement>;
   label: string;
-  variant?: "tertiary" | "brand" | "ghost";
+  variant?: "tertiary" | "brand" | "danger" | "ghost";
   tooltipPlacement?: ComponentProps<typeof TooltipTrigger>["placement"];
   children: ReactNode;
 };

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { CloseIcon } from "../icons";
+import { BinIcon, CloseIcon } from "../icons";
 import IconButton from "./icon-button";
 
 const meta = {
@@ -96,4 +96,21 @@ export const GhostWithTooltip: Story = {
     tooltipPlacement: "top",
   },
   play: focusButtonWithKeyboard,
+};
+
+export const Danger: Story = {
+  args: {
+    variant: "danger",
+    label: "Delete stamp",
+    children: <BinIcon />,
+  },
+};
+
+export const DangerHovered: Story = {
+  args: {
+    variant: "danger",
+    label: "Delete stamp",
+    children: <BinIcon />,
+  },
+  play: hoverButton,
 };

@@ -1,4 +1,5 @@
 export { default as AlertIcon } from "./alert-icon";
+export { default as BinIcon } from "./bin-icon";
 export { default as CheckIcon } from "./check-icon";
 export { default as ChevronDownIcon } from "./chevron-down-icon";
 export { default as CloseIcon } from "./close-icon";

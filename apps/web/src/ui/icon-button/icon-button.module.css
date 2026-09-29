@@ -1,5 +1,6 @@
 .tertiary,
 .brand,
+.danger,
 .ghost {
   flex: none;
   display: inline-flex;
@@ -17,13 +18,15 @@
 
 .tertiary > svg:not([class]),
 .brand > svg:not([class]),
+.danger > svg:not([class]),
 .ghost > svg:not([class]) {
   width: 1em;
   height: 1em;
 }
 
 .tertiary,
-.brand {
+.brand,
+.danger {
   position: relative;
 }
 
@@ -35,6 +38,11 @@
 .brand {
   background: var(--color-action-brand);
   color: var(--color-on-action-brand);
+}
+
+.danger {
+  background: var(--color-action-danger);
+  color: var(--color-on-action-danger);
 }
 
 .ghost {
@@ -51,6 +59,10 @@ a.tertiary:active {
   background: var(--color-action-brand-hover);
 }
 
+.danger[data-pressed] {
+  background: var(--color-action-danger-pressed);
+}
+
 .ghost[data-hovered] {
   color: var(--color-text-label);
 }
@@ -63,6 +75,7 @@ a.tertiary:active {
 
 .tertiary[data-focus-visible],
 .brand[data-focus-visible],
+.danger[data-focus-visible],
 a.tertiary:focus-visible {
   outline: var(--focus-ring-width) solid transparent;
   outline-offset: var(--focus-ring-offset);
@@ -75,25 +88,29 @@ a.tertiary:focus-visible {
 
 .tertiary[data-disabled],
 .brand[data-disabled],
+.danger[data-disabled],
 .ghost[data-disabled] {
   cursor: not-allowed;
   opacity: var(--opacity-disabled);
 }
 
 .tertiary[data-pending],
-.brand[data-pending] {
+.brand[data-pending],
+.danger[data-pending] {
   cursor: progress;
   opacity: 1;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .tertiary,
-  .brand {
+  .brand,
+  .danger {
     transition: scale var(--duration-fast) var(--easing-standard);
   }
 
   .tertiary[data-pressed],
   .brand[data-pressed],
+  .danger[data-pressed],
   a.tertiary:active {
     scale: 0.94;
   }

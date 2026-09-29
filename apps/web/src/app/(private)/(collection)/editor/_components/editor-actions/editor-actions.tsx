@@ -11,7 +11,7 @@ import { useLeaveGuard } from "../../../_components/leave-guard";
 import type { StampEditorHandle } from "../stamp-editor/stamp-editor";
 import { useStampEditorStore } from "../stamp-editor/store";
 import type { EditedStamp } from "../types";
-import { UnsavedChangesPanel } from "./components";
+import { DeleteStampButton, UnsavedChangesPanel } from "./components";
 import { useSaveStamp, useUnsavedChangesWarning } from "./hooks";
 import { isSameDesign } from "./is-same-design";
 import styles from "./editor-actions.module.css";
@@ -114,6 +114,7 @@ export default function EditorActions({
         {saveState.status === "error" && !isLeaving && (
           <Message kind="alert">{saveState.message}</Message>
         )}
+        {editedStamp.kind === "existing" && <DeleteStampButton stampId={editedStamp.id} />}
         <IconButton
           ref={saveButtonRef}
           variant="brand"
