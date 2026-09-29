@@ -10,7 +10,6 @@ export default function SignInFields({ isReadOnly }: SignInFieldsProps) {
   return (
     <div className={styles.fields}>
       <TextField
-        variant="underlined"
         label="Email"
         name="email"
         type="email"
@@ -19,7 +18,6 @@ export default function SignInFields({ isReadOnly }: SignInFieldsProps) {
         isReadOnly={isReadOnly}
       />
       <TextField
-        variant="underlined"
         label="Password"
         name="password"
         type="password"

@@ -14,6 +14,14 @@
   scale: var(--settle-scale);
 }
 
+.pill {
+  border-radius: calc(var(--radius-pill) + var(--ring-inset));
+}
+
+.rounded {
+  border-radius: calc(var(--radius-sm) + var(--ring-inset));
+}
+
 .pen {
   fill: none;
   stroke: var(--color-border-accent);
@@ -24,19 +32,24 @@
 
 [data-hovered] > .ring,
 [data-focus-visible] > .ring,
-a:focus-visible > .ring {
+a:focus-visible > .ring,
+[data-hovered] ~ .ring,
+[data-focused] ~ .ring {
   opacity: 1;
   scale: none;
 }
 
 [data-hovered] > .ring .pen,
 [data-focus-visible] > .ring .pen,
-a:focus-visible > .ring .pen {
+a:focus-visible > .ring .pen,
+[data-hovered] ~ .ring .pen,
+[data-focused] ~ .ring .pen {
   stroke-dasharray: 50 100;
 }
 
 [data-focus-visible] > .ring .pen,
-a:focus-visible > .ring .pen {
+a:focus-visible > .ring .pen,
+[data-focused] ~ .ring .pen {
   stroke-width: var(--accent-ring-width-focus);
 }
 
@@ -66,7 +79,9 @@ a:focus-visible > .ring .pen {
 
   [data-hovered] > .ring,
   [data-focus-visible] > .ring,
-  a:focus-visible > .ring {
+  a:focus-visible > .ring,
+  [data-hovered] ~ .ring,
+  [data-focused] ~ .ring {
     transition:
       opacity 0s,
       scale var(--duration-medium) var(--easing-in-out);
@@ -74,7 +89,9 @@ a:focus-visible > .ring .pen {
 
   [data-hovered] > .ring .pen,
   [data-focus-visible] > .ring .pen,
-  a:focus-visible > .ring .pen {
+  a:focus-visible > .ring .pen,
+  [data-hovered] ~ .ring .pen,
+  [data-focused] ~ .ring .pen {
     transition:
       stroke-dasharray var(--duration-medium) var(--easing-in-out),
       stroke-width 0s;
@@ -105,7 +122,8 @@ a:focus-visible > .ring .pen {
   }
 
   [data-focus-visible] > .ring,
-  a:focus-visible > .ring {
+  a:focus-visible > .ring,
+  [data-focused] ~ .ring {
     opacity: 0;
   }
 }

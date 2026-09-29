@@ -2,6 +2,7 @@
 
 import type { ComponentProps, ReactNode, Ref } from "react";
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from "react-aria-components";
+import { AccentRing } from "../accent-ring";
 import { Spinner } from "../spinner";
 import { TooltipTrigger } from "../tooltip";
 import styles from "./icon-button.module.css";
@@ -28,9 +29,12 @@ export default function IconButton({
     content = <Spinner />;
   }
 
+  const hasAccentRing = variant !== "ghost";
+
   const button = (
     <AriaButton {...props} aria-label={label} isPending={isPending} className={styles[variant]}>
       {content}
+      {hasAccentRing && <AccentRing shape="rounded" />}
     </AriaButton>
   );
 

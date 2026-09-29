@@ -76,7 +76,7 @@ describe("useFragranceSearch", () => {
 
     const finished = startSearch(result.current.search, "tom ford oud");
 
-    expect(result.current.searchState).toEqual({ status: "searching" });
+    expect(result.current.searchState).toEqual({ status: "searching", previousFragrances: [] });
     expect(fetchCalls[0].url).toBe("http://api.test/fragrances?query=tom+ford+oud");
 
     await act(async () => {
@@ -139,6 +139,39 @@ describe("useFragranceSearch", () => {
       status: "error",
       message: "Your session has expired. Please sign in again.",
     });
+  });
+
+  it("keeps the previous results while a new search runs", async () => {
+    const { result } = renderHook(() => useFragranceSearch());
+
+    const firstFinished = startSearch(result.current.search, "oud");
+
+    await act(async () => {
+      await fetchCalls[0].respond(200, { items: [OUD_WOOD] });
+      await firstFinished;
+    });
+
+    void startSearch(result.current.search, "oud wood");
+
+    expect(result.current.searchState).toEqual({
+      status: "searching",
+      previousFragrances: [OUD_WOOD],
+    });
+    expect(result.current.fragrances).toEqual([OUD_WOOD]);
+  });
+
+  it("clears the results and cancels the search", () => {
+    const { result } = renderHook(() => useFragranceSearch());
+
+    void startSearch(result.current.search, "oud");
+
+    act(() => {
+      result.current.clear();
+    });
+
+    expect(fetchCalls[0].signal.aborted).toBe(true);
+    expect(result.current.searchState).toEqual({ status: "idle" });
+    expect(result.current.fragrances).toEqual([]);
   });
 
   it("cancels the search when the screen closes", () => {

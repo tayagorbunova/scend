@@ -2,10 +2,14 @@
 
 import { useRef, useState } from "react";
 import type { Fragrance } from "@scend/contracts";
-import { fraunces } from "@/styles/fonts";
-import { FragranceSearch, PhotoPreview, StartChoices } from "./components";
+import { Button } from "@/ui/button";
+import { IconButtonLink } from "@/ui/icon-button-link";
+import { CloseIcon } from "@/ui/icons";
+import { FragranceField, PhotoDropZone, PrivateFragranceForm } from "./components";
 import type { PhotoState } from "./hooks";
 import styles from "./start-screen.module.css";
+
+const CHOOSE_PERFUME_MESSAGE = "Choose a perfume from the list, or add it yourself.";
 
 type StartScreenProps = {
   photoState: PhotoState;
@@ -15,7 +19,14 @@ type StartScreenProps = {
   onChoose: (fragrance: Fragrance) => void;
 };
 
-type StartStep = "choosing" | "searching";
+type FragranceChoice = {
+  query: string;
+  fragrance: Fragrance | null;
+};
+
+function getFragranceText(fragrance: Fragrance) {
+  return `${fragrance.brand.name} ${fragrance.name}`;
+}
 
 export default function StartScreen({
   photoState,
@@ -24,46 +35,82 @@ export default function StartScreen({
   onContinueWithoutPhoto,
   onChoose,
 }: StartScreenProps) {
-  const [step, setStep] = useState<StartStep>("choosing");
+  const [choice, setChoice] = useState<FragranceChoice>({ query: "", fragrance: null });
+  const [isAddingOwn, setIsAddingOwn] = useState(false);
+  const [hasTriedToContinue, setHasTriedToContinue] = useState(false);
 
-  const searchFormRef = useRef<HTMLFormElement>(null);
+  const fragranceInputRef = useRef<HTMLInputElement>(null);
 
-  function focusSearchField() {
-    const field = searchFormRef.current?.elements.namedItem("query");
+  let fragranceError: string | undefined;
 
-    if (field instanceof HTMLInputElement) {
-      field.focus();
+  if (hasTriedToContinue && !choice.fragrance) {
+    fragranceError = CHOOSE_PERFUME_MESSAGE;
+  }
+
+  function changeQuery(query: string) {
+    setChoice({ query, fragrance: null });
+  }
+
+  function chooseFragrance(fragrance: Fragrance) {
+    setChoice({ query: getFragranceText(fragrance), fragrance });
+    setIsAddingOwn(false);
+  }
+
+  function startAddingOwn() {
+    setIsAddingOwn(true);
+  }
+
+  function handleContinue() {
+    if (!choice.fragrance) {
+      setHasTriedToContinue(true);
+      fragranceInputRef.current?.focus();
+      return;
     }
-  }
 
-  function handlePhotoSelect(photo: File) {
-    setStep("searching");
-    onPhotoSelect(photo);
-    focusSearchField();
-  }
+    if (photoState.status === "failed") {
+      onContinueWithoutPhoto();
+    }
 
-  function handleContinueWithoutPhoto() {
-    onContinueWithoutPhoto();
-    focusSearchField();
-  }
-
-  function showSearch() {
-    setStep("searching");
+    onChoose(choice.fragrance);
   }
 
   return (
-    <div className={styles.page}>
-      <h1 className={fraunces.className}>Create a stamp</h1>
-      {step === "choosing" && (
-        <StartChoices onPhotoSelect={handlePhotoSelect} onSearchByName={showSearch} />
-      )}
-      <PhotoPreview
-        photoState={photoState}
-        isWaitingForCutout={isWaitingForCutout}
-        onPhotoSelect={handlePhotoSelect}
-        onContinueWithoutPhoto={handleContinueWithoutPhoto}
-      />
-      {step === "searching" && <FragranceSearch ref={searchFormRef} onChoose={onChoose} />}
+    <div className={styles.screen}>
+      <h1 className={styles.title}>Create a Scend</h1>
+      <div className={styles.close}>
+        <IconButtonLink href="/collection" label="Close">
+          <CloseIcon />
+        </IconButtonLink>
+      </div>
+      <div className={styles.content}>
+        <PhotoDropZone
+          photoState={photoState}
+          isWaitingForCutout={isWaitingForCutout}
+          onPhotoSelect={onPhotoSelect}
+        />
+        <div className={styles.fields}>
+          <FragranceField
+            inputRef={fragranceInputRef}
+            query={choice.query}
+            chosenFragrance={choice.fragrance}
+            errorMessage={fragranceError}
+            onQueryChange={changeQuery}
+            onChoose={chooseFragrance}
+            onAddOwn={startAddingOwn}
+          />
+          {isAddingOwn && (
+            <PrivateFragranceForm defaultName={choice.query} onAdd={chooseFragrance} />
+          )}
+          <div className={styles.continue}>
+            <Button
+              isPending={isWaitingForCutout && photoState.status === "making"}
+              onPress={handleContinue}
+            >
+              Continue
+            </Button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

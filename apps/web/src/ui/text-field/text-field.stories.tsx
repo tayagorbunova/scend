@@ -8,7 +8,6 @@ const meta = {
     label: "Email",
     name: "email",
     type: "email",
-    placeholder: "you@example.com",
   },
   decorators: [
     (Story) => (
@@ -41,91 +40,37 @@ function validatePassword(value: string) {
 
 export const Default: Story = {};
 
+export const Hovered: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.hover(canvas.getByRole("textbox"));
+  },
+};
+
+export const Focused: Story = {
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
+  },
+};
+
 export const WithDescription: Story = {
   args: {
     label: "Password",
     name: "password",
     type: "password",
-    placeholder: "",
     description: "Use 8–128 characters.",
   },
 };
 
 export const Invalid: Story = {
   args: {
-    isInvalid: true,
-  },
-};
-
-export const Disabled: Story = {
-  args: {
-    isDisabled: true,
-  },
-};
-
-export const Multiline: Story = {
-  args: {
-    label: "Text",
-    name: "text",
-    type: undefined,
-    placeholder: "",
-    multiline: true,
-    rows: 3,
-  },
-};
-
-export const Underlined: Story = {
-  args: {
-    variant: "underlined",
-    placeholder: undefined,
-  },
-};
-
-export const UnderlinedHovered: Story = {
-  args: {
-    variant: "underlined",
-    placeholder: undefined,
-  },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.hover(canvas.getByRole("textbox"));
-  },
-};
-
-export const UnderlinedFocused: Story = {
-  args: {
-    variant: "underlined",
-    placeholder: undefined,
-  },
-  play: async ({ userEvent }) => {
-    await userEvent.tab();
-  },
-};
-
-export const UnderlinedWithDescription: Story = {
-  args: {
-    variant: "underlined",
-    label: "Password",
-    name: "password",
-    type: "password",
-    placeholder: undefined,
-    description: "Use 8–128 characters.",
-  },
-};
-
-export const UnderlinedInvalid: Story = {
-  args: {
-    variant: "underlined",
-    placeholder: undefined,
     defaultValue: "taya@",
     validationBehavior: "aria",
     validate: validateEmail,
   },
 };
 
-export const UnderlinedInvalidFocused: Story = {
+export const InvalidFocused: Story = {
   args: {
-    variant: "underlined",
-    placeholder: undefined,
     defaultValue: "taya@",
     validationBehavior: "aria",
     validate: validateEmail,
@@ -135,13 +80,11 @@ export const UnderlinedInvalidFocused: Story = {
   },
 };
 
-export const UnderlinedInvalidWithDescription: Story = {
+export const InvalidWithDescription: Story = {
   args: {
-    variant: "underlined",
     label: "Password",
     name: "password",
     type: "password",
-    placeholder: undefined,
     description: "Use 8–128 characters.",
     defaultValue: "abc",
     validationBehavior: "aria",
@@ -149,11 +92,33 @@ export const UnderlinedInvalidWithDescription: Story = {
   },
 };
 
-export const UnderlinedDisabled: Story = {
+export const Disabled: Story = {
   args: {
-    variant: "underlined",
-    placeholder: undefined,
     defaultValue: "taya@example.com",
     isDisabled: true,
+  },
+};
+
+export const Filled: Story = {
+  args: {
+    variant: "filled",
+  },
+};
+
+export const FilledFocused: Story = {
+  args: {
+    variant: "filled",
+  },
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
+  },
+};
+
+export const FilledInvalid: Story = {
+  args: {
+    variant: "filled",
+    defaultValue: "taya@",
+    validationBehavior: "aria",
+    validate: validateEmail,
   },
 };

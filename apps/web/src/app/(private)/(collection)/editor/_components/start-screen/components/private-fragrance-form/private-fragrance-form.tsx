@@ -25,6 +25,7 @@ const CONCENTRATION_ITEMS = CONCENTRATIONS.map((concentration) => ({
 }));
 
 type PrivateFragranceFormProps = {
+  defaultName: string;
   onAdd: (fragrance: Fragrance) => void;
 };
 
@@ -36,7 +37,7 @@ function validateName(value: string) {
   return null;
 }
 
-export default function PrivateFragranceForm({ onAdd }: PrivateFragranceFormProps) {
+export default function PrivateFragranceForm({ defaultName, onAdd }: PrivateFragranceFormProps) {
   const { addState, addFragrance } = useAddPrivateFragrance(onAdd);
 
   const [concentration, setConcentration] = useState<Concentration>("unknown");
@@ -66,9 +67,12 @@ export default function PrivateFragranceForm({ onAdd }: PrivateFragranceFormProp
 
   return (
     <form className={styles.form} aria-labelledby={headingId} onSubmit={handleSubmit}>
-      <h2 id={headingId}>Add your perfume</h2>
+      <h2 id={headingId} className={styles.title}>
+        Add your perfume
+      </h2>
       <fieldset className={styles.fields} disabled={isAdding}>
         <TextField
+          variant="filled"
           label="Brand"
           name="brandName"
           maxLength={MAX_BRAND_NAME_LENGTH}
@@ -77,19 +81,22 @@ export default function PrivateFragranceForm({ onAdd }: PrivateFragranceFormProp
           autoFocus
         />
         <TextField
+          variant="filled"
           label="Name"
           name="name"
+          defaultValue={defaultName}
           maxLength={MAX_FRAGRANCE_NAME_LENGTH}
           validate={validateName}
           isRequired
         />
         <Select
+          variant="filled"
           label="Concentration"
           items={CONCENTRATION_ITEMS}
           selectedKey={concentration}
           onSelectionChange={handleConcentrationChange}
         />
-        <Button type="submit" isPending={isAdding}>
+        <Button type="submit" variant="secondary" isPending={isAdding}>
           Add perfume
         </Button>
       </fieldset>

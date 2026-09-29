@@ -55,6 +55,7 @@ html {
   --color-tooltip: var(--neutral-800);
   --color-on-tooltip: var(--neutral-0);
   --color-stamp-placeholder: var(--blush-50);
+  --color-stamp-upload: var(--neutral-100);
   --color-error: var(--red-600);
 
   --font-family-sans: var(--font-google-sans-flex), sans-serif;

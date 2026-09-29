@@ -10,6 +10,11 @@ import {
   SelectValue,
   type Key,
 } from "react-aria-components";
+import { AccentRing } from "../accent-ring";
+import { FIELD_POPOVER_OFFSET, type FieldVariant } from "../field";
+import fieldStyles from "../field/field.module.css";
+import popoverStyles from "../field/field-popover.module.css";
+import { ChevronDownIcon } from "../icons";
 import styles from "./select.module.css";
 
 type SelectItem = {
@@ -21,10 +26,17 @@ type SelectProps = {
   label: string;
   items: SelectItem[];
   selectedKey: SelectItem["id"];
+  variant?: FieldVariant;
   onSelectionChange: (id: SelectItem["id"]) => void;
 };
 
-export default function Select({ label, items, selectedKey, onSelectionChange }: SelectProps) {
+export default function Select({
+  label,
+  items,
+  selectedKey,
+  variant = "underlined",
+  onSelectionChange,
+}: SelectProps) {
   function handleSelectionChange(key: Key | null) {
     if (key === null) {
       return;
@@ -35,18 +47,26 @@ export default function Select({ label, items, selectedKey, onSelectionChange }:
 
   return (
     <AriaSelect
-      className={styles.select}
+      className={`${fieldStyles.field} ${fieldStyles[variant]}`}
       selectedKey={selectedKey}
       onSelectionChange={handleSelectionChange}
     >
-      <Label className={styles.label}>{label}</Label>
-      <Button className={styles.trigger}>
-        <SelectValue />
-        <span aria-hidden="true">▾</span>
-      </Button>
-      <Popover className={styles.popover}>
-        <ListBox items={items}>
-          {(item) => <ListBoxItem className={styles.item}>{item.label}</ListBoxItem>}
+      <Label className={fieldStyles.label}>{label}</Label>
+      <span className={fieldStyles.control}>
+        <Button className={`${fieldStyles.input} ${styles.trigger}`}>
+          <SelectValue />
+          <ChevronDownIcon />
+          {variant === "filled" && <AccentRing shape="rounded" />}
+        </Button>
+        {variant === "underlined" && <span className={fieldStyles.accentLine} aria-hidden="true" />}
+      </span>
+      <Popover
+        className={popoverStyles.popover}
+        placement="bottom start"
+        offset={FIELD_POPOVER_OFFSET}
+      >
+        <ListBox className={popoverStyles.listBox} items={items}>
+          {(item) => <ListBoxItem className={popoverStyles.option}>{item.label}</ListBoxItem>}
         </ListBox>
       </Popover>
     </AriaSelect>

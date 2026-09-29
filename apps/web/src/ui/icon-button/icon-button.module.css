@@ -15,11 +15,16 @@
   cursor: pointer;
 }
 
-.tertiary > svg,
-.brand > svg,
-.ghost > svg {
+.tertiary > svg:not([class]),
+.brand > svg:not([class]),
+.ghost > svg:not([class]) {
   width: 1em;
   height: 1em;
+}
+
+.tertiary,
+.brand {
+  position: relative;
 }
 
 .tertiary {
@@ -37,19 +42,11 @@
   color: var(--color-text-muted);
 }
 
-.tertiary[data-hovered],
 .tertiary[data-pressed],
 a.tertiary:active {
   background: var(--color-action-tertiary-hover);
 }
 
-@media (hover: hover) {
-  a.tertiary:hover {
-    background: var(--color-action-tertiary-hover);
-  }
-}
-
-.brand[data-hovered],
 .brand[data-pressed] {
   background: var(--color-action-brand-hover);
 }
@@ -66,8 +63,12 @@ a.tertiary:active {
 
 .tertiary[data-focus-visible],
 .brand[data-focus-visible],
-.ghost[data-focus-visible],
 a.tertiary:focus-visible {
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: var(--focus-ring-offset);
+}
+
+.ghost[data-focus-visible] {
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: var(--focus-ring-offset);
 }

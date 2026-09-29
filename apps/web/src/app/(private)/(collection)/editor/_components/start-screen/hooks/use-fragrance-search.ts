@@ -8,9 +8,21 @@ const SEARCH_FAILED_MESSAGE = "Could not search for perfumes. Please try again."
 
 export type FragranceSearchState =
   | { status: "idle" }
-  | { status: "searching" }
+  | { status: "searching"; previousFragrances: Fragrance[] }
   | { status: "done"; fragrances: Fragrance[] }
   | { status: "error"; message: string };
+
+function getShownFragrances(searchState: FragranceSearchState) {
+  if (searchState.status === "done") {
+    return searchState.fragrances;
+  }
+
+  if (searchState.status === "searching") {
+    return searchState.previousFragrances;
+  }
+
+  return [];
+}
 
 function getSearchErrorMessage(error: unknown) {
   if (error instanceof ApiError && error.status === 401) {
@@ -37,7 +49,10 @@ export function useFragranceSearch() {
     const request = new AbortController();
 
     requestRef.current = request;
-    setSearchState({ status: "searching" });
+    setSearchState((current) => ({
+      status: "searching",
+      previousFragrances: getShownFragrances(current),
+    }));
 
     let fragrances: Fragrance[];
 
@@ -56,5 +71,11 @@ export function useFragranceSearch() {
     }
   }
 
-  return { searchState, search };
+  function clear() {
+    requestRef.current?.abort();
+    requestRef.current = null;
+    setSearchState({ status: "idle" });
+  }
+
+  return { searchState, fragrances: getShownFragrances(searchState), search, clear };
 }
