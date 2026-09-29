@@ -49,7 +49,6 @@ export default function UnsavedChangesPanel({
     >
       <p>Save them before you leave this stamp?</p>
       {saveState.status === "error" && <Message kind="alert">{saveState.message}</Message>}
-      <Message kind="status">{isSaving && "Saving…"}</Message>
     </Popover>
   );
 }

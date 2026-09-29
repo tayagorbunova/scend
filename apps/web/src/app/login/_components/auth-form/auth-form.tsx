@@ -14,14 +14,12 @@ export default function AuthForm() {
 
   let legend = "Sign in";
   let submitLabel = "Sign in";
-  let pendingMessage = "Signing you in…";
   let modeSwitchLabel = "Create an account";
   let fields = <SignInFields isReadOnly={isSubmitting} />;
 
   if (mode === "sign-up") {
     legend = "Create an account";
     submitLabel = "Create account";
-    pendingMessage = "Creating your account…";
     modeSwitchLabel = "Sign in instead";
     fields = <SignUpFields isReadOnly={isSubmitting} />;
   }
@@ -41,7 +39,6 @@ export default function AuthForm() {
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
       <LoginLayout action={submitButton} secondaryAction={modeSwitch}>
-        <Message kind="status">{isSubmitting && pendingMessage}</Message>
         {submissionState.status === "error" && (
           <Message kind="alert">{submissionState.message}</Message>
         )}

@@ -110,7 +110,6 @@ export default function EditorActions({
         </IconButtonLink>
       </div>
       <div className={styles.save}>
-        <Message kind="status">{isSaving && !isLeaving && "Saving…"}</Message>
         {saveState.status === "error" && !isLeaving && (
           <Message kind="alert">{saveState.message}</Message>
         )}

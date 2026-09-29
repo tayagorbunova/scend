@@ -83,11 +83,7 @@ export default function StartScreen({
         </IconButtonLink>
       </div>
       <div className={styles.content}>
-        <PhotoDropZone
-          photoState={photoState}
-          isWaitingForCutout={isWaitingForCutout}
-          onPhotoSelect={onPhotoSelect}
-        />
+        <PhotoDropZone photoState={photoState} onPhotoSelect={onPhotoSelect} />
         <div className={styles.fields}>
           <FragranceField
             inputRef={fragranceInputRef}

@@ -31,9 +31,7 @@ export default function PhotoControls() {
 
   let statusMessage = "";
 
-  if (isUploading) {
-    statusMessage = "Uploading photo…";
-  } else if (photoWarning) {
+  if (photoWarning) {
     statusMessage = PHOTO_WARNING_MESSAGES[photoWarning];
   }
 

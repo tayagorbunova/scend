@@ -13,7 +13,6 @@ const PHOTO_MARGIN = 40;
 
 type PhotoDropZoneProps = {
   photoState: PhotoState;
-  isWaitingForCutout: boolean;
   onPhotoSelect: (photo: File) => void;
 };
 
@@ -29,11 +28,7 @@ function getLabel(photoState: PhotoState) {
   return "Replace photo";
 }
 
-function getStatusMessage(photoState: PhotoState, isWaitingForCutout: boolean) {
-  if (photoState.status === "making" && isWaitingForCutout) {
-    return "Making your cutout… The editor opens when it's ready.";
-  }
-
+function getStatusMessage(photoState: PhotoState) {
   if (photoState.status === "making") {
     return "Making your cutout…";
   }
@@ -49,11 +44,7 @@ function getStatusMessage(photoState: PhotoState, isWaitingForCutout: boolean) {
   return "Your cutout is ready.";
 }
 
-export default function PhotoDropZone({
-  photoState,
-  isWaitingForCutout,
-  onPhotoSelect,
-}: PhotoDropZoneProps) {
+export default function PhotoDropZone({ photoState, onPhotoSelect }: PhotoDropZoneProps) {
   const [unshowablePreviewUrl, setUnshowablePreviewUrl] = useState<string | null>(null);
 
   const label = getLabel(photoState);
@@ -131,7 +122,7 @@ export default function PhotoDropZone({
           </span>
         )}
       </FileDropZone>
-      <Message kind="status">{getStatusMessage(photoState, isWaitingForCutout)}</Message>
+      <Message kind="status">{getStatusMessage(photoState)}</Message>
       {photoState.status === "failed" && <Message kind="alert">{photoState.message}</Message>}
     </div>
   );
