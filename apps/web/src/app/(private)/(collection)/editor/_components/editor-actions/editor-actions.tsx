@@ -44,7 +44,7 @@ export default function EditorActions({
 
   const [leaveTarget, setLeaveTarget] = useState<string | null>(null);
 
-  const hasUnsavedChanges = !isSameDesign(design, initialDesign);
+  const hasUnsavedChanges = editedStamp.kind === "new" || !isSameDesign(design, initialDesign);
   const isSaving = saveState.status === "saving";
   const isSavedStamp = editedStamp.kind === "existing" && editedStamp.status === "saved";
   const isLeaving = leaveTarget !== null;
