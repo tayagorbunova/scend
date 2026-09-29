@@ -72,12 +72,6 @@
   rotate: calc(4deg * var(--tilt-direction));
 }
 
-.picture {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
 @media (hover: hover) {
   .link:hover {
     rotate: calc(4deg * var(--tilt-direction));

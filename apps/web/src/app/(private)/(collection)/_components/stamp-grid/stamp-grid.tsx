@@ -1,10 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import type { CSSProperties } from "react";
-import { STAMP_THUMBNAIL_HEIGHT, STAMP_THUMBNAIL_WIDTH, type Stamp } from "@scend/contracts";
+import type { Stamp } from "@scend/contracts";
 import { GuardedLink } from "../leave-guard";
-import { getStampLabel } from "./get-stamp-label";
+import { StampThumbnail } from "./components";
 import { getTiltDirection } from "./get-tilt-direction";
 import { useHoverPausedAfterNavigation, useNearViewportMarker } from "./hooks";
 import styles from "./stamp-grid.module.css";
@@ -33,14 +32,7 @@ export default function StampGrid({ stamps }: StampGridProps) {
             style={getTransitionNameStyle(stamp.id)}
             data-tilt={getTiltDirection(stamp.id)}
           >
-            <Image
-              className={styles.picture}
-              src={stamp.thumbnailUrl}
-              alt={getStampLabel(stamp.design)}
-              width={STAMP_THUMBNAIL_WIDTH}
-              height={STAMP_THUMBNAIL_HEIGHT}
-              unoptimized
-            />
+            <StampThumbnail stamp={stamp} />
           </GuardedLink>
         </li>
       ))}
