@@ -15,7 +15,9 @@
     "lint": "eslint .",
     "test": "pnpm --recursive --if-present run test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "knip": "knip",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm knip"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
@@ -24,6 +26,7 @@
     "eslint-import-resolver-typescript": "^4.4.5",
     "eslint-plugin-check-file": "^3.3.2",
     "eslint-plugin-import-x": "^4.17.1",
+    "knip": "^6.41.0",
     "prettier": "^3.9.10",
     "typescript": "catalog:",
     "typescript-eslint": "^8.71.2"
