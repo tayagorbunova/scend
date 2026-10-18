@@ -73,9 +73,9 @@ Database constraint errors are mapped to these codes centrally, never surfacing 
 | Files | Cloudflare R2 through the S3 API: private bucket, signed links, uploads through the API |
 | Images | sharp in the API: upright, resized, metadata removed, stored as WebP |
 | Background removal | Photoroom API, 20 cutouts per user per 24 hours, only the cutout stored |
-| Tests | Vitest; React Testing Library; Nest testing with Supertest |
+| Tests | Vitest; Nest testing with Supertest; Storybook stories run by Vitest with the accessibility addon |
 
-Deliberately not used yet: a monorepo task runner (Turborepo) and a data-fetching library (TanStack Query).
+Deliberately not used yet: a monorepo task runner (Turborepo), a data-fetching library (TanStack Query), browser end-to-end tests (Playwright, planned before launch) and OpenAPI clients (shared Zod contracts cover them).
 
 ## Open decisions
 
