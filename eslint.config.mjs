@@ -1,0 +1,68 @@
+import js from "@eslint/js";
+import { createTypeScriptImportResolver } from "eslint-import-resolver-typescript";
+import { defineConfig, globalIgnores } from "eslint/config";
+import prettier from "eslint-config-prettier/flat";
+import checkFile from "eslint-plugin-check-file";
+import { importX } from "eslint-plugin-import-x";
+import tseslint from "typescript-eslint";
+
+const JSX_ID_LITERAL =
+  "JSXAttribute[name.name='id'] > Literal, JSXAttribute[name.name='id'] > JSXExpressionContainer > Literal";
+
+export default defineConfig(
+  globalIgnores(["**/dist/", "**/.next/", "**/coverage/", "**/next-env.d.ts"]),
+
+  js.configs.recommended,
+
+  prettier,
+
+  {
+    files: ["**/*.{ts,tsx}"],
+    extends: [tseslint.configs.recommendedTypeChecked],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      "@typescript-eslint/no-use-before-define": [
+        "error",
+        { functions: true, classes: true, variables: true },
+      ],
+    },
+  },
+
+  {
+    plugins: {
+      "check-file": checkFile,
+      "import-x": importX,
+    },
+    settings: {
+      "import-x/parsers": { "@typescript-eslint/parser": [".ts", ".tsx"] },
+      "import-x/resolver-next": [createTypeScriptImportResolver()],
+    },
+    rules: {
+      curly: ["error", "all"],
+      "no-nested-ternary": "error",
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "JSXExpressionContainer > ConditionalExpression",
+          message: "Choose JSX content with if/else before return instead of a ternary.",
+        },
+        {
+          selector: JSX_ID_LITERAL,
+          message: "Generate element ids with useId.",
+        },
+      ],
+      "import-x/no-cycle": "error",
+      "check-file/filename-naming-convention": [
+        "error",
+        { "**/*.{ts,tsx,js,mjs}": "KEBAB_CASE" },
+        { ignoreMiddleExtensions: true },
+      ],
+      "check-file/folder-naming-convention": ["error", { "**/": "KEBAB_CASE" }],
+    },
+  },
+);
