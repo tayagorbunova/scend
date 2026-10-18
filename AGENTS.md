@@ -20,7 +20,6 @@ Before writing or reviewing code, read `CODE_STANDARDS.md`, and `STYLING_STANDAR
 - Commit each finished, approved piece separately on its branch.
 - Gate destructive steps: check preconditions in a separate step and stop if they fail. Never chain a data-deleting command after its check.
 - Verify every change with lint, typecheck and the relevant tests. For UI changes, also check the rendered result, interactions, responsive behaviour and accessibility; a build alone isn't enough. When a screenshot looks broken but DOM measurements look fine, trust the screenshot and resolve the contradiction.
-- When working from the Figma designs, follow `DESIGN_WORKFLOW.md`.
 - Measure the actual bottleneck before a performance change, and compare the same workload afterwards.
 - Record deferred work in `docs/todo.md`, not in inline TODOs.
 - Before finishing, check the result against the request, corrections and standards. Fix issues you introduced and report unrelated findings separately. Lead with a short, plain "what and why", then what was verified and anything unfinished. Never claim a check you didn't run.
