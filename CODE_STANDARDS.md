@@ -1,0 +1,47 @@
+# Code standards
+
+Rules for TypeScript and React code in Scend. ESLint and Prettier enforce formatting, braces, ternaries, file names, import boundaries and cycles, declaration order and element ids, so those rules aren't repeated here. Styling rules are in `STYLING_STANDARDS.md`; architecture is in `ARCHITECTURE.md`.
+
+## Comments
+
+- Tests carry behaviour: when a rule matters, a test named after it keeps it (for example "returns 404, not 403, for another user's stamp").
+- A comment is allowed only for a constraint the code can't show, such as a browser or library quirk or a measured value. Keep it to one line about why, and link a source where there is one.
+- Everything else is explained in conversation, not in the code.
+
+## Naming and types
+
+- Choose accurate, descriptive names without unnecessary qualifiers. Props types are named `<ComponentName>Props`.
+- Avoid unnecessary aliases such as `const { selection } = state`; use `state.selection` when it reads clearly. Destructuring props and hook results is fine.
+- Reuse domain relationships through shared types, `Pick`/`Omit` and indexed access such as `StampTextBlock["id"]`. Name complex update types, but don't build elaborate types only to remove repetition.
+- Model distinct cases with discriminated unions, not magic identifiers. Prefer explicit actions with minimal parameters, such as `startEditing(id)` and `stopEditing()`, over generic setters. Use named choices when a boolean argument would hide intent.
+- A function that throws when a check fails is named `assert…` or `ensure…`.
+- Routes, and attributes or selectors used across files, are named constants exported by the module that owns them.
+
+## Readability
+
+- Separate logical steps, store actions and distinct initialization blocks with blank lines.
+- Extract substantial inline callbacks, including Konva event handlers, into named handlers. Split long handlers by meaningful behaviour.
+- Keep main components focused on composition and coordination. Extract cohesive responsibilities into components or hooks, and tolerate small repetition when an abstraction would add awkward parameters or indirection.
+- Give each utility file one specific purpose.
+- Name meaningful defaults and configuration. Keep local constants with their owner and group feature-wide constants by purpose in `constants/`. Leave mock data, initial coordinates and obvious local styling literals inline.
+- A value used by both CSS and TypeScript has one source in TypeScript and reaches CSS as a custom property.
+
+## Organization
+
+- Feature code lives in its feature folder and is used from outside only through the folder's `index.ts`. Export only what is used outside the folder.
+- Components sit next to their CSS modules. Code with a shared responsibility moves to a shared folder instead of being reached across features.
+- Shapes that cross the API boundary are Zod schemas in `@scend/contracts`, defined once when the feature is built and imported by both apps. UI-only and server-only types stay with their owners. Shared types never replace runtime validation at the API.
+
+## React and state
+
+- Follow React's [Choosing the State Structure](https://react.dev/learn/choosing-the-state-structure): group values that change together, prevent contradictory states, derive values instead of storing them, avoid duplicates, and keep state flat. Each piece of state has one owner; everything else is derived from it.
+- Keep shared feature state in a store or reducer, and DOM or canvas nodes and input drafts in their owning components or hooks. Props remain right for explicit dependencies and non-null data. If a store library is used, subscribe with focused selectors.
+- Use effects only to synchronize with something outside React. Use `useCallback` only when a stable identity has a concrete purpose, and refs for mutable bookkeeping that doesn't drive rendering.
+- Reset state that belongs to a prop value with `key={value}`, not with an effect.
+- Never read DOM or canvas nodes during render. Compute geometry with pure functions over data.
+- A context's default value is `null`, and its hook throws when used outside the provider.
+- Every async flow that starts a request has one status union, takes an `AbortSignal` that aborts when the request is replaced or the component unmounts, ignores stale results, and ignores a second trigger while pending.
+- A resource has one mutation state for all its writes (for example saving and deleting a stamp), and editing is locked while a write is pending.
+- Every status the code exposes has a UI branch, or an entry in `docs/todo.md`.
+- Every panel and dialog defines where focus goes when it opens, where it returns when it closes, and its accessible name.
+- When refactoring, preserve cleanup, focus restoration, keyboard defaults and IME behaviour.
