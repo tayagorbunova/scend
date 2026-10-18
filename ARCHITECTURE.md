@@ -30,16 +30,16 @@ The API owns every rule and every piece of data. The web app renders and calls t
 - **Auth.** The API is the security boundary: global guards require a session and, for writes, a matching `Origin`. The web app checks the session with one server-only `getSessionUser()` where data is fetched, not in layouts alone. A client watcher handles sign-out in another tab; a failed background check shows a notice and never unmounts the page.
 - **Errors.** The API answers with a stable error `code` and a developer message; the web app maps codes to user-facing text in one place. Each data-fetching route group has an `error.tsx`.
 
-| Status | Meaning |
-|---|---|
-| 400 | Invalid input, or a reference the user can't use |
-| 401 | No session |
-| 403 | Request from another origin |
-| 404 | Missing, or belongs to someone else |
-| 409 | Conflicts with the current state |
-| 413, 415 | File too large, unsupported type |
-| 429 | Rate or daily limit reached |
-| 502, 504 | A provider failed or timed out |
+| Status   | Meaning                                          |
+| -------- | ------------------------------------------------ |
+| 400      | Invalid input, or a reference the user can't use |
+| 401      | No session                                       |
+| 403      | Request from another origin                      |
+| 404      | Missing, or belongs to someone else              |
+| 409      | Conflicts with the current state                 |
+| 413, 415 | File too large, unsupported type                 |
+| 429      | Rate or daily limit reached                      |
+| 502, 504 | A provider failed or timed out                   |
 
 Database constraint errors are mapped to these codes centrally, never surfacing as 500.
 
@@ -58,22 +58,22 @@ Database constraint errors are mapped to these codes centrally, never surfacing 
 
 ## Stack
 
-| Area | Choice |
-|---|---|
-| Workspace | pnpm workspaces, Node.js 24 LTS pinned in the repo |
-| Quality | ESLint for correctness, Prettier for formatting |
-| Web | Next.js App Router, React, TypeScript, React Compiler |
-| Styling | CSS Modules; React Aria Components wrapped in `src/ui` |
-| Canvas | Konva with react-konva |
-| API | NestJS on Express, REST |
-| Validation | Zod schemas in `@scend/contracts`, NestJS `StandardSchemaValidationPipe` |
-| Database | PostgreSQL with Drizzle ORM and `pg`; Docker Compose locally |
-| Search | PostgreSQL `pg_trgm` over text normalised in the API |
-| Auth | Better Auth in the API, email and password, data in our database |
-| Files | Cloudflare R2 through the S3 API: private bucket, signed links, uploads through the API |
-| Images | sharp in the API: upright, resized, metadata removed, stored as WebP |
-| Background removal | Photoroom API, 20 cutouts per user per 24 hours, only the cutout stored |
-| Tests | Vitest; Nest testing with Supertest; Storybook stories run by Vitest with the accessibility addon |
+| Area               | Choice                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------- |
+| Workspace          | pnpm workspaces, Node.js 24 LTS pinned in the repo                                                |
+| Quality            | ESLint for correctness, Prettier for formatting                                                   |
+| Web                | Next.js App Router, React, TypeScript, React Compiler                                             |
+| Styling            | CSS Modules; React Aria Components wrapped in `src/ui`                                            |
+| Canvas             | Konva with react-konva                                                                            |
+| API                | NestJS on Express, REST                                                                           |
+| Validation         | Zod schemas in `@scend/contracts`, NestJS `StandardSchemaValidationPipe`                          |
+| Database           | PostgreSQL with Drizzle ORM and `pg`; Docker Compose locally                                      |
+| Search             | PostgreSQL `pg_trgm` over text normalised in the API                                              |
+| Auth               | Better Auth in the API, email and password, data in our database                                  |
+| Files              | Cloudflare R2 through the S3 API: private bucket, signed links, uploads through the API           |
+| Images             | sharp in the API: upright, resized, metadata removed, stored as WebP                              |
+| Background removal | Photoroom API, 20 cutouts per user per 24 hours, only the cutout stored                           |
+| Tests              | Vitest; Nest testing with Supertest; Storybook stories run by Vitest with the accessibility addon |
 
 Deliberately not used yet: a monorepo task runner (Turborepo), a data-fetching library (TanStack Query), browser end-to-end tests (Playwright, planned before launch) and OpenAPI clients (shared Zod contracts cover them).
 

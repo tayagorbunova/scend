@@ -6,13 +6,13 @@ Standards for all styling in `apps/web`: design tokens, `src/ui` components, fea
 
 Respect the reader's text size setting. Browser zoom scales every unit, but the browser's default font size setting only changes `rem` and `em`, so `px` font sizes ignore it ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/font-size)). For each value, ask whether it should grow when the reader's text size grows: if yes, use `rem`; if no, use `px` ([Josh Comeau](https://www.joshwcomeau.com/css/surprising-truth-about-pixels-and-accessibility/)).
 
-| Unit | Use for |
-| --- | --- |
-| `rem` | Font sizes, spacing, control sizes, content widths, breakpoints |
-| `em` | Values that follow the element's own font size, such as an icon next to its label or `letter-spacing` |
-| `px` | Borders, outlines, dividers, shadows |
-| Unitless | `line-height` |
-| `%`, `fr`, `min()`, `max()`, `clamp()`, viewport and container units | Layout proportions |
+| Unit                                                                 | Use for                                                                                               |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `rem`                                                                | Font sizes, spacing, control sizes, content widths, breakpoints                                       |
+| `em`                                                                 | Values that follow the element's own font size, such as an icon next to its label or `letter-spacing` |
+| `px`                                                                 | Borders, outlines, dividers, shadows                                                                  |
+| Unitless                                                             | `line-height`                                                                                         |
+| `%`, `fr`, `min()`, `max()`, `clamp()`, viewport and container units | Layout proportions                                                                                    |
 
 - In media queries, `rem` and `em` mean the browser's default font size, so a breakpoint moves when a reader enlarges text ([Media Queries 4](https://www.w3.org/TR/mediaqueries-4/#units)).
 - Define token values in `rem` (`rem = px / 16`). Component CSS references tokens.
