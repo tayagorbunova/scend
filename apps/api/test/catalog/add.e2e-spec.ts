@@ -1,0 +1,201 @@
+import type { NestExpressApplication } from "@nestjs/platform-express";
+import { apiErrorSchema, perfumeListSchema, perfumeSchema, type Perfume } from "@scend/contracts";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { upsertSharedPerfumes } from "../../src/catalog/index.ts";
+import { DatabaseService } from "../../src/database/index.ts";
+import { createTestApp } from "../support/create-test-app.ts";
+import { WEB_ORIGIN } from "../support/test-environment.ts";
+import { signUpTestUser, type TestUser } from "../support/test-users.ts";
+
+const SIMULTANEOUS_REQUESTS = 10;
+
+describe("adding a perfume", () => {
+  let app: NestExpressApplication;
+  let sharedSantal: Perfume;
+
+  function addPerfume(user: TestUser, body: object) {
+    return user.agent.post("/perfumes").set("Origin", WEB_ORIGIN).send(body);
+  }
+
+  async function search(user: TestUser, query: string) {
+    const response = await user.agent.get("/perfumes").query({ query });
+
+    return perfumeListSchema.parse(response.body).items;
+  }
+
+  beforeAll(async () => {
+    app = await createTestApp();
+
+    await upsertSharedPerfumes(app.get(DatabaseService).db, [
+      { brand: "Le Labo", name: "Santal 33", concentration: "eau_de_parfum" },
+    ]);
+
+    const user = await signUpTestUser(app);
+    const [santal] = await search(user, "le labo santal 33");
+
+    sharedSantal = perfumeSchema.parse(santal);
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it.each([
+    ["a missing brand", { name: "First Light", concentration: "unknown" }],
+    [
+      "a name over 100 characters",
+      { brandName: "Studio", name: "a".repeat(101), concentration: "unknown" },
+    ],
+    [
+      "an unknown concentration",
+      { brandName: "Studio", name: "First Light", concentration: "edp" },
+    ],
+  ])("rejects %s", async (_case, body) => {
+    const user = await signUpTestUser(app);
+    const response = await addPerfume(user, body);
+
+    expect(response.status).toBe(400);
+    expect(apiErrorSchema.parse(response.body).code).toBe("INVALID_REQUEST");
+  });
+
+  it.each([
+    ["brand", { brandName: "!!!", name: "First Light", concentration: "unknown" }],
+    ["name", { brandName: "Studio", name: "?!", concentration: "unknown" }],
+  ])("rejects a %s without a letter or number", async (_case, body) => {
+    const user = await signUpTestUser(app);
+    const response = await addPerfume(user, body);
+
+    expect(response.status).toBe(400);
+    expect(apiErrorSchema.parse(response.body)).toEqual({
+      code: "NEEDS_LETTER_OR_NUMBER",
+      message: "Brand and name need at least one letter or number.",
+    });
+  });
+
+  it("adds a private perfume that only you can find, by exact or similar spelling", async () => {
+    const owner = await signUpTestUser(app);
+    const otherUser = await signUpTestUser(app);
+
+    const response = await addPerfume(owner, {
+      brandName: "Hidden Atelier",
+      name: "Quiet Garden",
+      concentration: "unknown",
+    });
+    const added = perfumeSchema.parse(response.body);
+
+    expect(response.status).toBe(201);
+    expect(added).toMatchObject({
+      name: "Quiet Garden",
+      concentration: "unknown",
+      brand: { name: "Hidden Atelier" },
+      isPrivate: true,
+    });
+    expect(await search(owner, "hidden atelier")).toEqual([added]);
+    expect(await search(owner, "hiden atelier")).toEqual([added]);
+    expect(await search(otherUser, "hidden atelier")).toEqual([]);
+    expect(await search(otherUser, "hiden atelier")).toEqual([]);
+  });
+
+  it("returns the shared perfume instead of adding a copy, ignoring case", async () => {
+    const user = await signUpTestUser(app);
+
+    const response = await addPerfume(user, {
+      brandName: "LE LABO",
+      name: "santal 33",
+      concentration: "eau_de_parfum",
+    });
+
+    expect(response.status).toBe(200);
+    expect(perfumeSchema.parse(response.body)).toEqual(sharedSantal);
+  });
+
+  it("returns your own private perfume instead of adding a copy, ignoring case", async () => {
+    const user = await signUpTestUser(app);
+
+    const first = await addPerfume(user, {
+      brandName: "Studio",
+      name: "Second Light",
+      concentration: "parfum",
+    });
+    const second = await addPerfume(user, {
+      brandName: "studio",
+      name: "SECOND light",
+      concentration: "parfum",
+    });
+
+    expect([first.status, second.status]).toEqual([201, 200]);
+    expect(second.body).toEqual(first.body);
+  });
+
+  it("never returns someone else's private perfume or brand", async () => {
+    const firstUser = await signUpTestUser(app);
+    const secondUser = await signUpTestUser(app);
+    const body = { brandName: "Studio", name: "Third Light", concentration: "unknown" };
+
+    const first = perfumeSchema.parse((await addPerfume(firstUser, body)).body);
+    const second = perfumeSchema.parse((await addPerfume(secondUser, body)).body);
+
+    expect(second.id).not.toBe(first.id);
+    expect(second.brand.id).not.toBe(first.brand.id);
+  });
+
+  it("reuses a matching shared brand, ignoring case", async () => {
+    const user = await signUpTestUser(app);
+
+    const response = await addPerfume(user, {
+      brandName: "le labo",
+      name: "Another 13",
+      concentration: "unknown",
+    });
+
+    expect(response.status).toBe(201);
+    expect(perfumeSchema.parse(response.body)).toMatchObject({
+      brand: sharedSantal.brand,
+      isPrivate: true,
+    });
+  });
+
+  it("reuses your own private brand, ignoring case", async () => {
+    const user = await signUpTestUser(app);
+
+    const dawn = perfumeSchema.parse(
+      (await addPerfume(user, { brandName: "Studio", name: "Dawn", concentration: "unknown" }))
+        .body,
+    );
+    const dusk = perfumeSchema.parse(
+      (await addPerfume(user, { brandName: "STUDIO", name: "Dusk", concentration: "unknown" }))
+        .body,
+    );
+
+    expect(dusk.brand).toEqual(dawn.brand);
+  });
+
+  it("stores typographic apostrophes as straight ones", async () => {
+    const user = await signUpTestUser(app);
+
+    const response = await addPerfume(user, {
+      brandName: "Maison d’Essai",
+      name: "L’Heure Claire",
+      concentration: "unknown",
+    });
+
+    expect(perfumeSchema.parse(response.body)).toMatchObject({
+      name: "L'Heure Claire",
+      brand: { name: "Maison d'Essai" },
+    });
+  });
+
+  it("adds one perfume for identical requests sent at once", async () => {
+    const user = await signUpTestUser(app);
+    const body = { brandName: "Parallel House", name: "Twin", concentration: "unknown" };
+
+    const responses = await Promise.all(
+      Array.from({ length: SIMULTANEOUS_REQUESTS }, () => addPerfume(user, body)),
+    );
+    const statuses = responses.map((response) => response.status);
+
+    expect(statuses.filter((status) => status === 201)).toHaveLength(1);
+    expect(statuses.filter((status) => status === 200)).toHaveLength(SIMULTANEOUS_REQUESTS - 1);
+    expect(new Set(responses.map((response) => JSON.stringify(response.body))).size).toBe(1);
+  });
+});

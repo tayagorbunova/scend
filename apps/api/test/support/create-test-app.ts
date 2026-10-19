@@ -8,7 +8,7 @@ export async function createTestApp() {
   const app = moduleRef.createNestApplication<NestExpressApplication>(APP_OPTIONS);
 
   configureApp(app);
-  await app.init();
+  await app.listen(0);
 
   return app;
 }
