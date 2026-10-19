@@ -6,6 +6,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import checkFile from "eslint-plugin-check-file";
 import { importX } from "eslint-plugin-import-x";
+import vitest from "@vitest/eslint-plugin";
 import tseslint from "typescript-eslint";
 
 const JSX_ID_LITERAL =
@@ -83,6 +84,14 @@ export default defineConfig(
     files: ["apps/web/src/app/**"],
     rules: {
       "check-file/folder-naming-convention": ["error", { "**/": "NEXT_JS_APP_ROUTER_CASE" }],
+    },
+  },
+
+  {
+    files: ["**/*.{spec,e2e-spec,test}.{ts,tsx}"],
+    extends: [vitest.configs.recommended],
+    rules: {
+      "vitest/no-disabled-tests": "error",
     },
   },
 );
