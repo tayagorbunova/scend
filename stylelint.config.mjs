@@ -18,6 +18,7 @@ const KEYWORDS_ALLOWED_WITHOUT_TOKENS = [
   "unset",
   "currentColor",
   "transparent",
+  "Highlight",
 ];
 
 export default {

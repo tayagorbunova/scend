@@ -10,16 +10,49 @@
 }
 
 :root {
+  --neutral-0: #ffffff;
+  --neutral-800: #383838;
   --neutral-1000: #000000;
+  --blush-50: #faf6f8;
   --blush-100: #f1e7ec;
+  --pink-500: #e0458b;
 
   --color-background: var(--blush-100);
   --color-text: var(--neutral-1000);
+  --color-text-inverse: var(--neutral-0);
+  --color-border-accent: var(--pink-500);
+  --color-action-primary: var(--neutral-800);
+  --color-action-primary-pressed: var(--neutral-1000);
+  --color-action-secondary: var(--neutral-0);
+  --color-action-secondary-pressed: var(--blush-50);
 
   --font-family-sans: var(--font-google-sans-flex), sans-serif;
+  --font-size-md: 1rem;
+  --font-weight-medium: 500;
+  --line-height-tight: 1.2;
   --line-height-normal: 1.5;
 
+  --space-2: 0.5rem;
+  --space-6: 1.5rem;
+
+  --size-control-md: 2.75rem;
+
+  --radius-pill: 6.25rem;
+
+  --border-width-thin: 1px;
+  --border-width-medium: 2px;
+  --border-width-thick: 3px;
+
+  --opacity-disabled: 0.5;
+
+  --duration-fast: 150ms;
+  --duration-medium: 300ms;
   --duration-slow: 1s;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --easing-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
 }
 
 body {
