@@ -3,7 +3,7 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import request from "supertest";
 import { AUTH, type Auth } from "../../src/auth/index.ts";
 
-const TEST_PASSWORD = "test-password-123";
+export const TEST_PASSWORD = "test-password-123";
 
 export async function signUpTestUser(app: NestExpressApplication) {
   const result = await app.get<Auth>(AUTH).api.signUpEmail({

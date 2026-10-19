@@ -1,8 +1,8 @@
 import { PASSWORD_LENGTH } from "@scend/contracts";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { Config } from "../config/index.ts";
+import type { Database } from "../database/index.ts";
 import { accounts, sessions, users, verifications } from "./auth.schema.ts";
 
 const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 7;
@@ -14,7 +14,7 @@ export const AUTH_BASE_PATH = "/api/auth";
 
 export const CLIENT_IP_HEADER = "x-scend-client-ip";
 
-export function createAuth(config: Config, db: NodePgDatabase) {
+export function createAuth(config: Config, db: Database) {
   return betterAuth({
     baseURL: config.auth.baseUrl,
     basePath: AUTH_BASE_PATH,

@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
-
-const TEST_PASSWORD = "test-password-123";
+import { TEST_PASSWORD } from "../support/test-users.ts";
 
 export function createSignUpBody(name: string) {
   return { name, email: `${randomUUID()}@example.com`, password: TEST_PASSWORD };

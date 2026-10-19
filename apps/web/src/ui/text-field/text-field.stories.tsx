@@ -10,7 +10,10 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <form style={{ maxWidth: "15rem" }} onSubmit={(event) => event.preventDefault()}>
+      <form
+        style={{ maxWidth: "var(--size-field-max-width)" }}
+        onSubmit={(event) => event.preventDefault()}
+      >
         <Story />
       </form>
     ),

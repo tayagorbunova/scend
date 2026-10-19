@@ -1,8 +1,9 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import type { OnApplicationShutdown, OnModuleInit } from "@nestjs/common";
-import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { CONFIG, type Config } from "../config/index.ts";
+import type { Database } from "./database-types.ts";
 
 const POOL_SIZE = 10;
 const CONNECTION_TIMEOUT_MS = 5_000;
@@ -13,7 +14,7 @@ export class DatabaseService implements OnModuleInit, OnApplicationShutdown {
 
   private readonly pool: Pool;
 
-  readonly db: NodePgDatabase;
+  readonly db: Database;
 
   constructor(@Inject(CONFIG) config: Config) {
     this.pool = new Pool({

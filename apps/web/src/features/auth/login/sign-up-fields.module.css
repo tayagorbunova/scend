@@ -7,7 +7,7 @@
 @media (width >= 40rem) {
   .fields {
     grid-template-rows: auto auto;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--size-field-max-width));
     grid-auto-flow: column;
   }
 }
