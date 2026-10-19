@@ -13,6 +13,13 @@ A personal perfume journal. A pnpm workspace with a Next.js web app (`apps/web`)
 ```bash
 pnpm install
 cp apps/api/.env.example apps/api/.env
+```
+
+Set `BETTER_AUTH_SECRET` in `apps/api/.env` to a random value, for example the output of `openssl rand -base64 32`. Then create the tables and start everything:
+
+```bash
+docker compose up -d
+pnpm --dir apps/api db:migrate
 pnpm dev
 ```
 
@@ -32,7 +39,12 @@ pnpm dev
 
 Set in `apps/api/.env`. The API checks them at startup and refuses to start with a list of anything missing or invalid.
 
-| Variable       | Required | Description                                            |
-| -------------- | -------- | ------------------------------------------------------ |
-| `DATABASE_URL` | Yes      | PostgreSQL connection URL, including the database name |
-| `PORT`         | No       | Port the API listens on; defaults to `3001`            |
+| Variable             | Required | Description                                                                                                    |
+| -------------------- | -------- | -------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`       | Yes      | PostgreSQL connection URL, including the database name                                                         |
+| `WEB_ORIGIN`         | Yes      | Origin of the web app, such as `http://localhost:3000`; the only origin allowed to call the API from a browser |
+| `BETTER_AUTH_URL`    | Yes      | Origin of the API itself, such as `http://localhost:3001`                                                      |
+| `BETTER_AUTH_SECRET` | Yes      | At least 32 random characters; signs session cookies                                                           |
+| `PORT`               | No       | Port the API listens on; defaults to `3001`                                                                    |
+
+In production, `WEB_ORIGIN` and `BETTER_AUTH_URL` must use HTTPS.

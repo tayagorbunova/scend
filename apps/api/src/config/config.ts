@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 const DEFAULT_PORT = 3001;
+const MIN_SECRET_LENGTH = 32;
 
 export const CONFIG = Symbol("config");
 
@@ -8,15 +9,51 @@ const databaseUrlSchema = z
   .url({ protocol: /^postgres(ql)?$/, hostname: /.+/, abort: true })
   .refine((url) => new URL(url).pathname.length > 1, "must include a database name");
 
+const originSchema = z
+  .url({ protocol: /^https?$/, abort: true })
+  .transform((value) => new URL(value))
+  .refine(
+    (url) => !url.username && !url.password && url.pathname === "/" && !url.search && !url.hash,
+    { message: "must be an origin, without credentials, path, query or fragment", abort: true },
+  )
+  .transform((url) => url.origin);
+
+const secretSchema = z
+  .string()
+  .refine(
+    (secret) => secret.trim().length >= MIN_SECRET_LENGTH,
+    `must contain at least ${MIN_SECRET_LENGTH} characters`,
+  );
+
 const configSchema = z
   .object({
+    NODE_ENV: z.string().optional(),
     PORT: z.coerce.number().int().min(1).max(65_535).default(DEFAULT_PORT),
     DATABASE_URL: databaseUrlSchema,
+    WEB_ORIGIN: originSchema,
+    BETTER_AUTH_URL: originSchema,
+    BETTER_AUTH_SECRET: secretSchema,
+  })
+  .superRefine((environment, context) => {
+    if (environment.NODE_ENV !== "production") {
+      return;
+    }
+
+    for (const name of ["WEB_ORIGIN", "BETTER_AUTH_URL"] as const) {
+      if (!environment[name].startsWith("https://")) {
+        context.addIssue({ code: "custom", path: [name], message: "must use HTTPS in production" });
+      }
+    }
   })
   .transform((environment) => ({
     port: environment.PORT,
+    webOrigin: environment.WEB_ORIGIN,
     database: {
       url: environment.DATABASE_URL,
+    },
+    auth: {
+      secret: environment.BETTER_AUTH_SECRET,
+      baseUrl: environment.BETTER_AUTH_URL,
     },
   }));
 
