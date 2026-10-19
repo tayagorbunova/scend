@@ -5,8 +5,15 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1792403271862,
-      "tag": "0000_baseline",
+      "when": 1792419483251,
+      "tag": "0000_enable_pg_trgm",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792419484234,
+      "tag": "0001_baseline",
       "breakpoints": true
     }
   ]
