@@ -12,7 +12,7 @@
     "dev:api": "pnpm --dir apps/api dev",
     "build": "pnpm --recursive --if-present run build",
     "typecheck": "pnpm --recursive --if-present run typecheck",
-    "lint": "eslint .",
+    "lint": "eslint . && stylelint \"apps/*/src/**/*.css\"",
     "test": "pnpm --recursive --if-present run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -29,6 +29,9 @@
     "eslint-plugin-import-x": "^4.17.1",
     "knip": "^6.41.0",
     "prettier": "^3.9.10",
+    "stylelint": "^17.16.0",
+    "stylelint-config-recommended": "^18.0.0",
+    "stylelint-declaration-strict-value": "^1.12.1",
     "typescript": "catalog:",
     "typescript-eslint": "^8.71.2"
   }
