@@ -13,7 +13,11 @@ A personal perfume journal. A pnpm workspace with a Next.js web app (`apps/web`)
 ```bash
 pnpm install
 cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env.local
+pnpm --dir apps/web exec playwright install --only-shell chromium
 ```
+
+The last command downloads the headless Chromium that runs the Storybook stories as tests.
 
 Set `BETTER_AUTH_SECRET` in `apps/api/.env` to a random value, for example the output of `openssl rand -base64 32`. Then create the tables and start everything:
 
@@ -23,19 +27,22 @@ pnpm --dir apps/api db:migrate
 pnpm dev
 ```
 
-`pnpm dev` starts the database container and runs the API on `http://localhost:3001`.
+`pnpm dev` starts the database container and runs the web app on `http://localhost:3000` and the API on `http://localhost:3001`.
 
 ## Scripts
 
 | Script         | What it does                                                                                                   |
 | -------------- | -------------------------------------------------------------------------------------------------------------- |
 | `pnpm dev`     | Starts the database, then the web app and the API together                                                     |
+| `pnpm dev:web` | Starts only the web app                                                                                        |
 | `pnpm dev:api` | Starts only the API, in watch mode                                                                             |
 | `pnpm build`   | Builds every app                                                                                               |
 | `pnpm check`   | Runs everything that must pass before a change is done: format, lint, typecheck, tests and the dead-code check |
 | `pnpm format`  | Formats every file with Prettier                                                                               |
 
 The API's tests need the database container running. Each run rebuilds the `scend_test` database from the migrations; set `TEST_DATABASE_URL` to use another server, but the database must still be named `scend_test`.
+
+Storybook shows every `src/ui` component with one story per state: `pnpm --dir apps/web storybook` opens it on `http://localhost:6006`. `pnpm check` runs each story as a test in headless Chromium, with an accessibility check.
 
 ## API environment
 
@@ -50,3 +57,11 @@ Set in `apps/api/.env`. The API checks them at startup and refuses to start with
 | `PORT`               | No       | Port the API listens on; defaults to `3001`                                                                    |
 
 In production, `WEB_ORIGIN` and `BETTER_AUTH_URL` must use HTTPS.
+
+## Web environment
+
+Set in `apps/web/.env.local`.
+
+| Variable              | Required | Description                                                          |
+| --------------------- | -------- | -------------------------------------------------------------------- |
+| `NEXT_PUBLIC_API_URL` | Yes      | Origin of the API, such as `http://localhost:3001`; sent to browsers |
