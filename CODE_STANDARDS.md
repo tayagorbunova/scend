@@ -40,7 +40,7 @@ Rules for TypeScript and React code in Scend. ESLint and Prettier enforce format
 - Reset state that belongs to a prop value with `key={value}`, not with an effect.
 - Never read DOM or canvas nodes during render. Compute geometry with pure functions over data.
 - A context's default value is `null`, and its hook throws when used outside the provider.
-- Every async flow that starts a request has one status union, takes an `AbortSignal` that aborts when the request is replaced or the component unmounts, ignores stale results, and ignores a second trigger while pending.
+- Client requests go through TanStack Query, and its status is the flow's one status union. A query passes TanStack's `AbortSignal` to its request, so a replaced or unmounted read is aborted and its stale result ignored. A mutation isn't aborted, because aborting doesn't undo a write on the server; a second trigger is ignored while it's pending.
 - A resource has one mutation state for all its writes (for example saving and deleting a stamp), and editing is locked while a write is pending.
 - Every status the code exposes has a UI branch, or an entry in `docs/todo.md`.
 - Every panel and dialog defines where focus goes when it opens, where it returns when it closes, and its accessible name.

@@ -23,11 +23,11 @@ The API owns every rule and every piece of data. The web app renders and calls t
 
 ## Web and API
 
-- **Requests.** The browser calls the API directly, with credentials and CORS limited to the web origin. Server components call the API over HTTP and forward the session cookie. In production, web and API share a site (for example `scend.app` and `api.scend.app`) so the cookie works.
+- **Requests.** The browser calls the API directly, with credentials and CORS limited to the web origin. Server components call the API over HTTP and forward the session cookie. Client components read and write through TanStack Query: queries for reads, mutations for writes. In production, web and API share a site (for example `scend.app` and `api.scend.app`) so the cookie works.
 - **API clients.** One `request()` core and one `ApiError` type, with a browser client and a server-only client on top (`src/lib/api/`). The server client forwards cookies and turns a 401 into a redirect to `/login`.
 - **Contracts.** `packages/contracts` holds exactly what crosses the wire or must match on both sides, each as a Zod schema with an inferred type. Server-only shapes stay in the API. Plain constants that browser code imports live in modules without Zod, so Zod stays out of the browser bundle. The package ships TypeScript source, checked with `erasableSyntaxOnly` and its own typecheck. Before hosting, either compile it or bundle the API so it is inlined.
 - **Validation.** The API validates every request with the contract schemas. API e2e tests parse every response with its schema; the web app doesn't re-parse responses at runtime.
-- **Auth.** The API is the security boundary: global guards require a session and, for writes, a matching `Origin`. The web app checks the session with one server-only `getSessionUser()` where data is fetched, not in layouts alone. A client watcher handles sign-out in another tab; a failed background check shows a notice and never unmounts the page.
+- **Auth.** The API is the security boundary: global guards require a session and, for writes, a matching `Origin`. The web app checks the session with one server-only `getSessionUser()` where data is fetched, not in layouts alone. A client watcher on Better Auth's own session state (not TanStack Query) handles sign-out in another tab; a failed background check shows a notice and never unmounts the page.
 - **Errors.** The API answers with a stable error `code` and a developer message; the web app maps codes to user-facing text in one place. Each data-fetching route group has an `error.tsx`.
 
 | Status   | Meaning                                          |
@@ -63,6 +63,7 @@ Database constraint errors are mapped to these codes centrally, never surfacing 
 | Workspace          | pnpm workspaces, Node.js 24 LTS pinned in the repo                                                |
 | Quality            | ESLint for correctness, Prettier for formatting                                                   |
 | Web                | Next.js App Router, React, TypeScript, React Compiler                                             |
+| Client data        | TanStack Query                                                                                    |
 | Styling            | CSS Modules; React Aria Components wrapped in `src/ui`                                            |
 | Canvas             | Konva with react-konva                                                                            |
 | API                | NestJS on Express, REST                                                                           |
@@ -75,7 +76,7 @@ Database constraint errors are mapped to these codes centrally, never surfacing 
 | Background removal | Photoroom API, 20 cutouts per user per 24 hours, only the cutout stored                           |
 | Tests              | Vitest; Nest testing with Supertest; Storybook stories run by Vitest with the accessibility addon |
 
-Deliberately not used yet: a monorepo task runner (Turborepo), a data-fetching library (TanStack Query), browser end-to-end tests (Playwright, planned before launch) and OpenAPI clients (shared Zod contracts cover them).
+Deliberately not used yet: a monorepo task runner (Turborepo), browser end-to-end tests (Playwright, planned before launch) and OpenAPI clients (shared Zod contracts cover them).
 
 ## Open decisions
 
