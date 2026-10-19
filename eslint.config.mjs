@@ -2,6 +2,8 @@ import js from "@eslint/js";
 import { createTypeScriptImportResolver } from "eslint-import-resolver-typescript";
 import { defineConfig, globalIgnores } from "eslint/config";
 import prettier from "eslint-config-prettier/flat";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
 import checkFile from "eslint-plugin-check-file";
 import { importX } from "eslint-plugin-import-x";
 import tseslint from "typescript-eslint";
@@ -13,6 +15,17 @@ export default defineConfig(
   globalIgnores(["**/dist/", "**/.next/", "**/coverage/", "**/next-env.d.ts"]),
 
   js.configs.recommended,
+
+  {
+    files: ["apps/web/**/*.{js,mjs,ts,tsx}"],
+    extends: [nextVitals, nextTs],
+    settings: {
+      next: { rootDir: "apps/web" },
+    },
+    rules: {
+      "@next/next/no-html-link-for-pages": "off",
+    },
+  },
 
   prettier,
 
@@ -63,6 +76,13 @@ export default defineConfig(
         { ignoreMiddleExtensions: true },
       ],
       "check-file/folder-naming-convention": ["error", { "**/": "KEBAB_CASE" }],
+    },
+  },
+
+  {
+    files: ["apps/web/src/app/**"],
+    rules: {
+      "check-file/folder-naming-convention": ["error", { "**/": "NEXT_JS_APP_ROUTER_CASE" }],
     },
   },
 );
