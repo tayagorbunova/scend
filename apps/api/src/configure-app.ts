@@ -1,4 +1,4 @@
-import type { NestApplicationOptions } from "@nestjs/common";
+import { StandardSchemaValidationPipe, type NestApplicationOptions } from "@nestjs/common";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { mountAuth } from "./auth/index.ts";
 import { CONFIG, type Config } from "./config/index.ts";
@@ -14,4 +14,6 @@ export function configureApp(app: NestExpressApplication) {
 
   // Better Auth reads the raw request body, so JSON parsing starts after its routes.
   app.useBodyParser("json");
+
+  app.useGlobalPipes(new StandardSchemaValidationPipe());
 }

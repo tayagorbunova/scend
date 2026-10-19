@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { CONCENTRATIONS } from "@scend/contracts";
+import { CONCENTRATIONS, PERFUME_TEXT_MAX_LENGTH } from "@scend/contracts";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { z } from "zod";
@@ -9,12 +9,11 @@ import { normalizeSearchText } from "../normalize-search-text.ts";
 import { upsertSharedPerfumes, type SharedPerfume } from "../upsert-shared-perfumes.ts";
 
 const SEED_FILE_URL = new URL("./perfumes.json", import.meta.url);
-const MAX_TEXT_LENGTH = 100;
 
 const seedFileSchema = z.array(
   z.object({
-    brand: z.string().trim().min(1).max(MAX_TEXT_LENGTH),
-    name: z.string().trim().min(1).max(MAX_TEXT_LENGTH),
+    brand: z.string().trim().min(1).max(PERFUME_TEXT_MAX_LENGTH),
+    name: z.string().trim().min(1).max(PERFUME_TEXT_MAX_LENGTH),
     concentration: z.enum(CONCENTRATIONS),
   }),
 );

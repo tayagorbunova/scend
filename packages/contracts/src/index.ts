@@ -1,3 +1,11 @@
+export { apiErrorSchema, type ApiErrorBody } from "./api-error.ts";
 export { sessionSchema, type Session } from "./auth.ts";
 export { CONCENTRATIONS, type Concentration } from "./concentration.ts";
 export { PASSWORD_LENGTH } from "./password-length.ts";
+export { PERFUME_TEXT_MAX_LENGTH } from "./perfume-limits.ts";
+export {
+  perfumeListSchema,
+  perfumeSearchQuerySchema,
+  type Perfume,
+  type PerfumeList,
+} from "./perfume.ts";
