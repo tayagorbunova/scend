@@ -2,17 +2,16 @@
 
 import type { Session } from "@scend/contracts";
 import { useRouter } from "next/navigation";
-import { Fragment, useEffect, type ReactNode } from "react";
+import { Fragment, useEffect, type PropsWithChildren } from "react";
 import { Button } from "@/ui/button";
 import { Message } from "@/ui/message";
 import { authClient } from "./auth-client";
 import { LOGIN_ROUTE } from "./routes";
 import styles from "./session-watcher.module.css";
 
-type SessionWatcherProps = {
+type SessionWatcherProps = PropsWithChildren<{
   userId: Session["user"]["id"];
-  children: ReactNode;
-};
+}>;
 
 export function SessionWatcher({ userId, children }: SessionWatcherProps) {
   const { data: session, isPending, error, refetch } = authClient.useSession();

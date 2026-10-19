@@ -21,6 +21,7 @@
   --red-600: #b3261e;
 
   --color-background: var(--blush-100);
+  --color-surface: var(--neutral-0);
   --color-text: var(--neutral-1000);
   --color-text-inverse: var(--neutral-0);
   --color-text-label: var(--neutral-800);
@@ -47,22 +48,30 @@
 
   --space-2: 0.5rem;
   --space-4: 1rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
   --space-6: 1.5rem;
 
   --size-control-md: 2.75rem;
 
+  --radius-sm: 0.5rem;
   --radius-pill: 6.25rem;
 
   --border-width-thin: 1px;
   --border-width-medium: 2px;
   --border-width-thick: 3px;
 
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 8%), 0 2px 6px rgb(0 0 0 / 6%);
+  --shadow-md: 0 2px 4px rgb(0 0 0 / 6%), 0 8px 18px rgb(0 0 0 / 10%);
+
   --opacity-disabled: 0.5;
 
   --duration-fast: 150ms;
   --duration-medium: 300ms;
+  --duration-long: 600ms;
   --duration-slow: 1s;
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --easing-out: cubic-bezier(0.33, 1, 0.68, 1);
   --easing-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --easing-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
