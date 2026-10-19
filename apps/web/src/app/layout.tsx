@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { googleSansFlex } from "@/styles/fonts";
+import "@/styles/globals.css";
 
 export const metadata: Metadata = {
   title: "Scend",

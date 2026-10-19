@@ -1,0 +1,28 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --neutral-1000: #000000;
+  --blush-100: #f1e7ec;
+
+  --color-background: var(--blush-100);
+  --color-text: var(--neutral-1000);
+
+  --font-family-sans: var(--font-google-sans-flex), sans-serif;
+  --line-height-normal: 1.5;
+}
+
+body {
+  font-family: var(--font-family-sans);
+  line-height: var(--line-height-normal);
+  background: var(--color-background);
+  color: var(--color-text);
+}
