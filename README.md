@@ -35,6 +35,8 @@ pnpm dev
 | `pnpm check`   | Runs everything that must pass before a change is done: format, lint, typecheck, tests and the dead-code check |
 | `pnpm format`  | Formats every file with Prettier                                                                               |
 
+The API's tests need the database container running. Each run rebuilds the `scend_test` database from the migrations; set `TEST_DATABASE_URL` to use another server, but the database must still be named `scend_test`.
+
 ## API environment
 
 Set in `apps/api/.env`. The API checks them at startup and refuses to start with a list of anything missing or invalid.
