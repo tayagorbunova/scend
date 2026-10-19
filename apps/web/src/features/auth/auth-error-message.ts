@@ -1,6 +1,8 @@
 import { ApiError } from "@/lib/api/api-error";
 
+const FORBIDDEN = 403;
 const TOO_MANY_REQUESTS = 429;
+const FIRST_SERVER_ERROR = 500;
 
 const FORM_FAILURE_MESSAGES = {
   "sign-in": "Could not sign in. Check your email and password and try again.",
@@ -17,6 +19,10 @@ export function getAuthFormErrorMessage(error: Error, mode: AuthFormMode) {
 
   if (error.status === TOO_MANY_REQUESTS) {
     return "Too many attempts. Wait a moment and try again.";
+  }
+
+  if (error.status === FORBIDDEN || error.status >= FIRST_SERVER_ERROR) {
+    return "Something went wrong. Please try again.";
   }
 
   return FORM_FAILURE_MESSAGES[mode];
