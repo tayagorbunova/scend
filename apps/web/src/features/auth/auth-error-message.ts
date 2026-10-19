@@ -21,3 +21,11 @@ export function getAuthFormErrorMessage(error: Error, mode: AuthFormMode) {
 
   return FORM_FAILURE_MESSAGES[mode];
 }
+
+export function getSignOutErrorMessage(error: Error) {
+  if (!(error instanceof ApiError)) {
+    return "Could not reach the server. Please try signing out again.";
+  }
+
+  return "Could not sign out. Please try again.";
+}
