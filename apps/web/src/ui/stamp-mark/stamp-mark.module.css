@@ -1,0 +1,20 @@
+.mark {
+  --stamp-mark-paper: var(--pink-500);
+  --stamp-mark-bottle: var(--neutral-0);
+
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.stamp {
+  fill: var(--stamp-mark-paper);
+}
+
+.bottle {
+  fill: var(--stamp-mark-bottle);
+}
+
+.glass {
+  stroke: var(--stamp-mark-paper);
+}
