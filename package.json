@@ -7,9 +7,9 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "dev": "docker compose up -d && pnpm --parallel --filter @scend/web --filter @scend/api run dev",
-    "dev:web": "pnpm --filter @scend/web dev",
-    "dev:api": "pnpm --filter @scend/api dev",
+    "dev": "docker compose up -d && (pnpm dev:api & pnpm dev:web)",
+    "dev:web": "pnpm --dir apps/web dev",
+    "dev:api": "pnpm --dir apps/api dev",
     "build": "pnpm --recursive --if-present run build",
     "typecheck": "pnpm --recursive --if-present run typecheck",
     "lint": "eslint .",
