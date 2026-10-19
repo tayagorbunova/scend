@@ -1,3 +1,5 @@
+import { ApiError } from "@/lib/api/api-error";
+
 const TOO_MANY_REQUESTS = 429;
 
 const FORM_FAILURE_MESSAGES = {
@@ -8,11 +10,12 @@ const FORM_FAILURE_MESSAGES = {
 
 export type AuthFormMode = keyof typeof FORM_FAILURE_MESSAGES;
 
-export const NETWORK_ERROR_MESSAGE =
-  "Could not reach the server. Check your connection and try again.";
+export function getAuthFormErrorMessage(error: Error, mode: AuthFormMode) {
+  if (!(error instanceof ApiError)) {
+    return "Could not reach the server. Check your connection and try again.";
+  }
 
-export function getAuthErrorMessage(status: number, mode: AuthFormMode) {
-  if (status === TOO_MANY_REQUESTS) {
+  if (error.status === TOO_MANY_REQUESTS) {
     return "Too many attempts. Wait a moment and try again.";
   }
 

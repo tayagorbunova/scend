@@ -1,14 +1,15 @@
+import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { COLLECTION_ROUTE } from "@/features/collection";
+import { ApiError } from "@/lib/api/api-error";
 import { authClient } from "../auth-client";
-import {
-  getAuthErrorMessage,
-  NETWORK_ERROR_MESSAGE,
-  type AuthFormMode,
-} from "../auth-error-message";
+import { getAuthFormErrorMessage, type AuthFormMode } from "../auth-error-message";
 
-type Submission = { status: "idle" } | { status: "pending" } | { status: "error"; message: string };
+type AuthRequest = {
+  mode: AuthFormMode;
+  formData: FormData;
+};
 
 function readField(formData: FormData, name: string) {
   const value = formData.get(name);
@@ -20,76 +21,56 @@ function readField(formData: FormData, name: string) {
   return "";
 }
 
-function sendAuthRequest(mode: AuthFormMode, formData: FormData, signal: AbortSignal) {
+async function sendAuthRequest({ mode, formData }: AuthRequest) {
   const email = readField(formData, "email").trim();
   const password = readField(formData, "password");
+
+  let result;
 
   if (mode === "sign-up") {
     const name = readField(formData, "name").trim();
 
-    return authClient.signUp.email({ name, email, password }, { signal });
+    result = await authClient.signUp.email({ name, email, password });
+  } else {
+    result = await authClient.signIn.email({ email, password });
   }
 
-  return authClient.signIn.email({ email, password }, { signal });
+  if (result.error) {
+    throw new ApiError(result.error.status);
+  }
 }
 
 export function useAuthForm() {
   const [mode, setMode] = useState<AuthFormMode>("sign-in");
-  const [submission, setSubmission] = useState<Submission>({ status: "idle" });
-  const requestRef = useRef<AbortController | null>(null);
   const router = useRouter();
 
-  useEffect(() => {
-    return () => {
-      requestRef.current?.abort();
-    };
-  }, []);
+  const authRequest = useMutation({
+    mutationFn: sendAuthRequest,
+    onSuccess: () => router.replace(COLLECTION_ROUTE),
+  });
 
-  function showError(message: string) {
-    requestRef.current = null;
-    setSubmission({ status: "error", message });
-  }
+  const isSubmitting = authRequest.isPending || authRequest.isSuccess;
 
-  async function submit(formData: FormData) {
-    const request = new AbortController();
+  let errorMessage = null;
 
-    requestRef.current = request;
-    setSubmission({ status: "pending" });
-
-    try {
-      const result = await sendAuthRequest(mode, formData, request.signal);
-
-      if (request.signal.aborted) {
-        return;
-      }
-
-      if (result.error) {
-        showError(getAuthErrorMessage(result.error.status, mode));
-        return;
-      }
-
-      router.replace(COLLECTION_ROUTE);
-    } catch {
-      if (!request.signal.aborted) {
-        showError(NETWORK_ERROR_MESSAGE);
-      }
-    }
+  if (authRequest.error) {
+    errorMessage = getAuthFormErrorMessage(authRequest.error, mode);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (requestRef.current) {
+    if (isSubmitting) {
       return;
     }
 
-    void submit(new FormData(event.currentTarget));
+    authRequest.mutate({ mode, formData: new FormData(event.currentTarget) });
   }
 
   function handleModeChange() {
     setMode(mode === "sign-in" ? "sign-up" : "sign-in");
-    setSubmission({ status: "idle" });
+    authRequest.reset();
   }
 
-  return { mode, submission, handleSubmit, handleModeChange };
+  return { mode, isSubmitting, errorMessage, handleSubmit, handleModeChange };
 }

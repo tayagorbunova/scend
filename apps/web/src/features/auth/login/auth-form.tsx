@@ -19,9 +19,8 @@ const MODE_TEXT = {
 };
 
 export function AuthForm() {
-  const { mode, submission, handleSubmit, handleModeChange } = useAuthForm();
+  const { mode, isSubmitting, errorMessage, handleSubmit, handleModeChange } = useAuthForm();
 
-  const isSubmitting = submission.status === "pending";
   const text = MODE_TEXT[mode];
 
   let fields = <SignInFields isReadOnly={isSubmitting} />;
@@ -45,7 +44,7 @@ export function AuthForm() {
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
       <LoginLayout action={submitButton} secondaryAction={modeSwitch}>
-        {submission.status === "error" && <Message kind="alert">{submission.message}</Message>}
+        {errorMessage && <Message kind="alert">{errorMessage}</Message>}
         <fieldset className={styles.fieldset}>
           <legend>
             <VisuallyHidden>{text.title}</VisuallyHidden>
