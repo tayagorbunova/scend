@@ -5,9 +5,10 @@ import styles from "./login-layout.module.css";
 
 type LoginLayoutProps = PropsWithChildren<{
   action: ReactNode;
+  secondaryAction: ReactNode;
 }>;
 
-export function LoginLayout({ action, children }: LoginLayoutProps) {
+export function LoginLayout({ action, secondaryAction, children }: LoginLayoutProps) {
   return (
     <div className={styles.layout}>
       <div className={styles.envelope}>
@@ -23,6 +24,7 @@ export function LoginLayout({ action, children }: LoginLayoutProps) {
       </div>
       <div className={styles.actions}>
         <div className={styles.action}>{action}</div>
+        <div className={styles.action}>{secondaryAction}</div>
       </div>
     </div>
   );
