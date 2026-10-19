@@ -17,6 +17,7 @@
     ".next/dev/types/**/*.ts",
     "src/**/*.ts",
     "src/**/*.tsx",
-    "*.ts"
+    "*.ts",
+    ".storybook/*.ts"
   ]
 }

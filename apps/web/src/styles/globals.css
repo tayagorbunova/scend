@@ -18,6 +18,8 @@
 
   --font-family-sans: var(--font-google-sans-flex), sans-serif;
   --line-height-normal: 1.5;
+
+  --duration-slow: 1s;
 }
 
 body {

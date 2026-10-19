@@ -88,6 +88,37 @@ export default defineConfig(
   },
 
   {
+    files: ["apps/web/.storybook/**"],
+    rules: {
+      "check-file/folder-naming-convention": "off",
+    },
+  },
+
+  {
+    files: ["apps/web/**/*.{ts,tsx}"],
+    ignores: ["apps/web/src/ui/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "react-aria-components",
+                "react-aria",
+                "react-stately",
+                "@react-aria/*",
+                "@react-stately/*",
+              ],
+              message: "Use React Aria only inside src/ui; import the ui component instead.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  {
     files: ["**/*.{spec,e2e-spec,test}.{ts,tsx}"],
     extends: [vitest.configs.recommended],
     rules: {
