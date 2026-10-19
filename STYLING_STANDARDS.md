@@ -25,7 +25,7 @@ Respect the reader's text size setting. Browser zoom scales every unit, but the 
   - **Semantic tokens** are named by purpose and reference base tokens. Components use semantic tokens for every colour, never base palette tokens.
 - Semantic colours are named by role, not by component: `--color-{role}-{variant}-{state}`, with roles `text`, `background`, `surface`, `border`, `action` and `feedback`, and states `hover`, `pressed` and `disabled`. For example `--color-action-primary-hover` or `--color-text-muted`.
 - Other shared purposes get semantic tokens too: control and icon sizes, content widths, z-index layers (`--z-popover`, `--z-tooltip`), the focus ring.
-- A component that is truly unique, such as the stamp, keeps its own tokens next to its code. Global CSS holds no feature tokens.
+- A component that is truly unique, such as the stamp or the logo, keeps its own tokens next to its code, and those may map straight to base palette tokens: a fixed brand colour has no role to name. Global CSS holds no feature tokens.
 - Define only tokens that code uses. When no scale step fits, add a step to the scale instead of a one-off value.
 - Check the contrast of every semantic colour pair when you define it, including hover, focused and selected states.
 
