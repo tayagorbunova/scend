@@ -8,6 +8,7 @@ import { WEB_ORIGIN } from "../support/test-environment.ts";
 import { signUpTestUser, type TestUser } from "../support/test-users.ts";
 
 const SIMULTANEOUS_REQUESTS = 10;
+const OVERSIZED_BODY_LENGTH = 200_000;
 
 describe("adding a perfume", () => {
   let app: NestExpressApplication;
@@ -56,6 +57,18 @@ describe("adding a perfume", () => {
 
     expect(response.status).toBe(400);
     expect(apiErrorSchema.parse(response.body).code).toBe("INVALID_REQUEST");
+  });
+
+  it("answers 413, not 500, when the request body is over the JSON size limit", async () => {
+    const user = await signUpTestUser(app);
+    const response = await addPerfume(user, {
+      brandName: "a".repeat(OVERSIZED_BODY_LENGTH),
+      name: "Too Big",
+      concentration: "unknown",
+    });
+
+    expect(response.status).toBe(413);
+    expect(apiErrorSchema.parse(response.body).code).toBe("TOO_LARGE");
   });
 
   it.each([

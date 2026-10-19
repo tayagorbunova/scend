@@ -2,6 +2,8 @@ import { HttpException, HttpStatus } from "@nestjs/common";
 import type { ApiErrorBody } from "@scend/contracts";
 import { ApiException } from "./api-exception.ts";
 
+const FIRST_CLIENT_ERROR_STATUS = 400;
+const FIRST_SERVER_ERROR_STATUS = 500;
 const UNIQUE_VIOLATION = "23505";
 const FOREIGN_KEY_VIOLATION = "23503";
 
@@ -11,6 +13,7 @@ const CODES_BY_STATUS: Partial<Record<number, string>> = {
   [HttpStatus.FORBIDDEN]: "FORBIDDEN",
   [HttpStatus.NOT_FOUND]: "NOT_FOUND",
   [HttpStatus.CONFLICT]: "CONFLICT",
+  [HttpStatus.PAYLOAD_TOO_LARGE]: "TOO_LARGE",
 };
 
 type ApiError = {
@@ -27,6 +30,22 @@ function findPostgresErrorCode(error: unknown) {
     }
 
     current = current.cause;
+  }
+
+  return undefined;
+}
+
+function readClientError(error: unknown) {
+  if (
+    error instanceof Error &&
+    "status" in error &&
+    typeof error.status === "number" &&
+    error.status >= FIRST_CLIENT_ERROR_STATUS &&
+    error.status < FIRST_SERVER_ERROR_STATUS &&
+    "expose" in error &&
+    error.expose === true
+  ) {
+    return { status: error.status, message: error.message };
   }
 
   return undefined;
@@ -62,6 +81,15 @@ export function toApiError(exception: unknown): ApiError {
     return {
       status,
       body: { code: CODES_BY_STATUS[status] ?? "ERROR", message: readHttpMessage(exception) },
+    };
+  }
+
+  const clientError = readClientError(exception);
+
+  if (clientError) {
+    return {
+      status: clientError.status,
+      body: { code: CODES_BY_STATUS[clientError.status] ?? "ERROR", message: clientError.message },
     };
   }
 
