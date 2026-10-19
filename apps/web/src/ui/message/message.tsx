@@ -1,11 +1,10 @@
-import type { ReactNode } from "react";
+import type { PropsWithChildren } from "react";
 import { AlertIcon } from "../icons";
 import styles from "./message.module.css";
 
-type MessageProps = {
+type MessageProps = PropsWithChildren<{
   kind: "status" | "alert";
-  children: ReactNode;
-};
+}>;
 
 export function Message({ kind, children }: MessageProps) {
   if (kind === "alert") {
