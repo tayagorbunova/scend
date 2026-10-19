@@ -5,3 +5,9 @@ export const googleSansFlex = localFont({
   weight: "400 500",
   variable: "--font-google-sans-flex",
 });
+
+export const geistMono = localFont({
+  src: "./font-files/geist-mono-latin.woff2",
+  weight: "400",
+  variable: "--font-geist-mono",
+});

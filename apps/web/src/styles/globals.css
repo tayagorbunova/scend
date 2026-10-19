@@ -11,26 +11,38 @@
 
 :root {
   --neutral-0: #ffffff;
+  --neutral-600: #5c5c5c;
   --neutral-800: #383838;
   --neutral-1000: #000000;
   --blush-50: #faf6f8;
   --blush-100: #f1e7ec;
   --pink-500: #e0458b;
+  --pink-600: #c2206a;
+  --red-600: #b3261e;
 
   --color-background: var(--blush-100);
   --color-text: var(--neutral-1000);
   --color-text-inverse: var(--neutral-0);
+  --color-text-label: var(--neutral-800);
+  --color-text-muted: var(--neutral-600);
+  --color-text-accent: var(--pink-600);
+  --color-border-field: var(--neutral-1000);
   --color-border-accent: var(--pink-500);
   --color-action-primary: var(--neutral-800);
   --color-action-primary-pressed: var(--neutral-1000);
   --color-action-secondary: var(--neutral-0);
   --color-action-secondary-pressed: var(--blush-50);
+  --color-feedback-error: var(--red-600);
 
   --font-family-sans: var(--font-google-sans-flex), sans-serif;
+  --font-family-mono: var(--font-geist-mono), monospace;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
   --font-size-md: 1rem;
   --font-weight-medium: 500;
   --line-height-tight: 1.2;
   --line-height-normal: 1.5;
+  --letter-spacing-wide: 0.2em;
 
   --space-2: 0.5rem;
   --space-6: 1.5rem;
@@ -50,6 +62,7 @@
   --duration-slow: 1s;
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --easing-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --easing-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;

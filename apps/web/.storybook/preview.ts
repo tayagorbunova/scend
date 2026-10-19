@@ -1,8 +1,8 @@
 import type { Preview } from "@storybook/nextjs-vite";
-import { googleSansFlex } from "../src/styles/fonts";
+import { geistMono, googleSansFlex } from "../src/styles/fonts";
 import "../src/styles/globals.css";
 
-document.documentElement.classList.add(googleSansFlex.variable);
+document.documentElement.classList.add(googleSansFlex.variable, geistMono.variable);
 
 const preview: Preview = {
   parameters: {

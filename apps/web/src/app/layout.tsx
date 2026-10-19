@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { googleSansFlex } from "@/styles/fonts";
+import { geistMono, googleSansFlex } from "@/styles/fonts";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={googleSansFlex.variable}>
+    <html lang="en" className={`${googleSansFlex.variable} ${geistMono.variable}`}>
       <body>{children}</body>
     </html>
   );
