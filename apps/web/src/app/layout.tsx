@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { googleSansFlex } from "@/styles/fonts";
 
 export const metadata: Metadata = {
   title: "Scend",
@@ -6,7 +7,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang="en" className={googleSansFlex.variable}>
       <body>{children}</body>
     </html>
   );
