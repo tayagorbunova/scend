@@ -10,3 +10,5 @@ const sessionUserSchema = z.object({
 export const sessionSchema = z.object({
   user: sessionUserSchema,
 });
+
+export type Session = z.infer<typeof sessionSchema>;

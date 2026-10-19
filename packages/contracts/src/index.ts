@@ -1,1 +1,1 @@
-export { PASSWORD_LENGTH, sessionSchema } from "./auth.ts";
+export { PASSWORD_LENGTH, sessionSchema, type Session } from "./auth.ts";

@@ -9,6 +9,31 @@ import { importX } from "eslint-plugin-import-x";
 import vitest from "@vitest/eslint-plugin";
 import tseslint from "typescript-eslint";
 
+const REACT_ARIA_IMPORTS = {
+  group: [
+    "react-aria-components",
+    "react-aria",
+    "react-stately",
+    "@react-aria/*",
+    "@react-stately/*",
+  ],
+  message: "Use React Aria only inside src/ui; import the ui component instead.",
+};
+
+const FEATURE_INTERNAL_IMPORTS = {
+  group: ["@/features/*/*"],
+  message: "Import a feature through its index: @/features/<name>.",
+};
+
+const FEATURE_IMPORTS = {
+  group: ["@/features", "@/features/*"],
+  message: "Shared code in src/ui and src/lib never imports features.",
+};
+
+function restrictImports(...patterns) {
+  return { "no-restricted-imports": ["error", { patterns }] };
+}
+
 const JSX_ID_LITERAL =
   "JSXAttribute[name.name='id'] > Literal, JSXAttribute[name.name='id'] > JSXExpressionContainer > Literal";
 
@@ -96,26 +121,18 @@ export default defineConfig(
 
   {
     files: ["apps/web/**/*.{ts,tsx}"],
-    ignores: ["apps/web/src/ui/**"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: [
-                "react-aria-components",
-                "react-aria",
-                "react-stately",
-                "@react-aria/*",
-                "@react-stately/*",
-              ],
-              message: "Use React Aria only inside src/ui; import the ui component instead.",
-            },
-          ],
-        },
-      ],
-    },
+    ignores: ["apps/web/src/ui/**", "apps/web/src/lib/**"],
+    rules: restrictImports(REACT_ARIA_IMPORTS, FEATURE_INTERNAL_IMPORTS),
+  },
+
+  {
+    files: ["apps/web/src/lib/**/*.{ts,tsx}"],
+    rules: restrictImports(REACT_ARIA_IMPORTS, FEATURE_IMPORTS),
+  },
+
+  {
+    files: ["apps/web/src/ui/**/*.{ts,tsx}"],
+    rules: restrictImports(FEATURE_IMPORTS),
   },
 
   {
