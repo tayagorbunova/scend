@@ -6,6 +6,7 @@ const ENVIRONMENT = {
   BETTER_AUTH_SECRET: "a-local-secret-that-is-long-enough",
   BETTER_AUTH_URL: "http://localhost:3001",
   WEB_ORIGIN: "http://localhost:3000",
+  PHOTOROOM_API_KEY: "sandbox_local-key",
 };
 
 describe("parseConfig", () => {
@@ -17,6 +18,21 @@ describe("parseConfig", () => {
       secret: "a-local-secret-that-is-long-enough",
       baseUrl: "http://localhost:3001",
     });
+  });
+
+  it("reads the Photoroom key", () => {
+    const config = parseConfig(ENVIRONMENT);
+
+    expect(config.photoroom).toEqual({ apiKey: "sandbox_local-key" });
+  });
+
+  it.each([
+    ["missing", undefined],
+    ["blank", "  "],
+  ])("refuses a %s Photoroom key", (_case, apiKey) => {
+    expect(() => parseConfig({ ...ENVIRONMENT, PHOTOROOM_API_KEY: apiKey })).toThrow(
+      "PHOTOROOM_API_KEY",
+    );
   });
 
   it("drops the trailing slash from an origin, because the browser's Origin header never has one", () => {

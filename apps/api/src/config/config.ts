@@ -33,6 +33,7 @@ const configSchema = z
     WEB_ORIGIN: originSchema,
     BETTER_AUTH_URL: originSchema,
     BETTER_AUTH_SECRET: secretSchema,
+    PHOTOROOM_API_KEY: z.string().trim().min(1),
   })
   .superRefine((environment, context) => {
     if (environment.NODE_ENV !== "production") {
@@ -54,6 +55,9 @@ const configSchema = z
     auth: {
       secret: environment.BETTER_AUTH_SECRET,
       baseUrl: environment.BETTER_AUTH_URL,
+    },
+    photoroom: {
+      apiKey: environment.PHOTOROOM_API_KEY,
     },
   }));
 
