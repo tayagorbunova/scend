@@ -1,6 +1,14 @@
 import type { PropsWithChildren } from "react";
 import styles from "./visually-hidden.module.css";
 
-export function VisuallyHidden({ children }: PropsWithChildren) {
-  return <span className={styles.hidden}>{children}</span>;
+type VisuallyHiddenProps = PropsWithChildren<{
+  id?: string;
+}>;
+
+export function VisuallyHidden({ id, children }: VisuallyHiddenProps) {
+  return (
+    <span id={id} className={styles.hidden}>
+      {children}
+    </span>
+  );
 }

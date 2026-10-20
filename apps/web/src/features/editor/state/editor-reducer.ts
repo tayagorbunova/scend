@@ -2,12 +2,13 @@ import { MAX_TEXT_BLOCKS, type UploadedPhoto } from "@scend/contracts";
 import { clampScale, getPhotoScaleLimits, getTextScaleLimits } from "../scale-limits";
 import { DEFAULT_PHOTO_PLACEMENT, NEW_TEXT } from "../constants/editor-defaults";
 import { getFittedPhotoSize, type PhotoSize } from "../fit-photo";
-import type {
-  EditorPhoto,
-  EditorState,
-  EditorTarget,
-  ElementTransform,
-  StampText,
+import {
+  getSelectedTarget,
+  type EditorPhoto,
+  type EditorState,
+  type EditorTarget,
+  type ElementTransform,
+  type StampText,
 } from "./editor-state";
 
 export type EditorAction =
@@ -37,18 +38,6 @@ function hasTarget(state: EditorState, target: EditorTarget) {
   }
 
   return state.texts.some((text) => text.id === target.id);
-}
-
-function getSelectedTarget(state: EditorState): EditorTarget | null {
-  if (state.interaction.kind === "none") {
-    return null;
-  }
-
-  if (state.interaction.kind === "photo") {
-    return { kind: "photo" };
-  }
-
-  return { kind: "text", id: state.interaction.id };
 }
 
 function updateText(

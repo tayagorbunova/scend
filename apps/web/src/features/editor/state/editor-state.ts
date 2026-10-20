@@ -73,3 +73,15 @@ export function getArtworkFields(
     photoImageId: state.photo?.id ?? null,
   };
 }
+
+export function getSelectedTarget(state: EditorState): EditorTarget | null {
+  if (state.interaction.kind === "none") {
+    return null;
+  }
+
+  if (state.interaction.kind === "photo") {
+    return { kind: "photo" };
+  }
+
+  return { kind: "text", id: state.interaction.id };
+}

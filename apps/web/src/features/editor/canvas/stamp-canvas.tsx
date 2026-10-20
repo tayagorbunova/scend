@@ -4,14 +4,16 @@ import { STAMP_HEIGHT, STAMP_WIDTH, type Stamp } from "@scend/contracts";
 import type { ClipFuncOutput } from "konva/lib/Container";
 import type { KonvaEventObject } from "konva/lib/Node";
 import Image from "next/image";
-import { useRef, type CSSProperties } from "react";
+import { useId, useRef, type CSSProperties, type KeyboardEvent } from "react";
 import { Group, Layer, Stage } from "react-konva";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
+import { VisuallyHidden } from "@/ui/visually-hidden";
 import { useEditorDispatch, useEditorState } from "../state/editor-provider";
 import type { EditorTarget, ElementTransform } from "../state/editor-state";
 import { CanvasBackground } from "./canvas-background";
 import { CanvasPhoto } from "./canvas-photo";
 import { CanvasText } from "./canvas-text";
+import { getKeyboardAction } from "./get-keyboard-action";
 import { getPhotoNodeId, getSelectionBox, getTextNodeId } from "./get-selection-box";
 import { isCanvasReady } from "./is-canvas-ready";
 import { SelectionTransformer } from "./selection-transformer";
@@ -21,6 +23,13 @@ import { useStampScale } from "./use-stamp-scale";
 import styles from "./stamp-canvas.module.css";
 
 const MAX_CANVAS_SCALE = 1.25;
+
+const CANVAS_INSTRUCTIONS =
+  "Select an object to edit it. Drag to move, corners to resize, and the top handle to rotate. " +
+  "Focus the canvas: Tab and Shift+Tab select objects, arrow keys move, plus and minus resize, " +
+  "[ and ] rotate. Tab at the last object leaves the canvas; Shift+Tab at the first goes back. " +
+  "Double-click or double-tap text, or press Enter, to type directly on the stamp. " +
+  "Delete removes the selected text.";
 
 const CANVAS_SIZE_STYLE = {
   "--stamp-width": STAMP_WIDTH,
@@ -40,6 +49,7 @@ export function StampCanvas({ placeholderUrl }: StampCanvasProps) {
   const state = useEditorState();
   const dispatch = useEditorDispatch();
   const canvasRef = useRef<HTMLDivElement>(null);
+  const instructionsId = useId();
   const scale = useStampScale(canvasRef);
   const fontStatus = useEditorFont();
 
@@ -69,6 +79,15 @@ export function StampCanvas({ placeholderUrl }: StampCanvasProps) {
     }
   }
 
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const action = getKeyboardAction(event, state);
+
+    if (action) {
+      event.preventDefault();
+      dispatch(action);
+    }
+  }
+
   const photo = useImage(state.photo?.url ?? null, handlePhotoLoad);
   const selectionBox = getSelectionBox(state);
   const isReady =
@@ -76,7 +95,17 @@ export function StampCanvas({ placeholderUrl }: StampCanvasProps) {
 
   return (
     <div className={styles.area}>
-      <div ref={canvasRef} className={styles.canvas} style={CANVAS_SIZE_STYLE}>
+      <VisuallyHidden id={instructionsId}>{CANVAS_INSTRUCTIONS}</VisuallyHidden>
+      <div
+        ref={canvasRef}
+        className={styles.canvas}
+        style={CANVAS_SIZE_STYLE}
+        role="group"
+        aria-label="Perfume bottle on a stamp background"
+        aria-describedby={instructionsId}
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+      >
         {scale !== null && (
           <Stage
             width={STAMP_WIDTH * scale}

@@ -15,6 +15,11 @@
   touch-action: none;
 }
 
+.canvas:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
 .placeholder {
   position: absolute;
   inset: 0;
