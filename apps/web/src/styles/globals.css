@@ -18,12 +18,16 @@
   --neutral-1000: #000000;
   --blush-50: #faf6f8;
   --blush-100: #f1e7ec;
+  --pink-200: #eec7d8;
   --pink-500: #e0458b;
   --pink-600: #c2206a;
   --red-600: #b3261e;
+  --red-700: #8c1d18;
 
   --color-background: var(--blush-100);
   --color-surface: var(--neutral-0);
+  --color-surface-inverse: var(--neutral-800);
+  --color-surface-accent: var(--pink-200);
   --color-text: var(--neutral-1000);
   --color-text-inverse: var(--neutral-0);
   --color-text-label: var(--neutral-800);
@@ -37,6 +41,10 @@
   --color-action-secondary-pressed: var(--blush-50);
   --color-action-tertiary: var(--neutral-100);
   --color-action-tertiary-pressed: var(--neutral-200);
+  --color-action-brand: var(--pink-500);
+  --color-action-brand-pressed: var(--pink-600);
+  --color-action-danger: var(--red-600);
+  --color-action-danger-pressed: var(--red-700);
   --color-feedback-error: var(--red-600);
   --color-focus-ring: var(--pink-500);
 

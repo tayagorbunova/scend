@@ -1,0 +1,33 @@
+.panel {
+  width: 14.5rem;
+  max-width: calc(100vw - 2 * var(--space-4));
+  border-radius: var(--radius-sm);
+  background: var(--color-action-tertiary);
+  box-shadow: var(--shadow-md);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-2);
+}
+
+.dialog:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
+.title {
+  padding: var(--space-2) var(--space-2) 0;
+  color: var(--color-text-label);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+}
+
+@media (forced-colors: active) {
+  .panel {
+    border: var(--border-width-thin) solid CanvasText;
+  }
+}

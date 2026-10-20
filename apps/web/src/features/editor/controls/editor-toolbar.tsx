@@ -1,0 +1,60 @@
+import { MAX_TEXT_BLOCKS } from "@scend/contracts";
+import { useRef, type ReactNode } from "react";
+import { IconButton } from "@/ui/icon-button";
+import { EffectIcon, LayersIcon, TextIcon } from "@/ui/icons";
+import { PopoverTrigger } from "@/ui/popover";
+import { Toolbar } from "@/ui/toolbar";
+import { useEditorDispatch, useEditorState } from "../state/editor-provider";
+import { EffectsControls } from "./effects-controls";
+import { LayersList } from "./layers-list";
+
+type EditorToolbarProps = {
+  photoTool: ReactNode;
+};
+
+export function EditorToolbar({ photoTool }: EditorToolbarProps) {
+  const state = useEditorState();
+  const dispatch = useEditorDispatch();
+  const toolbarRef = useRef<HTMLDivElement>(null);
+
+  function handleAddText() {
+    dispatch({ type: "addText", id: crypto.randomUUID() });
+  }
+
+  return (
+    <Toolbar ref={toolbarRef} label="Stamp tools">
+      <PopoverTrigger
+        anchorRef={toolbarRef}
+        title="Layers"
+        trigger={
+          <IconButton variant="ghost" label="Layers" tooltipPlacement="top">
+            <LayersIcon />
+          </IconButton>
+        }
+      >
+        <LayersList />
+      </PopoverTrigger>
+      <PopoverTrigger
+        anchorRef={toolbarRef}
+        title="Effects"
+        trigger={
+          <IconButton variant="ghost" label="Effects" tooltipPlacement="top">
+            <EffectIcon />
+          </IconButton>
+        }
+      >
+        <EffectsControls />
+      </PopoverTrigger>
+      <IconButton
+        variant="ghost"
+        label="Add text"
+        tooltipPlacement="top"
+        isDisabled={state.texts.length >= MAX_TEXT_BLOCKS}
+        onPress={handleAddText}
+      >
+        <TextIcon />
+      </IconButton>
+      {photoTool}
+    </Toolbar>
+  );
+}

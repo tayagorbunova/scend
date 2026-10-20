@@ -1,0 +1,111 @@
+.slider {
+  --thumb-size: 1.25rem;
+  --track-thickness: 0.25rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.slider[data-disabled] {
+  opacity: var(--opacity-disabled);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+}
+
+.label {
+  font-weight: var(--font-weight-medium);
+}
+
+.output {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  position: relative;
+  height: var(--thumb-size);
+  margin-inline: calc(var(--thumb-size) / 2);
+  cursor: pointer;
+}
+
+.track::before,
+.fill {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(-1 * var(--thumb-size) / 2);
+  height: var(--track-thickness);
+  border-radius: var(--radius-pill);
+  translate: 0 -50%;
+}
+
+.track::before {
+  right: calc(-1 * var(--thumb-size) / 2);
+  background: var(--color-surface-accent);
+}
+
+.fill {
+  width: calc(var(--thumb-percent) * 100% + var(--thumb-size) / 2);
+  background: var(--color-action-brand);
+}
+
+.thumb {
+  top: 50%;
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  border: var(--border-width-medium) solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-action-brand);
+  cursor: grab;
+}
+
+.thumb[data-hovered],
+.thumb[data-dragging] {
+  scale: 1.15;
+}
+
+.thumb[data-dragging] {
+  cursor: grabbing;
+}
+
+.thumb[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.slider[data-disabled] .track,
+.slider[data-disabled] .thumb {
+  cursor: not-allowed;
+}
+
+.thumb[data-disabled] {
+  scale: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .thumb {
+    transition: scale var(--duration-fast) var(--easing-spring);
+  }
+}
+
+@media (forced-colors: active) {
+  .track::before {
+    background: GrayText;
+  }
+
+  .fill,
+  .thumb {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .thumb {
+    border-color: Canvas;
+  }
+}

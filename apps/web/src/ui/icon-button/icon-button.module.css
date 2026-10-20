@@ -9,6 +9,7 @@
   padding: 0;
   border: var(--border-width-thin) solid transparent;
   border-radius: var(--radius-sm);
+  font: inherit;
   font-size: var(--font-size-lg);
   text-decoration: none;
   cursor: pointer;
@@ -29,9 +30,56 @@
   background: var(--color-action-tertiary-pressed);
 }
 
+.brand {
+  background: var(--color-action-brand);
+  color: var(--color-text-inverse);
+}
+
+.brand[data-pressed] {
+  background: var(--color-action-brand-pressed);
+}
+
+.danger {
+  background: var(--color-action-danger);
+  color: var(--color-text-inverse);
+}
+
+.danger[data-pressed] {
+  background: var(--color-action-danger-pressed);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.ghost[data-hovered] {
+  color: var(--color-text-label);
+}
+
+.ghost[data-pressed],
+.ghost[aria-expanded="true"] {
+  background: var(--color-surface);
+  color: var(--color-text-label);
+}
+
 .iconButton[data-focus-visible] {
   outline: var(--focus-ring-width) solid transparent;
   outline-offset: var(--focus-ring-offset);
+}
+
+.ghost[data-focus-visible] {
+  outline-color: var(--color-focus-ring);
+}
+
+.iconButton[data-disabled] {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}
+
+.iconButton[data-pending] {
+  cursor: progress;
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -41,5 +89,11 @@
 
   .iconButton[data-pressed] {
     scale: 0.94;
+  }
+}
+
+@media (forced-colors: active) {
+  .ghost[aria-expanded="true"] {
+    outline: var(--border-width-thin) solid Highlight;
   }
 }

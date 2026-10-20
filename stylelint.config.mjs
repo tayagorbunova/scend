@@ -19,6 +19,10 @@ const KEYWORDS_ALLOWED_WITHOUT_TOKENS = [
   "currentColor",
   "transparent",
   "Highlight",
+  "HighlightText",
+  "Canvas",
+  "CanvasText",
+  "GrayText",
 ];
 
 export default {

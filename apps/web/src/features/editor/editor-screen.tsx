@@ -3,6 +3,8 @@ import { COLLECTION_ROUTE } from "@/lib/routes";
 import { IconButtonLink } from "@/ui/icon-button-link";
 import { CloseIcon } from "@/ui/icons";
 import { StampCanvas } from "./canvas/stamp-canvas";
+import { EditorToolbar } from "./controls/editor-toolbar";
+import { SelectionColorPicker } from "./controls/selection-color-picker";
 import styles from "./editor-screen.module.css";
 
 type EditorScreenProps = {
@@ -24,6 +26,12 @@ export function EditorScreen({ perfume, placeholderUrl }: EditorScreenProps) {
       </div>
       <div className={styles.editor}>
         <StampCanvas placeholderUrl={placeholderUrl} />
+      </div>
+      <div className={styles.colors}>
+        <SelectionColorPicker />
+      </div>
+      <div className={styles.tools}>
+        <EditorToolbar photoTool={null} />
       </div>
     </div>
   );
