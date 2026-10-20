@@ -1,7 +1,7 @@
 "use client";
 
 import type { Stamp } from "@scend/contracts";
-import { createContext, useReducer, type Dispatch, type PropsWithChildren } from "react";
+import { createContext, use, useReducer, type Dispatch, type PropsWithChildren } from "react";
 import { editorReducer, type EditorAction } from "./editor-reducer";
 import { createEditorState, type EditorState } from "./editor-state";
 
@@ -21,4 +21,24 @@ export function EditorProvider({ stamp, children }: EditorProviderProps) {
       <EditorDispatchContext value={dispatch}>{children}</EditorDispatchContext>
     </EditorStateContext>
   );
+}
+
+export function useEditorState() {
+  const state = use(EditorStateContext);
+
+  if (!state) {
+    throw new Error("useEditorState must be used inside EditorProvider");
+  }
+
+  return state;
+}
+
+export function useEditorDispatch() {
+  const dispatch = use(EditorDispatchContext);
+
+  if (!dispatch) {
+    throw new Error("useEditorDispatch must be used inside EditorProvider");
+  }
+
+  return dispatch;
 }

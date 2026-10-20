@@ -2,7 +2,7 @@ import { STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { EDITOR_ROUTE } from "@/lib/routes";
-import { STAMP_OUTLINE_PATH } from "./stamp-outline-path";
+import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import styles from "./create-stamp-link.module.css";
 import tiltStyles from "./stamp-tilt.module.css";
 

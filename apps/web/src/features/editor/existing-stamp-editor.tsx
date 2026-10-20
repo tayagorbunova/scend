@@ -11,7 +11,7 @@ type ExistingStampEditorProps = {
 export function ExistingStampEditor({ stamp }: ExistingStampEditorProps) {
   return (
     <EditorProvider key={stamp.id} stamp={stamp}>
-      <EditorScreen perfume={stamp.perfume} />
+      <EditorScreen perfume={stamp.perfume} placeholderUrl={stamp.thumbnailUrl} />
     </EditorProvider>
   );
 }
