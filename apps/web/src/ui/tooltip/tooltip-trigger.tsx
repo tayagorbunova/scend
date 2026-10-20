@@ -6,10 +6,10 @@ import {
   TooltipTrigger as AriaTooltipTrigger,
   type TooltipProps as AriaTooltipProps,
 } from "react-aria-components";
+import { OVERLAY_OFFSET } from "../popover/overlay-offset";
 import styles from "./tooltip-trigger.module.css";
 
 const TOOLTIP_DELAY_MS = 500;
-const TOOLTIP_OFFSET = 8;
 
 export type TooltipPlacement = NonNullable<AriaTooltipProps["placement"]>;
 
@@ -22,7 +22,7 @@ export function TooltipTrigger({ label, placement, children }: TooltipTriggerPro
   return (
     <AriaTooltipTrigger delay={TOOLTIP_DELAY_MS}>
       {children}
-      <AriaTooltip placement={placement} offset={TOOLTIP_OFFSET} className={styles.tooltip}>
+      <AriaTooltip placement={placement} offset={OVERLAY_OFFSET} className={styles.tooltip}>
         {label}
       </AriaTooltip>
     </AriaTooltipTrigger>
