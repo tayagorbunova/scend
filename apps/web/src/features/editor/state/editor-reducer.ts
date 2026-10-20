@@ -32,6 +32,10 @@ export type EditorAction =
 
 type TransformUpdate = (transform: ElementTransform) => ElementTransform;
 
+function isEditingText(state: EditorState) {
+  return state.interaction.kind === "text" && state.interaction.isEditing;
+}
+
 function hasTarget(state: EditorState, target: EditorTarget) {
   if (target.kind === "photo") {
     return state.photo !== null;
@@ -152,7 +156,7 @@ function removePhoto(state: EditorState): EditorState {
 export function editorReducer(state: EditorState, action: EditorAction): EditorState {
   switch (action.type) {
     case "select": {
-      if (!hasTarget(state, action.target)) {
+      if (isEditingText(state) || !hasTarget(state, action.target)) {
         return state;
       }
 
@@ -164,6 +168,10 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     }
 
     case "clearSelection":
+      if (isEditingText(state)) {
+        return state;
+      }
+
       return { ...state, interaction: { kind: "none" } };
 
     case "startEditing": {

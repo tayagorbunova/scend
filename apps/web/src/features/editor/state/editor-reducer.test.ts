@@ -53,6 +53,16 @@ describe("selection and editing", () => {
     expect(stopped.interaction).toEqual({ kind: "text", id: TEXT.id, isEditing: false });
   });
 
+  it("keeps the edited text selected when the canvas is pressed, so the editor's blur can save it", () => {
+    const editing = editorReducer(createEditorState(createStamp(true)), {
+      type: "startEditing",
+      id: TEXT.id,
+    });
+
+    expect(editorReducer(editing, { type: "select", target: { kind: "photo" } })).toBe(editing);
+    expect(editorReducer(editing, { type: "clearSelection" })).toBe(editing);
+  });
+
   it("ignores a selection of something that isn't on the stamp", () => {
     const state = createEditorState(createStamp(false));
 
