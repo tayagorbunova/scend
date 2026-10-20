@@ -1,0 +1,26 @@
+import { ensureSessionUser } from "@/features/auth";
+import { AvatarLink } from "@/ui/avatar-link";
+import { ACCOUNT_ROUTE } from "@/lib/routes";
+import { Logo } from "@/ui/logo";
+import { VisuallyHidden } from "@/ui/visually-hidden";
+import type { PropsWithChildren } from "react";
+import styles from "./collection-layout.module.css";
+
+export async function CollectionLayout({ children }: PropsWithChildren) {
+  const user = await ensureSessionUser();
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.rail}>
+        <Logo />
+        <AvatarLink href={ACCOUNT_ROUTE} name={user.name} />
+      </header>
+      <div className={styles.aside}>{children}</div>
+      <main className={styles.main}>
+        <h1>
+          <VisuallyHidden>Your collection</VisuallyHidden>
+        </h1>
+      </main>
+    </div>
+  );
+}

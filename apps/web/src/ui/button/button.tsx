@@ -2,7 +2,7 @@
 
 import type { PropsWithChildren } from "react";
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from "react-aria-components";
-import { AccentRing } from "../accent-ring";
+import { AccentRing, getAccentRingState } from "../accent-ring";
 import { Spinner } from "../spinner";
 import styles from "./button.module.css";
 
@@ -14,18 +14,6 @@ type ButtonProps = PropsWithChildren<
   }
 >;
 
-function getRingState(isHovered: boolean, isFocusVisible: boolean) {
-  if (isFocusVisible) {
-    return "focused";
-  }
-
-  if (isHovered) {
-    return "hovered";
-  }
-
-  return "idle";
-}
-
 export function Button({ variant = "primary", children, ...props }: ButtonProps) {
   return (
     <AriaButton {...props} className={`${styles.button} ${styles[variant]}`}>
@@ -33,7 +21,7 @@ export function Button({ variant = "primary", children, ...props }: ButtonProps)
         <>
           {isPending && <Spinner label={PENDING_LABEL} />}
           {children}
-          <AccentRing state={getRingState(isHovered, isFocusVisible)} />
+          <AccentRing state={getAccentRingState({ isHovered, isFocusVisible })} />
         </>
       )}
     </AriaButton>

@@ -4,8 +4,10 @@ import styles from "./accent-ring.module.css";
 
 const SETTLE_DISTANCE = 3;
 
+export type AccentRingState = "idle" | "hovered" | "focused";
+
 type AccentRingProps = {
-  state: "idle" | "hovered" | "focused";
+  state: AccentRingState;
 };
 
 function getPillPath({ width, height }: ElementSize) {
