@@ -11,7 +11,7 @@ import {
   Popover,
   type Key,
 } from "react-aria-components";
-import { FieldError, type FieldVariant } from "../field";
+import { FieldError, OptionCheck, type FieldVariant } from "../field";
 import popoverStyles from "../field/field-popover.module.css";
 import fieldStyles from "../field/field.module.css";
 import type { ListBoxOption } from "../list-box";
@@ -121,9 +121,18 @@ export function ComboBox({
           <Collection items={options}>
             {(option) => (
               <ListBoxItem id={option.id} textValue={option.label} className={popoverStyles.option}>
-                <span>{option.label}</span>
-                {option.description && (
-                  <span className={popoverStyles.optionDescription}>{option.description}</span>
+                {({ isSelected }) => (
+                  <>
+                    <span className={popoverStyles.optionText}>
+                      <span>{option.label}</span>
+                      {option.description && (
+                        <span className={popoverStyles.optionDescription}>
+                          {option.description}
+                        </span>
+                      )}
+                    </span>
+                    {isSelected && <OptionCheck />}
+                  </>
                 )}
               </ListBoxItem>
             )}

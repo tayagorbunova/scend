@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { ListBox as AriaListBox, ListBoxItem, type Selection } from "react-aria-components";
+import { OptionCheck } from "../field";
 import styles from "./list-box.module.css";
 
 export type ListBoxOption = {
@@ -44,8 +45,13 @@ export function ListBox({ label, items, selectedId, onSelect }: ListBoxProps) {
     >
       {(item) => (
         <ListBoxItem id={item.id} textValue={item.label} className={styles.item}>
-          {item.icon && <span className={styles.icon}>{item.icon}</span>}
-          <span className={styles.label}>{item.label}</span>
+          {({ isSelected }) => (
+            <>
+              {item.icon && <span className={styles.icon}>{item.icon}</span>}
+              <span className={styles.label}>{item.label}</span>
+              {isSelected && <OptionCheck />}
+            </>
+          )}
         </ListBoxItem>
       )}
     </AriaListBox>

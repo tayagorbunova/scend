@@ -10,7 +10,7 @@ import {
   SelectValue,
   type Key,
 } from "react-aria-components";
-import type { FieldVariant } from "../field";
+import { OptionCheck, type FieldVariant } from "../field";
 import popoverStyles from "../field/field-popover.module.css";
 import fieldStyles from "../field/field.module.css";
 import { ChevronDownIcon } from "../icons";
@@ -66,7 +66,12 @@ export function Select({
         <ListBox className={popoverStyles.listBox} items={items}>
           {(item) => (
             <ListBoxItem textValue={item.label} className={popoverStyles.option}>
-              {item.label}
+              {({ isSelected }) => (
+                <>
+                  <span className={popoverStyles.optionText}>{item.label}</span>
+                  {isSelected && <OptionCheck />}
+                </>
+              )}
             </ListBoxItem>
           )}
         </ListBox>
