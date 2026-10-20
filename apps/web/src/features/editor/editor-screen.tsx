@@ -52,15 +52,6 @@ export function EditorScreen({ editedStamp }: EditorScreenProps) {
           <CloseIcon />
         </IconButtonLink>
       </div>
-      <div className={styles.editor} inert={isLocked}>
-        <StampCanvas ref={canvasRef} placeholderUrl={placeholderUrl} />
-      </div>
-      <div className={styles.colors} inert={isLocked}>
-        <SelectionColorPicker />
-      </div>
-      <div className={styles.tools} inert={isLocked}>
-        <EditorToolbar photoUpload={photoUpload} />
-      </div>
       <div className={styles.save}>
         <SaveActions
           editedStamp={editedStamp}
@@ -70,6 +61,15 @@ export function EditorScreen({ editedStamp }: EditorScreenProps) {
           isUploadingPhoto={photoUpload.isPending}
           write={write}
         />
+      </div>
+      <div className={styles.editor} inert={isLocked}>
+        <StampCanvas ref={canvasRef} placeholderUrl={placeholderUrl} />
+      </div>
+      <div className={styles.colors} inert={isLocked}>
+        <SelectionColorPicker />
+      </div>
+      <div className={styles.tools} inert={isLocked}>
+        <EditorToolbar photoUpload={photoUpload} />
       </div>
     </div>
   );

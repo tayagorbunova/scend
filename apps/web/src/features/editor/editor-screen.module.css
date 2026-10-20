@@ -40,6 +40,11 @@
   overflow-wrap: anywhere;
 }
 
+/* The heading takes focus from code to anchor the panel; it isn't a control, so it draws no ring. */
+.title:focus-visible {
+  outline: var(--focus-ring-width) solid transparent;
+}
+
 .brand {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
@@ -79,6 +84,6 @@
 .save {
   grid-area: save;
   display: flex;
+  align-items: center;
   justify-content: flex-end;
-  align-self: end;
 }
