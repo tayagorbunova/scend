@@ -1,5 +1,5 @@
 .slider {
-  --thumb-size: 1.25rem;
+  --thumb-size: 1.5rem;
   --track-thickness: 0.25rem;
 
   display: flex;
