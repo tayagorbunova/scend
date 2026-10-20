@@ -125,10 +125,14 @@ export class StampsService {
     private readonly images: ImagesService,
   ) {}
 
-  private async loadDetails(userId: SessionUser["id"], rows: StampRow[]): Promise<StampDetails> {
+  private async loadDetails(
+    tx: DatabaseTransaction,
+    userId: SessionUser["id"],
+    rows: StampRow[],
+  ): Promise<StampDetails> {
     const [perfumesById, urlsByImageId] = await Promise.all([
-      this.catalog.findPerfumesById(userId, [...new Set(rows.map((row) => row.perfumeId))]),
-      this.images.createDisplayUrls(rows.flatMap(toImageIds)),
+      this.catalog.findPerfumesById(tx, userId, [...new Set(rows.map((row) => row.perfumeId))]),
+      this.images.createDisplayUrls(tx, rows.flatMap(toImageIds)),
     ]);
 
     return { perfumesById, urlsByImageId };
@@ -167,7 +171,7 @@ export class StampsService {
           throw new Error("The new stamp wasn't returned");
         }
 
-        return row;
+        return toStamp(row, await this.loadDetails(tx, userId, [row]));
       });
     } catch (error) {
       throw toImageInUseException(error) ?? error;
@@ -219,22 +223,30 @@ export class StampsService {
           findReplacedImageIds(previous, updated),
         );
 
-        return { row: updated, releasedKeys };
+        return {
+          stamp: toStamp(updated, await this.loadDetails(tx, userId, [updated])),
+          releasedKeys,
+        };
       });
     } catch (error) {
       throw toImageInUseException(error) ?? error;
     }
   }
 
-  async listStamps(userId: SessionUser["id"]) {
-    const rows = await this.database.db
-      .select()
-      .from(stamps)
-      .where(eq(stamps.userId, userId))
-      .orderBy(desc(stamps.updatedAt));
-    const details = await this.loadDetails(userId, rows);
+  listStamps(userId: SessionUser["id"]) {
+    return this.database.db.transaction(
+      async (tx) => {
+        const rows = await tx
+          .select()
+          .from(stamps)
+          .where(eq(stamps.userId, userId))
+          .orderBy(desc(stamps.updatedAt));
+        const details = await this.loadDetails(tx, userId, rows);
 
-    return rows.map((row) => toStamp(row, details));
+        return rows.map((row) => toStamp(row, details));
+      },
+      { isolationLevel: "repeatable read", accessMode: "read only" },
+    );
   }
 
   async createStamp(userId: SessionUser["id"], request: CreateStampRequest) {
@@ -242,16 +254,15 @@ export class StampsService {
       throw new ApiException(...PERFUME_UNAVAILABLE_ERROR);
     }
 
-    const row = await this.insertStamp(userId, request);
-
-    return toStamp(row, await this.loadDetails(userId, [row]));
+    return this.insertStamp(userId, request);
   }
 
   async updateStamp(userId: SessionUser["id"], id: Stamp["id"], changes: UpdateStampRequest) {
-    const { row, releasedKeys } = await this.saveChanges(userId, id, changes);
+    const { stamp, releasedKeys } = await this.saveChanges(userId, id, changes);
 
     await this.images.deleteFiles(releasedKeys);
 
-    return toStamp(row, await this.loadDetails(userId, [row]));
+    return stamp;
   }
+
 }

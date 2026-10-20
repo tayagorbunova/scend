@@ -207,8 +207,8 @@ export class ImagesService {
     });
   }
 
-  async createDisplayUrls(imageIds: ImageRow["id"][]) {
-    const rows = await this.database.db
+  async createDisplayUrls(tx: DatabaseTransaction, imageIds: ImageRow["id"][]) {
+    const rows = await tx
       .select({
         id: images.id,
         storageKey: images.storageKey,

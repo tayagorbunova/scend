@@ -218,8 +218,12 @@ export class CatalogService {
     return usablePerfumes > 0;
   }
 
-  async findPerfumesById(userId: SessionUser["id"], perfumeIds: Perfume["id"][]) {
-    const rows = await this.database.db
+  async findPerfumesById(
+    tx: DatabaseTransaction,
+    userId: SessionUser["id"],
+    perfumeIds: Perfume["id"][],
+  ) {
+    const rows = await tx
       .select(perfumeFields)
       .from(perfumes)
       .innerJoin(brands, eq(brands.id, perfumes.brandId))
