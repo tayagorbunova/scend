@@ -1,18 +1,31 @@
 import type Konva from "konva";
+import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect, useRef } from "react";
 import { Image as KonvaImage } from "react-konva";
 import { getFittedPhotoSize } from "../fit-photo";
-import type { EditorPhoto, EditorState } from "../state/editor-state";
+import type { EditorPhoto, EditorState, ElementTransform } from "../state/editor-state";
 import { cacheNode } from "./cache-node";
 import { NOISE_FILTERS } from "./noise-filters";
+import { readTransform } from "./read-transform";
 
 type CanvasPhotoProps = Pick<EditorState, "noise"> & {
+  nodeId: string;
   placement: EditorPhoto["placement"];
   image: HTMLImageElement;
   scale: number;
+  onSelect: () => void;
+  onPlace: (transform: ElementTransform) => void;
 };
 
-export function CanvasPhoto({ placement, image, noise, scale }: CanvasPhotoProps) {
+export function CanvasPhoto({
+  nodeId,
+  placement,
+  image,
+  noise,
+  scale,
+  onSelect,
+  onPlace,
+}: CanvasPhotoProps) {
   const photoRef = useRef<Konva.Image>(null);
   const size = getFittedPhotoSize({ width: image.naturalWidth, height: image.naturalHeight });
 
@@ -30,9 +43,14 @@ export function CanvasPhoto({ placement, image, noise, scale }: CanvasPhotoProps
     };
   }, [image, scale]);
 
+  function handlePlace(event: KonvaEventObject<Event>) {
+    onPlace(readTransform(event.target));
+  }
+
   return (
     <KonvaImage
       ref={photoRef}
+      id={nodeId}
       image={image}
       width={size.width}
       height={size.height}
@@ -45,6 +63,11 @@ export function CanvasPhoto({ placement, image, noise, scale }: CanvasPhotoProps
       scaleY={placement.scaleY}
       filters={NOISE_FILTERS}
       noise={noise}
+      draggable
+      onMouseDown={onSelect}
+      onTouchStart={onSelect}
+      onDragEnd={handlePlace}
+      onTransformEnd={handlePlace}
     />
   );
 }

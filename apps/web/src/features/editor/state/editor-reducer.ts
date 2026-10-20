@@ -1,15 +1,14 @@
 import { MAX_TEXT_BLOCKS, type UploadedPhoto } from "@scend/contracts";
-import { clampPhotoScale, clampTextScale } from "../clamp-scale";
+import { clampScale, getPhotoScaleLimits, getTextScaleLimits } from "../scale-limits";
 import { DEFAULT_PHOTO_PLACEMENT, NEW_TEXT } from "../constants/editor-defaults";
 import { getFittedPhotoSize, type PhotoSize } from "../fit-photo";
-import type { EditorPhoto, EditorState, EditorTarget, StampText } from "./editor-state";
-
-type ElementTransform = {
-  x: number;
-  y: number;
-  rotation: number;
-  scale: number;
-};
+import type {
+  EditorPhoto,
+  EditorState,
+  EditorTarget,
+  ElementTransform,
+  StampText,
+} from "./editor-state";
 
 export type EditorAction =
   | { type: "select"; target: EditorTarget }
@@ -62,7 +61,7 @@ function updateText(
 
 function transformText(text: StampText, update: TransformUpdate): StampText {
   const next = update({ x: text.x, y: text.y, rotation: text.rotation, scale: text.scaleX });
-  const scale = clampTextScale(text.fontSize, next.scale);
+  const scale = clampScale(next.scale, getTextScaleLimits(text.fontSize));
 
   return { ...text, x: next.x, y: next.y, rotation: next.rotation, scaleX: scale, scaleY: scale };
 }
@@ -73,7 +72,7 @@ function transformPhoto(photo: EditorPhoto, update: TransformUpdate): EditorPhot
   let scale = placement.scaleX;
 
   if (photo.naturalSize) {
-    scale = clampPhotoScale(getFittedPhotoSize(photo.naturalSize), next.scale);
+    scale = clampScale(next.scale, getPhotoScaleLimits(getFittedPhotoSize(photo.naturalSize)));
   }
 
   return {

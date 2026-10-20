@@ -17,6 +17,13 @@ export type EditorPhoto = Pick<UploadedPhoto, "id" | "url"> & {
   placement: PhotoPlacement;
 };
 
+export type ElementTransform = {
+  x: number;
+  y: number;
+  rotation: number;
+  scale: number;
+};
+
 export type EditorTarget = { kind: "photo" } | { kind: "text"; id: StampText["id"] };
 
 type Interaction =

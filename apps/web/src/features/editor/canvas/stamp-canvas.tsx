@@ -2,15 +2,19 @@
 
 import { STAMP_HEIGHT, STAMP_WIDTH, type Stamp } from "@scend/contracts";
 import type { ClipFuncOutput } from "konva/lib/Container";
+import type { KonvaEventObject } from "konva/lib/Node";
 import Image from "next/image";
 import { useRef, type CSSProperties } from "react";
 import { Group, Layer, Stage } from "react-konva";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import { useEditorDispatch, useEditorState } from "../state/editor-provider";
+import type { EditorTarget, ElementTransform } from "../state/editor-state";
 import { CanvasBackground } from "./canvas-background";
 import { CanvasPhoto } from "./canvas-photo";
 import { CanvasText } from "./canvas-text";
+import { getPhotoNodeId, getSelectionBox, getTextNodeId } from "./get-selection-box";
 import { isCanvasReady } from "./is-canvas-ready";
+import { SelectionTransformer } from "./selection-transformer";
 import { useEditorFont } from "./use-editor-font";
 import { useImage } from "./use-image";
 import { useStampScale } from "./use-stamp-scale";
@@ -51,7 +55,22 @@ export function StampCanvas({ placeholderUrl }: StampCanvasProps) {
     });
   }
 
+  function selectTarget(target: EditorTarget) {
+    dispatch({ type: "select", target });
+  }
+
+  function placeTarget(target: EditorTarget, transform: ElementTransform) {
+    dispatch({ type: "placeElement", target, transform });
+  }
+
+  function handleStagePress(event: KonvaEventObject<MouseEvent | TouchEvent>) {
+    if (event.target === event.target.getStage()) {
+      dispatch({ type: "clearSelection" });
+    }
+  }
+
   const photo = useImage(state.photo?.url ?? null, handlePhotoLoad);
+  const selectionBox = getSelectionBox(state);
   const isReady =
     scale !== null && isCanvasReady({ font: fontStatus, photo: photo?.status ?? null });
 
@@ -64,6 +83,8 @@ export function StampCanvas({ placeholderUrl }: StampCanvasProps) {
             height={STAMP_HEIGHT * scale}
             scaleX={scale}
             scaleY={scale}
+            onMouseDown={handleStagePress}
+            onTouchStart={handleStagePress}
           >
             <Layer>
               <Group clipFunc={clipToStampOutline}>
@@ -75,17 +96,36 @@ export function StampCanvas({ placeholderUrl }: StampCanvasProps) {
                 {state.photo && photo?.image && (
                   <CanvasPhoto
                     key={state.photo.id}
+                    nodeId={getPhotoNodeId(state.photo.id)}
                     placement={state.photo.placement}
                     image={photo.image}
                     noise={state.noise}
                     scale={scale}
+                    onSelect={() => selectTarget({ kind: "photo" })}
+                    onPlace={(transform) => placeTarget({ kind: "photo" }, transform)}
                   />
                 )}
                 {fontStatus === "ready" &&
                   state.texts.map((text) => (
-                    <CanvasText key={text.id} text={text} noise={state.noise} scale={scale} />
+                    <CanvasText
+                      key={text.id}
+                      nodeId={getTextNodeId(text.id)}
+                      text={text}
+                      noise={state.noise}
+                      scale={scale}
+                      onSelect={() => selectTarget({ kind: "text", id: text.id })}
+                      onPlace={(transform) => placeTarget({ kind: "text", id: text.id }, transform)}
+                    />
                   ))}
               </Group>
+              {isReady && selectionBox && (
+                <SelectionTransformer
+                  nodeId={selectionBox.nodeId}
+                  baseWidth={selectionBox.baseWidth}
+                  limits={selectionBox.limits}
+                  scale={scale}
+                />
+              )}
             </Layer>
           </Stage>
         )}
