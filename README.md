@@ -19,7 +19,7 @@ pnpm --dir apps/web exec playwright install --only-shell chromium
 
 The last command downloads the headless Chromium that runs the Storybook stories as tests.
 
-Set `BETTER_AUTH_SECRET` in `apps/api/.env` to a random value, for example the output of `openssl rand -base64 32`, and `PHOTOROOM_API_KEY` to a Photoroom API key; a sandbox key is free and enough for development. Then create the tables and start everything:
+Set `BETTER_AUTH_SECRET` in `apps/api/.env` to a random value, for example the output of `openssl rand -base64 32`, `PHOTOROOM_API_KEY` to a Photoroom API key (a sandbox key is free and enough for development), and the four `R2_*` values to a private Cloudflare R2 bucket and an API token for it. Then create the tables and start everything:
 
 ```bash
 docker compose up -d
@@ -48,14 +48,18 @@ Storybook shows every `src/ui` component with one story per state: `pnpm --dir a
 
 Set in `apps/api/.env`. The API checks them at startup and refuses to start with a list of anything missing or invalid.
 
-| Variable             | Required | Description                                                                                                    |
-| -------------------- | -------- | -------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`       | Yes      | PostgreSQL connection URL, including the database name                                                         |
-| `WEB_ORIGIN`         | Yes      | Origin of the web app, such as `http://localhost:3000`; the only origin allowed to call the API from a browser |
-| `BETTER_AUTH_URL`    | Yes      | Origin of the API itself, such as `http://localhost:3001`                                                      |
-| `BETTER_AUTH_SECRET` | Yes      | At least 32 random characters; signs session cookies                                                           |
-| `PHOTOROOM_API_KEY`  | Yes      | Photoroom API key for background removal; sandbox keys (`sandbox_…`) are free but watermark results            |
-| `PORT`               | No       | Port the API listens on; defaults to `3001`                                                                    |
+| Variable               | Required | Description                                                                                                        |
+| ---------------------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`         | Yes      | PostgreSQL connection URL, including the database name                                                             |
+| `WEB_ORIGIN`           | Yes      | Origin of the web app, such as `http://localhost:3000`; the only origin allowed to call the API from a browser     |
+| `BETTER_AUTH_URL`      | Yes      | Origin of the API itself, such as `http://localhost:3001`                                                          |
+| `BETTER_AUTH_SECRET`   | Yes      | At least 32 random characters; signs session cookies                                                               |
+| `PHOTOROOM_API_KEY`    | Yes      | Photoroom API key for background removal; sandbox keys (`sandbox_…`) are free but watermark results                |
+| `R2_ENDPOINT`          | Yes      | S3 API endpoint of the Cloudflare account, such as `https://<account-id>.r2.cloudflarestorage.com`; must use HTTPS |
+| `R2_BUCKET`            | Yes      | Private R2 bucket for photos and stamp pictures                                                                    |
+| `R2_ACCESS_KEY_ID`     | Yes      | Access key of an R2 API token with Object Read & Write on that bucket                                              |
+| `R2_SECRET_ACCESS_KEY` | Yes      | Secret of that token                                                                                               |
+| `PORT`                 | No       | Port the API listens on; defaults to `3001`                                                                        |
 
 In production, `WEB_ORIGIN` and `BETTER_AUTH_URL` must use HTTPS.
 

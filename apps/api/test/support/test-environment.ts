@@ -10,4 +10,8 @@ export const TEST_ENVIRONMENT = {
   BETTER_AUTH_URL: "http://localhost:3001",
   BETTER_AUTH_SECRET: "e2e-test-only-secret-never-used-for-real-sessions",
   PHOTOROOM_API_KEY: "e2e-test-only-key-never-sent-to-photoroom",
+  R2_ENDPOINT: "https://storage.test",
+  R2_BUCKET: "e2e-test-only-bucket",
+  R2_ACCESS_KEY_ID: "e2e-test-only-access-key-id",
+  R2_SECRET_ACCESS_KEY: "e2e-test-only-secret-access-key",
 };

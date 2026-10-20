@@ -7,6 +7,10 @@ const ENVIRONMENT = {
   BETTER_AUTH_URL: "http://localhost:3001",
   WEB_ORIGIN: "http://localhost:3000",
   PHOTOROOM_API_KEY: "sandbox_local-key",
+  R2_ENDPOINT: "https://account-id.r2.cloudflarestorage.com",
+  R2_BUCKET: "scend-dev",
+  R2_ACCESS_KEY_ID: "local-access-key-id",
+  R2_SECRET_ACCESS_KEY: "local-secret-access-key",
 };
 
 describe("parseConfig", () => {
@@ -33,6 +37,34 @@ describe("parseConfig", () => {
     expect(() => parseConfig({ ...ENVIRONMENT, PHOTOROOM_API_KEY: apiKey })).toThrow(
       "PHOTOROOM_API_KEY",
     );
+  });
+
+  it("reads the storage settings", () => {
+    const config = parseConfig({
+      ...ENVIRONMENT,
+      R2_ENDPOINT: "https://account-id.r2.cloudflarestorage.com/",
+    });
+
+    expect(config.storage).toEqual({
+      endpoint: "https://account-id.r2.cloudflarestorage.com",
+      bucket: "scend-dev",
+      accessKeyId: "local-access-key-id",
+      secretAccessKey: "local-secret-access-key",
+    });
+  });
+
+  it.each(["R2_BUCKET", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY"] as const)(
+    "refuses a blank %s",
+    (name) => {
+      expect(() => parseConfig({ ...ENVIRONMENT, [name]: " " })).toThrow(name);
+    },
+  );
+
+  it.each([
+    ["HTTP", "http://account-id.r2.cloudflarestorage.com"],
+    ["a path", "https://account-id.r2.cloudflarestorage.com/scend-dev"],
+  ])("refuses an R2 endpoint with %s, even in development", (_case, endpoint) => {
+    expect(() => parseConfig({ ...ENVIRONMENT, R2_ENDPOINT: endpoint })).toThrow("R2_ENDPOINT");
   });
 
   it("drops the trailing slash from an origin, because the browser's Origin header never has one", () => {

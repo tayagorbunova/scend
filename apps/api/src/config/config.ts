@@ -18,6 +18,11 @@ const originSchema = z
   )
   .transform((url) => url.origin);
 
+const httpsOriginSchema = originSchema.refine(
+  (origin) => origin.startsWith("https://"),
+  "must use HTTPS",
+);
+
 const secretSchema = z
   .string()
   .refine(
@@ -34,6 +39,10 @@ const configSchema = z
     BETTER_AUTH_URL: originSchema,
     BETTER_AUTH_SECRET: secretSchema,
     PHOTOROOM_API_KEY: z.string().trim().min(1),
+    R2_ENDPOINT: httpsOriginSchema,
+    R2_BUCKET: z.string().trim().min(1),
+    R2_ACCESS_KEY_ID: z.string().trim().min(1),
+    R2_SECRET_ACCESS_KEY: z.string().trim().min(1),
   })
   .superRefine((environment, context) => {
     if (environment.NODE_ENV !== "production") {
@@ -58,6 +67,12 @@ const configSchema = z
     },
     photoroom: {
       apiKey: environment.PHOTOROOM_API_KEY,
+    },
+    storage: {
+      endpoint: environment.R2_ENDPOINT,
+      bucket: environment.R2_BUCKET,
+      accessKeyId: environment.R2_ACCESS_KEY_ID,
+      secretAccessKey: environment.R2_SECRET_ACCESS_KEY,
     },
   }));
 

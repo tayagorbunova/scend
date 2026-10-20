@@ -11,6 +11,7 @@ const OTHER_SITE = "https://attacker.example";
 const ENDPOINTS = [
   { method: "get", path: "/perfumes?query=chanel" },
   { method: "post", path: "/perfumes" },
+  { method: "post", path: "/images/photos" },
 ] as const;
 
 const WRITE_ENDPOINTS = ENDPOINTS.filter((endpoint) => endpoint.method !== "get");
