@@ -26,7 +26,6 @@ export function EditorScreen({ editedStamp }: EditorScreenProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const perfume = getPerfume(editedStamp);
   const artwork = getArtworkFields(state);
-  const isNew = editedStamp.kind === "new";
   const isLocked = write.isPending || write.isSuccess;
   let placeholderUrl = null;
   let hasUnsavedChanges = true;
@@ -37,10 +36,8 @@ export function EditorScreen({ editedStamp }: EditorScreenProps) {
   }
 
   useEffect(() => {
-    if (isNew) {
-      headingRef.current?.focus();
-    }
-  }, [isNew]);
+    headingRef.current?.focus();
+  }, []);
 
   return (
     <div className={styles.screen}>
