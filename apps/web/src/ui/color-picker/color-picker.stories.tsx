@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn } from "storybook/test";
+import { expect, fn, screen, waitFor } from "storybook/test";
 import { ColorPicker } from "./color-picker";
 
 const meta = {
@@ -20,6 +20,8 @@ export const Closed: Story = {};
 export const Open: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button"));
+
+    await expect(screen.getByRole("slider", { name: "Hue" })).toBeInTheDocument();
   },
 };
 
@@ -30,6 +32,6 @@ export const ClosedWithEscape: Story = {
     await userEvent.click(button);
     await userEvent.keyboard("{Escape}");
 
-    await expect(button).toHaveFocus();
+    await waitFor(() => expect(button).toHaveFocus());
   },
 };

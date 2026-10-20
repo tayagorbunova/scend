@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useRef, useState } from "react";
-import { expect, fn } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 import { Button } from "../button";
 import { ConfirmPopover } from "./confirm-popover";
 
@@ -66,6 +66,6 @@ export const ClosedWithEscape: Story = {
     await userEvent.click(opener);
     await userEvent.keyboard("{Escape}");
 
-    await expect(opener).toHaveFocus();
+    await waitFor(() => expect(opener).toHaveFocus());
   },
 };
