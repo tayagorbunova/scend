@@ -1,18 +1,20 @@
 import { MAX_TEXT_BLOCKS } from "@scend/contracts";
-import { useRef, type ReactNode } from "react";
+import { useRef } from "react";
 import { IconButton } from "@/ui/icon-button";
-import { EffectIcon, LayersIcon, TextIcon } from "@/ui/icons";
+import { EffectIcon, ImageIcon, LayersIcon, TextIcon } from "@/ui/icons";
 import { PopoverTrigger } from "@/ui/popover";
 import { Toolbar } from "@/ui/toolbar";
+import type { PhotoUpload } from "../photos/use-photo-upload";
 import { useEditorDispatch, useEditorState } from "../state/editor-provider";
 import { EffectsControls } from "./effects-controls";
 import { LayersList } from "./layers-list";
+import { PhotoControls } from "./photo-controls";
 
 type EditorToolbarProps = {
-  photoTool: ReactNode;
+  photoUpload: PhotoUpload;
 };
 
-export function EditorToolbar({ photoTool }: EditorToolbarProps) {
+export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
   const state = useEditorState();
   const dispatch = useEditorDispatch();
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -54,7 +56,17 @@ export function EditorToolbar({ photoTool }: EditorToolbarProps) {
       >
         <TextIcon />
       </IconButton>
-      {photoTool}
+      <PopoverTrigger
+        anchorRef={toolbarRef}
+        title="Photo"
+        trigger={
+          <IconButton variant="ghost" label="Photo" tooltipPlacement="top">
+            <ImageIcon />
+          </IconButton>
+        }
+      >
+        <PhotoControls upload={photoUpload} />
+      </PopoverTrigger>
     </Toolbar>
   );
 }

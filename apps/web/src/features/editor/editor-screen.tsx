@@ -5,6 +5,8 @@ import { CloseIcon } from "@/ui/icons";
 import { StampCanvas } from "./canvas/stamp-canvas";
 import { EditorToolbar } from "./controls/editor-toolbar";
 import { SelectionColorPicker } from "./controls/selection-color-picker";
+import { usePhotoUpload } from "./photos/use-photo-upload";
+import { useEditorDispatch } from "./state/editor-provider";
 import styles from "./editor-screen.module.css";
 
 type EditorScreenProps = {
@@ -13,6 +15,9 @@ type EditorScreenProps = {
 };
 
 export function EditorScreen({ perfume, placeholderUrl }: EditorScreenProps) {
+  const dispatch = useEditorDispatch();
+  const photoUpload = usePhotoUpload((photo) => dispatch({ type: "placePhoto", photo }));
+
   return (
     <div className={styles.screen}>
       <div className={styles.header}>
@@ -31,7 +36,7 @@ export function EditorScreen({ perfume, placeholderUrl }: EditorScreenProps) {
         <SelectionColorPicker />
       </div>
       <div className={styles.tools}>
-        <EditorToolbar photoTool={null} />
+        <EditorToolbar photoUpload={photoUpload} />
       </div>
     </div>
   );

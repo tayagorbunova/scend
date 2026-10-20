@@ -6,6 +6,7 @@ export {
   DAILY_CUTOUT_LIMIT,
   MAX_IMAGE_UPLOAD_BYTES,
   MAX_PHOTO_SIDE,
+  PHOTO_TYPES,
   type PhotoWarning,
 } from "./photo.ts";
 export { PERFUME_TEXT_MAX_LENGTH } from "./perfume-limits.ts";
