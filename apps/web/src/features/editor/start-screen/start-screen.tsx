@@ -21,6 +21,7 @@ type StartScreenProps = {
   upload: PhotoUpload;
   isWaitingForCutout: boolean;
   onContinue: (perfume: Perfume) => void;
+  onCancelWaiting: () => void;
 };
 
 type PerfumeChoice = {
@@ -32,7 +33,12 @@ function getPerfumeText(perfume: Perfume) {
   return `${perfume.brand.name} ${perfume.name}`;
 }
 
-export function StartScreen({ upload, isWaitingForCutout, onContinue }: StartScreenProps) {
+export function StartScreen({
+  upload,
+  isWaitingForCutout,
+  onContinue,
+  onCancelWaiting,
+}: StartScreenProps) {
   const [choice, setChoice] = useState<PerfumeChoice>({ query: "", perfume: null });
   const [isAddingOwn, setIsAddingOwn] = useState(false);
   const [hasTriedToContinue, setHasTriedToContinue] = useState(false);
@@ -74,12 +80,20 @@ export function StartScreen({ upload, isWaitingForCutout, onContinue }: StartScr
     }
   }
 
+  function changeChoice(nextChoice: PerfumeChoice) {
+    setChoice(nextChoice);
+
+    if (isWaitingForCutout) {
+      onCancelWaiting();
+    }
+  }
+
   function changeQuery(query: string) {
-    setChoice({ query, perfume: null });
+    changeChoice({ query, perfume: null });
   }
 
   function choosePerfume(perfume: Perfume) {
-    setChoice({ query: getPerfumeText(perfume), perfume });
+    changeChoice({ query: getPerfumeText(perfume), perfume });
     setIsAddingOwn(false);
   }
 

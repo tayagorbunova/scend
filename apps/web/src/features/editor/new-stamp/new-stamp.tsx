@@ -19,6 +19,11 @@ export function NewStamp() {
   }
 
   return (
-    <StartScreen upload={upload} isWaitingForCutout={perfume !== null} onContinue={setPerfume} />
+    <StartScreen
+      upload={upload}
+      isWaitingForCutout={perfume !== null}
+      onContinue={setPerfume}
+      onCancelWaiting={() => setPerfume(null)}
+    />
   );
 }
