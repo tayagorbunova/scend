@@ -1,11 +1,14 @@
 import { HttpException, HttpStatus } from "@nestjs/common";
 import type { ApiErrorBody } from "@scend/contracts";
 import { ApiException } from "./api-exception.ts";
+import {
+  FOREIGN_KEY_VIOLATION,
+  findPostgresError,
+  UNIQUE_VIOLATION,
+} from "./find-postgres-error.ts";
 
 const FIRST_CLIENT_ERROR_STATUS = 400;
 const FIRST_SERVER_ERROR_STATUS = 500;
-const UNIQUE_VIOLATION = "23505";
-const FOREIGN_KEY_VIOLATION = "23503";
 
 const CODES_BY_STATUS: Partial<Record<number, string>> = {
   [HttpStatus.BAD_REQUEST]: "INVALID_REQUEST",
@@ -20,20 +23,6 @@ type ApiError = {
   status: number;
   body: ApiErrorBody;
 };
-
-function findPostgresErrorCode(error: unknown) {
-  let current: unknown = error;
-
-  while (current instanceof Error) {
-    if ("code" in current && typeof current.code === "string") {
-      return current.code;
-    }
-
-    current = current.cause;
-  }
-
-  return undefined;
-}
 
 function readClientError(error: unknown) {
   if (
@@ -93,7 +82,7 @@ export function toApiError(exception: unknown): ApiError {
     };
   }
 
-  const postgresErrorCode = findPostgresErrorCode(exception);
+  const postgresErrorCode = findPostgresError(exception)?.code;
 
   if (postgresErrorCode === UNIQUE_VIOLATION) {
     return {

@@ -1,5 +1,5 @@
 {
-  "id": "050dcb3d-632f-42bb-babe-698142a2ca43",
+  "id": "411a8ad2-ad9f-4802-b966-3f0ec0db3fda",
   "prevId": "b7d34c33-2ca7-4165-af5e-5663bfedf264",
   "version": "7",
   "dialect": "postgresql",
@@ -728,6 +728,187 @@
         }
       },
       "isRLSEnabled": false
+    },
+    "public.stamps": {
+      "name": "stamps",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "perfume_id": {
+          "name": "perfume_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "stamp_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "design": {
+          "name": "design",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "picture_image_id": {
+          "name": "picture_image_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "photo_image_id": {
+          "name": "photo_image_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "stamps_user_id_updated_at_idx": {
+          "name": "stamps_user_id_updated_at_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "stamps_perfume_id_idx": {
+          "name": "stamps_perfume_id_idx",
+          "columns": [
+            {
+              "expression": "perfume_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "stamps_user_id_users_id_fk": {
+          "name": "stamps_user_id_users_id_fk",
+          "tableFrom": "stamps",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "stamps_perfume_id_perfumes_id_fk": {
+          "name": "stamps_perfume_id_perfumes_id_fk",
+          "tableFrom": "stamps",
+          "tableTo": "perfumes",
+          "columnsFrom": [
+            "perfume_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "stamps_picture_image_id_images_id_fk": {
+          "name": "stamps_picture_image_id_images_id_fk",
+          "tableFrom": "stamps",
+          "tableTo": "images",
+          "columnsFrom": [
+            "picture_image_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "stamps_photo_image_id_images_id_fk": {
+          "name": "stamps_photo_image_id_images_id_fk",
+          "tableFrom": "stamps",
+          "tableTo": "images",
+          "columnsFrom": [
+            "photo_image_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "stamps_picture_image_id_unique": {
+          "name": "stamps_picture_image_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "picture_image_id"
+          ]
+        },
+        "stamps_photo_image_id_unique": {
+          "name": "stamps_photo_image_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "photo_image_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "stamps_photo_image_id_matches_design": {
+          "name": "stamps_photo_image_id_matches_design",
+          "value": "(\"stamps\".\"design\" -> 'photo' = 'null'::jsonb) = (\"stamps\".\"photo_image_id\" is null)"
+        }
+      },
+      "isRLSEnabled": false
     }
   },
   "enums": {
@@ -751,6 +932,14 @@
       "values": [
         "photo",
         "stamp_picture"
+      ]
+    },
+    "public.stamp_status": {
+      "name": "stamp_status",
+      "schema": "public",
+      "values": [
+        "draft",
+        "saved"
       ]
     }
   },

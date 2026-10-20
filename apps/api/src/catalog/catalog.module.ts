@@ -7,5 +7,6 @@ import { PerfumesController } from "./perfumes.controller.ts";
   imports: [DatabaseModule],
   controllers: [PerfumesController],
   providers: [CatalogService],
+  exports: [CatalogService],
 })
 export class CatalogModule {}

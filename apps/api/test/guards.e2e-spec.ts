@@ -13,6 +13,8 @@ const ENDPOINTS = [
   { method: "post", path: "/perfumes" },
   { method: "post", path: "/images/photos" },
   { method: "post", path: "/images/stamp-pictures" },
+  { method: "get", path: "/stamps" },
+  { method: "post", path: "/stamps" },
 ] as const;
 
 const WRITE_ENDPOINTS = ENDPOINTS.filter((endpoint) => endpoint.method !== "get");

@@ -1,6 +1,6 @@
 import { HttpStatus, Injectable } from "@nestjs/common";
 import type { AddPerfumeRequest, Perfume } from "@scend/contracts";
-import { and, asc, desc, eq, isNull, like, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, like, or, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import type { SessionUser } from "../auth/index.ts";
 import { DatabaseService, type DatabaseTransaction } from "../database/index.ts";
@@ -207,5 +207,24 @@ export class CatalogService {
 
       return { outcome: added ? "added" : "existing", perfume: toPerfume(perfume) };
     });
+  }
+
+  async isUsablePerfume(userId: SessionUser["id"], perfumeId: Perfume["id"]) {
+    const usablePerfumes = await this.database.db.$count(
+      perfumes,
+      and(eq(perfumes.id, perfumeId), isSharedOrOwnedBy(perfumes.ownerId, userId)),
+    );
+
+    return usablePerfumes > 0;
+  }
+
+  async findPerfumesById(userId: SessionUser["id"], perfumeIds: Perfume["id"][]) {
+    const rows = await this.database.db
+      .select(perfumeFields)
+      .from(perfumes)
+      .innerJoin(brands, eq(brands.id, perfumes.brandId))
+      .where(and(inArray(perfumes.id, perfumeIds), isSharedOrOwnedBy(perfumes.ownerId, userId)));
+
+    return new Map(rows.map((row) => [row.id, toPerfume(row)]));
   }
 }

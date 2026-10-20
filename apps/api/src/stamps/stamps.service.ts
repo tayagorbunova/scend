@@ -1,0 +1,169 @@
+import { HttpStatus, Injectable } from "@nestjs/common";
+import type { CreateStampRequest, Perfume, Stamp } from "@scend/contracts";
+import { desc, eq } from "drizzle-orm";
+import type { SessionUser } from "../auth/index.ts";
+import { CatalogService } from "../catalog/index.ts";
+import { DatabaseService } from "../database/index.ts";
+import { ApiException, findUniqueViolation } from "../errors/index.ts";
+import { ImagesService, type StampImagesCheck } from "../images/index.ts";
+import { PHOTO_IMAGE_ID_UNIQUE, PICTURE_IMAGE_ID_UNIQUE, stamps } from "./stamps.schema.ts";
+
+type StampRow = typeof stamps.$inferSelect;
+
+type ApiErrorDetails = ConstructorParameters<typeof ApiException>;
+
+type ImageCheckFailure = Exclude<StampImagesCheck["status"], "usable">;
+
+type StampDetails = {
+  perfumesById: Map<Perfume["id"], Perfume>;
+  urlsByImageId: Map<StampRow["pictureImageId"], string>;
+};
+
+const PERFUME_UNAVAILABLE_ERROR: ApiErrorDetails = [
+  HttpStatus.BAD_REQUEST,
+  "PERFUME_UNAVAILABLE",
+  "perfumeId must be a shared perfume or one of yours",
+];
+
+const IMAGE_CHECK_ERRORS: Record<ImageCheckFailure, ApiErrorDetails> = {
+  picture_unavailable: [
+    HttpStatus.BAD_REQUEST,
+    "PICTURE_UNAVAILABLE",
+    "pictureImageId must be one of your stamp pictures",
+  ],
+  photo_unavailable: [
+    HttpStatus.CONFLICT,
+    "PHOTO_UNAVAILABLE",
+    "This photo is no longer available",
+  ],
+  photo_is_not_a_photo: [HttpStatus.BAD_REQUEST, "NOT_A_PHOTO", "photoImageId must be a photo"],
+};
+
+const IMAGE_IN_USE_ERRORS: Partial<Record<string, ApiErrorDetails>> = {
+  [PICTURE_IMAGE_ID_UNIQUE]: [
+    HttpStatus.BAD_REQUEST,
+    "PICTURE_IN_USE",
+    "This stamp picture is already used by a stamp",
+  ],
+  [PHOTO_IMAGE_ID_UNIQUE]: [
+    HttpStatus.BAD_REQUEST,
+    "PHOTO_IN_USE",
+    "This photo is already used by another stamp",
+  ],
+};
+
+function toImageInUseException(error: unknown) {
+  const constraint = findUniqueViolation(error);
+  const details = constraint ? IMAGE_IN_USE_ERRORS[constraint] : undefined;
+
+  return details ? new ApiException(...details) : undefined;
+}
+
+function toImageIds(row: StampRow) {
+  return row.photoImageId ? [row.pictureImageId, row.photoImageId] : [row.pictureImageId];
+}
+
+function toStampPhoto(row: StampRow, { urlsByImageId }: StampDetails): Stamp["photo"] {
+  if (row.photoImageId === null) {
+    return null;
+  }
+
+  const url = urlsByImageId.get(row.photoImageId);
+
+  if (!url) {
+    throw new Error(`Stamp ${row.id} has no link to its photo`);
+  }
+
+  return { id: row.photoImageId, url };
+}
+
+function toStamp(row: StampRow, details: StampDetails): Stamp {
+  const perfume = details.perfumesById.get(row.perfumeId);
+  const thumbnailUrl = details.urlsByImageId.get(row.pictureImageId);
+
+  if (!perfume || !thumbnailUrl) {
+    throw new Error(`Stamp ${row.id} is missing its perfume or picture`);
+  }
+
+  return {
+    id: row.id,
+    status: row.status,
+    design: row.design,
+    perfume,
+    thumbnailUrl,
+    photo: toStampPhoto(row, details),
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+@Injectable()
+export class StampsService {
+  constructor(
+    private readonly database: DatabaseService,
+    private readonly catalog: CatalogService,
+    private readonly images: ImagesService,
+  ) {}
+
+  private async loadDetails(userId: SessionUser["id"], rows: StampRow[]): Promise<StampDetails> {
+    const [perfumesById, urlsByImageId] = await Promise.all([
+      this.catalog.findPerfumesById(userId, [...new Set(rows.map((row) => row.perfumeId))]),
+      this.images.createDisplayUrls(rows.flatMap(toImageIds)),
+    ]);
+
+    return { perfumesById, urlsByImageId };
+  }
+
+  private async insertStamp(userId: SessionUser["id"], request: CreateStampRequest) {
+    try {
+      return await this.database.db.transaction(async (tx) => {
+        const imageCheck = await this.images.checkStampImages(tx, userId, request);
+
+        if (imageCheck.status !== "usable") {
+          throw new ApiException(...IMAGE_CHECK_ERRORS[imageCheck.status]);
+        }
+
+        const [row] = await tx
+          .insert(stamps)
+          .values({
+            userId,
+            perfumeId: request.perfumeId,
+            status: request.status,
+            design: request.design,
+            pictureImageId: request.pictureImageId,
+            photoImageId: request.photoImageId,
+          })
+          .returning();
+
+        if (!row) {
+          throw new Error("The new stamp wasn't returned");
+        }
+
+        return row;
+      });
+    } catch (error) {
+      throw toImageInUseException(error) ?? error;
+    }
+  }
+
+  async listStamps(userId: SessionUser["id"]) {
+    const rows = await this.database.db
+      .select()
+      .from(stamps)
+      .where(eq(stamps.userId, userId))
+      .orderBy(desc(stamps.updatedAt));
+    const details = await this.loadDetails(userId, rows);
+
+    return rows.map((row) => toStamp(row, details));
+  }
+
+  async createStamp(userId: SessionUser["id"], request: CreateStampRequest) {
+    if (!(await this.catalog.isUsablePerfume(userId, request.perfumeId))) {
+      throw new ApiException(...PERFUME_UNAVAILABLE_ERROR);
+    }
+
+    const row = await this.insertStamp(userId, request);
+
+    return toStamp(row, await this.loadDetails(userId, [row]));
+  }
+}

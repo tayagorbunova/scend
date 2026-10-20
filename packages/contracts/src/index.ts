@@ -19,6 +19,16 @@ export {
   type PerfumeList,
 } from "./perfume.ts";
 export {
+  createStampSchema,
+  stampListSchema,
+  stampSchema,
+  type CreateStampRequest,
+  type Stamp,
+  type StampList,
+} from "./stamp.ts";
+export { stampDesignSchema, type StampDesign } from "./stamp-design.ts";
+export { STAMP_STATUSES } from "./stamp-status.ts";
+export {
   STAMP_EXPORT_SCALE,
   STAMP_HEIGHT,
   STAMP_THUMBNAIL_HEIGHT,

@@ -9,5 +9,6 @@ import { ImagesService } from "./images.service.ts";
   imports: [DatabaseModule, StorageModule, BackgroundRemovalModule],
   controllers: [ImagesController],
   providers: [ImagesService],
+  exports: [ImagesService],
 })
 export class ImagesModule {}

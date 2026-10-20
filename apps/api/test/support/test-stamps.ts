@@ -1,0 +1,105 @@
+import type { NestExpressApplication } from "@nestjs/platform-express";
+import {
+  perfumeListSchema,
+  STAMP_EXPORT_SCALE,
+  STAMP_HEIGHT,
+  STAMP_WIDTH,
+  uploadedPhotoSchema,
+  uploadedStampPictureSchema,
+  type CreateStampRequest,
+  type Perfume,
+  type StampDesign,
+} from "@scend/contracts";
+import sharp from "sharp";
+import { upsertSharedPerfumes } from "../../src/catalog/index.ts";
+import { DatabaseService } from "../../src/database/index.ts";
+import { WEB_ORIGIN } from "./test-environment.ts";
+import type { TestUser } from "./test-users.ts";
+
+const PINK = { r: 224, g: 69, b: 139 };
+
+export const PHOTO_PLACEMENT = { x: 210, y: 300, rotation: 0, scaleX: 1, scaleY: 1 };
+
+export async function uploadStampPicture(user: TestUser) {
+  const picture = await sharp({
+    create: {
+      width: STAMP_WIDTH * STAMP_EXPORT_SCALE,
+      height: STAMP_HEIGHT * STAMP_EXPORT_SCALE,
+      channels: 4,
+      background: { ...PINK, alpha: 1 },
+    },
+  })
+    .png()
+    .toBuffer();
+
+  const response = await user.agent
+    .post("/images/stamp-pictures")
+    .set("Origin", WEB_ORIGIN)
+    .attach("file", picture, "stamp.png")
+    .expect(201);
+
+  return uploadedStampPictureSchema.parse(response.body).id;
+}
+
+export async function uploadPhoto(user: TestUser) {
+  const photo = await sharp({ create: { width: 40, height: 60, channels: 3, background: PINK } })
+    .jpeg()
+    .toBuffer();
+
+  const response = await user.agent
+    .post("/images/photos")
+    .set("Origin", WEB_ORIGIN)
+    .attach("file", photo, "bottle.jpg")
+    .expect(201);
+
+  return uploadedPhotoSchema.parse(response.body).id;
+}
+
+export async function findSharedPerfume(app: NestExpressApplication, user: TestUser) {
+  await upsertSharedPerfumes(app.get(DatabaseService).db, [
+    { brand: "Jo Malone London", name: "Lime Basil & Mandarin", concentration: "eau_de_cologne" },
+  ]);
+
+  const response = await user.agent.get("/perfumes").query({ query: "lime basil mandarin" });
+  const [perfume] = perfumeListSchema.parse(response.body).items;
+
+  if (!perfume) {
+    throw new Error("The shared test perfume wasn't found");
+  }
+
+  return perfume;
+}
+
+export function createDesign(photo: StampDesign["photo"] = null): StampDesign {
+  return { backgroundColor: "#e0458b", noise: 0, photo, texts: [] };
+}
+
+export async function createStampRequest(
+  user: TestUser,
+  perfume: Pick<Perfume, "id">,
+  { withPhoto = false } = {},
+): Promise<CreateStampRequest> {
+  const pictureImageId = await uploadStampPicture(user);
+
+  if (!withPhoto) {
+    return {
+      perfumeId: perfume.id,
+      status: "saved",
+      design: createDesign(),
+      pictureImageId,
+      photoImageId: null,
+    };
+  }
+
+  return {
+    perfumeId: perfume.id,
+    status: "saved",
+    design: createDesign(PHOTO_PLACEMENT),
+    pictureImageId,
+    photoImageId: await uploadPhoto(user),
+  };
+}
+
+export function postStamp(user: TestUser, body: object) {
+  return user.agent.post("/stamps").set("Origin", WEB_ORIGIN).send(body);
+}

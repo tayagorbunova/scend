@@ -2,13 +2,14 @@ import { randomUUID } from "node:crypto";
 import { HttpStatus, Injectable } from "@nestjs/common";
 import {
   DAILY_CUTOUT_LIMIT,
+  type CreateStampRequest,
   type UploadedPhoto,
   type UploadedStampPicture,
 } from "@scend/contracts";
-import { and, eq, gt, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import type { SessionUser } from "../auth/index.ts";
 import { BackgroundRemover, type BackgroundRemovalResult } from "../background-removal/index.ts";
-import { DatabaseService } from "../database/index.ts";
+import { DatabaseService, type DatabaseTransaction } from "../database/index.ts";
 import { ApiException } from "../errors/index.ts";
 import { StorageService } from "../storage/index.ts";
 import { getCutoutWarning } from "./cutout-warning.ts";
@@ -27,6 +28,14 @@ type PreparationFailure = Exclude<PhotoPreparation["status"], "prepared">;
 type StampPictureFailure = Exclude<StampPictureProcessing["status"], "processed">;
 
 type RemovalFailure = Exclude<BackgroundRemovalResult["status"], "removed">;
+
+type StampImageIds = Pick<CreateStampRequest, "pictureImageId" | "photoImageId">;
+
+export type StampImagesCheck =
+  | { status: "usable" }
+  | { status: "picture_unavailable" }
+  | { status: "photo_unavailable" }
+  | { status: "photo_is_not_a_photo" };
 
 type CutoutReservation =
   { status: "reserved"; id: CutoutUsageRow["id"] } | { status: "limit_reached" };
@@ -134,6 +143,66 @@ export class ImagesService {
 
   private async releaseCutout(reservationId: CutoutUsageRow["id"]) {
     await this.database.db.delete(cutoutUsage).where(eq(cutoutUsage.id, reservationId));
+  }
+
+  async checkStampImages(
+    tx: DatabaseTransaction,
+    userId: SessionUser["id"],
+    { pictureImageId, photoImageId }: StampImageIds,
+  ): Promise<StampImagesCheck> {
+    const imageIds = photoImageId ? [pictureImageId, photoImageId] : [pictureImageId];
+
+    const ownImages = await tx
+      .select({ id: images.id, kind: images.kind })
+      .from(images)
+      .where(and(inArray(images.id, imageIds), eq(images.userId, userId)))
+      .orderBy(images.id)
+      .for("update");
+
+    const picture = ownImages.find((image) => image.id === pictureImageId);
+
+    if (picture?.kind !== "stamp_picture") {
+      return { status: "picture_unavailable" };
+    }
+
+    if (photoImageId === null) {
+      return { status: "usable" };
+    }
+
+    const photo = ownImages.find((image) => image.id === photoImageId);
+
+    if (!photo) {
+      return { status: "photo_unavailable" };
+    }
+
+    if (photo.kind !== "photo") {
+      return { status: "photo_is_not_a_photo" };
+    }
+
+    return { status: "usable" };
+  }
+
+  async createDisplayUrls(imageIds: ImageRow["id"][]) {
+    const rows = await this.database.db
+      .select({
+        id: images.id,
+        storageKey: images.storageKey,
+        thumbnailStorageKey: images.thumbnailStorageKey,
+      })
+      .from(images)
+      .where(inArray(images.id, imageIds));
+
+    const urls = await Promise.all(
+      rows.map(async (row) => {
+        const url = await this.storage.createSignedReadUrl(
+          row.thumbnailStorageKey ?? row.storageKey,
+        );
+
+        return [row.id, url] as const;
+      }),
+    );
+
+    return new Map(urls);
   }
 
   async uploadPhoto(userId: SessionUser["id"], file: Buffer): Promise<UploadedPhoto> {
