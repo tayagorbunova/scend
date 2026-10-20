@@ -1,20 +1,23 @@
 "use client";
 
-import type { Stamp } from "@scend/contracts";
 import { createContext, use, useReducer, type Dispatch, type PropsWithChildren } from "react";
 import { editorReducer, type EditorAction } from "./editor-reducer";
-import { createEditorState, type EditorState } from "./editor-state";
+import type { EditorState } from "./editor-state";
 
 const EditorStateContext = createContext<EditorState | null>(null);
 
 const EditorDispatchContext = createContext<Dispatch<EditorAction> | null>(null);
 
 type EditorProviderProps = PropsWithChildren<{
-  stamp: Pick<Stamp, "design" | "photo">;
+  createInitialState: () => EditorState;
 }>;
 
-export function EditorProvider({ stamp, children }: EditorProviderProps) {
-  const [state, dispatch] = useReducer(editorReducer, stamp, createEditorState);
+function callCreator(create: () => EditorState) {
+  return create();
+}
+
+export function EditorProvider({ createInitialState, children }: EditorProviderProps) {
+  const [state, dispatch] = useReducer(editorReducer, createInitialState, callCreator);
 
   return (
     <EditorStateContext value={state}>

@@ -3,6 +3,7 @@
 import type { Stamp } from "@scend/contracts";
 import { EditorScreen } from "./editor-screen";
 import { EditorProvider } from "./state/editor-provider";
+import { createEditorState } from "./state/editor-state";
 
 type ExistingStampEditorProps = {
   stamp: Stamp;
@@ -10,7 +11,7 @@ type ExistingStampEditorProps = {
 
 export function ExistingStampEditor({ stamp }: ExistingStampEditorProps) {
   return (
-    <EditorProvider key={stamp.id} stamp={stamp}>
+    <EditorProvider key={stamp.id} createInitialState={() => createEditorState(stamp)}>
       <EditorScreen perfume={stamp.perfume} placeholderUrl={stamp.thumbnailUrl} />
     </EditorProvider>
   );

@@ -1,9 +1,6 @@
 .panel {
   width: 14.5rem;
   max-width: calc(100vw - 2 * var(--space-4));
-  border-radius: var(--radius-sm);
-  background: var(--color-action-tertiary);
-  box-shadow: var(--shadow-md);
 }
 
 .dialog {
@@ -24,10 +21,4 @@
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-tight);
-}
-
-@media (forced-colors: active) {
-  .panel {
-    border: var(--border-width-thin) solid CanvasText;
-  }
 }

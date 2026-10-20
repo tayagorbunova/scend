@@ -1,0 +1,11 @@
+.surface {
+  border-radius: var(--radius-sm);
+  background: var(--color-action-tertiary);
+  box-shadow: var(--shadow-md);
+}
+
+@media (forced-colors: active) {
+  .surface {
+    border: var(--border-width-thin) solid CanvasText;
+  }
+}

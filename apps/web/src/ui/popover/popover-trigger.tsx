@@ -9,6 +9,7 @@ import {
   type PopoverProps as AriaPopoverProps,
 } from "react-aria-components";
 import { OVERLAY_OFFSET } from "./overlay-offset";
+import surfaceStyles from "./overlay-surface.module.css";
 import styles from "./popover-trigger.module.css";
 
 export type PopoverPlacement = NonNullable<AriaPopoverProps["placement"]>;
@@ -34,7 +35,7 @@ export function PopoverTrigger({
         triggerRef={anchorRef}
         placement={placement}
         offset={OVERLAY_OFFSET}
-        className={styles.panel}
+        className={`${surfaceStyles.surface} ${styles.panel}`}
       >
         <AriaDialog className={styles.dialog}>
           <Heading slot="title" className={styles.title}>

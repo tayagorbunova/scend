@@ -9,7 +9,7 @@ export {
   PHOTO_TYPES,
   type PhotoWarning,
 } from "./photo.ts";
-export { PERFUME_TEXT_MAX_LENGTH } from "./perfume-limits.ts";
+export { PERFUME_TEXT_MAX_LENGTH, SEARCH_QUERY_LENGTH } from "./perfume-limits.ts";
 export {
   addPerfumeSchema,
   perfumeListSchema,

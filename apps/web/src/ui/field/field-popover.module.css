@@ -1,0 +1,58 @@
+.popover {
+  width: var(--trigger-width);
+  max-height: 20rem;
+  padding: var(--space-1);
+  overflow-y: auto;
+}
+
+.listBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.listBox:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-label);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.option[data-focused] {
+  background: var(--color-action-tertiary-pressed);
+  outline: var(--border-width-medium) solid transparent;
+  outline-offset: calc(-1 * var(--border-width-medium));
+}
+
+.option[data-selected] {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.optionDescription {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+@media (forced-colors: active) {
+  .option[data-focused] {
+    outline-color: Highlight;
+  }
+
+  .option[data-selected] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

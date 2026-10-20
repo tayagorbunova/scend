@@ -81,3 +81,26 @@ export const Invalid: Story = {
     await userEvent.tab();
   },
 };
+
+export const Filled: Story = {
+  args: {
+    variant: "filled",
+  },
+};
+
+export const FilledFocused: Story = {
+  args: {
+    variant: "filled",
+  },
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
+  },
+};
+
+export const FilledInvalid: Story = {
+  args: {
+    variant: "filled",
+    validate: validateEmail,
+  },
+  play: submitForm,
+};
