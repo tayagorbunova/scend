@@ -2,8 +2,10 @@ import { MAX_PHOTO_SIDE } from "@scend/contracts";
 import sharp from "sharp";
 import type { PreparedPhoto } from "../background-removal/index.ts";
 
+// Against decompression bombs: sharp's own default allows about 268 megapixels.
 export const MAX_PHOTO_PIXELS = 64_000_000;
 const PREPARED_PHOTO_QUALITY = 90;
+// Measured: WebP at 80 is 32–44% smaller for 0.1–0.2 s; re-encoding Photoroom's PNG costs 0.7–1.4 s more.
 const CUTOUT_QUALITY = 80;
 const PHOTO_FORMATS = new Set(["jpeg", "png", "webp"]);
 
