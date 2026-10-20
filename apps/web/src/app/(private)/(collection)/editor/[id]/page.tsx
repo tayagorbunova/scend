@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
-import { ExistingStampPage } from "@/features/editor";
+import { ExistingStampPage, getStampMetadata } from "@/features/editor";
 
-export const metadata: Metadata = {
-  title: "Edit stamp",
-};
+export async function generateMetadata({ params }: PageProps<"/editor/[id]">) {
+  const { id } = await params;
+
+  return getStampMetadata(id);
+}
 
 export default async function Page({ params }: PageProps<"/editor/[id]">) {
   const { id } = await params;
