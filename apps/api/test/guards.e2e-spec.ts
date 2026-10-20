@@ -12,6 +12,7 @@ const ENDPOINTS = [
   { method: "get", path: "/perfumes?query=chanel" },
   { method: "post", path: "/perfumes" },
   { method: "post", path: "/images/photos" },
+  { method: "post", path: "/images/stamp-pictures" },
 ] as const;
 
 const WRITE_ENDPOINTS = ENDPOINTS.filter((endpoint) => endpoint.method !== "get");

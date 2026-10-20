@@ -1,6 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { HttpStatus, Injectable } from "@nestjs/common";
-import { DAILY_CUTOUT_LIMIT, type UploadedPhoto } from "@scend/contracts";
+import {
+  DAILY_CUTOUT_LIMIT,
+  type UploadedPhoto,
+  type UploadedStampPicture,
+} from "@scend/contracts";
 import { and, eq, gt, sql } from "drizzle-orm";
 import type { SessionUser } from "../auth/index.ts";
 import { BackgroundRemover, type BackgroundRemovalResult } from "../background-removal/index.ts";
@@ -10,6 +14,7 @@ import { StorageService } from "../storage/index.ts";
 import { getCutoutWarning } from "./cutout-warning.ts";
 import { cutoutUsage, images } from "./images.schema.ts";
 import { encodeCutout, preparePhoto, type PhotoPreparation } from "./photo-processing.ts";
+import { processStampPicture, type StampPictureProcessing } from "./stamp-picture-processing.ts";
 
 type ApiErrorDetails = ConstructorParameters<typeof ApiException>;
 
@@ -18,6 +23,8 @@ type ImageRow = typeof images.$inferSelect;
 type CutoutUsageRow = typeof cutoutUsage.$inferSelect;
 
 type PreparationFailure = Exclude<PhotoPreparation["status"], "prepared">;
+
+type StampPictureFailure = Exclude<StampPictureProcessing["status"], "processed">;
 
 type RemovalFailure = Exclude<BackgroundRemovalResult["status"], "removed">;
 
@@ -42,6 +49,20 @@ const PREPARATION_ERRORS: Record<PreparationFailure, ApiErrorDetails> = {
     HttpStatus.BAD_REQUEST,
     "TOO_MANY_PIXELS",
     "The photo has more than 64 megapixels",
+  ],
+};
+
+const STAMP_PICTURE_ERRORS: Record<StampPictureFailure, ApiErrorDetails> = {
+  unreadable: PREPARATION_ERRORS.unreadable,
+  unsupported: [
+    HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+    "UNSUPPORTED_IMAGE_TYPE",
+    "Stamp pictures must be PNG or WebP",
+  ],
+  too_many_pixels: [
+    HttpStatus.BAD_REQUEST,
+    "TOO_MANY_PIXELS",
+    "The stamp picture has more pixels than the limit",
   ],
 };
 
@@ -71,6 +92,10 @@ const DAILY_LIMIT_ERROR: ApiErrorDetails = [
 
 function toStorageKey(userId: ImageRow["userId"], imageId: ImageRow["id"]) {
   return `users/${userId}/${imageId}.webp`;
+}
+
+function toThumbnailStorageKey(userId: ImageRow["userId"], imageId: ImageRow["id"]) {
+  return `users/${userId}/${imageId}-thumbnail.webp`;
 }
 
 @Injectable()
@@ -144,7 +169,7 @@ export class ImagesService {
     const storageKey = toStorageKey(userId, id);
 
     await this.storage.saveFile(storageKey, cutout.data, WEBP_CONTENT_TYPE);
-    await this.database.db.insert(images).values({ id, userId, storageKey });
+    await this.database.db.insert(images).values({ id, userId, kind: "photo", storageKey });
 
     return {
       id,
@@ -153,5 +178,31 @@ export class ImagesService {
       height: cutout.height,
       warning,
     };
+  }
+
+  async uploadStampPicture(userId: SessionUser["id"], file: Buffer): Promise<UploadedStampPicture> {
+    const processing = await processStampPicture(file);
+
+    if (processing.status !== "processed") {
+      throw new ApiException(...STAMP_PICTURE_ERRORS[processing.status]);
+    }
+
+    const id = randomUUID();
+    const storageKey = toStorageKey(userId, id);
+    const thumbnailStorageKey = toThumbnailStorageKey(userId, id);
+
+    await Promise.all([
+      this.storage.saveFile(storageKey, processing.picture.full.data, WEBP_CONTENT_TYPE),
+      this.storage.saveFile(
+        thumbnailStorageKey,
+        processing.picture.thumbnail.data,
+        WEBP_CONTENT_TYPE,
+      ),
+    ]);
+    await this.database.db
+      .insert(images)
+      .values({ id, userId, kind: "stamp_picture", storageKey, thumbnailStorageKey });
+
+    return { id };
   }
 }

@@ -1,5 +1,5 @@
 {
-  "id": "eec254b7-d21e-410a-9c7e-072de35b2199",
+  "id": "050dcb3d-632f-42bb-babe-698142a2ca43",
   "prevId": "b7d34c33-2ca7-4165-af5e-5663bfedf264",
   "version": "7",
   "dialect": "postgresql",
@@ -660,11 +660,24 @@
           "primaryKey": false,
           "notNull": true
         },
+        "kind": {
+          "name": "kind",
+          "type": "image_kind",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
         "storage_key": {
           "name": "storage_key",
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "thumbnail_storage_key": {
+          "name": "thumbnail_storage_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "created_at": {
           "name": "created_at",
@@ -698,10 +711,22 @@
           "columns": [
             "storage_key"
           ]
+        },
+        "images_thumbnail_storage_key_unique": {
+          "name": "images_thumbnail_storage_key_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "thumbnail_storage_key"
+          ]
         }
       },
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "images_thumbnail_storage_key_matches_kind": {
+          "name": "images_thumbnail_storage_key_matches_kind",
+          "value": "(\"images\".\"kind\" = 'stamp_picture') = (\"images\".\"thumbnail_storage_key\" is not null)"
+        }
+      },
       "isRLSEnabled": false
     }
   },
@@ -718,6 +743,14 @@
         "perfume_oil",
         "body_mist",
         "unknown"
+      ]
+    },
+    "public.image_kind": {
+      "name": "image_kind",
+      "schema": "public",
+      "values": [
+        "photo",
+        "stamp_picture"
       ]
     }
   },

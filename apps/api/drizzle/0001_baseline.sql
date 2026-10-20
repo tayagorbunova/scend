@@ -1,4 +1,5 @@
 CREATE TYPE "public"."concentration" AS ENUM('parfum', 'eau_de_parfum', 'eau_de_toilette', 'eau_de_cologne', 'eau_fraiche', 'perfume_oil', 'body_mist', 'unknown');--> statement-breakpoint
+CREATE TYPE "public"."image_kind" AS ENUM('photo', 'stamp_picture');--> statement-breakpoint
 CREATE TABLE "accounts" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" uuid NOT NULL,
@@ -75,9 +76,13 @@ CREATE TABLE "cutout_usage" (
 CREATE TABLE "images" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" uuid NOT NULL,
+	"kind" "image_kind" NOT NULL,
 	"storage_key" text NOT NULL,
+	"thumbnail_storage_key" text,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "images_storage_key_unique" UNIQUE("storage_key")
+	CONSTRAINT "images_storage_key_unique" UNIQUE("storage_key"),
+	CONSTRAINT "images_thumbnail_storage_key_unique" UNIQUE("thumbnail_storage_key"),
+	CONSTRAINT "images_thumbnail_storage_key_matches_kind" CHECK (("images"."kind" = 'stamp_picture') = ("images"."thumbnail_storage_key" is not null))
 );
 --> statement-breakpoint
 ALTER TABLE "accounts" ADD CONSTRAINT "accounts_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint

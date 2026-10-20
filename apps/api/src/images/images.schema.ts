@@ -1,14 +1,28 @@
-import { index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { check, index, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { users } from "../auth/auth.schema.ts";
 
-export const images = pgTable("images", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  userId: uuid("user_id")
-    .notNull()
-    .references(() => users.id, { onDelete: "restrict" }),
-  storageKey: text("storage_key").notNull().unique(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+export const imageKind = pgEnum("image_kind", ["photo", "stamp_picture"]);
+
+export const images = pgTable(
+  "images",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    kind: imageKind("kind").notNull(),
+    storageKey: text("storage_key").notNull().unique(),
+    thumbnailStorageKey: text("thumbnail_storage_key").unique(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check(
+      "images_thumbnail_storage_key_matches_kind",
+      sql`(${table.kind} = 'stamp_picture') = (${table.thumbnailStorageKey} is not null)`,
+    ),
+  ],
+);
 
 export const cutoutUsage = pgTable(
   "cutout_usage",

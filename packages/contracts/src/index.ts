@@ -18,4 +18,12 @@ export {
   type Perfume,
   type PerfumeList,
 } from "./perfume.ts";
+export {
+  STAMP_EXPORT_SCALE,
+  STAMP_HEIGHT,
+  STAMP_THUMBNAIL_HEIGHT,
+  STAMP_THUMBNAIL_WIDTH,
+  STAMP_WIDTH,
+} from "./stamp-size.ts";
 export { uploadedPhotoSchema, type UploadedPhoto } from "./uploaded-photo.ts";
+export { uploadedStampPictureSchema, type UploadedStampPicture } from "./uploaded-stamp-picture.ts";
