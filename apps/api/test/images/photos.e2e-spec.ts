@@ -91,8 +91,14 @@ function wait(milliseconds: number) {
 async function waitForBlockedQueries(client: Client, count: number) {
   for (;;) {
     const result = await client.query<{ blocked: number }>(
-      `select count(*)::int as blocked from pg_locks
-       where not granted and (relation = 'cutout_usage'::regclass or locktype = 'advisory')`,
+      `with recursive blocked (pid) as (
+         select pid from pg_locks where not granted and pg_backend_pid() = any(pg_blocking_pids(pid))
+         union
+         select waiting.pid from pg_locks waiting
+         join blocked on blocked.pid = any(pg_blocking_pids(waiting.pid))
+         where not waiting.granted
+       )
+       select count(*)::int as blocked from blocked`,
     );
 
     if (result.rows[0]?.blocked === count) {
@@ -356,8 +362,9 @@ describe("uploading a photo", () => {
       const client = new Client({ connectionString: TEST_DATABASE_URL });
       await client.connect();
 
-      // Holding the table makes every upload reach its limit check before any of them can finish.
-      await client.query("begin; lock table cutout_usage in access exclusive mode");
+      // Saving a usage row checks its user row, so locking it holds every upload after its limit check.
+      await client.query("begin");
+      await client.query("select 1 from users where id = $1 for update", [user.id]);
       const uploads = Promise.all(
         Array.from({ length: SIMULTANEOUS_UPLOADS }, () => postTestPhoto(user)),
       );
