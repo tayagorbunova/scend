@@ -1,6 +1,7 @@
 export { apiErrorSchema, type ApiErrorBody } from "./api-error.ts";
 export { sessionSchema, type Session } from "./auth.ts";
 export { CONCENTRATIONS, type Concentration } from "./concentration.ts";
+export { NAME_MAX_LENGTH } from "./name-length.ts";
 export { PASSWORD_LENGTH } from "./password-length.ts";
 export {
   DAILY_CUTOUT_LIMIT,

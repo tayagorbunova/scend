@@ -1,4 +1,4 @@
-import { PASSWORD_LENGTH } from "@scend/contracts";
+import { NAME_MAX_LENGTH, PASSWORD_LENGTH } from "@scend/contracts";
 import { useState } from "react";
 import { TextField } from "@/ui/text-field";
 import styles from "./sign-up-fields.module.css";
@@ -20,7 +20,14 @@ export function SignUpFields({ isReadOnly }: SignUpFieldsProps) {
 
   return (
     <div className={styles.fields}>
-      <TextField label="Name" name="name" autoComplete="name" isRequired isReadOnly={isReadOnly} />
+      <TextField
+        label="Name"
+        name="name"
+        autoComplete="name"
+        maxLength={NAME_MAX_LENGTH}
+        isRequired
+        isReadOnly={isReadOnly}
+      />
       <TextField
         label="Email"
         name="email"

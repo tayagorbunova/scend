@@ -1,5 +1,6 @@
-import { PASSWORD_LENGTH } from "@scend/contracts";
+import { NAME_MAX_LENGTH, PASSWORD_LENGTH } from "@scend/contracts";
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import type { Config } from "../config/index.ts";
 import type { Database } from "../database/index.ts";
@@ -13,6 +14,27 @@ export const AUTH = Symbol("auth");
 export const AUTH_BASE_PATH = "/api/auth";
 
 export const CLIENT_IP_HEADER = "x-scend-client-ip";
+
+function readName(body: unknown) {
+  if (typeof body === "object" && body !== null && "name" in body) {
+    return body.name;
+  }
+
+  return undefined;
+}
+
+const rejectLongName = createAuthMiddleware((context) => {
+  const name = readName(context.body);
+
+  if (typeof name === "string" && name.length > NAME_MAX_LENGTH) {
+    throw new APIError("BAD_REQUEST", {
+      code: "INVALID_REQUEST",
+      message: `Use a name of at most ${NAME_MAX_LENGTH} characters.`,
+    });
+  }
+
+  return Promise.resolve();
+});
 
 export function createAuth(config: Config, db: Database) {
   return betterAuth({
@@ -40,6 +62,9 @@ export function createAuth(config: Config, db: Database) {
       disableOriginCheck: false,
       database: { generateId: "uuid" },
       ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
+    },
+    hooks: {
+      before: rejectLongName,
     },
     rateLimit: {
       enabled: true,
