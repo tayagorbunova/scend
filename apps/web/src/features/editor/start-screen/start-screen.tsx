@@ -83,6 +83,11 @@ export function StartScreen({ upload, isWaitingForCutout, onContinue }: StartScr
     setIsAddingOwn(false);
   }
 
+  function chooseAddedPerfume(perfume: Perfume) {
+    choosePerfume(perfume);
+    perfumeInputRef.current?.focus();
+  }
+
   function startAddingOwn() {
     setIsAddingOwn(true);
   }
@@ -138,7 +143,7 @@ export function StartScreen({ upload, isWaitingForCutout, onContinue }: StartScr
             onChoose={choosePerfume}
             onAddOwn={startAddingOwn}
           />
-          {isAddingOwn && <AddPerfumeForm defaultName={choice.query} onAdd={choosePerfume} />}
+          {isAddingOwn && <AddPerfumeForm defaultName={choice.query} onAdd={chooseAddedPerfume} />}
           <div className={styles.continue}>
             <Button isPending={isWaitingForCutout && upload.isPending} onPress={handleContinue}>
               Continue

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useRef, useState } from "react";
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
 import { Button } from "../button";
 import { ConfirmPopover } from "./confirm-popover";
 
@@ -57,3 +57,15 @@ type Story = StoryObj<typeof meta>;
 export const Open: Story = {};
 
 export const Closed: Story = { args: { isOpen: false } };
+
+export const ClosedWithEscape: Story = {
+  args: { isOpen: false },
+  play: async ({ canvas, userEvent }) => {
+    const opener = canvas.getByRole("button", { name: "Delete stamp" });
+
+    await userEvent.click(opener);
+    await userEvent.keyboard("{Escape}");
+
+    await expect(opener).toHaveFocus();
+  },
+};
