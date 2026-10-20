@@ -1,6 +1,6 @@
 .swatch {
-  width: 1.4em;
-  height: 1.4em;
+  width: 100%;
+  height: 100%;
   border: var(--border-width-medium) solid currentColor;
   border-radius: 50%;
 }
