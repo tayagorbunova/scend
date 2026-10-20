@@ -1,6 +1,7 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import {
   apiErrorSchema,
+  MAX_PHOTO_SCALE,
   perfumeSchema,
   stampListSchema,
   stampSchema,
@@ -116,6 +117,40 @@ describe("creating a stamp", () => {
       change: { backgroundColor: "pink" },
     },
     {
+      case: "text scaled past the largest font size",
+      field: "artwork.design.texts",
+      change: {
+        texts: [
+          {
+            ...PHOTO_PLACEMENT,
+            id: "big",
+            text: "Big",
+            fontSize: 100,
+            fill: "#000000",
+            scaleX: 3,
+            scaleY: 3,
+          },
+        ],
+      },
+    },
+    {
+      case: "text scaled below the smallest scale",
+      field: "artwork.design.texts",
+      change: {
+        texts: [
+          {
+            ...PHOTO_PLACEMENT,
+            id: "tiny",
+            text: "Tiny",
+            fontSize: 24,
+            fill: "#000000",
+            scaleX: 0.1,
+            scaleY: 0.1,
+          },
+        ],
+      },
+    },
+    {
       case: "texts that share an id",
       field: "artwork.design.texts",
       change: {
@@ -185,6 +220,19 @@ describe("creating a stamp", () => {
       expect(apiErrorSchema.parse(response.body).message).toContain("artwork.photoImageId");
     },
   );
+
+  it("answers 400 naming artwork.design.photo for a photo scaled past the largest scale", async () => {
+    const user = await signUpTestUser(app);
+    const request = await createStampRequest(user, sharedPerfume, { withPhoto: true });
+    const photo = { ...PHOTO_PLACEMENT, scaleX: MAX_PHOTO_SCALE + 1, scaleY: MAX_PHOTO_SCALE + 1 };
+
+    const response = await postStamp(user, {
+      ...request,
+      artwork: { ...request.artwork, design: createDesign(photo) },
+    }).expect(400);
+
+    expect(apiErrorSchema.parse(response.body).message).toContain("artwork.design.photo");
+  });
 
   describe("perfumes", () => {
     it("links a shared perfume or one of your own", async () => {

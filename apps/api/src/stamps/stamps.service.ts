@@ -249,6 +249,24 @@ export class StampsService {
     );
   }
 
+  getStamp(userId: SessionUser["id"], id: Stamp["id"]) {
+    return this.database.db.transaction(
+      async (tx) => {
+        const [row] = await tx
+          .select()
+          .from(stamps)
+          .where(and(eq(stamps.id, id), eq(stamps.userId, userId)));
+
+        if (!row) {
+          throw new ApiException(...STAMP_NOT_FOUND_ERROR);
+        }
+
+        return toStamp(row, await this.loadDetails(tx, userId, [row]));
+      },
+      { isolationLevel: "repeatable read", accessMode: "read only" },
+    );
+  }
+
   async createStamp(userId: SessionUser["id"], request: CreateStampRequest) {
     if (!(await this.catalog.isUsablePerfume(userId, request.perfumeId))) {
       throw new ApiException(...PERFUME_UNAVAILABLE_ERROR);

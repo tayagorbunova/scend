@@ -1,7 +1,12 @@
 import { z } from "zod";
-import { MAX_TEXT_BLOCKS, MAX_TEXT_LENGTH } from "./stamp-design-limits.ts";
+import {
+  MAX_FONT_SIZE,
+  MAX_PHOTO_SCALE,
+  MAX_TEXT_BLOCKS,
+  MAX_TEXT_LENGTH,
+  MIN_TEXT_SCALE,
+} from "./stamp-design-limits.ts";
 
-const MAX_FONT_SIZE = 200;
 const MAX_TEXT_ID_LENGTH = 100;
 
 const hexColorSchema = z
@@ -17,17 +22,29 @@ const stampTransformSchema = z.object({
   scaleY: z.number().positive(),
 });
 
-const stampTextBlockSchema = stampTransformSchema.extend({
-  id: z.string().min(1).max(MAX_TEXT_ID_LENGTH),
-  text: z.string().max(MAX_TEXT_LENGTH),
-  fontSize: z.number().positive().max(MAX_FONT_SIZE),
-  fill: hexColorSchema,
+const stampTextBlockSchema = stampTransformSchema
+  .extend({
+    id: z.string().min(1).max(MAX_TEXT_ID_LENGTH),
+    text: z.string().max(MAX_TEXT_LENGTH),
+    fontSize: z.number().positive().max(MAX_FONT_SIZE),
+    fill: hexColorSchema,
+    scaleX: z.number().min(MIN_TEXT_SCALE),
+    scaleY: z.number().min(MIN_TEXT_SCALE),
+  })
+  .refine(
+    (text) => text.fontSize * Math.max(text.scaleX, text.scaleY) <= MAX_FONT_SIZE,
+    `Text can't be scaled past a ${MAX_FONT_SIZE} px font size`,
+  );
+
+const stampPhotoSchema = stampTransformSchema.extend({
+  scaleX: z.number().positive().max(MAX_PHOTO_SCALE),
+  scaleY: z.number().positive().max(MAX_PHOTO_SCALE),
 });
 
 export const stampDesignSchema = z.object({
   backgroundColor: hexColorSchema,
   noise: z.number().min(0).max(1),
-  photo: stampTransformSchema.nullable(),
+  photo: stampPhotoSchema.nullable(),
   texts: z
     .array(stampTextBlockSchema)
     .max(MAX_TEXT_BLOCKS)

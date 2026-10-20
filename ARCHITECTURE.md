@@ -66,6 +66,7 @@ Database constraint errors are mapped to these codes centrally, never surfacing 
 | Client data        | TanStack Query                                                                                    |
 | Styling            | CSS Modules; React Aria Components wrapped in `src/ui`                                            |
 | Canvas             | Konva with react-konva                                                                            |
+| Editor state       | `useReducer` with context; Zustand only if a measured interaction janks                           |
 | API                | NestJS on Express, REST                                                                           |
 | Validation         | Zod schemas in `@scend/contracts`, NestJS `StandardSchemaValidationPipe`                          |
 | Database           | PostgreSQL with Drizzle ORM and `pg`; Docker Compose locally                                      |
@@ -80,7 +81,6 @@ Deliberately not used yet: a monorepo task runner (Turborepo), browser end-to-en
 
 ## Open decisions
 
-- Editor state: Zustand or `useReducer` with context, decided when the editor is rebuilt.
 - Whether a perfume keeps its concentration.
 - Storybook's role, decided with the design system rules.
 - Contracts packaging for deployment: compile, or bundle into the API.

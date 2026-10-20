@@ -10,9 +10,14 @@
   width: calc(100% + 2 * var(--ring-inset));
   height: calc(100% + 2 * var(--ring-inset));
   overflow: visible;
+  border-radius: calc(var(--radius-pill) + var(--ring-inset));
   pointer-events: none;
   opacity: 0;
   scale: var(--settle-scale);
+}
+
+.ring[data-shape="rounded"] {
+  border-radius: calc(var(--radius-sm) + var(--ring-inset));
 }
 
 .pen {

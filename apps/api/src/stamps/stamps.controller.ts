@@ -30,6 +30,14 @@ export class StampsController {
     return { items: await this.stamps.listStamps(user.id) };
   }
 
+  @Get(":id")
+  getStamp(
+    @CurrentUser() user: SessionUser,
+    @Param("id", { schema: stampSchema.shape.id }) id: Stamp["id"],
+  ): Promise<Stamp> {
+    return this.stamps.getStamp(user.id, id);
+  }
+
   @Post()
   createStamp(
     @CurrentUser() user: SessionUser,

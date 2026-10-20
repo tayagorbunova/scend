@@ -30,6 +30,12 @@ export {
   type UpdateStampRequest,
 } from "./stamp.ts";
 export { stampDesignSchema, type StampDesign } from "./stamp-design.ts";
+export {
+  MAX_FONT_SIZE,
+  MAX_PHOTO_SCALE,
+  MAX_TEXT_BLOCKS,
+  MIN_TEXT_SCALE,
+} from "./stamp-design-limits.ts";
 export { STAMP_STATUSES } from "./stamp-status.ts";
 export {
   STAMP_EXPORT_SCALE,

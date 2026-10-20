@@ -1,5 +1,5 @@
 import { useRef, type CSSProperties } from "react";
-import { useElementSize, type ElementSize } from "./use-element-size";
+import { useRingGeometry, type RingGeometry } from "./use-ring-geometry";
 import styles from "./accent-ring.module.css";
 
 const SETTLE_DISTANCE = 3;
@@ -8,10 +8,11 @@ export type AccentRingState = "idle" | "hovered" | "focused";
 
 type AccentRingProps = {
   state: AccentRingState;
+  shape?: "pill" | "rounded";
 };
 
-function getPillPath({ width, height }: ElementSize) {
-  const radius = Math.min(width, height) / 2;
+function getRingPath({ width, height, cornerRadius }: RingGeometry) {
+  const radius = Math.min(cornerRadius, width / 2, height / 2);
   const middle = width / 2;
   const left = radius;
   const right = width - radius;
@@ -20,22 +21,22 @@ function getPillPath({ width, height }: ElementSize) {
   return `M ${middle} 0 H ${right} A ${radius} ${radius} 0 0 1 ${width} ${radius} V ${bottom} A ${radius} ${radius} 0 0 1 ${right} ${height} H ${left} A ${radius} ${radius} 0 0 1 0 ${bottom} V ${radius} A ${radius} ${radius} 0 0 1 ${left} 0 Z`;
 }
 
-function getSettleStyle({ width, height }: ElementSize) {
+function getSettleStyle({ width, height }: RingGeometry) {
   const scaleX = (width + 2 * SETTLE_DISTANCE) / width;
   const scaleY = (height + 2 * SETTLE_DISTANCE) / height;
 
   return { "--settle-scale": `${scaleX} ${scaleY}` } as CSSProperties;
 }
 
-export function AccentRing({ state }: AccentRingProps) {
+export function AccentRing({ state, shape = "pill" }: AccentRingProps) {
   const ringRef = useRef<SVGSVGElement>(null);
-  const size = useElementSize(ringRef);
+  const geometry = useRingGeometry(ringRef);
 
   let pens = null;
   let settleStyle;
 
-  if (size && size.width > 0 && size.height > 0) {
-    const path = getPillPath(size);
+  if (geometry && geometry.width > 0 && geometry.height > 0) {
+    const path = getRingPath(geometry);
 
     pens = (
       <>
@@ -44,11 +45,11 @@ export function AccentRing({ state }: AccentRingProps) {
           className={styles.pen}
           d={path}
           pathLength={100}
-          transform={`matrix(-1 0 0 1 ${size.width} 0)`}
+          transform={`matrix(-1 0 0 1 ${geometry.width} 0)`}
         />
       </>
     );
-    settleStyle = getSettleStyle(size);
+    settleStyle = getSettleStyle(geometry);
   }
 
   return (
@@ -57,6 +58,7 @@ export function AccentRing({ state }: AccentRingProps) {
       className={styles.ring}
       style={settleStyle}
       data-state={state}
+      data-shape={shape}
       aria-hidden="true"
     >
       {pens}

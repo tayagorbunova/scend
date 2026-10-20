@@ -1,4 +1,5 @@
 .page {
+  --editor-panel-width: 51rem;
   --collection-stamp-width: 10rem;
   --collection-stamp-gap: var(--space-4);
   --collection-grid-width: calc(
@@ -26,6 +27,10 @@
 
 .main {
   container-type: inline-size;
+}
+
+.page[data-mode="editor"] .main {
+  display: none;
 }
 
 @media (width >= 75rem) {
@@ -66,5 +71,35 @@
     grid-column: 2;
     grid-row: 1;
     padding-block: var(--space-8);
+  }
+}
+
+@media (width >= 75rem) {
+  .page[data-mode="editor"] {
+    --collection-grid-width: calc(2 * var(--collection-stamp-width) + var(--collection-stamp-gap));
+
+    grid-template-columns:
+      minmax(max-content, 1fr) var(--collection-grid-width)
+      minmax(0, var(--editor-panel-width));
+  }
+
+  .page[data-mode="editor"] .main {
+    display: block;
+  }
+
+  .page[data-mode="editor"] .aside {
+    justify-self: end;
+    justify-content: flex-start;
+    align-items: stretch;
+    width: 100%;
+    max-width: var(--editor-panel-width);
+  }
+}
+
+@media (width >= 88rem) {
+  .page[data-mode="editor"] {
+    --collection-grid-width: calc(
+      3 * var(--collection-stamp-width) + 2 * var(--collection-stamp-gap)
+    );
   }
 }

@@ -4,6 +4,7 @@ import { ACCOUNT_ROUTE } from "@/lib/routes";
 import { Logo } from "@/ui/logo";
 import { VisuallyHidden } from "@/ui/visually-hidden";
 import type { PropsWithChildren } from "react";
+import { CollectionShell } from "./collection-shell";
 import { getSavedStamps } from "./get-saved-stamps";
 import { StampGrid } from "./stamp-grid";
 import styles from "./collection-layout.module.css";
@@ -12,7 +13,7 @@ export async function CollectionLayout({ children }: PropsWithChildren) {
   const [user, stamps] = await Promise.all([ensureSessionUser(), getSavedStamps()]);
 
   return (
-    <div className={styles.page}>
+    <CollectionShell>
       <header className={styles.rail}>
         <Logo />
         <AvatarLink href={ACCOUNT_ROUTE} name={user.name} />
@@ -24,6 +25,6 @@ export async function CollectionLayout({ children }: PropsWithChildren) {
         </h1>
         <StampGrid stamps={stamps} />
       </main>
-    </div>
+    </CollectionShell>
   );
 }

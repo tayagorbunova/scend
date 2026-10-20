@@ -1,9 +1,9 @@
 "use client";
 
-import NextLink from "next/link";
-import { Link, type LinkProps } from "react-aria-components";
+import { Link } from "react-aria-components";
 import { AccentRing, getAccentRingState } from "../accent-ring";
 import { Avatar } from "../avatar";
+import { renderNextLink } from "../next-link";
 import buttonStyles from "../button/button.module.css";
 import styles from "./avatar-link.module.css";
 
@@ -11,16 +11,6 @@ type AvatarLinkProps = {
   href: string;
   name: string;
 };
-
-type LinkElementProps = Parameters<NonNullable<LinkProps["render"]>>[0];
-
-function renderNextLink(props: LinkElementProps) {
-  if (!("href" in props)) {
-    return <span {...props} />;
-  }
-
-  return <NextLink {...props} />;
-}
 
 export function AvatarLink({ href, name }: AvatarLinkProps) {
   return (
