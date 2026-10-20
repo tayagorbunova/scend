@@ -1,1 +1,1 @@
-export { default as FileDropZone } from "./file-drop-zone";
+export { FileDropZone } from "./file-drop-zone";

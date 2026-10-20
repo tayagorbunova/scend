@@ -1,1 +1,0 @@
-ALTER TABLE "stamps" DROP COLUMN "image_url";

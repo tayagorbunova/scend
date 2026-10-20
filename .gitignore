@@ -1,11 +1,11 @@
-PROJECT_BRIEF.md
-AGENTS.md
-STYLING_STANDARDS.md
-DESIGN_WORKFLOW.md
-docs/
-node_modules
+node_modules/
 dist/
+.next/
+coverage/
 *.tsbuildinfo
+next-env.d.ts
 .env
 .env.*
 !.env.example
+docs/
+.claude/launch.json

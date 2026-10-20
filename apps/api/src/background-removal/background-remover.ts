@@ -1,5 +1,5 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { getBackgroundRemovalConfig } from "./background-removal-config.ts";
+import { Inject, Injectable, Logger } from "@nestjs/common";
+import { CONFIG, type Config } from "../config/index.ts";
 
 export type PreparedPhoto = {
   data: Buffer;
@@ -19,7 +19,7 @@ const TIME_LIMIT_MS = 30_000;
 const RETRY_DELAY_MS = 1_000;
 const RATE_LIMITED_STATUS = 429;
 const FIRST_SERVER_ERROR_STATUS = 500;
-const ACCOUNT_ERROR_STATUSES = [401, 402, 403];
+const ACCOUNT_ERROR_STATUSES = new Set([401, 402, 403]);
 const FILE_NAMES: Record<PreparedPhoto["type"], string> = {
   "image/jpeg": "photo.jpg",
   "image/png": "photo.png",
@@ -31,11 +31,9 @@ function wait(milliseconds: number) {
 
 function createPhotoroomForm(photo: PreparedPhoto) {
   const form = new FormData();
-  form.append(
-    "image_file",
-    new Blob([new Uint8Array(photo.data)], { type: photo.type }),
-    FILE_NAMES[photo.type],
-  );
+  const file = new Blob([new Uint8Array(photo.data)], { type: photo.type });
+
+  form.append("image_file", file, FILE_NAMES[photo.type]);
   form.append("format", "webp");
   form.append("crop", "true");
 
@@ -57,7 +55,7 @@ function getFailedAttemptResult(status: number): AttemptResult {
     return { status: "temporary_failure" };
   }
 
-  if (ACCOUNT_ERROR_STATUSES.includes(status)) {
+  if (ACCOUNT_ERROR_STATUSES.has(status)) {
     return { status: "unavailable" };
   }
 
@@ -66,8 +64,13 @@ function getFailedAttemptResult(status: number): AttemptResult {
 
 @Injectable()
 export class BackgroundRemover {
-  private readonly config = getBackgroundRemovalConfig();
   private readonly logger = new Logger(BackgroundRemover.name);
+
+  private readonly apiKey: string;
+
+  constructor(@Inject(CONFIG) config: Pick<Config, "photoroom">) {
+    this.apiKey = config.photoroom.apiKey;
+  }
 
   async removeBackground(photo: PreparedPhoto): Promise<BackgroundRemovalResult> {
     const controller = new AbortController();
@@ -97,7 +100,7 @@ export class BackgroundRemover {
     try {
       const response = await fetch(PHOTOROOM_URL, {
         method: "POST",
-        headers: { "x-api-key": this.config.apiKey },
+        headers: { "x-api-key": this.apiKey },
         body: createPhotoroomForm(photo),
         signal,
       });

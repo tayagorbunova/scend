@@ -1,45 +1,24 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import IconButton from "../icon-button/icon-button";
-import { LayersIcon } from "../icons";
-import TooltipTrigger from "./tooltip-trigger";
+import { Button } from "../button";
+import { TooltipTrigger } from "./tooltip-trigger";
 
 const meta = {
-  title: "UI/TooltipTrigger",
   component: TooltipTrigger,
   args: {
-    label: "Layers",
-    children: (
-      <IconButton variant="ghost" label="Layers">
-        <LayersIcon />
-      </IconButton>
-    ),
+    label: "Add text",
+    placement: "top",
+    children: <Button variant="secondary">Hover or focus me</Button>,
   },
-  decorators: [
-    (Story) => (
-      <div style={{ padding: "4rem 8rem" }}>
-        <Story />
-      </div>
-    ),
-  ],
 } satisfies Meta<typeof TooltipTrigger>;
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-const focusButtonWithKeyboard: Story["play"] = async ({ userEvent }) => {
-  await userEvent.tab();
-};
+export const Hidden: Story = {};
 
-export const Closed: Story = {};
-
-export const Open: Story = {
-  play: focusButtonWithKeyboard,
-};
-
-export const OpenOnLeft: Story = {
-  args: {
-    placement: "left",
+export const ShownOnFocus: Story = {
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
   },
-  play: focusButtonWithKeyboard,
 };

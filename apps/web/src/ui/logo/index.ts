@@ -1,1 +1,1 @@
-export { default as Logo } from "./logo";
+export { Logo } from "./logo";

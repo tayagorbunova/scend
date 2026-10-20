@@ -12,16 +12,18 @@ import {
   Text,
   type Key,
 } from "react-aria-components";
-import { AccentRing } from "../accent-ring";
-import { FIELD_POPOVER_OFFSET, FieldError, type FieldVariant } from "../field";
-import fieldStyles from "../field/field.module.css";
+import { FieldError, OptionCheck, type FieldVariant } from "../field";
 import popoverStyles from "../field/field-popover.module.css";
+import fieldStyles from "../field/field.module.css";
+import type { ListBoxOption } from "../list-box";
+import { OVERLAY_OFFSET } from "../popover/overlay-offset";
+import surfaceStyles from "../popover/overlay-surface.module.css";
 import { Spinner } from "../spinner";
 import styles from "./combo-box.module.css";
 
-type ComboBoxOption = {
-  id: string;
-  label: string;
+const LOADING_LABEL = "Searching";
+
+export type ComboBoxOption = Pick<ListBoxOption, "id" | "label"> & {
   description?: string;
 };
 
@@ -34,13 +36,12 @@ type ComboBoxProps = {
   label: string;
   isLabelHidden?: boolean;
   placeholder?: string;
-  description?: string;
   errorMessage?: string;
   inputValue: string;
   inputRef?: Ref<HTMLInputElement>;
-  options: ComboBoxOption[];
+  items: ComboBoxOption[];
   emptyMessage: string;
-  selectedKey: ComboBoxOption["id"] | null;
+  selectedId: ComboBoxOption["id"] | null;
   action?: ComboBoxAction;
   isLoading?: boolean;
   variant?: FieldVariant;
@@ -52,27 +53,26 @@ function keepEveryOption() {
   return true;
 }
 
-export default function ComboBox({
+export function ComboBox({
   label,
   isLabelHidden = false,
   placeholder,
-  description,
   errorMessage,
   inputValue,
   inputRef,
-  options,
+  items,
   emptyMessage,
-  selectedKey,
+  selectedId,
   action,
   isLoading = false,
   variant = "underlined",
   onInputChange,
   onSelect,
 }: ComboBoxProps) {
-  let labelClassName = fieldStyles.label;
+  let ariaLabel;
 
   if (isLabelHidden) {
-    labelClassName = fieldStyles.hiddenLabel;
+    ariaLabel = label;
   }
 
   function renderEmptyState() {
@@ -80,18 +80,17 @@ export default function ComboBox({
   }
 
   function handleSelectionChange(key: Key | null) {
-    if (key === null) {
-      return;
+    if (key !== null) {
+      onSelect(String(key));
     }
-
-    onSelect(String(key));
   }
 
   return (
     <AriaComboBox
       className={`${fieldStyles.field} ${fieldStyles[variant]}`}
+      aria-label={ariaLabel}
       inputValue={inputValue}
-      selectedKey={selectedKey}
+      selectedKey={selectedId}
       isInvalid={errorMessage !== undefined}
       allowsCustomValue
       allowsEmptyCollection
@@ -99,7 +98,7 @@ export default function ComboBox({
       onInputChange={onInputChange}
       onSelectionChange={handleSelectionChange}
     >
-      <Label className={labelClassName}>{label}</Label>
+      {!isLabelHidden && <Label className={fieldStyles.label}>{label}</Label>}
       <span className={fieldStyles.control}>
         <Input
           ref={inputRef}
@@ -109,31 +108,32 @@ export default function ComboBox({
         {variant === "underlined" && <span className={fieldStyles.accentLine} aria-hidden="true" />}
         {isLoading && (
           <span className={styles.loading}>
-            <Spinner />
+            <Spinner label={LOADING_LABEL} />
           </span>
         )}
-        {variant === "filled" && <AccentRing shape="rounded" />}
       </span>
-      {description && (
-        <Text slot="description" className={fieldStyles.description}>
-          {description}
-        </Text>
-      )}
       <FieldError>{errorMessage}</FieldError>
       <Popover
-        className={popoverStyles.popover}
+        className={`${surfaceStyles.surface} ${popoverStyles.popover}`}
         placement="bottom start"
-        offset={FIELD_POPOVER_OFFSET}
+        offset={OVERLAY_OFFSET}
       >
         <ListBox className={popoverStyles.listBox} renderEmptyState={renderEmptyState}>
-          <Collection items={options}>
+          <Collection items={items}>
             {(option) => (
               <ListBoxItem id={option.id} textValue={option.label} className={popoverStyles.option}>
-                <Text slot="label">{option.label}</Text>
-                {option.description && (
-                  <Text slot="description" className={popoverStyles.optionDescription}>
-                    {option.description}
-                  </Text>
+                {({ isSelected }) => (
+                  <>
+                    <span className={popoverStyles.optionText}>
+                      <Text slot="label">{option.label}</Text>
+                      {option.description && (
+                        <Text slot="description" className={popoverStyles.optionDescription}>
+                          {option.description}
+                        </Text>
+                      )}
+                    </span>
+                    {isSelected && <OptionCheck />}
+                  </>
                 )}
               </ListBoxItem>
             )}

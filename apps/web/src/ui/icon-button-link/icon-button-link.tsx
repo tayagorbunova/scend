@@ -1,21 +1,30 @@
-import Link from "next/link";
-import type { ComponentProps, ReactNode } from "react";
-import { AccentRing } from "../accent-ring";
+"use client";
+
+import type { PropsWithChildren } from "react";
+import { Link } from "react-aria-components";
+import { AccentRing, getAccentRingState } from "../accent-ring";
 import styles from "../icon-button/icon-button.module.css";
+import { renderNextLink } from "../next-link";
 
-type IconButtonLinkProps = Omit<
-  ComponentProps<typeof Link>,
-  "className" | "style" | "children" | "aria-label"
-> & {
+type IconButtonLinkProps = PropsWithChildren<{
+  href: string;
   label: string;
-  children: ReactNode;
-};
+}>;
 
-export default function IconButtonLink({ label, children, ...props }: IconButtonLinkProps) {
+export function IconButtonLink({ href, label, children }: IconButtonLinkProps) {
   return (
-    <Link {...props} aria-label={label} className={styles.tertiary}>
-      {children}
-      <AccentRing shape="rounded" />
+    <Link
+      href={href}
+      aria-label={label}
+      className={`${styles.iconButton} ${styles.tertiary}`}
+      render={renderNextLink}
+    >
+      {({ isHovered, isFocusVisible }) => (
+        <>
+          <span className={styles.icon}>{children}</span>
+          <AccentRing state={getAccentRingState({ isHovered, isFocusVisible })} shape="rounded" />
+        </>
+      )}
     </Link>
   );
 }

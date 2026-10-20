@@ -1,0 +1,361 @@
+import type { NestExpressApplication } from "@nestjs/platform-express";
+import {
+  apiErrorSchema,
+  MAX_PHOTO_SCALE,
+  perfumeSchema,
+  stampListSchema,
+  stampSchema,
+  type Perfume,
+} from "@scend/contracts";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestApp } from "../support/create-test-app.ts";
+import { FakeStorage } from "../support/fake-storage.ts";
+import { WEB_ORIGIN } from "../support/test-environment.ts";
+import {
+  createDesign,
+  createStampRequest,
+  findSharedPerfume,
+  PHOTO_PLACEMENT,
+  postStamp,
+  uploadPhoto,
+  uploadStampPicture,
+} from "../support/test-stamps.ts";
+import { signUpTestUser, type TestUser } from "../support/test-users.ts";
+
+const SIMULTANEOUS_REQUESTS = 10;
+const MISSING_ID = "00000000-0000-4000-8000-000000000000";
+
+describe("creating a stamp", () => {
+  let app: NestExpressApplication;
+  let storage: FakeStorage;
+  let sharedPerfume: Perfume;
+
+  async function addPrivatePerfume(user: TestUser) {
+    const response = await user.agent
+      .post("/perfumes")
+      .set("Origin", WEB_ORIGIN)
+      .send({ brandName: "Home Studio", name: "Kitchen Garden", concentration: "unknown" })
+      .expect(201);
+
+    return perfumeSchema.parse(response.body);
+  }
+
+  async function listStamps(user: TestUser) {
+    const response = await user.agent.get("/stamps").expect(200);
+
+    return stampListSchema.parse(response.body).items;
+  }
+
+  beforeAll(async () => {
+    storage = new FakeStorage();
+    app = await createTestApp({ storage });
+    sharedPerfume = await findSharedPerfume(app, await signUpTestUser(app));
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it("answers with the stamp, its perfume and links to its thumbnail and photo", async () => {
+    const user = await signUpTestUser(app);
+    const request = await createStampRequest(user, sharedPerfume, { withPhoto: true });
+
+    const response = await postStamp(user, request).expect(201);
+    const stamp = stampSchema.parse(response.body);
+
+    expect(stamp).toEqual({
+      id: stamp.id,
+      status: "saved",
+      design: request.artwork.design,
+      perfume: sharedPerfume,
+      thumbnailUrl: await storage.createSignedReadUrl(
+        `users/${user.id}/${request.artwork.pictureImageId}-thumbnail.webp`,
+      ),
+      photo: {
+        id: request.artwork.photoImageId,
+        url: await storage.createSignedReadUrl(
+          `users/${user.id}/${request.artwork.photoImageId}.webp`,
+        ),
+      },
+      createdAt: stamp.createdAt,
+      updatedAt: stamp.createdAt,
+    });
+  });
+
+  it("answers no photo for a stamp without one", async () => {
+    const user = await signUpTestUser(app);
+
+    const response = await postStamp(user, await createStampRequest(user, sharedPerfume));
+
+    expect(stampSchema.parse(response.body).photo).toBeNull();
+  });
+
+  it("stores colours in lower case and ignores unknown fields, such as another user's id", async () => {
+    const user = await signUpTestUser(app);
+    const otherUser = await signUpTestUser(app);
+    const request = await createStampRequest(user, sharedPerfume);
+
+    const response = await postStamp(user, {
+      ...request,
+      userId: otherUser.id,
+      artwork: {
+        ...request.artwork,
+        design: { ...request.artwork.design, backgroundColor: "#E0458B" },
+      },
+    }).expect(201);
+
+    expect(stampSchema.parse(response.body).design.backgroundColor).toBe("#e0458b");
+    expect(await listStamps(user)).toHaveLength(1);
+    expect(await listStamps(otherUser)).toEqual([]);
+  });
+
+  it.each([
+    { case: "noise above 1", field: "artwork.design.noise", change: { noise: 2 } },
+    {
+      case: "a colour that isn't hex",
+      field: "artwork.design.backgroundColor",
+      change: { backgroundColor: "pink" },
+    },
+    {
+      case: "text scaled past the largest font size",
+      field: "artwork.design.texts",
+      change: {
+        texts: [
+          {
+            ...PHOTO_PLACEMENT,
+            id: "big",
+            text: "Big",
+            fontSize: 100,
+            fill: "#000000",
+            scaleX: 3,
+            scaleY: 3,
+          },
+        ],
+      },
+    },
+    {
+      case: "text scaled below the smallest scale",
+      field: "artwork.design.texts",
+      change: {
+        texts: [
+          {
+            ...PHOTO_PLACEMENT,
+            id: "tiny",
+            text: "Tiny",
+            fontSize: 24,
+            fill: "#000000",
+            scaleX: 0.1,
+            scaleY: 0.1,
+          },
+        ],
+      },
+    },
+    {
+      case: "texts that share an id",
+      field: "artwork.design.texts",
+      change: {
+        texts: ["a", "b"].map((text) => ({
+          ...PHOTO_PLACEMENT,
+          id: "same",
+          text,
+          fontSize: 24,
+          fill: "#000000",
+        })),
+      },
+    },
+  ])("answers 400 naming $field for $case", async ({ field, change }) => {
+    const user = await signUpTestUser(app);
+    const request = await createStampRequest(user, sharedPerfume);
+
+    const response = await postStamp(user, {
+      ...request,
+      artwork: { ...request.artwork, design: { ...request.artwork.design, ...change } },
+    }).expect(400);
+    const error = apiErrorSchema.parse(response.body);
+
+    expect(error.code).toBe("INVALID_REQUEST");
+    expect(error.message).toContain(field);
+  });
+
+  it("answers 400 naming perfumeId when it's missing", async () => {
+    const user = await signUpTestUser(app);
+    const { artwork, status } = await createStampRequest(user, sharedPerfume);
+
+    const response = await postStamp(user, { artwork, status }).expect(400);
+
+    expect(apiErrorSchema.parse(response.body).message).toContain("perfumeId");
+  });
+
+  it("answers 400 naming artwork.pictureImageId when it's missing", async () => {
+    const user = await signUpTestUser(app);
+    const request = await createStampRequest(user, sharedPerfume);
+    const { design, photoImageId } = request.artwork;
+
+    const response = await postStamp(user, {
+      ...request,
+      artwork: { design, photoImageId },
+    }).expect(400);
+
+    expect(apiErrorSchema.parse(response.body).message).toContain("artwork.pictureImageId");
+  });
+
+  it.each([
+    { case: "a photo without a place in the design", withPhotoId: true, withPlacement: false },
+    { case: "a place in the design without a photo", withPhotoId: false, withPlacement: true },
+  ])(
+    "answers 400 naming artwork.photoImageId for $case",
+    async ({ withPhotoId, withPlacement }) => {
+      const user = await signUpTestUser(app);
+      const request = await createStampRequest(user, sharedPerfume, { withPhoto: true });
+
+      const response = await postStamp(user, {
+        ...request,
+        artwork: {
+          ...request.artwork,
+          photoImageId: withPhotoId ? request.artwork.photoImageId : null,
+          design: createDesign(withPlacement ? PHOTO_PLACEMENT : null),
+        },
+      }).expect(400);
+
+      expect(apiErrorSchema.parse(response.body).message).toContain("artwork.photoImageId");
+    },
+  );
+
+  it("answers 400 naming artwork.design.photo for a photo scaled past the largest scale", async () => {
+    const user = await signUpTestUser(app);
+    const request = await createStampRequest(user, sharedPerfume, { withPhoto: true });
+    const photo = { ...PHOTO_PLACEMENT, scaleX: MAX_PHOTO_SCALE + 1, scaleY: MAX_PHOTO_SCALE + 1 };
+
+    const response = await postStamp(user, {
+      ...request,
+      artwork: { ...request.artwork, design: createDesign(photo) },
+    }).expect(400);
+
+    expect(apiErrorSchema.parse(response.body).message).toContain("artwork.design.photo");
+  });
+
+  describe("perfumes", () => {
+    it("links a shared perfume or one of your own", async () => {
+      const user = await signUpTestUser(app);
+      const privatePerfume = await addPrivatePerfume(user);
+
+      const shared = await postStamp(user, await createStampRequest(user, sharedPerfume));
+      const own = await postStamp(user, await createStampRequest(user, privatePerfume));
+
+      expect(stampSchema.parse(shared.body).perfume).toEqual(sharedPerfume);
+      expect(stampSchema.parse(own.body).perfume).toEqual(privatePerfume);
+    });
+
+    it("answers someone else's private perfume exactly like a missing one", async () => {
+      const user = await signUpTestUser(app);
+      const otherUsersPerfume = await addPrivatePerfume(await signUpTestUser(app));
+
+      const othersResponse = await postStamp(
+        user,
+        await createStampRequest(user, otherUsersPerfume),
+      ).expect(400);
+      const missingResponse = await postStamp(
+        user,
+        await createStampRequest(user, { id: MISSING_ID }),
+      ).expect(400);
+
+      expect(apiErrorSchema.parse(othersResponse.body).code).toBe("PERFUME_UNAVAILABLE");
+      expect(othersResponse.body).toEqual(missingResponse.body);
+    });
+  });
+
+  describe("images", () => {
+    it.each([
+      {
+        case: "someone else's picture",
+        status: 400,
+        code: "PICTURE_UNAVAILABLE",
+        change: async () => ({
+          pictureImageId: await uploadStampPicture(await signUpTestUser(app)),
+        }),
+      },
+      {
+        case: "a photo used as the picture",
+        status: 400,
+        code: "PICTURE_UNAVAILABLE",
+        change: async (user: TestUser) => ({ pictureImageId: await uploadPhoto(user) }),
+      },
+      {
+        case: "someone else's photo",
+        status: 409,
+        code: "PHOTO_UNAVAILABLE",
+        change: async () => ({ photoImageId: await uploadPhoto(await signUpTestUser(app)) }),
+      },
+      {
+        case: "a missing photo",
+        status: 409,
+        code: "PHOTO_UNAVAILABLE",
+        change: () => Promise.resolve({ photoImageId: MISSING_ID }),
+      },
+      {
+        case: "a picture used as the photo",
+        status: 400,
+        code: "NOT_A_PHOTO",
+        change: async (user: TestUser) => ({ photoImageId: await uploadStampPicture(user) }),
+      },
+    ])("answers $status to $case", async ({ status, code, change }) => {
+      const user = await signUpTestUser(app);
+      const request = await createStampRequest(user, sharedPerfume, { withPhoto: true });
+
+      const response = await postStamp(user, {
+        ...request,
+        artwork: { ...request.artwork, ...(await change(user)) },
+      }).expect(status);
+
+      expect(apiErrorSchema.parse(response.body).code).toBe(code);
+      expect(await listStamps(user)).toEqual([]);
+    });
+
+    it.each([
+      { image: "picture", code: "PICTURE_IN_USE", field: "pictureImageId" },
+      { image: "photo", code: "PHOTO_IN_USE", field: "photoImageId" },
+    ] as const)("answers 400 to a $image another stamp uses", async ({ code, field }) => {
+      const user = await signUpTestUser(app);
+      const first = await createStampRequest(user, sharedPerfume, { withPhoto: true });
+      const second = await createStampRequest(user, sharedPerfume, { withPhoto: true });
+      await postStamp(user, first).expect(201);
+
+      const response = await postStamp(user, {
+        ...second,
+        artwork: { ...second.artwork, [field]: first.artwork[field] },
+      }).expect(400);
+
+      expect(apiErrorSchema.parse(response.body).code).toBe(code);
+    });
+
+    it.each([
+      { image: "picture", code: "PICTURE_IN_USE", field: "pictureImageId" },
+      { image: "photo", code: "PHOTO_IN_USE", field: "photoImageId" },
+    ] as const)(
+      "lets only one of several simultaneous stamps take the same $image",
+      async ({ code, field }) => {
+        const user = await signUpTestUser(app);
+        const requests = await Promise.all(
+          Array.from({ length: SIMULTANEOUS_REQUESTS }, () =>
+            createStampRequest(user, sharedPerfume, { withPhoto: true }),
+          ),
+        );
+        const sharedImage = { [field]: requests[0]?.artwork[field] };
+
+        const responses = await Promise.all(
+          requests.map((request) =>
+            postStamp(user, { ...request, artwork: { ...request.artwork, ...sharedImage } }),
+          ),
+        );
+        const statuses = responses.map((response) => response.status).sort();
+        const codes = responses
+          .filter((response) => response.status === 400)
+          .map((response) => apiErrorSchema.parse(response.body).code);
+
+        expect(statuses).toEqual([201, ...Array<number>(SIMULTANEOUS_REQUESTS - 1).fill(400)]);
+        expect(new Set(codes)).toEqual(new Set([code]));
+        expect(await listStamps(user)).toHaveLength(1);
+      },
+    );
+  });
+});

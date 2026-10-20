@@ -1,53 +1,55 @@
 import { z } from "zod";
-import { fragranceIdSchema, type Fragrance } from "./fragrance.ts";
-import { stampDesignSchema, type StampDesign } from "./stamp-design.ts";
+import { perfumeSchema } from "./perfume.ts";
+import { stampDesignSchema } from "./stamp-design.ts";
+import { STAMP_STATUSES } from "./stamp-status.ts";
 
-export const STAMP_STATUSES = ["draft", "saved"] as const;
-
-export const stampStatusSchema = z.enum(STAMP_STATUSES);
-
-export const stampIdSchema = z.uuid();
-
-const pictureImageIdSchema = z.uuid();
+const stampArtworkSchema = z
+  .object({
+    design: stampDesignSchema,
+    pictureImageId: z.uuid(),
+    photoImageId: z.uuid().nullable(),
+  })
+  .refine((artwork) => (artwork.design.photo === null) === (artwork.photoImageId === null), {
+    message: "A photo needs a place in the design, and a place in the design needs a photo",
+    path: ["photoImageId"],
+  });
 
 export const createStampSchema = z.object({
-  status: stampStatusSchema,
-  design: stampDesignSchema,
-  pictureImageId: pictureImageIdSchema,
-  fragranceId: fragranceIdSchema,
+  perfumeId: z.uuid(),
+  status: z.enum(STAMP_STATUSES),
+  artwork: stampArtworkSchema,
 });
 
 export const updateStampSchema = z
   .object({
-    status: stampStatusSchema.optional(),
-    design: stampDesignSchema.optional(),
-    pictureImageId: pictureImageIdSchema.optional(),
+    status: z.enum(STAMP_STATUSES).optional(),
+    artwork: stampArtworkSchema.optional(),
   })
-  .refine((update) => update.status !== undefined || update.design !== undefined, {
-    message: "Provide status, design, or both",
-  })
-  .refine((update) => (update.design === undefined) === (update.pictureImageId === undefined), {
-    message: "A new design needs a new stamp picture, and a stamp picture needs a design",
+  .refine((changes) => changes.status !== undefined || changes.artwork !== undefined, {
+    message: "Provide status, artwork, or both",
   });
 
-export type StampStatus = z.infer<typeof stampStatusSchema>;
+export const stampSchema = z.object({
+  id: z.uuid(),
+  status: z.enum(STAMP_STATUSES),
+  design: stampDesignSchema,
+  perfume: perfumeSchema,
+  thumbnailUrl: z.url(),
+  photo: z.object({ id: z.uuid(), url: z.url() }).nullable(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+export const stampListSchema = z.object({
+  items: z.array(stampSchema),
+});
+
+export type StampArtwork = z.infer<typeof stampArtworkSchema>;
+
 export type CreateStampRequest = z.infer<typeof createStampSchema>;
+
 export type UpdateStampRequest = z.infer<typeof updateStampSchema>;
 
-export type StampFragrance = Pick<Fragrance, "id" | "name" | "brand">;
+export type Stamp = z.infer<typeof stampSchema>;
 
-export type Stamp = {
-  id: string;
-  status: StampStatus;
-  design: StampDesign;
-  fragrance: StampFragrance;
-  pictureUrl: string;
-  thumbnailUrl: string;
-  photoUrl: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type StampList = {
-  items: Stamp[];
-};
+export type StampList = z.infer<typeof stampListSchema>;

@@ -1,7 +1,5 @@
-.tertiary,
-.brand,
-.danger,
-.ghost {
+.iconButton {
+  position: relative;
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -11,56 +9,48 @@
   padding: 0;
   border: var(--border-width-thin) solid transparent;
   border-radius: var(--radius-sm);
+  font: inherit;
   font-size: var(--font-size-lg);
   text-decoration: none;
   cursor: pointer;
 }
 
-.tertiary > svg:not([class]),
-.brand > svg:not([class]),
-.danger > svg:not([class]),
-.ghost > svg:not([class]) {
+.icon {
+  display: flex;
   width: 1em;
   height: 1em;
 }
 
-.tertiary,
-.brand,
-.danger {
-  position: relative;
-}
-
 .tertiary {
   background: var(--color-action-tertiary);
-  color: var(--color-on-action-tertiary);
+  color: var(--color-text-label);
+}
+
+.tertiary[data-pressed] {
+  background: var(--color-action-tertiary-pressed);
 }
 
 .brand {
   background: var(--color-action-brand);
-  color: var(--color-on-action-brand);
+  color: var(--color-text-inverse);
+}
+
+.brand[data-pressed] {
+  background: var(--color-action-brand-pressed);
 }
 
 .danger {
   background: var(--color-action-danger);
-  color: var(--color-on-action-danger);
+  color: var(--color-text-inverse);
+}
+
+.danger[data-pressed] {
+  background: var(--color-action-danger-pressed);
 }
 
 .ghost {
   background: transparent;
   color: var(--color-text-muted);
-}
-
-.tertiary[data-pressed],
-a.tertiary:active {
-  background: var(--color-action-tertiary-hover);
-}
-
-.brand[data-pressed] {
-  background: var(--color-action-brand-hover);
-}
-
-.danger[data-pressed] {
-  background: var(--color-action-danger-pressed);
 }
 
 .ghost[data-hovered] {
@@ -73,45 +63,37 @@ a.tertiary:active {
   color: var(--color-text-label);
 }
 
-.tertiary[data-focus-visible],
-.brand[data-focus-visible],
-.danger[data-focus-visible],
-a.tertiary:focus-visible {
+.iconButton[data-focus-visible] {
   outline: var(--focus-ring-width) solid transparent;
   outline-offset: var(--focus-ring-offset);
 }
 
 .ghost[data-focus-visible] {
-  outline: var(--focus-ring-width) solid var(--color-focus-ring);
-  outline-offset: var(--focus-ring-offset);
+  outline-color: var(--color-focus-ring);
 }
 
-.tertiary[data-disabled],
-.brand[data-disabled],
-.danger[data-disabled],
-.ghost[data-disabled] {
+.iconButton[data-disabled] {
   cursor: not-allowed;
   opacity: var(--opacity-disabled);
 }
 
-.tertiary[data-pending],
-.brand[data-pending],
-.danger[data-pending] {
+.iconButton[data-pending] {
   cursor: progress;
   opacity: 1;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tertiary,
-  .brand,
-  .danger {
+  .iconButton {
     transition: scale var(--duration-fast) var(--easing-standard);
   }
 
-  .tertiary[data-pressed],
-  .brand[data-pressed],
-  .danger[data-pressed],
-  a.tertiary:active {
+  .iconButton[data-pressed] {
     scale: 0.94;
+  }
+}
+
+@media (forced-colors: active) {
+  .ghost[aria-expanded="true"] {
+    outline: var(--border-width-thin) solid Highlight;
   }
 }

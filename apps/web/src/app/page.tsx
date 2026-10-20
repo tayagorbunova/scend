@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
+import { COLLECTION_ROUTE } from "@/lib/routes";
 
 export default function Home() {
-  redirect("/collection");
+  redirect(COLLECTION_ROUTE);
 }

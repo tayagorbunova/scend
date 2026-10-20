@@ -1,9 +1,7 @@
-import type { PropsWithChildren } from "react";
-import { requireSession } from "@/lib/require-session";
-import { PrivateAccess } from "./_components";
+import { ensureSessionUser, SessionWatcher } from "@/features/auth";
 
-export default async function PrivateLayout({ children }: PropsWithChildren) {
-  const { user } = await requireSession();
+export default async function PrivateLayout({ children }: LayoutProps<"/">) {
+  const user = await ensureSessionUser();
 
-  return <PrivateAccess userId={user.id}>{children}</PrivateAccess>;
+  return <SessionWatcher userId={user.id}>{children}</SessionWatcher>;
 }

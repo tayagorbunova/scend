@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import Message from "./message";
+import { Message } from "./message";
 
 const meta = {
-  title: "UI/Message",
   component: Message,
 } satisfies Meta<typeof Message>;
 

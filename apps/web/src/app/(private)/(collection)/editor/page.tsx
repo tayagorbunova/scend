@@ -1,9 +1,10 @@
-import { EditorContentTransition, NewStamp } from "./_components";
+import type { Metadata } from "next";
+import { NewStampPage } from "@/features/editor";
 
-export default function EditorPage() {
-  return (
-    <EditorContentTransition>
-      <NewStamp />
-    </EditorContentTransition>
-  );
+export const metadata: Metadata = {
+  title: "Create a Scend",
+};
+
+export default function Page() {
+  return <NewStampPage />;
 }

@@ -1,30 +1,24 @@
-"use client";
-
 import { useRef, type CSSProperties } from "react";
-import { useRingGeometry, type RingGeometry } from "./hooks";
+import { useRingGeometry, type RingGeometry } from "./use-ring-geometry";
 import styles from "./accent-ring.module.css";
 
 const SETTLE_DISTANCE = 3;
 
-type DrawDirection = "clockwise" | "counterclockwise";
+export type AccentRingState = "idle" | "hovered" | "focused";
 
 type AccentRingProps = {
+  state: AccentRingState;
   shape?: "pill" | "rounded";
 };
 
-function getRingPath({ width, height, cornerRadius }: RingGeometry, direction: DrawDirection) {
+function getRingPath({ width, height, cornerRadius }: RingGeometry) {
   const radius = Math.min(cornerRadius, width / 2, height / 2);
   const middle = width / 2;
   const left = radius;
   const right = width - radius;
-  const top = radius;
   const bottom = height - radius;
 
-  if (direction === "clockwise") {
-    return `M ${middle} 0 H ${right} A ${radius} ${radius} 0 0 1 ${width} ${top} V ${bottom} A ${radius} ${radius} 0 0 1 ${right} ${height} H ${left} A ${radius} ${radius} 0 0 1 0 ${bottom} V ${top} A ${radius} ${radius} 0 0 1 ${left} 0 Z`;
-  }
-
-  return `M ${middle} 0 H ${left} A ${radius} ${radius} 0 0 0 0 ${top} V ${bottom} A ${radius} ${radius} 0 0 0 ${left} ${height} H ${right} A ${radius} ${radius} 0 0 0 ${width} ${bottom} V ${top} A ${radius} ${radius} 0 0 0 ${right} 0 Z`;
+  return `M ${middle} 0 H ${right} A ${radius} ${radius} 0 0 1 ${width} ${radius} V ${bottom} A ${radius} ${radius} 0 0 1 ${right} ${height} H ${left} A ${radius} ${radius} 0 0 1 0 ${bottom} V ${radius} A ${radius} ${radius} 0 0 1 ${left} 0 Z`;
 }
 
 function getSettleStyle({ width, height }: RingGeometry) {
@@ -34,7 +28,7 @@ function getSettleStyle({ width, height }: RingGeometry) {
   return { "--settle-scale": `${scaleX} ${scaleY}` } as CSSProperties;
 }
 
-export default function AccentRing({ shape = "pill" }: AccentRingProps) {
+export function AccentRing({ state, shape = "pill" }: AccentRingProps) {
   const ringRef = useRef<SVGSVGElement>(null);
   const geometry = useRingGeometry(ringRef);
 
@@ -42,13 +36,16 @@ export default function AccentRing({ shape = "pill" }: AccentRingProps) {
   let settleStyle;
 
   if (geometry && geometry.width > 0 && geometry.height > 0) {
+    const path = getRingPath(geometry);
+
     pens = (
       <>
-        <path className={styles.pen} d={getRingPath(geometry, "clockwise")} pathLength={100} />
+        <path className={styles.pen} d={path} pathLength={100} />
         <path
           className={styles.pen}
-          d={getRingPath(geometry, "counterclockwise")}
+          d={path}
           pathLength={100}
+          transform={`matrix(-1 0 0 1 ${geometry.width} 0)`}
         />
       </>
     );
@@ -58,8 +55,10 @@ export default function AccentRing({ shape = "pill" }: AccentRingProps) {
   return (
     <svg
       ref={ringRef}
-      className={`${styles.ring} ${styles[shape]}`}
+      className={styles.ring}
       style={settleStyle}
+      data-state={state}
+      data-shape={shape}
       aria-hidden="true"
     >
       {pens}

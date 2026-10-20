@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
-import { geistMono, googleSansFlex } from "@/styles/ui-fonts";
-import "./globals.css";
+import { QueryProvider } from "@/lib/query/query-provider";
+import { geistMono, googleSansFlex } from "@/styles/fonts";
+import "@/styles/globals.css";
 
 export const metadata: Metadata = {
-  title: "Scend",
+  title: { default: "Scend", template: "%s · Scend" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${googleSansFlex.variable} ${geistMono.variable}`}>
-      <body>{children}</body>
+      <body>
+        <QueryProvider>{children}</QueryProvider>
+      </body>
     </html>
   );
 }

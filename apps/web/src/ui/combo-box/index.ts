@@ -1,1 +1,1 @@
-export { default as ComboBox } from "./combo-box";
+export { ComboBox, type ComboBoxOption } from "./combo-box";

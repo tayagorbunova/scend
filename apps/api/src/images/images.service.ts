@@ -1,104 +1,269 @@
 import { randomUUID } from "node:crypto";
-import {
-  BadGatewayException,
-  BadRequestException,
-  GatewayTimeoutException,
-  HttpException,
-  HttpStatus,
-  Injectable,
-} from "@nestjs/common";
+import { HttpStatus, Injectable, Logger } from "@nestjs/common";
 import {
   DAILY_CUTOUT_LIMIT,
+  type StampArtwork,
   type UploadedPhoto,
   type UploadedStampPicture,
 } from "@scend/contracts";
-import { and, eq, gt, sql } from "drizzle-orm";
-import {
-  BackgroundRemover,
-  type BackgroundRemovalResult,
-} from "../background-removal/background-remover.ts";
-import { DatabaseService } from "../db/database.service.ts";
-import { cutoutUsage, images } from "../db/schema/index.ts";
-import { StorageService } from "../storage/storage.service.ts";
+import { and, eq, gt, inArray, sql } from "drizzle-orm";
+import type { SessionUser } from "../auth/index.ts";
+import { BackgroundRemover, type BackgroundRemovalResult } from "../background-removal/index.ts";
+import { DatabaseService, type DatabaseTransaction } from "../database/index.ts";
+import { ApiException } from "../errors/index.ts";
+import { StorageService } from "../storage/index.ts";
 import { getCutoutWarning } from "./cutout-warning.ts";
-import { encodeCutout, preparePhoto, processStampPicture } from "./image-processing.ts";
+import { cutoutUsage, images } from "./images.schema.ts";
+import { encodeCutout, preparePhoto, type PhotoPreparation } from "./photo-processing.ts";
+import { processStampPicture, type StampPictureProcessing } from "./stamp-picture-processing.ts";
+
+type ApiErrorDetails = ConstructorParameters<typeof ApiException>;
 
 type ImageRow = typeof images.$inferSelect;
+
+type CutoutUsageRow = typeof cutoutUsage.$inferSelect;
+
+type PreparationFailure = Exclude<PhotoPreparation["status"], "prepared">;
+
+type StampPictureFailure = Exclude<StampPictureProcessing["status"], "processed">;
+
 type RemovalFailure = Exclude<BackgroundRemovalResult["status"], "removed">;
 
-const WEBP_CONTENT_TYPE = "image/webp";
-const DAILY_LIMIT_MESSAGE = `You've reached today's limit of ${DAILY_CUTOUT_LIMIT} photos. Please try again tomorrow.`;
-const TOO_SLOW_MESSAGE = "Removing the background took too long. Please try again.";
-const UNAVAILABLE_MESSAGE =
-  "Removing the background isn't working right now. Please try again in a moment.";
-const CANNOT_CUT_OUT_MESSAGE = "This photo can't be cut out. Please try another one.";
+type StampImageIds = Pick<StampArtwork, "pictureImageId" | "photoImageId">;
 
-const REMOVAL_FAILURE_EXCEPTIONS: Record<RemovalFailure, () => HttpException> = {
-  too_slow: () => new GatewayTimeoutException(TOO_SLOW_MESSAGE),
-  unavailable: () => new BadGatewayException(UNAVAILABLE_MESSAGE),
-  rejected: () => new BadRequestException(CANNOT_CUT_OUT_MESSAGE),
+export type StampImagesCheck =
+  | { status: "usable" }
+  | { status: "picture_unavailable" }
+  | { status: "photo_unavailable" }
+  | { status: "photo_is_not_a_photo" };
+
+type CutoutReservation =
+  { status: "reserved"; id: CutoutUsageRow["id"] } | { status: "limit_reached" };
+
+const WEBP_CONTENT_TYPE = "image/webp";
+
+const PREPARATION_ERRORS: Record<PreparationFailure, ApiErrorDetails> = {
+  unreadable: [HttpStatus.BAD_REQUEST, "UNREADABLE_IMAGE", "The file isn't a readable image"],
+  heic: [
+    HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+    "HEIC_NOT_SUPPORTED",
+    "HEIC photos aren't supported yet, please use JPEG or PNG",
+  ],
+  unsupported: [
+    HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+    "UNSUPPORTED_IMAGE_TYPE",
+    "Only JPEG, PNG and WebP photos are supported",
+  ],
+  too_many_pixels: [
+    HttpStatus.BAD_REQUEST,
+    "TOO_MANY_PIXELS",
+    "The photo has more than 64 megapixels",
+  ],
 };
 
-function getStorageKey(userId: ImageRow["userId"], imageId: ImageRow["id"]) {
+const STAMP_PICTURE_ERRORS: Record<StampPictureFailure, ApiErrorDetails> = {
+  unreadable: PREPARATION_ERRORS.unreadable,
+  unsupported: [
+    HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+    "UNSUPPORTED_IMAGE_TYPE",
+    "Stamp pictures must be PNG or WebP",
+  ],
+  too_many_pixels: [
+    HttpStatus.BAD_REQUEST,
+    "TOO_MANY_PIXELS",
+    "The stamp picture has more pixels than the limit",
+  ],
+};
+
+const REMOVAL_ERRORS: Record<RemovalFailure, ApiErrorDetails> = {
+  too_slow: [
+    HttpStatus.GATEWAY_TIMEOUT,
+    "BACKGROUND_REMOVAL_TOO_SLOW",
+    "Removing the background took too long. Please try again.",
+  ],
+  unavailable: [
+    HttpStatus.BAD_GATEWAY,
+    "BACKGROUND_REMOVAL_UNAVAILABLE",
+    "Removing the background isn't working right now. Please try again in a moment.",
+  ],
+  rejected: [
+    HttpStatus.BAD_REQUEST,
+    "CANNOT_CUT_OUT",
+    "This photo can't be cut out. Please try another one.",
+  ],
+};
+
+const DAILY_LIMIT_ERROR: ApiErrorDetails = [
+  HttpStatus.TOO_MANY_REQUESTS,
+  "DAILY_LIMIT_REACHED",
+  `You've reached today's limit of ${DAILY_CUTOUT_LIMIT} photos. Please try again tomorrow.`,
+];
+
+function toStorageKey(userId: ImageRow["userId"], imageId: ImageRow["id"]) {
   return `users/${userId}/${imageId}.webp`;
 }
 
-function getThumbnailStorageKey(userId: ImageRow["userId"], imageId: ImageRow["id"]) {
+function toThumbnailStorageKey(userId: ImageRow["userId"], imageId: ImageRow["id"]) {
   return `users/${userId}/${imageId}-thumbnail.webp`;
 }
 
 @Injectable()
 export class ImagesService {
+  private readonly logger = new Logger(ImagesService.name);
+
   constructor(
     private readonly database: DatabaseService,
     private readonly storage: StorageService,
     private readonly backgroundRemover: BackgroundRemover,
   ) {}
 
-  private async checkDailyCutoutLimit(userId: ImageRow["userId"]) {
-    const recentCutouts = await this.database.db.$count(
-      cutoutUsage,
-      and(
-        eq(cutoutUsage.userId, userId),
-        gt(cutoutUsage.createdAt, sql`now() - interval '24 hours'`),
-      ),
-    );
+  private reserveCutout(userId: SessionUser["id"]) {
+    return this.database.db.transaction(async (tx): Promise<CutoutReservation> => {
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtextextended(${`cutout_usage:${userId}`}, 0))`,
+      );
 
-    if (recentCutouts >= DAILY_CUTOUT_LIMIT) {
-      throw new HttpException(DAILY_LIMIT_MESSAGE, HttpStatus.TOO_MANY_REQUESTS);
-    }
+      const recentCutouts = await tx.$count(
+        cutoutUsage,
+        and(
+          eq(cutoutUsage.userId, userId),
+          gt(cutoutUsage.createdAt, sql`now() - interval '24 hours'`),
+        ),
+      );
+
+      if (recentCutouts >= DAILY_CUTOUT_LIMIT) {
+        return { status: "limit_reached" };
+      }
+
+      const id = randomUUID();
+
+      await tx.insert(cutoutUsage).values({ id, userId });
+
+      return { status: "reserved", id };
+    });
   }
 
-  async uploadPhoto(userId: ImageRow["userId"], file: Buffer): Promise<UploadedPhoto> {
-    await this.checkDailyCutoutLimit(userId);
+  private async releaseCutout(reservationId: CutoutUsageRow["id"]) {
+    await this.database.db.delete(cutoutUsage).where(eq(cutoutUsage.id, reservationId));
+  }
 
-    const photo = await preparePhoto(file);
-    const removal = await this.backgroundRemover.removeBackground(photo);
+  async checkStampImages(
+    tx: DatabaseTransaction,
+    userId: SessionUser["id"],
+    { pictureImageId, photoImageId }: StampImageIds,
+  ): Promise<StampImagesCheck> {
+    const imageIds = photoImageId ? [pictureImageId, photoImageId] : [pictureImageId];
+
+    const ownImages = await tx
+      .select({ id: images.id, kind: images.kind })
+      .from(images)
+      .where(and(inArray(images.id, imageIds), eq(images.userId, userId)))
+      .orderBy(images.id)
+      .for("update");
+
+    const picture = ownImages.find((image) => image.id === pictureImageId);
+
+    if (picture?.kind !== "stamp_picture") {
+      return { status: "picture_unavailable" };
+    }
+
+    if (photoImageId === null) {
+      return { status: "usable" };
+    }
+
+    const photo = ownImages.find((image) => image.id === photoImageId);
+
+    if (!photo) {
+      return { status: "photo_unavailable" };
+    }
+
+    if (photo.kind !== "photo") {
+      return { status: "photo_is_not_a_photo" };
+    }
+
+    return { status: "usable" };
+  }
+
+  async releaseImages(tx: DatabaseTransaction, imageIds: ImageRow["id"][]) {
+    const released = await tx.delete(images).where(inArray(images.id, imageIds)).returning({
+      storageKey: images.storageKey,
+      thumbnailStorageKey: images.thumbnailStorageKey,
+    });
+
+    return released.flatMap((image) =>
+      image.thumbnailStorageKey
+        ? [image.storageKey, image.thumbnailStorageKey]
+        : [image.storageKey],
+    );
+  }
+
+  async deleteFiles(keys: string[]) {
+    const results = await Promise.allSettled(keys.map((key) => this.storage.deleteFile(key)));
+
+    results.forEach((result, index) => {
+      if (result.status === "rejected") {
+        this.logger.error(`Could not delete the file ${keys[index]}`, String(result.reason));
+      }
+    });
+  }
+
+  async createDisplayUrls(tx: DatabaseTransaction, imageIds: ImageRow["id"][]) {
+    const rows = await tx
+      .select({
+        id: images.id,
+        storageKey: images.storageKey,
+        thumbnailStorageKey: images.thumbnailStorageKey,
+      })
+      .from(images)
+      .where(inArray(images.id, imageIds));
+
+    const urls = await Promise.all(
+      rows.map(async (row) => {
+        const url = await this.storage.createSignedReadUrl(
+          row.thumbnailStorageKey ?? row.storageKey,
+        );
+
+        return [row.id, url] as const;
+      }),
+    );
+
+    return new Map(urls);
+  }
+
+  async uploadPhoto(userId: SessionUser["id"], file: Buffer): Promise<UploadedPhoto> {
+    const preparation = await preparePhoto(file);
+
+    if (preparation.status !== "prepared") {
+      throw new ApiException(...PREPARATION_ERRORS[preparation.status]);
+    }
+
+    const reservation = await this.reserveCutout(userId);
+
+    if (reservation.status === "limit_reached") {
+      throw new ApiException(...DAILY_LIMIT_ERROR);
+    }
+
+    const removal = await this.backgroundRemover.removeBackground(preparation.photo);
 
     if (removal.status !== "removed") {
-      throw REMOVAL_FAILURE_EXCEPTIONS[removal.status]();
+      await this.releaseCutout(reservation.id);
+
+      throw new ApiException(...REMOVAL_ERRORS[removal.status]);
     }
 
     const [cutout, warning] = await Promise.all([
       encodeCutout(removal.cutout),
-      getCutoutWarning(photo, removal),
+      getCutoutWarning({
+        photo: preparation.photo.data,
+        cutout: removal.cutout,
+        uncertaintyScore: removal.uncertaintyScore,
+      }),
     ]);
     const id = randomUUID();
-    const storageKey = getStorageKey(userId, id);
+    const storageKey = toStorageKey(userId, id);
 
     await this.storage.saveFile(storageKey, cutout.data, WEBP_CONTENT_TYPE);
-
-    await this.database.db.transaction(async (tx) => {
-      await tx.insert(images).values({
-        id,
-        userId,
-        kind: "photo",
-        storageKey,
-        width: cutout.width,
-        height: cutout.height,
-      });
-      await tx.insert(cutoutUsage).values({ userId });
-    });
+    await this.database.db.insert(images).values({ id, userId, kind: "photo", storageKey });
 
     return {
       id,
@@ -109,29 +274,28 @@ export class ImagesService {
     };
   }
 
-  async uploadStampPicture(
-    userId: ImageRow["userId"],
-    file: Buffer,
-  ): Promise<UploadedStampPicture> {
-    const picture = await processStampPicture(file);
+  async uploadStampPicture(userId: SessionUser["id"], file: Buffer): Promise<UploadedStampPicture> {
+    const processing = await processStampPicture(file);
+
+    if (processing.status !== "processed") {
+      throw new ApiException(...STAMP_PICTURE_ERRORS[processing.status]);
+    }
+
     const id = randomUUID();
-    const storageKey = getStorageKey(userId, id);
-    const thumbnailStorageKey = getThumbnailStorageKey(userId, id);
+    const storageKey = toStorageKey(userId, id);
+    const thumbnailStorageKey = toThumbnailStorageKey(userId, id);
 
     await Promise.all([
-      this.storage.saveFile(storageKey, picture.full.data, WEBP_CONTENT_TYPE),
-      this.storage.saveFile(thumbnailStorageKey, picture.thumbnail.data, WEBP_CONTENT_TYPE),
+      this.storage.saveFile(storageKey, processing.picture.full.data, WEBP_CONTENT_TYPE),
+      this.storage.saveFile(
+        thumbnailStorageKey,
+        processing.picture.thumbnail.data,
+        WEBP_CONTENT_TYPE,
+      ),
     ]);
-
-    await this.database.db.insert(images).values({
-      id,
-      userId,
-      kind: "stamp_picture",
-      storageKey,
-      thumbnailStorageKey,
-      width: picture.full.width,
-      height: picture.full.height,
-    });
+    await this.database.db
+      .insert(images)
+      .values({ id, userId, kind: "stamp_picture", storageKey, thumbnailStorageKey });
 
     return { id };
   }

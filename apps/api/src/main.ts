@@ -1,19 +1,15 @@
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { AppModule } from "./app.module.ts";
-import { configureApp } from "./configure-app.ts";
-import { loadEnv } from "./load-env.ts";
+import { CONFIG, type Config } from "./config/index.ts";
+import { APP_OPTIONS, configureApp } from "./configure-app.ts";
 
-async function bootstrap() {
-  loadEnv();
+const app = await NestFactory.create<NestExpressApplication>(AppModule, APP_OPTIONS);
 
-  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
-    bodyParser: false,
-  });
-  app.enableShutdownHooks();
+app.enableShutdownHooks();
 
-  configureApp(app);
+configureApp(app);
 
-  await app.listen(process.env.PORT ?? 3001);
-}
-await bootstrap();
+const config = app.get<Config>(CONFIG);
+
+await app.listen(config.port);

@@ -10,63 +10,70 @@ import {
   SelectValue,
   type Key,
 } from "react-aria-components";
-import { AccentRing } from "../accent-ring";
-import { FIELD_POPOVER_OFFSET, type FieldVariant } from "../field";
-import fieldStyles from "../field/field.module.css";
+import { OptionCheck, type FieldVariant } from "../field";
 import popoverStyles from "../field/field-popover.module.css";
+import fieldStyles from "../field/field.module.css";
 import { ChevronDownIcon } from "../icons";
+import type { ListBoxOption } from "../list-box";
+import { OVERLAY_OFFSET } from "../popover/overlay-offset";
+import surfaceStyles from "../popover/overlay-surface.module.css";
 import styles from "./select.module.css";
 
-type SelectItem = {
-  id: string;
-  label: string;
-};
+type SelectOption = Pick<ListBoxOption, "id" | "label">;
 
 type SelectProps = {
   label: string;
-  items: SelectItem[];
-  selectedKey: SelectItem["id"];
+  items: SelectOption[];
+  selectedId: SelectOption["id"];
   variant?: FieldVariant;
-  onSelectionChange: (id: SelectItem["id"]) => void;
+  onSelect: (id: SelectOption["id"]) => void;
 };
 
-export default function Select({
+export function Select({
   label,
   items,
-  selectedKey,
+  selectedId,
   variant = "underlined",
-  onSelectionChange,
+  onSelect,
 }: SelectProps) {
   function handleSelectionChange(key: Key | null) {
-    if (key === null) {
-      return;
+    if (key !== null) {
+      onSelect(String(key));
     }
-
-    onSelectionChange(String(key));
   }
 
   return (
     <AriaSelect
       className={`${fieldStyles.field} ${fieldStyles[variant]}`}
-      selectedKey={selectedKey}
+      selectedKey={selectedId}
       onSelectionChange={handleSelectionChange}
     >
       <Label className={fieldStyles.label}>{label}</Label>
       <span className={fieldStyles.control}>
         <Button className={`${fieldStyles.input} ${styles.trigger}`}>
-          <SelectValue />
-          <ChevronDownIcon />
-          {variant === "filled" && <AccentRing shape="rounded" />}
+          <SelectValue className={styles.value} />
+          <span className={styles.chevron}>
+            <ChevronDownIcon />
+          </span>
         </Button>
         {variant === "underlined" && <span className={fieldStyles.accentLine} aria-hidden="true" />}
       </span>
       <Popover
-        className={popoverStyles.popover}
+        className={`${surfaceStyles.surface} ${popoverStyles.popover}`}
         placement="bottom start"
-        offset={FIELD_POPOVER_OFFSET}
+        offset={OVERLAY_OFFSET}
       >
         <ListBox className={popoverStyles.listBox} items={items}>
-          {(item) => <ListBoxItem className={popoverStyles.option}>{item.label}</ListBoxItem>}
+          {(item) => (
+            <ListBoxItem textValue={item.label} className={popoverStyles.option}>
+              {({ isSelected }) => (
+                <>
+                  <span className={popoverStyles.optionText}>{item.label}</span>
+                  {isSelected && <OptionCheck />}
+                </>
+              )}
+            </ListBoxItem>
+          )}
         </ListBox>
       </Popover>
     </AriaSelect>

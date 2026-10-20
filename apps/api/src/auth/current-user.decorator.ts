@@ -1,15 +1,15 @@
-import { createParamDecorator, UnauthorizedException } from "@nestjs/common";
+import { createParamDecorator } from "@nestjs/common";
 import type { ExecutionContext } from "@nestjs/common";
-import type { AuthenticatedRequest, SessionUser } from "./auth.types.ts";
+import type { RequestWithUser, SessionUser } from "./session-user.ts";
 
 export const CurrentUser = createParamDecorator(
   (_data: unknown, context: ExecutionContext): SessionUser => {
-    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    const { user } = context.switchToHttp().getRequest<RequestWithUser>();
 
-    if (!request.user) {
-      throw new UnauthorizedException("Authentication required");
+    if (!user) {
+      throw new Error("CurrentUser is used on a route that the session guard doesn't protect");
     }
 
-    return request.user;
+    return user;
   },
 );

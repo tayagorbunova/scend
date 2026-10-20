@@ -5,92 +5,15 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1789291988886,
-      "tag": "0000_create_brands",
+      "when": 1792419483251,
+      "tag": "0000_enable_pg_trgm",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "7",
-      "when": 1789294497596,
-      "tag": "0001_create_fragrances",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1790159502156,
-      "tag": "0002_create_auth_tables",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1790211457452,
-      "tag": "0003_create_stamps",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1790211966930,
-      "tag": "0004_add_stamp_image_url",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1790238738397,
-      "tag": "0005_remove_fragrance_pyramid",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1790416995623,
-      "tag": "0006_create_images",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1790420831398,
-      "tag": "0007_add_stamp_picture",
-      "breakpoints": true
-    },
-    {
-      "idx": 8,
-      "version": "7",
-      "when": 1790420843369,
-      "tag": "0008_remove_stamp_image_url",
-      "breakpoints": true
-    },
-    {
-      "idx": 9,
-      "version": "7",
-      "when": 1790426520952,
-      "tag": "0009_add_stamp_photo_unique_index",
-      "breakpoints": true
-    },
-    {
-      "idx": 10,
-      "version": "7",
-      "when": 1790508501730,
-      "tag": "0010_rebuild_fragrance_catalog",
-      "breakpoints": true
-    },
-    {
-      "idx": 11,
-      "version": "7",
-      "when": 1790515516832,
-      "tag": "0011_require_stamp_fragrance",
-      "breakpoints": true
-    },
-    {
-      "idx": 12,
-      "version": "7",
-      "when": 1790524540262,
-      "tag": "0012_create_cutout_usage",
+      "when": 1792492948036,
+      "tag": "0001_baseline",
       "breakpoints": true
     }
   ]

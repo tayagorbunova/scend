@@ -1,6 +1,8 @@
 .wordmark {
+  --wordmark-color: var(--neutral-800);
+
   display: block;
   width: 100%;
   height: auto;
-  fill: var(--color-wordmark);
+  fill: var(--wordmark-color);
 }

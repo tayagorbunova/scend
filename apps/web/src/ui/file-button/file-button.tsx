@@ -2,28 +2,24 @@
 
 import type { ComponentProps } from "react";
 import { FileTrigger } from "react-aria-components";
-import Button from "../button/button";
+import { Button } from "../button";
 
-type FileButtonProps = Omit<ComponentProps<typeof Button>, "onPress"> & {
-  acceptedFileTypes?: string[];
-  onSelect: (files: File[]) => void;
+type FileButtonProps = Omit<ComponentProps<typeof Button>, "onPress" | "type"> & {
+  acceptedFileTypes: readonly string[];
+  onSelect: (file: File) => void;
 };
 
-export default function FileButton({
-  acceptedFileTypes,
-  onSelect,
-  ...buttonProps
-}: FileButtonProps) {
-  function handleSelect(fileList: FileList | null) {
-    if (!fileList) {
-      return;
-    }
+export function FileButton({ acceptedFileTypes, onSelect, ...buttonProps }: FileButtonProps) {
+  function handleSelect(files: FileList | null) {
+    const file = files?.item(0);
 
-    onSelect(Array.from(fileList));
+    if (file) {
+      onSelect(file);
+    }
   }
 
   return (
-    <FileTrigger acceptedFileTypes={acceptedFileTypes} onSelect={handleSelect}>
+    <FileTrigger acceptedFileTypes={[...acceptedFileTypes]} onSelect={handleSelect}>
       <Button {...buttonProps} />
     </FileTrigger>
   );

@@ -1,22 +1,22 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import Select from "./select";
+import { fn } from "storybook/test";
+import { Select } from "./select";
 
 const meta = {
-  title: "UI/Select",
   component: Select,
   args: {
     label: "Concentration",
     items: [
-      { id: "unknown", label: "Not sure" },
-      { id: "eau_de_toilette", label: "Eau de toilette" },
-      { id: "eau_de_parfum", label: "Eau de parfum" },
+      { id: "unknown", label: "Unknown / Not specified" },
+      { id: "eau_de_toilette", label: "Eau de Toilette (EDT)" },
+      { id: "eau_de_parfum", label: "Eau de Parfum (EDP)" },
     ],
-    selectedKey: "unknown",
-    onSelectionChange: () => {},
+    selectedId: "unknown",
+    onSelect: fn(),
   },
   decorators: [
     (Story) => (
-      <div style={{ maxWidth: "15rem" }}>
+      <div style={{ maxWidth: "18rem", minHeight: "14rem" }}>
         <Story />
       </div>
     ),
@@ -48,15 +48,11 @@ export const Open: Story = {
 };
 
 export const Filled: Story = {
-  args: {
-    variant: "filled",
-  },
+  args: { variant: "filled" },
 };
 
 export const FilledFocusVisible: Story = {
-  args: {
-    variant: "filled",
-  },
+  args: { variant: "filled" },
   play: async ({ userEvent }) => {
     await userEvent.tab();
   },

@@ -1,2 +1,2 @@
-export { default as Popover } from "./popover";
-export { default as PopoverTrigger } from "./popover-trigger";
+export { PopoverTrigger, type PopoverPlacement } from "./popover-trigger";
+export { ConfirmPopover } from "./confirm-popover";

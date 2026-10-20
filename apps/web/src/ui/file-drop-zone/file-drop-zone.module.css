@@ -1,11 +1,10 @@
 .zone {
   display: grid;
   border-radius: var(--radius-sm);
-  outline: none;
 }
 
 .zone[data-focus-visible] {
-  outline: var(--focus-ring-width) solid transparent;
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: var(--focus-ring-offset);
 }
 
@@ -19,10 +18,9 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
-  outline: none;
 }
 
 .button[data-focus-visible] {
-  outline: var(--focus-ring-width) solid transparent;
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: var(--focus-ring-offset);
 }

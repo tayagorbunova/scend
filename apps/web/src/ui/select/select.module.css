@@ -1,5 +1,4 @@
 .trigger {
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -8,7 +7,13 @@
   cursor: pointer;
 }
 
-.trigger > svg:not([class]) {
+.value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chevron {
+  display: flex;
   flex: none;
   width: 1.25em;
   height: 1.25em;

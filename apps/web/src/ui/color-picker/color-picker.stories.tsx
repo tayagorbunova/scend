@@ -1,21 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useState } from "react";
-import ColorPicker from "./color-picker";
+import { expect, fn, screen, waitFor } from "storybook/test";
+import { ColorPicker } from "./color-picker";
 
 const meta = {
-  title: "UI/ColorPicker",
   component: ColorPicker,
   args: {
     label: "Background color",
-    value: "#1e3a8a",
-    onChange: () => {},
-    placement: "right top",
-    tooltipPlacement: "bottom",
-  },
-  render: function Render(args) {
-    const [value, setValue] = useState(args.value);
-
-    return <ColorPicker {...args} value={value} onChange={setValue} />;
+    value: "#e0458b",
+    onChange: fn(),
   },
 } satisfies Meta<typeof ColorPicker>;
 
@@ -25,12 +17,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Closed: Story = {};
 
-export const Hovered: Story = {
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.hover(canvas.getByRole("button", { name: "Background color" }));
-  },
-};
-
 export const FocusVisible: Story = {
   play: async ({ userEvent }) => {
     await userEvent.tab();
@@ -39,12 +25,19 @@ export const FocusVisible: Story = {
 
 export const Open: Story = {
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Background color" }));
+    await userEvent.click(canvas.getByRole("button"));
+
+    await expect(screen.getByRole("slider", { name: "Hue" })).toBeInTheDocument();
   },
 };
 
-export const LightColor: Story = {
-  args: {
-    value: "#f2f2f2",
+export const ClosedWithEscape: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole("button");
+
+    await userEvent.click(button);
+    await userEvent.keyboard("{Escape}");
+
+    await waitFor(() => expect(button).toHaveFocus());
   },
 };

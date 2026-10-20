@@ -1,25 +1,40 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import Slider from "./slider";
+import { fn } from "storybook/test";
+import { Slider } from "./slider";
 
 const meta = {
-  title: "UI/Slider",
   component: Slider,
   args: {
     label: "Noise",
-    defaultValue: 0.25,
+    value: 0.25,
     minValue: 0,
     maxValue: 1,
     step: 0.01,
     formatOptions: { style: "percent" },
+    onChange: fn(),
   },
 } satisfies Meta<typeof Slider>;
 
 export default meta;
 
-export const Default: StoryObj<typeof meta> = {};
+type Story = StoryObj<typeof meta>;
 
-export const Disabled: StoryObj<typeof meta> = {
-  args: {
-    isDisabled: true,
+export const Default: Story = {};
+
+export const Hovered: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const thumb = canvas.getByRole("slider").closest("[data-rac]");
+
+    if (thumb) {
+      await userEvent.hover(thumb);
+    }
   },
 };
+
+export const FocusVisible: Story = {
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
+  },
+};
+
+export const Disabled: Story = { args: { isDisabled: true } };

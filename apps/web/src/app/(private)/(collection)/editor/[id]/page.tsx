@@ -1,11 +1,13 @@
-import { EditorContentTransition, ExistingStampEditor } from "../_components";
+import { ExistingStampPage, getStampMetadata } from "@/features/editor";
 
-export default async function ExistingStampEditorPage({ params }: PageProps<"/editor/[id]">) {
+export async function generateMetadata({ params }: PageProps<"/editor/[id]">) {
   const { id } = await params;
 
-  return (
-    <EditorContentTransition>
-      <ExistingStampEditor id={id} />
-    </EditorContentTransition>
-  );
+  return getStampMetadata(id);
+}
+
+export default async function Page({ params }: PageProps<"/editor/[id]">) {
+  const { id } = await params;
+
+  return <ExistingStampPage id={id} />;
 }

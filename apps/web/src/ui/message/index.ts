@@ -1,1 +1,1 @@
-export { default as Message } from "./message";
+export { Message } from "./message";

@@ -1,10 +1,10 @@
-import { ViewTransition } from "react";
-import { AddStampLink } from "./_components";
+import type { Metadata } from "next";
+import { CreateStampLink } from "@/features/collection";
 
-export default function CollectionPage() {
-  return (
-    <ViewTransition enter="collection-create-in" exit="collection-create-out" default="none">
-      <AddStampLink />
-    </ViewTransition>
-  );
+export const metadata: Metadata = {
+  title: "Your collection",
+};
+
+export default function Collection() {
+  return <CreateStampLink />;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import type { RefObject } from "react";
 import {
   ColorArea,
   ColorField,
@@ -15,23 +15,27 @@ import {
   type Color,
 } from "react-aria-components";
 import { IconButton } from "../icon-button";
-import { PopoverTrigger } from "../popover";
+import { PopoverTrigger, type PopoverPlacement } from "../popover";
+import type { TooltipPlacement } from "../tooltip";
+import fieldStyles from "../field/field.module.css";
 import styles from "./color-picker.module.css";
 
-type ColorPickerProps = Pick<ComponentProps<typeof PopoverTrigger>, "anchorRef" | "placement"> &
-  Pick<ComponentProps<typeof IconButton>, "tooltipPlacement"> & {
-    label: string;
-    value: string;
-    onChange: (hex: string) => void;
-  };
+type ColorPickerProps = {
+  label: string;
+  value: string;
+  triggerRef?: RefObject<Element | null>;
+  placement?: PopoverPlacement;
+  tooltipPlacement?: TooltipPlacement;
+  onChange: (hex: string) => void;
+};
 
-export default function ColorPicker({
+export function ColorPicker({
   label,
   value,
-  onChange,
-  anchorRef,
+  triggerRef,
   placement,
   tooltipPlacement,
+  onChange,
 }: ColorPickerProps) {
   function handleChange(color: Color) {
     onChange(color.toString("hex").toLowerCase());
@@ -40,7 +44,7 @@ export default function ColorPicker({
   return (
     <AriaColorPicker value={parseColor(value)} onChange={handleChange}>
       <PopoverTrigger
-        anchorRef={anchorRef}
+        triggerRef={triggerRef}
         placement={placement}
         title={label}
         trigger={
@@ -58,14 +62,17 @@ export default function ColorPicker({
           >
             <ColorThumb className={styles.thumb} />
           </ColorArea>
-          <ColorSlider className={styles.slider} colorSpace="hsb" channel="hue">
+          <ColorSlider aria-label="Hue" colorSpace="hsb" channel="hue">
             <SliderTrack className={styles.track}>
-              <ColorThumb className={styles.thumb} />
+              <ColorThumb className={`${styles.thumb} ${styles.trackThumb}`} />
             </SliderTrack>
           </ColorSlider>
-          <ColorField className={styles.field}>
-            <Label className={styles.fieldLabel}>Hex</Label>
-            <Input className={styles.input} />
+          <ColorField className={`${fieldStyles.field} ${fieldStyles.underlined}`}>
+            <Label className={fieldStyles.label}>Hex</Label>
+            <span className={fieldStyles.control}>
+              <Input className={fieldStyles.input} />
+              <span className={fieldStyles.accentLine} aria-hidden="true" />
+            </span>
           </ColorField>
         </div>
       </PopoverTrigger>

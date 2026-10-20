@@ -1,5 +1,5 @@
 import { Logger } from "@nestjs/common";
-import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from "vitest";
+import { afterEach, assert, beforeEach, describe, expect, it, type MockInstance, vi } from "vitest";
 import { BackgroundRemover, type PreparedPhoto } from "./background-remover.ts";
 
 type PhotoroomAnswer = (signal: AbortSignal) => Promise<Response>;
@@ -49,8 +49,9 @@ function stubPhotoroom(...answers: PhotoroomAnswer[]) {
   return requests;
 }
 
-async function removeBackground(photo = PHOTO) {
-  const result = new BackgroundRemover().removeBackground(photo);
+async function removeBackground() {
+  const remover = new BackgroundRemover({ photoroom: { apiKey: API_KEY } });
+  const result = remover.removeBackground(PHOTO);
   await vi.runAllTimersAsync();
 
   return result;
@@ -61,23 +62,23 @@ describe("BackgroundRemover", () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.stubEnv("PHOTOROOM_API_KEY", API_KEY);
     warn = vi.spyOn(Logger.prototype, "warn").mockImplementation(() => undefined);
   });
 
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
-    vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
 
-  it("sends the photo to Photoroom with the key, crop and WebP format", async () => {
+  it("sends the photo to Photoroom with the key, asking for a cropped WebP cutout", async () => {
     const requests = stubPhotoroom(answerWith(200));
 
     await removeBackground();
 
-    const [{ url, init }] = requests;
+    const [request] = requests;
+    assert(request, "Photoroom was not called");
+    const { url, init } = request;
     const form = init.body as FormData;
     const imageFile = form.get("image_file") as File;
 
@@ -101,7 +102,10 @@ describe("BackgroundRemover", () => {
   });
 
   it.each<{ case: string; headers: HeadersInit }>([
-    { case: "a person is in the photo", headers: { "x-uncertainty-score": "-1" } },
+    {
+      case: "Photoroom answers -1, as it does for some photos of people",
+      headers: { "x-uncertainty-score": "-1" },
+    },
     { case: "the header is missing", headers: {} },
   ])("returns no uncertainty score when $case", async ({ headers }) => {
     stubPhotoroom(answerWith(200, headers));
@@ -134,7 +138,7 @@ describe("BackgroundRemover", () => {
   });
 
   it.each([401, 402, 403])(
-    "reports Photoroom as unavailable without retrying after a %i answer",
+    "reports Photoroom as unavailable without retrying after a %i answer, because it means an account problem",
     async (status) => {
       const requests = stubPhotoroom(answerWith(status));
 
@@ -143,12 +147,15 @@ describe("BackgroundRemover", () => {
     },
   );
 
-  it.each([400, 415])("reports the photo as rejected after a %i answer", async (status) => {
-    const requests = stubPhotoroom(answerWith(status));
+  it.each([400, 415, 422])(
+    "reports the photo as rejected without retrying after a %i answer",
+    async (status) => {
+      const requests = stubPhotoroom(answerWith(status));
 
-    await expect(removeBackground()).resolves.toEqual({ status: "rejected" });
-    expect(requests).toHaveLength(1);
-  });
+      await expect(removeBackground()).resolves.toEqual({ status: "rejected" });
+      expect(requests).toHaveLength(1);
+    },
+  );
 
   it("gives up after 30 seconds without retrying", async () => {
     const startedAt = Date.now();
@@ -168,7 +175,7 @@ describe("BackgroundRemover", () => {
     expect(requests).toHaveLength(2);
   });
 
-  it("logs Photoroom's answer when a request fails", async () => {
+  it("logs Photoroom's answer when a request fails, so an account problem can be diagnosed", async () => {
     stubPhotoroom(answerWith(402));
 
     await removeBackground();

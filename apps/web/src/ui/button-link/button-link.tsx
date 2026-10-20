@@ -1,17 +1,30 @@
-import Link from "next/link";
-import type { ComponentProps } from "react";
-import { AccentRing } from "../accent-ring";
-import styles from "../button/button.module.css";
+"use client";
 
-type ButtonLinkProps = Omit<ComponentProps<typeof Link>, "className" | "style"> & {
+import type { PropsWithChildren } from "react";
+import { Link } from "react-aria-components";
+import { AccentRing, getAccentRingState } from "../accent-ring";
+import buttonStyles from "../button/button.module.css";
+import { renderNextLink } from "../next-link";
+import styles from "./button-link.module.css";
+
+type ButtonLinkProps = PropsWithChildren<{
+  href: string;
   variant?: "primary" | "secondary";
-};
+}>;
 
-export default function ButtonLink({ variant = "primary", children, ...props }: ButtonLinkProps) {
+export function ButtonLink({ href, variant = "primary", children }: ButtonLinkProps) {
   return (
-    <Link {...props} className={styles[variant]}>
-      {children}
-      <AccentRing />
+    <Link
+      href={href}
+      className={`${buttonStyles.button} ${buttonStyles[variant]} ${styles.buttonLink}`}
+      render={renderNextLink}
+    >
+      {({ isHovered, isFocusVisible }) => (
+        <>
+          {children}
+          <AccentRing state={getAccentRingState({ isHovered, isFocusVisible })} />
+        </>
+      )}
     </Link>
   );
 }

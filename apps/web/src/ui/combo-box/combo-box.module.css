@@ -1,5 +1,5 @@
 .input {
-  --field-input-padding-end: calc(var(--field-padding-inline) + var(--space-6));
+  --field-padding-end: calc(var(--field-padding-inline) + var(--space-6));
 }
 
 .loading {

@@ -1,1 +1,1 @@
-export { default as ListBox } from "./list-box";
+export { ListBox, type ListBoxOption } from "./list-box";

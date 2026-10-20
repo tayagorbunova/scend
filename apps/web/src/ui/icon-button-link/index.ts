@@ -1,1 +1,1 @@
-export { default as IconButtonLink } from "./icon-button-link";
+export { IconButtonLink } from "./icon-button-link";

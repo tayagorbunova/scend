@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import TextField from "./text-field";
+import { TextField } from "./text-field";
 
 const meta = {
-  title: "UI/TextField",
   component: TextField,
   args: {
     label: "Email",
@@ -11,9 +10,12 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div style={{ maxWidth: "15rem" }}>
+      <form
+        style={{ maxWidth: "var(--size-field-max-width)" }}
+        onSubmit={(event) => event.preventDefault()}
+      >
         <Story />
-      </div>
+      </form>
     ),
   ],
 } satisfies Meta<typeof TextField>;
@@ -23,20 +25,16 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 function validateEmail(value: string) {
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+  if (value.includes("@")) {
     return null;
   }
 
   return "Enter an email address, like name@example.com.";
 }
 
-function validatePassword(value: string) {
-  if (value.length >= 8) {
-    return null;
-  }
-
-  return "This password is too short.";
-}
+const submitForm: Story["play"] = ({ canvas }) => {
+  canvas.getByRole<HTMLInputElement>("textbox").form?.requestSubmit();
+};
 
 export const Default: Story = {};
 
@@ -57,45 +55,30 @@ export const WithDescription: Story = {
     label: "Password",
     name: "password",
     type: "password",
-    description: "Use 8–128 characters.",
+    description: "At least 8 characters.",
   },
 };
 
-export const Invalid: Story = {
+export const ReadOnly: Story = {
   args: {
-    defaultValue: "taya@",
-    validationBehavior: "aria",
-    validate: validateEmail,
+    isReadOnly: true,
   },
 };
 
 export const InvalidFocused: Story = {
   args: {
-    defaultValue: "taya@",
-    validationBehavior: "aria",
     validate: validateEmail,
   },
-  play: async ({ userEvent }) => {
+  play: submitForm,
+};
+
+export const Invalid: Story = {
+  args: {
+    validate: validateEmail,
+  },
+  play: async ({ canvas, userEvent }) => {
+    canvas.getByRole<HTMLInputElement>("textbox").form?.requestSubmit();
     await userEvent.tab();
-  },
-};
-
-export const InvalidWithDescription: Story = {
-  args: {
-    label: "Password",
-    name: "password",
-    type: "password",
-    description: "Use 8–128 characters.",
-    defaultValue: "abc",
-    validationBehavior: "aria",
-    validate: validatePassword,
-  },
-};
-
-export const Disabled: Story = {
-  args: {
-    defaultValue: "taya@example.com",
-    isDisabled: true,
   },
 };
 
@@ -117,8 +100,7 @@ export const FilledFocused: Story = {
 export const FilledInvalid: Story = {
   args: {
     variant: "filled",
-    defaultValue: "taya@",
-    validationBehavior: "aria",
     validate: validateEmail,
   },
+  play: submitForm,
 };

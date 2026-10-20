@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import Wordmark from "./wordmark";
+import { Wordmark } from "./wordmark";
 
 const meta = {
-  title: "UI/Wordmark",
   component: Wordmark,
   decorators: [
     (Story) => (

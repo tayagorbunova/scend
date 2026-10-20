@@ -15,18 +15,17 @@ import styles from "./file-drop-zone.module.css";
 type FileDropZoneState = {
   isDropTarget: boolean;
   isHovered: boolean;
-  isFocusVisible: boolean;
 };
 
 type FileDropZoneProps = {
   label: string;
   dropLabel: string;
-  acceptedFileTypes: string[];
-  onSelect: (files: File[]) => void;
+  acceptedFileTypes: readonly string[];
+  onSelect: (file: File) => void;
   children: (state: FileDropZoneState) => ReactNode;
 };
 
-export default function FileDropZone({
+export function FileDropZone({
   label,
   dropLabel,
   acceptedFileTypes,
@@ -41,23 +40,22 @@ export default function FileDropZone({
     return "cancel";
   }
 
-  async function handleDrop({ items }: { items: DropItem[] }) {
-    const fileItems = items
+  async function selectDroppedFile(items: DropItem[]) {
+    const item = items
       .filter(isFileDropItem)
-      .filter((item) => acceptedFileTypes.includes(item.type));
-    const files = await Promise.all(fileItems.map((item) => item.getFile()));
+      .find((fileItem) => acceptedFileTypes.includes(fileItem.type));
 
-    if (files.length > 0) {
-      onSelect(files);
+    if (item) {
+      onSelect(await item.getFile());
     }
   }
 
-  function handleSelect(fileList: FileList | null) {
-    if (!fileList) {
-      return;
-    }
+  function handleSelect(files: FileList | null) {
+    const file = files?.item(0);
 
-    onSelect(Array.from(fileList));
+    if (file) {
+      onSelect(file);
+    }
   }
 
   return (
@@ -65,18 +63,12 @@ export default function FileDropZone({
       className={styles.zone}
       aria-label={dropLabel}
       getDropOperation={getDropOperation}
-      onDrop={handleDrop}
+      onDrop={(event) => void selectDroppedFile(event.items)}
     >
-      {({ isDropTarget, isFocusVisible: isDropFocusVisible }) => (
-        <FileTrigger acceptedFileTypes={acceptedFileTypes} onSelect={handleSelect}>
+      {({ isDropTarget }) => (
+        <FileTrigger acceptedFileTypes={[...acceptedFileTypes]} onSelect={handleSelect}>
           <Button className={styles.button} aria-label={label}>
-            {({ isHovered, isFocusVisible }) =>
-              children({
-                isDropTarget,
-                isHovered,
-                isFocusVisible: isDropFocusVisible || isFocusVisible,
-              })
-            }
+            {({ isHovered }) => children({ isDropTarget, isHovered })}
           </Button>
         </FileTrigger>
       )}

@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import StampMark from "./stamp-mark";
+import { StampMark } from "./stamp-mark";
 
 const meta = {
-  title: "UI/StampMark",
   component: StampMark,
   decorators: [
     (Story) => (

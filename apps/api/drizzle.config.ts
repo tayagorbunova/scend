@@ -1,14 +1,14 @@
 import { defineConfig } from "drizzle-kit";
-import { getDatabaseUrl } from "./src/db/database-config.ts";
-import { loadEnv } from "./src/load-env.ts";
-
-loadEnv();
+import { parseConfig } from "./src/config/index.ts";
 
 export default defineConfig({
   dialect: "postgresql",
-  schema: "./src/db/schema/index.ts",
+  schema: "./src/**/*.schema.ts",
   out: "./drizzle",
   dbCredentials: {
-    url: getDatabaseUrl(),
+    // A getter so knip can load this file to find the schema without the environment.
+    get url() {
+      return parseConfig(process.env).database.url;
+    },
   },
 });

@@ -1,1 +1,1 @@
-export { default as Avatar } from "./avatar";
+export { Avatar } from "./avatar";

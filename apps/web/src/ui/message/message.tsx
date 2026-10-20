@@ -6,11 +6,13 @@ type MessageProps = PropsWithChildren<{
   kind: "status" | "alert";
 }>;
 
-export default function Message({ kind, children }: MessageProps) {
+export function Message({ kind, children }: MessageProps) {
   if (kind === "alert") {
     return (
       <p role="alert" className={styles.alert}>
-        <AlertIcon />
+        <span className={styles.icon}>
+          <AlertIcon />
+        </span>
         <span className={styles.text}>{children}</span>
       </p>
     );

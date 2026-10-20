@@ -1,17 +1,22 @@
 import { Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
-import { DatabaseModule } from "../db/database.module.ts";
-import { AuthService } from "./auth.service.ts";
-import { AuthGuard } from "./auth.guard.ts";
+import { CONFIG, type Config } from "../config/index.ts";
+import { DatabaseModule, DatabaseService } from "../database/index.ts";
+import { AUTH, createAuth } from "./create-auth.ts";
 import { OriginGuard } from "./origin.guard.ts";
+import { SessionGuard } from "./session.guard.ts";
 
 @Module({
   imports: [DatabaseModule],
   providers: [
-    AuthService,
+    {
+      provide: AUTH,
+      inject: [CONFIG, DatabaseService],
+      useFactory: (config: Config, database: DatabaseService) => createAuth(config, database.db),
+    },
     { provide: APP_GUARD, useClass: OriginGuard },
-    { provide: APP_GUARD, useClass: AuthGuard },
+    { provide: APP_GUARD, useClass: SessionGuard },
   ],
-  exports: [AuthService],
+  exports: [AUTH],
 })
 export class AuthModule {}

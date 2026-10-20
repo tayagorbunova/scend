@@ -1,1 +1,1 @@
-export { default as TooltipTrigger } from "./tooltip-trigger";
+export { TooltipTrigger, type TooltipPlacement } from "./tooltip-trigger";

@@ -8,18 +8,22 @@ import {
   Popover as AriaPopover,
   type PopoverProps as AriaPopoverProps,
 } from "react-aria-components";
+import { OVERLAY_OFFSET } from "./overlay-offset";
+import surfaceStyles from "./overlay-surface.module.css";
 import styles from "./popover-trigger.module.css";
+
+export type PopoverPlacement = NonNullable<AriaPopoverProps["placement"]>;
 
 type PopoverTriggerProps = PropsWithChildren<{
   trigger: ReactNode;
-  anchorRef?: RefObject<Element | null>;
+  triggerRef?: RefObject<Element | null>;
   title: string;
-  placement?: AriaPopoverProps["placement"];
+  placement?: PopoverPlacement;
 }>;
 
-export default function PopoverTrigger({
+export function PopoverTrigger({
   trigger,
-  anchorRef,
+  triggerRef,
   title,
   placement = "top start",
   children,
@@ -27,7 +31,12 @@ export default function PopoverTrigger({
   return (
     <DialogTrigger>
       {trigger}
-      <AriaPopover triggerRef={anchorRef} placement={placement} offset={8} className={styles.panel}>
+      <AriaPopover
+        triggerRef={triggerRef}
+        placement={placement}
+        offset={OVERLAY_OFFSET}
+        className={`${surfaceStyles.surface} ${styles.panel}`}
+      >
         <AriaDialog className={styles.dialog}>
           <Heading slot="title" className={styles.title}>
             {title}

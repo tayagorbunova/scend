@@ -9,7 +9,7 @@ type ToolbarProps = PropsWithChildren<{
   label: string;
 }>;
 
-export default function Toolbar({ ref, label, children }: ToolbarProps) {
+export function Toolbar({ ref, label, children }: ToolbarProps) {
   return (
     <AriaToolbar ref={ref} aria-label={label} className={styles.toolbar}>
       {children}

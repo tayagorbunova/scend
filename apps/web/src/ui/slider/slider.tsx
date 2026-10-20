@@ -11,7 +11,10 @@ import {
 } from "react-aria-components";
 import styles from "./slider.module.css";
 
-type SliderProps = Omit<AriaSliderProps<number>, "className" | "style" | "children"> & {
+type SliderProps = Pick<
+  AriaSliderProps<number>,
+  "value" | "minValue" | "maxValue" | "step" | "formatOptions" | "isDisabled" | "onChange"
+> & {
   label: string;
 };
 
@@ -19,7 +22,7 @@ function getFillStyle(thumbPercent: number) {
   return { "--thumb-percent": thumbPercent } as CSSProperties;
 }
 
-export default function Slider({ label, ...props }: SliderProps) {
+export function Slider({ label, ...props }: SliderProps) {
   return (
     <AriaSlider {...props} className={styles.slider}>
       <div className={styles.header}>

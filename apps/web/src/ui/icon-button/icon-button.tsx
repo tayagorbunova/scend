@@ -1,40 +1,46 @@
 "use client";
 
-import type { ComponentProps, ReactNode, Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from "react-aria-components";
-import { AccentRing } from "../accent-ring";
+import { AccentRing, getAccentRingState } from "../accent-ring";
 import { Spinner } from "../spinner";
-import { TooltipTrigger } from "../tooltip";
+import { TooltipTrigger, type TooltipPlacement } from "../tooltip";
 import styles from "./icon-button.module.css";
 
-type IconButtonProps = Omit<AriaButtonProps, "className" | "style" | "children"> & {
+const PENDING_LABEL = "Pending";
+
+type IconButtonProps = Pick<AriaButtonProps, "isDisabled" | "isPending" | "onPress"> & {
   ref?: Ref<HTMLButtonElement>;
   label: string;
   variant?: "tertiary" | "brand" | "danger" | "ghost";
-  tooltipPlacement?: ComponentProps<typeof TooltipTrigger>["placement"];
+  tooltipPlacement?: TooltipPlacement;
   children: ReactNode;
 };
 
-export default function IconButton({
+export function IconButton({
+  ref,
   label,
   variant = "tertiary",
   tooltipPlacement,
-  isPending,
   children,
   ...props
 }: IconButtonProps) {
-  let content = children;
-
-  if (isPending) {
-    content = <Spinner />;
-  }
-
-  const hasAccentRing = variant !== "ghost";
-
   const button = (
-    <AriaButton {...props} aria-label={label} isPending={isPending} className={styles[variant]}>
-      {content}
-      {hasAccentRing && <AccentRing shape="rounded" />}
+    <AriaButton
+      {...props}
+      ref={ref}
+      aria-label={label}
+      className={`${styles.iconButton} ${styles[variant]}`}
+    >
+      {({ isHovered, isFocusVisible, isPending }) => (
+        <>
+          {isPending && <Spinner label={PENDING_LABEL} />}
+          {!isPending && <span className={styles.icon}>{children}</span>}
+          {variant !== "ghost" && (
+            <AccentRing state={getAccentRingState({ isHovered, isFocusVisible })} shape="rounded" />
+          )}
+        </>
+      )}
     </AriaButton>
   );
 

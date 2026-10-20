@@ -1,11 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import Button from "./button";
+import { Button } from "./button";
 
 const meta = {
-  title: "UI/Button",
   component: Button,
   args: {
-    children: "Save",
+    children: "Sign in",
   },
 } satisfies Meta<typeof Button>;
 
@@ -13,94 +12,68 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-const hoverButton: Story["play"] = async ({ canvas, userEvent }) => {
+const hover: Story["play"] = async ({ canvas, userEvent }) => {
   await userEvent.hover(canvas.getByRole("button"));
 };
 
-const pressButton: Story["play"] = async ({ canvas, userEvent }) => {
+const press: Story["play"] = async ({ canvas, userEvent }) => {
   await userEvent.pointer({ keys: "[MouseLeft>]", target: canvas.getByRole("button") });
 };
 
-const focusButtonWithKeyboard: Story["play"] = async ({ userEvent }) => {
+const focusWithKeyboard: Story["play"] = async ({ userEvent }) => {
   await userEvent.tab();
 };
+
+const SECONDARY_ARGS = {
+  variant: "secondary",
+  children: "Create an account",
+} satisfies Story["args"];
 
 export const Primary: Story = {};
 
 export const PrimaryHovered: Story = {
-  play: hoverButton,
+  play: hover,
 };
 
 export const PrimaryPressed: Story = {
-  play: pressButton,
+  play: press,
 };
 
 export const PrimaryFocusVisible: Story = {
-  play: focusButtonWithKeyboard,
+  play: focusWithKeyboard,
 };
 
-export const Disabled: Story = {
-  args: {
-    isDisabled: true,
-  },
+export const PrimaryDisabled: Story = {
+  args: { isDisabled: true },
 };
 
-export const Pending: Story = {
-  args: {
-    isPending: true,
-  },
+export const PrimaryPending: Story = {
+  args: { isPending: true },
 };
 
 export const Secondary: Story = {
-  args: {
-    variant: "secondary",
-    children: "Cancel",
-  },
+  args: SECONDARY_ARGS,
 };
 
 export const SecondaryHovered: Story = {
-  args: {
-    variant: "secondary",
-    children: "Cancel",
-  },
-  play: hoverButton,
+  args: SECONDARY_ARGS,
+  play: hover,
 };
 
 export const SecondaryPressed: Story = {
-  args: {
-    variant: "secondary",
-    children: "Cancel",
-  },
-  play: pressButton,
+  args: SECONDARY_ARGS,
+  play: press,
 };
 
 export const SecondaryFocusVisible: Story = {
-  args: {
-    variant: "secondary",
-    children: "Cancel",
-  },
-  play: focusButtonWithKeyboard,
+  args: SECONDARY_ARGS,
+  play: focusWithKeyboard,
 };
 
 export const SecondaryDisabled: Story = {
-  args: {
-    variant: "secondary",
-    children: "Cancel",
-    isDisabled: true,
-  },
+  args: { ...SECONDARY_ARGS, isDisabled: true },
 };
 
 export const SecondaryPending: Story = {
-  args: {
-    variant: "secondary",
-    children: "Save as draft",
-    isPending: true,
-  },
-};
-
-export const Link: Story = {
-  args: {
-    variant: "link",
-    children: "Create an account instead",
-  },
+  args: { ...SECONDARY_ARGS, isPending: true },
 };

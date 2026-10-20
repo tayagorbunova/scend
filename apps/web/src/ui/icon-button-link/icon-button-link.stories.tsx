@@ -1,16 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import IconButtonLink from "./icon-button-link";
-
-function CloseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
+import { CloseIcon } from "../icons";
+import { IconButtonLink } from "./icon-button-link";
 
 const meta = {
-  title: "UI/IconButtonLink",
   component: IconButtonLink,
   args: {
     href: "/collection",
@@ -23,7 +15,19 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Tertiary: Story = {};
+export const Default: Story = {};
+
+export const Hovered: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.hover(canvas.getByRole("link"));
+  },
+};
+
+export const Pressed: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.pointer({ keys: "[MouseLeft>]", target: canvas.getByRole("link") });
+  },
+};
 
 export const FocusVisible: Story = {
   play: async ({ userEvent }) => {

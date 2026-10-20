@@ -1,29 +1,20 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { fn } from "storybook/test";
 import { ImageIcon, TextIcon } from "../icons";
-import ListBox from "./list-box";
+import { ListBox } from "./list-box";
 
 const meta = {
-  title: "UI/ListBox",
   component: ListBox,
   args: {
     label: "Stamp layers",
     items: [
-      { id: "image", label: "Bottle", icon: <ImageIcon /> },
-      { id: "brand", label: "Jo Malone", icon: <TextIcon /> },
-      { id: "name", label: "Wood Sage and Sea Salt", icon: <TextIcon /> },
+      { id: "photo", label: "Bottle", icon: <ImageIcon /> },
+      { id: "brand", label: "Byredo", icon: <TextIcon /> },
+      { id: "name", label: "A very long perfume name that doesn't fit", icon: <TextIcon /> },
     ],
-    selectedKey: "image",
-    onSelectionChange: () => {},
+    selectedId: null,
+    onSelect: fn(),
   },
-  decorators: [
-    (Story) => (
-      <div
-        style={{ width: "14.5rem", padding: "0.25rem", background: "var(--color-action-tertiary)" }}
-      >
-        <Story />
-      </div>
-    ),
-  ],
 } satisfies Meta<typeof ListBox>;
 
 export default meta;
@@ -32,8 +23,18 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const NothingSelected: Story = {
-  args: {
-    selectedKey: null,
+export const Selected: Story = { args: { selectedId: "brand" } };
+
+export const Hovered: Story = {
+  args: { selectedId: "brand" },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.hover(canvas.getByRole("option", { name: "Bottle" }));
+  },
+};
+
+export const FocusVisible: Story = {
+  args: { selectedId: "brand" },
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
   },
 };

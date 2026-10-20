@@ -1,1 +1,1 @@
-export { default as StampMark } from "./stamp-mark";
+export { StampMark } from "./stamp-mark";

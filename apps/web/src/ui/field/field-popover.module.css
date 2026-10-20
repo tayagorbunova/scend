@@ -1,39 +1,58 @@
 .popover {
   width: var(--trigger-width);
+  max-height: 20rem;
   padding: var(--space-1);
   overflow-y: auto;
-  border-radius: var(--radius-sm);
-  background: var(--color-action-tertiary);
-  outline: none;
 }
 
 .listBox {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  outline: none;
+}
+
+.listBox:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: calc(-1 * var(--focus-ring-width));
 }
 
 .option {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  align-items: center;
+  gap: var(--space-2);
   padding: var(--space-2);
   border-radius: var(--radius-sm);
   color: var(--color-text-label);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
   cursor: pointer;
-  outline: none;
 }
 
 .option[data-focused] {
-  background: var(--color-action-tertiary-hover);
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: calc(-1 * var(--focus-ring-width));
 }
 
 .option[data-selected] {
   background: var(--color-surface);
   color: var(--color-text);
+}
+
+.optionText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.check {
+  display: flex;
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--color-text-label);
 }
 
 .optionDescription {
@@ -42,18 +61,13 @@
 }
 
 @media (forced-colors: active) {
-  .popover {
-    border: var(--border-width-thin) solid CanvasText;
-  }
-
   .option[data-focused] {
-    outline: var(--border-width-medium) solid Highlight;
-    outline-offset: calc(-1 * var(--border-width-medium));
+    outline-color: CanvasText;
   }
 
   .option[data-selected] {
     forced-color-adjust: none;
-    background: SelectedItem;
-    color: SelectedItemText;
+    background: Highlight;
+    color: HighlightText;
   }
 }

@@ -1,24 +1,10 @@
-import { redirect } from "next/navigation";
-import { getSessionUser } from "@/lib/get-session-user";
-import { AuthForm } from "./_components";
-import styles from "./login.module.css";
+import type { Metadata } from "next";
+import { LoginPage } from "@/features/auth";
 
-async function isSignedIn() {
-  try {
-    return (await getSessionUser()) !== null;
-  } catch {
-    return false;
-  }
-}
+export const metadata: Metadata = {
+  title: "Sign in",
+};
 
-export default async function LoginPage() {
-  if (await isSignedIn()) {
-    redirect("/collection");
-  }
-
-  return (
-    <main className={styles.page}>
-      <AuthForm />
-    </main>
-  );
+export default function Login() {
+  return <LoginPage />;
 }

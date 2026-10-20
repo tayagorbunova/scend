@@ -1,1 +1,1 @@
-export { default as Toolbar } from "./toolbar";
+export { Toolbar } from "./toolbar";

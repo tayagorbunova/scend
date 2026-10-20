@@ -1,16 +1,18 @@
 import type { PhotoWarning } from "@scend/contracts";
 import sharp from "sharp";
-import type {
-  BackgroundRemovalResult,
-  PreparedPhoto,
-} from "../background-removal/background-remover.ts";
-
-type RemovedBackground = Extract<BackgroundRemovalResult, { status: "removed" }>;
 
 const KEPT_ALPHA = 128;
+// Measured: real bottles kept 11–43% of the photo, a blank wall 97%.
 const NEARLY_EMPTY_SHARE = 0.01;
 const BARELY_CHANGED_SHARE = 0.9;
+// Measured: good cutouts scored up to 0.5, failed ones 1.0.
 const UNCERTAIN_SCORE = 0.7;
+
+type CutoutResult = {
+  photo: Buffer;
+  cutout: Buffer;
+  uncertaintyScore: number | null;
+};
 
 async function countPixels(image: Buffer) {
   const { width, height } = await sharp(image).metadata();
@@ -31,13 +33,14 @@ async function countKeptPixels(cutout: Buffer) {
   return keptPixels;
 }
 
-export async function getCutoutWarning(
-  photo: PreparedPhoto,
-  removal: RemovedBackground,
-): Promise<PhotoWarning | null> {
+export async function getCutoutWarning({
+  photo,
+  cutout,
+  uncertaintyScore,
+}: CutoutResult): Promise<PhotoWarning | null> {
   const [photoPixels, keptPixels] = await Promise.all([
-    countPixels(photo.data),
-    countKeptPixels(removal.cutout),
+    countPixels(photo),
+    countKeptPixels(cutout),
   ]);
   const keptShare = keptPixels / photoPixels;
 
@@ -49,7 +52,7 @@ export async function getCutoutWarning(
     return "barely_changed";
   }
 
-  if (removal.uncertaintyScore !== null && removal.uncertaintyScore >= UNCERTAIN_SCORE) {
+  if (uncertaintyScore !== null && uncertaintyScore >= UNCERTAIN_SCORE) {
     return "uncertain";
   }
 

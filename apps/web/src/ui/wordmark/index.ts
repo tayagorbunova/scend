@@ -1,1 +1,1 @@
-export { default as Wordmark } from "./wordmark";
+export { Wordmark } from "./wordmark";

@@ -1,0 +1,87 @@
+# Scend architecture
+
+How the pieces fit together and the decisions behind them. Conventions for writing code live in `AGENTS.md`.
+
+## Shape
+
+```
+apps/web          Next.js App Router: pages, UI, browser and server API clients
+apps/api          NestJS REST API: auth, rules, database, files, providers
+packages/contracts  Zod schemas and types shared by both apps
+```
+
+The API owns every rule and every piece of data. The web app renders and calls the API; it never talks to the database, storage or providers directly. A future mobile app would call the same API.
+
+## Principles
+
+- Domain types, validation and business rules don't live in web-only UI code, so the API stays reusable by another client.
+- External providers (background removal, storage) sit behind our own wrappers so they can be replaced.
+- The app's own IDs are canonical; nothing depends on a provider's IDs.
+- Personal photos are private by default and never become shared catalog images.
+- Perfumes a user adds stay private to that user.
+- Every endpoint, module and abstraction has a caller; nothing is built ahead of need.
+
+## Web and API
+
+- **Requests.** The browser calls the API directly, with credentials and CORS limited to the web origin. Server components call the API over HTTP and forward the session cookie. Client components read and write through TanStack Query: queries for reads, mutations for writes. In production, web and API share a site (for example `scend.app` and `api.scend.app`) so the cookie works.
+- **API clients.** One `request()` core and one `ApiError` type, with a browser client and a server-only client on top (`src/lib/api/`). The server client forwards cookies; the auth feature's `requestForSessionUser` wraps it and turns a 401 into a redirect to `/login`, because `src/lib` never imports features.
+- **Contracts.** `packages/contracts` holds exactly what crosses the wire or must match on both sides, each as a Zod schema with an inferred type. Server-only shapes stay in the API. Plain constants that browser code imports live in modules without Zod, so Zod stays out of the browser bundle. The package ships TypeScript source, checked with `erasableSyntaxOnly` and its own typecheck. Before hosting, either compile it or bundle the API so it is inlined.
+- **Validation.** The API validates every request with the contract schemas. API e2e tests parse every response with its schema; the web app doesn't re-parse responses at runtime.
+- **Auth.** The API is the security boundary: global guards require a session and, for writes, a matching `Origin`. The web app checks the session with one server-only `getSessionUser()` where data is fetched, not in layouts alone. A client watcher on Better Auth's own session state (not TanStack Query) handles sign-out in another tab; a failed background check shows a notice and never unmounts the page.
+- **Errors.** The API answers with a stable error `code` and a developer message; the web app maps codes to user-facing text in one place. Each data-fetching route group has an `error.tsx`.
+
+| Status   | Meaning                                          |
+| -------- | ------------------------------------------------ |
+| 400      | Invalid input, or a reference the user can't use |
+| 401      | No session                                       |
+| 403      | Request from another origin                      |
+| 404      | Missing, or belongs to someone else              |
+| 409      | Conflicts with the current state                 |
+| 413, 415 | File too large, unsupported type                 |
+| 429      | Rate or daily limit reached                      |
+| 502, 504 | A provider failed or timed out                   |
+
+Database constraint errors are mapped to these codes centrally, never surfacing as 500.
+
+## API
+
+- **Modules.** Feature modules `auth`, `catalog`, `images`, `stamps`; infrastructure modules `config`, `database`, `storage`, `background-removal`. Each module owns its tables and files, and other modules go through its service. Controllers stay thin, services hold the rules, and pure logic lives in small tested functions.
+- **Config.** One Zod schema for all environment variables, parsed at startup and injected as typed config. A missing or invalid value stops the app with a clear message.
+- **Concurrency.** A check and the write it guards run in one transaction, with row locks where two requests could touch the same row. Quotas on paid providers are reserved before the call and released if it fails. Every uniqueness or quota rule has a test that sends requests at the same time.
+- **Data model.** Relationships are real columns with foreign keys; JSON columns hold presentation only. A stamp references its picture and its photo by `picture_image_id` and `photo_image_id`; its `design` JSON describes colours, texts and where the photo sits. Brands are their own table so private perfumes can reuse a shared brand. A perfume record is kept minimal.
+- **Migrations.** Until the first deployment, one baseline migration is regenerated whenever the schema changes. After that, migrations are incremental and never edited once applied, and changes that delete data run as scripts.
+
+## Web
+
+- **Folders.** `src/app/` contains routing files only (`page`, `layout`, `error`), each rendering a feature. Code lives in `src/features/<feature>/`, and each feature exposes an `index.ts` as its public API. `src/ui/` is the design system; `src/lib/` holds cross-cutting code such as the API clients and the route constants.
+- **Import rules,** enforced by ESLint: only `src/ui` imports `react-aria-components`; features import other features only through their `index.ts`; `src/ui` and `src/lib` never import features.
+
+## Stack
+
+| Area               | Choice                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------- |
+| Workspace          | pnpm workspaces, Node.js 24 LTS pinned in the repo                                                |
+| Quality            | ESLint for correctness, Prettier for formatting                                                   |
+| Web                | Next.js App Router, React, TypeScript, React Compiler                                             |
+| Client data        | TanStack Query                                                                                    |
+| Styling            | CSS Modules; React Aria Components wrapped in `src/ui`                                            |
+| Canvas             | Konva with react-konva                                                                            |
+| Editor state       | `useReducer` with context; Zustand only if a measured interaction janks                           |
+| API                | NestJS on Express, REST                                                                           |
+| Validation         | Zod schemas in `@scend/contracts`, NestJS `StandardSchemaValidationPipe`                          |
+| Database           | PostgreSQL with Drizzle ORM and `pg`; Docker Compose locally                                      |
+| Search             | PostgreSQL `pg_trgm` over text normalised in the API                                              |
+| Auth               | Better Auth in the API, email and password, data in our database                                  |
+| Files              | Cloudflare R2 through the S3 API: private bucket, signed links, uploads through the API           |
+| Images             | sharp in the API: upright, resized, metadata removed, stored as WebP                              |
+| Background removal | Photoroom API, 20 cutouts per user per 24 hours, only the cutout stored                           |
+| Tests              | Vitest; Nest testing with Supertest; Storybook stories run by Vitest with the accessibility addon |
+
+Deliberately not used yet: a monorepo task runner (Turborepo), browser end-to-end tests (Playwright, planned before launch) and OpenAPI clients (shared Zod contracts cover them).
+
+## Open decisions
+
+- Whether a perfume keeps its concentration.
+- Storybook's role, decided with the design system rules.
+- Contracts packaging for deployment: compile, or bundle into the API.
+- Hosting for the API, database and web app.

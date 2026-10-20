@@ -9,18 +9,14 @@ type FieldErrorProps = {
   children?: string;
 };
 
-export default function FieldError({ children }: FieldErrorProps) {
+export function FieldError({ children }: FieldErrorProps) {
   function renderMessage({ defaultChildren }: { defaultChildren: ReactNode }) {
-    const message = children ?? defaultChildren;
-
-    if (!message) {
-      return null;
-    }
-
     return (
       <>
-        <AlertIcon />
-        {message}
+        <span className={styles.errorIcon}>
+          <AlertIcon />
+        </span>
+        {children ?? defaultChildren}
       </>
     );
   }

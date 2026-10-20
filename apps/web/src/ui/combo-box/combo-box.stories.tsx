@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
-import ComboBox from "./combo-box";
+import { fn } from "storybook/test";
+import { ComboBox } from "./combo-box";
 
 const PERFUMES = [
   { id: "oud-wood", label: "Oud Wood", description: "Tom Ford · Eau de Parfum (EDP)" },
@@ -9,18 +10,21 @@ const PERFUMES = [
 ];
 
 const meta = {
-  title: "UI/ComboBox",
   component: ComboBox,
+  parameters: {
+    // axe's experimental label-in-name rule counts an option's description as part of its label.
+    a11y: { config: { rules: [{ id: "label-content-name-mismatch", enabled: false }] } },
+  },
   args: {
     label: "Perfume",
-    description: "Search by brand or name",
+    placeholder: "Search by brand or name",
     inputValue: "",
-    options: [],
+    items: [],
     emptyMessage: "Type at least 2 characters.",
-    selectedKey: null,
-    action: { label: "Not in the list? Add it yourself", onAction: () => {} },
-    onInputChange: () => {},
-    onSelect: () => {},
+    selectedId: null,
+    action: { label: "Not in the list? Add it yourself", onAction: fn() },
+    onInputChange: fn(),
+    onSelect: fn(),
   },
   decorators: [
     (Story) => (
@@ -31,25 +35,23 @@ const meta = {
   ],
   render: function Render(args) {
     const [inputValue, setInputValue] = useState(args.inputValue);
-    const [selectedKey, setSelectedKey] = useState(args.selectedKey);
-
-    let options = args.options;
+    const [selectedId, setSelectedId] = useState(args.selectedId);
+    const query = inputValue.trim().toLowerCase();
+    let items = args.items;
     let action;
 
-    if (inputValue.trim().length >= 2) {
-      options = PERFUMES.filter((perfume) =>
-        perfume.label.toLowerCase().includes(inputValue.trim().toLowerCase()),
-      );
+    if (query.length >= 2) {
+      items = PERFUMES.filter((perfume) => perfume.label.toLowerCase().includes(query));
       action = args.action;
     }
 
     function changeInput(value: string) {
       setInputValue(value);
-      setSelectedKey(null);
+      setSelectedId(null);
     }
 
     function select(id: string) {
-      setSelectedKey(id);
+      setSelectedId(id);
       setInputValue(PERFUMES.find((perfume) => perfume.id === id)?.label ?? "");
     }
 
@@ -57,9 +59,9 @@ const meta = {
       <ComboBox
         {...args}
         inputValue={inputValue}
-        options={options}
+        items={items}
         action={action}
-        selectedKey={selectedKey}
+        selectedId={selectedId}
         onInputChange={changeInput}
         onSelect={select}
       />
@@ -92,46 +94,28 @@ export const WithSuggestions: Story = {
 };
 
 export const Loading: Story = {
-  args: {
-    isLoading: true,
-  },
+  args: { isLoading: true },
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(canvas.getByRole("combobox"), "ou");
   },
 };
 
 export const Chosen: Story = {
-  args: {
-    inputValue: "Oud Wood",
-    selectedKey: "oud-wood",
-  },
+  args: { inputValue: "Oud Wood", selectedId: "oud-wood" },
 };
 
 export const Invalid: Story = {
-  args: {
-    errorMessage: "Choose a perfume from the list, or add it yourself.",
-  },
+  args: { errorMessage: "Choose a perfume from the list, or add it yourself." },
 };
 
 export const Filled: Story = {
-  args: {
-    variant: "filled",
-    isLabelHidden: true,
-    placeholder: "Search by brand or name",
-    description: undefined,
-  },
+  args: { variant: "filled", isLabelHidden: true },
 };
 
-export const FilledWithSuggestions: Story = {
-  args: {
-    variant: "filled",
-    isLabelHidden: true,
-    placeholder: "Search by brand or name",
-    description: undefined,
-    isLoading: true,
-  },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.type(canvas.getByRole("combobox"), "ou");
+export const FilledFocused: Story = {
+  args: { variant: "filled", isLabelHidden: true },
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
   },
 };
 
@@ -139,8 +123,6 @@ export const FilledInvalid: Story = {
   args: {
     variant: "filled",
     isLabelHidden: true,
-    placeholder: "Search by brand or name",
-    description: undefined,
     errorMessage: "Choose a perfume from the list, or add it yourself.",
   },
 };

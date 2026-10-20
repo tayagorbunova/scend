@@ -1,6 +1,6 @@
 import styles from "./stamp-mark.module.css";
 
-export default function StampMark() {
+export function StampMark() {
   return (
     <svg className={styles.mark} viewBox="0 0 72 96" aria-hidden="true">
       <path

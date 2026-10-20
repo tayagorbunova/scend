@@ -1,7 +1,8 @@
 .ring {
-  --ring-inset: calc(
-    var(--border-width-thin) + var(--accent-ring-offset) + var(--accent-ring-width) / 2
-  );
+  --ring-width: var(--border-width-medium);
+  --ring-width-focused: var(--border-width-thick);
+  --ring-offset: 3px;
+  --ring-inset: calc(var(--border-width-thin) + var(--ring-offset) + var(--ring-width) / 2);
 
   position: absolute;
   top: calc(-1 * var(--ring-inset));
@@ -9,59 +10,35 @@
   width: calc(100% + 2 * var(--ring-inset));
   height: calc(100% + 2 * var(--ring-inset));
   overflow: visible;
+  border-radius: calc(var(--radius-pill) + var(--ring-inset));
   pointer-events: none;
   opacity: 0;
   scale: var(--settle-scale);
 }
 
-.pill {
-  border-radius: calc(var(--radius-pill) + var(--ring-inset));
-}
-
-.rounded {
+.ring[data-shape="rounded"] {
   border-radius: calc(var(--radius-sm) + var(--ring-inset));
 }
 
 .pen {
   fill: none;
   stroke: var(--color-border-accent);
-  stroke-width: var(--accent-ring-width);
+  stroke-width: var(--ring-width);
   stroke-linecap: round;
   stroke-dasharray: 0 100;
 }
 
-[data-hovered] > .ring,
-[data-focus-visible] > .ring,
-a:focus-visible > .ring,
-[data-hovered] ~ .ring,
-[data-focused] ~ .ring {
+.ring:not([data-state="idle"]) {
   opacity: 1;
   scale: none;
 }
 
-[data-hovered] > .ring .pen,
-[data-focus-visible] > .ring .pen,
-a:focus-visible > .ring .pen,
-[data-hovered] ~ .ring .pen,
-[data-focused] ~ .ring .pen {
+.ring:not([data-state="idle"]) .pen {
   stroke-dasharray: 50 100;
 }
 
-[data-focus-visible] > .ring .pen,
-a:focus-visible > .ring .pen,
-[data-focused] ~ .ring .pen {
-  stroke-width: var(--accent-ring-width-focus);
-}
-
-@media (hover: hover) {
-  a:hover > .ring {
-    opacity: 1;
-    scale: none;
-  }
-
-  a:hover > .ring .pen {
-    stroke-dasharray: 50 100;
-  }
+.ring[data-state="focused"] .pen {
+  stroke-width: var(--ring-width-focused);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -77,38 +54,16 @@ a:focus-visible > .ring .pen,
       stroke-width 0s linear var(--duration-fast);
   }
 
-  [data-hovered] > .ring,
-  [data-focus-visible] > .ring,
-  a:focus-visible > .ring,
-  [data-hovered] ~ .ring,
-  [data-focused] ~ .ring {
+  .ring:not([data-state="idle"]) {
     transition:
       opacity 0s,
       scale var(--duration-medium) var(--easing-in-out);
   }
 
-  [data-hovered] > .ring .pen,
-  [data-focus-visible] > .ring .pen,
-  a:focus-visible > .ring .pen,
-  [data-hovered] ~ .ring .pen,
-  [data-focused] ~ .ring .pen {
+  .ring:not([data-state="idle"]) .pen {
     transition:
       stroke-dasharray var(--duration-medium) var(--easing-in-out),
       stroke-width 0s;
-  }
-
-  @media (hover: hover) {
-    a:hover > .ring {
-      transition:
-        opacity 0s,
-        scale var(--duration-medium) var(--easing-in-out);
-    }
-
-    a:hover > .ring .pen {
-      transition:
-        stroke-dasharray var(--duration-medium) var(--easing-in-out),
-        stroke-width 0s;
-    }
   }
 }
 
@@ -121,9 +76,7 @@ a:focus-visible > .ring .pen,
     stroke: Highlight;
   }
 
-  [data-focus-visible] > .ring,
-  a:focus-visible > .ring,
-  [data-focused] ~ .ring {
+  .ring[data-state="focused"] {
     opacity: 0;
   }
 }

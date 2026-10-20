@@ -5,7 +5,7 @@ type AvatarProps = {
   name: string;
 };
 
-export default function Avatar({ name }: AvatarProps) {
+export function Avatar({ name }: AvatarProps) {
   return (
     <span className={styles.avatar} aria-hidden="true">
       {getInitials(name)}

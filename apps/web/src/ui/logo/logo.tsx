@@ -2,7 +2,7 @@ import { StampMark } from "../stamp-mark";
 import { Wordmark } from "../wordmark";
 import styles from "./logo.module.css";
 
-export default function Logo() {
+export function Logo() {
   return (
     <span className={styles.logo}>
       <span className={styles.stamp}>

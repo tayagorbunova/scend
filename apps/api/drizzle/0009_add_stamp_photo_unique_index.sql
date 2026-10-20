@@ -1,1 +1,0 @@
-CREATE UNIQUE INDEX "stamps_photo_image_id_unique" ON "stamps" USING btree (("design"->'image'->>'imageId'));

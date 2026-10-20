@@ -1,13 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import FileButton from "./file-button";
+import { fn } from "storybook/test";
+import { FileButton } from "./file-button";
 
 const meta = {
-  title: "UI/FileButton",
   component: FileButton,
   args: {
+    variant: "secondary",
     children: "Add photo",
     acceptedFileTypes: ["image/jpeg", "image/png", "image/webp"],
-    onSelect: () => {},
+    onSelect: fn(),
   },
 } satisfies Meta<typeof FileButton>;
 
@@ -15,18 +16,8 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = {};
+export const Default: Story = {};
 
-export const Secondary: Story = {
-  args: {
-    variant: "secondary",
-  },
-};
+export const Pending: Story = { args: { isPending: true } };
 
-export const Pending: Story = {
-  args: {
-    variant: "secondary",
-    isPending: true,
-    children: "Uploading…",
-  },
-};
+export const Disabled: Story = { args: { isDisabled: true } };

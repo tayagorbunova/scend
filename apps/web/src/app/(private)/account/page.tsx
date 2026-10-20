@@ -1,11 +1,13 @@
-import { SignOutButton } from "./_components";
-import styles from "./account.module.css";
+import type { Metadata } from "next";
+import { AccountPage } from "@/features/account";
+import { ensureSessionUser } from "@/features/auth";
 
-export default function AccountPage() {
-  return (
-    <main className={styles.page}>
-      <h1 className={styles.title}>Account</h1>
-      <SignOutButton />
-    </main>
-  );
+export const metadata: Metadata = {
+  title: "Account",
+};
+
+export default async function Account() {
+  await ensureSessionUser();
+
+  return <AccountPage />;
 }

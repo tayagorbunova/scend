@@ -1,14 +1,10 @@
 .tooltip {
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
-  background: var(--color-tooltip);
-  color: var(--color-on-tooltip);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-tight);
-}
-
-.tooltip:not([data-placement]) {
-  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: no-preference) {

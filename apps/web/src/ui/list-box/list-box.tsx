@@ -2,9 +2,10 @@
 
 import type { ReactNode } from "react";
 import { ListBox as AriaListBox, ListBoxItem, type Selection } from "react-aria-components";
+import { OptionCheck } from "../field";
 import styles from "./list-box.module.css";
 
-type ListBoxOption = {
+export type ListBoxOption = {
   id: string;
   label: string;
   icon?: ReactNode;
@@ -13,16 +14,12 @@ type ListBoxOption = {
 type ListBoxProps = {
   label: string;
   items: ListBoxOption[];
-  selectedKey: ListBoxOption["id"] | null;
-  onSelectionChange: (id: ListBoxOption["id"]) => void;
+  selectedId: ListBoxOption["id"] | null;
+  onSelect: (id: ListBoxOption["id"]) => void;
 };
 
-export default function ListBox({ label, items, selectedKey, onSelectionChange }: ListBoxProps) {
-  let selectedKeys: ListBoxOption["id"][] = [];
-
-  if (selectedKey !== null) {
-    selectedKeys = [selectedKey];
-  }
+export function ListBox({ label, items, selectedId, onSelect }: ListBoxProps) {
+  const selectedKeys = selectedId === null ? [] : [selectedId];
 
   function handleSelectionChange(selection: Selection) {
     if (selection === "all") {
@@ -32,7 +29,7 @@ export default function ListBox({ label, items, selectedKey, onSelectionChange }
     const [key] = selection;
 
     if (key !== undefined) {
-      onSelectionChange(String(key));
+      onSelect(String(key));
     }
   }
 
@@ -48,8 +45,13 @@ export default function ListBox({ label, items, selectedKey, onSelectionChange }
     >
       {(item) => (
         <ListBoxItem id={item.id} textValue={item.label} className={styles.item}>
-          {item.icon && <span className={styles.icon}>{item.icon}</span>}
-          <span className={styles.label}>{item.label}</span>
+          {({ isSelected }) => (
+            <>
+              {item.icon && <span className={styles.icon}>{item.icon}</span>}
+              <span className={styles.label}>{item.label}</span>
+              {isSelected && <OptionCheck />}
+            </>
+          )}
         </ListBoxItem>
       )}
     </AriaListBox>

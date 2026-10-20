@@ -1,1 +1,1 @@
-export { default as FileButton } from "./file-button";
+export { FileButton } from "./file-button";
