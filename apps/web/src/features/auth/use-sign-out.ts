@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { ApiError } from "@/lib/api/api-error";
 import { authClient } from "./auth-client";
 import { getSignOutErrorMessage } from "./auth-error-message";
-import { LOGIN_ROUTE } from "./routes";
+import { LOGIN_ROUTE } from "@/lib/routes";
 
 async function signOut() {
   const result = await authClient.signOut();

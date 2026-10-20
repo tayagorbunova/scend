@@ -15,7 +15,7 @@ Rules for TypeScript and React code in Scend. ESLint and Prettier enforce format
 - Reuse domain relationships through shared types, `Pick`/`Omit` and indexed access such as `StampTextBlock["id"]`. Name complex update types, but don't build elaborate types only to remove repetition.
 - Model distinct cases with discriminated unions, not magic identifiers. Prefer explicit actions with minimal parameters, such as `startEditing(id)` and `stopEditing()`, over generic setters. Use named choices when a boolean argument would hide intent.
 - A function that throws when a check fails is named `assert…` or `ensure…`.
-- Routes, and attributes or selectors used across files, are named constants exported by the module that owns them.
+- Routes are named constants in `src/lib/routes.ts`, because features link to each other's pages. Attributes or selectors used across files are named constants exported by the module that owns them.
 
 ## Readability
 

@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { COLLECTION_ROUTE } from "@/features/collection";
+import { COLLECTION_ROUTE } from "@/lib/routes";
 import { ApiError } from "@/lib/api/api-error";
 import { authClient } from "../auth-client";
 import { getAuthFormErrorMessage, type AuthFormMode } from "../auth-error-message";

@@ -53,7 +53,7 @@ Database constraint errors are mapped to these codes centrally, never surfacing 
 
 ## Web
 
-- **Folders.** `src/app/` contains routing files only (`page`, `layout`, `error`), each rendering a feature. Code lives in `src/features/<feature>/`, and each feature exposes an `index.ts` as its public API. `src/ui/` is the design system; `src/lib/` holds cross-cutting code such as the API clients.
+- **Folders.** `src/app/` contains routing files only (`page`, `layout`, `error`), each rendering a feature. Code lives in `src/features/<feature>/`, and each feature exposes an `index.ts` as its public API. `src/ui/` is the design system; `src/lib/` holds cross-cutting code such as the API clients and the route constants.
 - **Import rules,** enforced by ESLint: only `src/ui` imports `react-aria-components`; features import other features only through their `index.ts`; `src/ui` and `src/lib` never import features.
 
 ## Stack
