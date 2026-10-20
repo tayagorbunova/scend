@@ -18,5 +18,7 @@ export function NewStamp() {
     return <StartingStampEditor perfume={perfume} cutout={null} />;
   }
 
-  return <StartScreen upload={upload} isWaitingForCutout={perfume !== null} onContinue={setPerfume} />;
+  return (
+    <StartScreen upload={upload} isWaitingForCutout={perfume !== null} onContinue={setPerfume} />
+  );
 }
