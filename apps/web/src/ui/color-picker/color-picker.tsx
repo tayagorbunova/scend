@@ -17,6 +17,7 @@ import {
 import { IconButton } from "../icon-button";
 import { PopoverTrigger, type PopoverPlacement } from "../popover";
 import type { TooltipPlacement } from "../tooltip";
+import fieldStyles from "../field/field.module.css";
 import styles from "./color-picker.module.css";
 
 type ColorPickerProps = {
@@ -66,9 +67,12 @@ export function ColorPicker({
               <ColorThumb className={`${styles.thumb} ${styles.trackThumb}`} />
             </SliderTrack>
           </ColorSlider>
-          <ColorField className={styles.field}>
-            <Label className={styles.fieldLabel}>Hex</Label>
-            <Input className={styles.input} />
+          <ColorField className={`${fieldStyles.field} ${fieldStyles.underlined}`}>
+            <Label className={fieldStyles.label}>Hex</Label>
+            <span className={fieldStyles.control}>
+              <Input className={fieldStyles.input} />
+              <span className={fieldStyles.accentLine} aria-hidden="true" />
+            </span>
           </ColorField>
         </div>
       </PopoverTrigger>
