@@ -34,6 +34,7 @@
   --color-action-secondary: var(--neutral-0);
   --color-action-secondary-pressed: var(--blush-50);
   --color-feedback-error: var(--red-600);
+  --color-focus-ring: var(--pink-500);
 
   --font-family-sans: var(--font-google-sans-flex), sans-serif;
   --font-family-mono: var(--font-geist-mono), monospace;
@@ -52,6 +53,7 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-10: 2.5rem;
+  --space-12: 3rem;
   --space-16: 4rem;
 
   --size-control-md: 2.75rem;
@@ -73,13 +75,44 @@
   --duration-medium: 300ms;
   --duration-long: 600ms;
   --duration-slow: 1s;
+  --duration-wobble: 450ms;
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --easing-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --easing-out-soft: cubic-bezier(0.61, 1, 0.88, 1);
   --easing-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --easing-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --easing-wobble: var(--easing-out-soft);
 
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --easing-wobble: linear(
+      0,
+      0.3597 5%,
+      0.683 10%,
+      0.962 15%,
+      1.1842 20%,
+      1.3304 25%,
+      1.375 30%,
+      1.3506 35%,
+      1.2818 40%,
+      1.1812 45%,
+      1.0688 50%,
+      0.9682 55%,
+      0.8994 60%,
+      0.875 65%,
+      0.8811 70%,
+      0.8983 75%,
+      0.9235 80%,
+      0.9515 85%,
+      0.9767 90%,
+      0.9939 95%,
+      1
+    );
+  }
 }
 
 body {
