@@ -77,6 +77,10 @@
   background: var(--color-action-tertiary);
 }
 
+.filled .input[data-hovered] {
+  background: var(--color-action-tertiary-pressed);
+}
+
 .filled input.input[data-focused],
 .filled .input[data-focus-visible] {
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
