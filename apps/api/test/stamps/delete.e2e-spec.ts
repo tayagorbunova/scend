@@ -1,0 +1,151 @@
+import type { NestExpressApplication } from "@nestjs/platform-express";
+import {
+  apiErrorSchema,
+  DAILY_CUTOUT_LIMIT,
+  stampListSchema,
+  stampSchema,
+  type Perfume,
+} from "@scend/contracts";
+import { eq } from "drizzle-orm";
+import sharp from "sharp";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { DatabaseService } from "../../src/database/index.ts";
+import { cutoutUsage, images } from "../../src/images/index.ts";
+import { createTestApp } from "../support/create-test-app.ts";
+import { FakeStorage } from "../support/fake-storage.ts";
+import { WEB_ORIGIN } from "../support/test-environment.ts";
+import {
+  createArtwork,
+  createStampRequest,
+  deleteStamp,
+  findSharedPerfume,
+  patchStamp,
+  postStamp,
+} from "../support/test-stamps.ts";
+import { signUpTestUser, type TestUser } from "../support/test-users.ts";
+
+const MISSING_ID = "00000000-0000-4000-8000-000000000000";
+
+describe("deleting a stamp", () => {
+  let app: NestExpressApplication;
+  let storage: FakeStorage;
+  let sharedPerfume: Perfume;
+
+  async function createStamp(user: TestUser, { withPhoto = false } = {}) {
+    const request = await createStampRequest(user, sharedPerfume, { withPhoto });
+    const response = await postStamp(user, request).expect(201);
+
+    return stampSchema.parse(response.body);
+  }
+
+  async function listStamps(user: TestUser) {
+    const response = await user.agent.get("/stamps").expect(200);
+
+    return stampListSchema.parse(response.body).items;
+  }
+
+  function countImages(user: TestUser) {
+    return app.get(DatabaseService).db.$count(images, eq(images.userId, user.id));
+  }
+
+  async function findImageIds(user: TestUser) {
+    const rows = await app
+      .get(DatabaseService)
+      .db.select({ id: images.id })
+      .from(images)
+      .where(eq(images.userId, user.id));
+
+    return rows.map((row) => row.id).sort();
+  }
+
+  function storedKeys(user: TestUser) {
+    return [...storage.files.keys()].filter((key) => key.includes(user.id));
+  }
+
+  beforeAll(async () => {
+    storage = new FakeStorage();
+    app = await createTestApp({ storage });
+    sharedPerfume = await findSharedPerfume(app, await signUpTestUser(app));
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it("answers 204 with no body, after which the stamp is gone", async () => {
+    const user = await signUpTestUser(app);
+    const stamp = await createStamp(user);
+
+    const response = await deleteStamp(user, stamp.id).expect(204);
+
+    expect(response.text).toBe("");
+    expect(await listStamps(user)).toEqual([]);
+    await patchStamp(user, stamp.id, { status: "draft" }).expect(404);
+  });
+
+  it("deletes the rows and files of its picture, thumbnail and photo", async () => {
+    const user = await signUpTestUser(app);
+    const stamp = await createStamp(user, { withPhoto: true });
+
+    await deleteStamp(user, stamp.id).expect(204);
+
+    expect(await countImages(user)).toBe(0);
+    expect(storedKeys(user)).toEqual([]);
+  });
+
+  it.each([
+    { case: "someone else's stamp", status: 404, stampOf: "other" },
+    { case: "a missing stamp", status: 404, stampOf: "missing" },
+    { case: "an id that isn't a UUID", status: 400, stampOf: "malformed" },
+  ] as const)("answers $status to $case and deletes nothing", async ({ status, stampOf }) => {
+    const user = await signUpTestUser(app);
+    const owner = await signUpTestUser(app);
+    const othersStamp = await createStamp(owner, { withPhoto: true });
+    const ids = { other: othersStamp.id, missing: MISSING_ID, malformed: "not-a-uuid" };
+
+    await deleteStamp(user, ids[stampOf]).expect(status);
+
+    expect(await listStamps(owner)).toEqual([othersStamp]);
+    expect(await countImages(owner)).toBe(2);
+  });
+
+  it("doesn't give back the daily cutout its photo used", async () => {
+    const user = await signUpTestUser(app);
+    await app
+      .get(DatabaseService)
+      .db.insert(cutoutUsage)
+      .values(Array.from({ length: DAILY_CUTOUT_LIMIT - 1 }, () => ({ userId: user.id })));
+    const stamp = await createStamp(user, { withPhoto: true });
+
+    await deleteStamp(user, stamp.id).expect(204);
+    const photo = await sharp({
+      create: { width: 40, height: 60, channels: 3, background: "#e0458b" },
+    })
+      .jpeg()
+      .toBuffer();
+    const response = await user.agent
+      .post("/images/photos")
+      .set("Origin", WEB_ORIGIN)
+      .attach("file", photo, "bottle.jpg");
+
+    expect(response.status).toBe(429);
+    expect(apiErrorSchema.parse(response.body).code).toBe("DAILY_LIMIT_REACHED");
+  });
+
+  it("leaves none of the stamp's images behind when a save and a delete run at once", async () => {
+    const user = await signUpTestUser(app);
+    const stamp = await createStamp(user, { withPhoto: true });
+    const artwork = await createArtwork(user, { withPhoto: true });
+
+    const [saved, deleted] = await Promise.all([
+      patchStamp(user, stamp.id, { artwork }),
+      deleteStamp(user, stamp.id),
+    ]);
+
+    const unattachedUploads = [artwork.pictureImageId, artwork.photoImageId].sort();
+
+    expect(deleted.status).toBe(204);
+    expect([200, 404]).toContain(saved.status);
+    expect(await findImageIds(user)).toEqual(saved.status === 404 ? unattachedUploads : []);
+  });
+});

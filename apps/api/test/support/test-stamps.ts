@@ -111,3 +111,7 @@ export function postStamp(user: TestUser, body: object) {
 export function patchStamp(user: TestUser, id: string, body: object) {
   return user.agent.patch(`/stamps/${id}`).set("Origin", WEB_ORIGIN).send(body);
 }
+
+export function deleteStamp(user: TestUser, id: string) {
+  return user.agent.delete(`/stamps/${id}`).set("Origin", WEB_ORIGIN);
+}

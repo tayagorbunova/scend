@@ -265,4 +265,20 @@ export class StampsService {
     return stamp;
   }
 
+  async deleteStamp(userId: SessionUser["id"], id: Stamp["id"]) {
+    const releasedKeys = await this.database.db.transaction(async (tx) => {
+      const [deleted] = await tx
+        .delete(stamps)
+        .where(and(eq(stamps.id, id), eq(stamps.userId, userId)))
+        .returning();
+
+      if (!deleted) {
+        throw new ApiException(...STAMP_NOT_FOUND_ERROR);
+      }
+
+      return this.images.releaseImages(tx, toImageIds(deleted));
+    });
+
+    await this.images.deleteFiles(releasedKeys);
+  }
 }

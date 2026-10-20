@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Param, Patch, Post } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+} from "@nestjs/common";
 import {
   createStampSchema,
   stampSchema,
@@ -35,5 +45,14 @@ export class StampsController {
     @Body({ schema: updateStampSchema }) changes: UpdateStampRequest,
   ): Promise<Stamp> {
     return this.stamps.updateStamp(user.id, id, changes);
+  }
+
+  @Delete(":id")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  deleteStamp(
+    @CurrentUser() user: SessionUser,
+    @Param("id", { schema: stampSchema.shape.id }) id: Stamp["id"],
+  ): Promise<void> {
+    return this.stamps.deleteStamp(user.id, id);
   }
 }
