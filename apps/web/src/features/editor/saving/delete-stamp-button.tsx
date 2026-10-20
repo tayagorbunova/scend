@@ -37,7 +37,7 @@ export function DeleteStampButton({ id, write, isLocked }: DeleteStampButtonProp
   }
 
   function handleOpenChange(isOpen: boolean) {
-    if (!isOpen) {
+    if (!isOpen && !isDeleting) {
       cancel();
     }
   }
