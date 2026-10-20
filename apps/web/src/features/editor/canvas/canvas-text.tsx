@@ -13,17 +13,28 @@ type CanvasTextProps = Pick<EditorState, "noise"> & {
   nodeId: string;
   text: StampText;
   scale: number;
+  isEditing: boolean;
   onSelect: () => void;
+  onEdit: () => void;
   onPlace: (transform: ElementTransform) => void;
 };
 
-export function CanvasText({ nodeId, text, noise, scale, onSelect, onPlace }: CanvasTextProps) {
+export function CanvasText({
+  nodeId,
+  text,
+  noise,
+  scale,
+  isEditing,
+  onSelect,
+  onEdit,
+  onPlace,
+}: CanvasTextProps) {
   const textRef = useRef<Konva.Text>(null);
 
   useEffect(() => {
     const node = textRef.current;
 
-    if (!node) {
+    if (!node || isEditing) {
       return;
     }
 
@@ -32,7 +43,7 @@ export function CanvasText({ nodeId, text, noise, scale, onSelect, onPlace }: Ca
     return () => {
       node.clearCache();
     };
-  }, [text.text, text.fill, text.fontSize, scale]);
+  }, [text.text, text.fill, text.fontSize, scale, isEditing]);
 
   function handlePlace(event: KonvaEventObject<Event>) {
     onPlace(readTransform(event.target));
@@ -56,9 +67,12 @@ export function CanvasText({ nodeId, text, noise, scale, onSelect, onPlace }: Ca
       lineHeight={TEXT_LINE_HEIGHT}
       filters={NOISE_FILTERS}
       noise={noise}
+      visible={!isEditing}
       draggable
       onMouseDown={onSelect}
       onTouchStart={onSelect}
+      onDblClick={onEdit}
+      onDblTap={onEdit}
       onDragEnd={handlePlace}
       onTransformEnd={handlePlace}
     />

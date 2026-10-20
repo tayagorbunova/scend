@@ -21,6 +21,10 @@ export function getSelectionBox(state: EditorState): SelectionBox | null {
   const { interaction } = state;
 
   if (interaction.kind === "text") {
+    if (interaction.isEditing) {
+      return null;
+    }
+
     const text = state.texts.find((candidate) => candidate.id === interaction.id);
 
     if (!text) {

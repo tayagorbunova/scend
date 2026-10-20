@@ -20,6 +20,14 @@
   outline-offset: var(--focus-ring-offset);
 }
 
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  pointer-events: none;
+}
+
 .placeholder {
   position: absolute;
   inset: 0;

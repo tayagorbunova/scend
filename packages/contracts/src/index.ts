@@ -34,6 +34,7 @@ export {
   MAX_FONT_SIZE,
   MAX_PHOTO_SCALE,
   MAX_TEXT_BLOCKS,
+  MAX_TEXT_LENGTH,
   MIN_TEXT_SCALE,
 } from "./stamp-design-limits.ts";
 export { STAMP_STATUSES } from "./stamp-status.ts";

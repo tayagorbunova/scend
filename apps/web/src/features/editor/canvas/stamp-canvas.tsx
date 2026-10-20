@@ -9,12 +9,13 @@ import { Group, Layer, Stage } from "react-konva";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import { VisuallyHidden } from "@/ui/visually-hidden";
 import { useEditorDispatch, useEditorState } from "../state/editor-provider";
-import type { EditorTarget, ElementTransform } from "../state/editor-state";
+import type { EditorTarget, ElementTransform, StampText } from "../state/editor-state";
 import { CanvasBackground } from "./canvas-background";
 import { CanvasPhoto } from "./canvas-photo";
 import { CanvasText } from "./canvas-text";
 import { getKeyboardAction } from "./get-keyboard-action";
 import { getPhotoNodeId, getSelectionBox, getTextNodeId } from "./get-selection-box";
+import { InlineTextEditor, type EditFinish } from "./inline-text-editor";
 import { isCanvasReady } from "./is-canvas-ready";
 import { SelectionTransformer } from "./selection-transformer";
 import { useEditorFont } from "./use-editor-font";
@@ -30,6 +31,9 @@ const CANVAS_INSTRUCTIONS =
   "[ and ] rotate. Tab at the last object leaves the canvas; Shift+Tab at the first goes back. " +
   "Double-click or double-tap text, or press Enter, to type directly on the stamp. " +
   "Delete removes the selected text.";
+
+const INLINE_TEXT_INSTRUCTIONS =
+  "Enter adds a line. Click outside or press Ctrl or Cmd with Enter to save. Escape cancels.";
 
 const CANVAS_SIZE_STYLE = {
   "--stamp-width": STAMP_WIDTH,
@@ -50,6 +54,7 @@ export function StampCanvas({ placeholderUrl }: StampCanvasProps) {
   const dispatch = useEditorDispatch();
   const canvasRef = useRef<HTMLDivElement>(null);
   const instructionsId = useId();
+  const inlineInstructionsId = useId();
   const scale = useStampScale(canvasRef);
   const fontStatus = useEditorFont();
 
@@ -79,6 +84,18 @@ export function StampCanvas({ placeholderUrl }: StampCanvasProps) {
     }
   }
 
+  function handleEditFinish(id: StampText["id"], finish: EditFinish) {
+    if (finish.result === "save") {
+      dispatch({ type: "changeText", id, text: finish.text });
+    }
+
+    dispatch({ type: "stopEditing" });
+
+    if (finish.via === "keyboard") {
+      canvasRef.current?.focus({ preventScroll: true });
+    }
+  }
+
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const action = getKeyboardAction(event, state);
 
@@ -90,12 +107,18 @@ export function StampCanvas({ placeholderUrl }: StampCanvasProps) {
 
   const photo = useImage(state.photo?.url ?? null, handlePhotoLoad);
   const selectionBox = getSelectionBox(state);
+  const { interaction } = state;
+  const editingText =
+    interaction.kind === "text" && interaction.isEditing
+      ? state.texts.find((text) => text.id === interaction.id)
+      : undefined;
   const isReady =
     scale !== null && isCanvasReady({ font: fontStatus, photo: photo?.status ?? null });
 
   return (
     <div className={styles.area}>
       <VisuallyHidden id={instructionsId}>{CANVAS_INSTRUCTIONS}</VisuallyHidden>
+      <VisuallyHidden id={inlineInstructionsId}>{INLINE_TEXT_INSTRUCTIONS}</VisuallyHidden>
       <div
         ref={canvasRef}
         className={styles.canvas}
@@ -142,7 +165,9 @@ export function StampCanvas({ placeholderUrl }: StampCanvasProps) {
                       text={text}
                       noise={state.noise}
                       scale={scale}
+                      isEditing={text.id === editingText?.id}
                       onSelect={() => selectTarget({ kind: "text", id: text.id })}
+                      onEdit={() => dispatch({ type: "startEditing", id: text.id })}
                       onPlace={(transform) => placeTarget({ kind: "text", id: text.id }, transform)}
                     />
                   ))}
@@ -157,6 +182,19 @@ export function StampCanvas({ placeholderUrl }: StampCanvasProps) {
               )}
             </Layer>
           </Stage>
+        )}
+        {scale !== null && editingText && (
+          <div
+            className={styles.overlay}
+            style={{ width: STAMP_WIDTH, height: STAMP_HEIGHT, scale }}
+          >
+            <InlineTextEditor
+              key={editingText.id}
+              text={editingText}
+              instructionsId={inlineInstructionsId}
+              onFinish={(finish) => handleEditFinish(editingText.id, finish)}
+            />
+          </div>
         )}
         {placeholderUrl && !isReady && (
           <Image
