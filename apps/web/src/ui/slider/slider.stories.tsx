@@ -21,6 +21,16 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const Hovered: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const thumb = canvas.getByRole("slider").closest("[data-rac]");
+
+    if (thumb) {
+      await userEvent.hover(thumb);
+    }
+  },
+};
+
 export const FocusVisible: Story = {
   play: async ({ userEvent }) => {
     await userEvent.tab();

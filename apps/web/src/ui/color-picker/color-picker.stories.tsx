@@ -17,6 +17,12 @@ type Story = StoryObj<typeof meta>;
 
 export const Closed: Story = {};
 
+export const FocusVisible: Story = {
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
+  },
+};
+
 export const Open: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button"));

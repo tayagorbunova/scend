@@ -25,6 +25,13 @@ export const Default: Story = {};
 
 export const Selected: Story = { args: { selectedId: "brand" } };
 
+export const Hovered: Story = {
+  args: { selectedId: "brand" },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.hover(canvas.getByRole("option", { name: "Bottle" }));
+  },
+};
+
 export const FocusVisible: Story = {
   args: { selectedId: "brand" },
   play: async ({ userEvent }) => {
