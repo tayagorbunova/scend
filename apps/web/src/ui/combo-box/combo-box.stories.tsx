@@ -11,6 +11,10 @@ const PERFUMES = [
 
 const meta = {
   component: ComboBox,
+  parameters: {
+    // axe's experimental label-in-name rule counts an option's description as part of its label.
+    a11y: { config: { rules: [{ id: "label-content-name-mismatch", enabled: false }] } },
+  },
   args: {
     label: "Perfume",
     placeholder: "Search by brand or name",

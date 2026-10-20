@@ -9,6 +9,7 @@ import {
   ListBox,
   ListBoxItem,
   Popover,
+  Text,
   type Key,
 } from "react-aria-components";
 import { FieldError, OptionCheck, type FieldVariant } from "../field";
@@ -124,11 +125,11 @@ export function ComboBox({
                 {({ isSelected }) => (
                   <>
                     <span className={popoverStyles.optionText}>
-                      <span>{option.label}</span>
+                      <Text slot="label">{option.label}</Text>
                       {option.description && (
-                        <span className={popoverStyles.optionDescription}>
+                        <Text slot="description" className={popoverStyles.optionDescription}>
                           {option.description}
-                        </span>
+                        </Text>
                       )}
                     </span>
                     {isSelected && <OptionCheck />}
