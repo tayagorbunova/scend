@@ -3,7 +3,7 @@
   gap: var(--space-1);
   padding: var(--space-1);
   border-radius: var(--radius-sm);
-  background: var(--color-action-tertiary);
+  background: var(--color-surface-raised);
 }
 
 @media (forced-colors: active) {

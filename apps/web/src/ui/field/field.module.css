@@ -74,7 +74,7 @@
   min-height: var(--size-control-md);
   border: var(--border-width-medium) solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--color-action-tertiary);
+  background: var(--color-surface-raised);
 }
 
 .filled .input[data-hovered] {

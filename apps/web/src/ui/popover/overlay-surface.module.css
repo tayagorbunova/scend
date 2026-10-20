@@ -1,6 +1,6 @@
 .surface {
   border-radius: var(--radius-sm);
-  background: var(--color-action-tertiary);
+  background: var(--color-surface-raised);
   box-shadow: var(--shadow-md);
 }
 

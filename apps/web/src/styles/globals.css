@@ -27,6 +27,7 @@
   --color-background: var(--blush-100);
   --color-surface: var(--neutral-0);
   --color-surface-inverse: var(--neutral-800);
+  --color-surface-raised: var(--neutral-100);
   --color-surface-accent: var(--pink-200);
   --color-text: var(--neutral-1000);
   --color-text-inverse: var(--neutral-0);
