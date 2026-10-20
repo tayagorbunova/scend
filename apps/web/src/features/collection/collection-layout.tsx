@@ -7,6 +7,7 @@ import type { PropsWithChildren } from "react";
 import { CollectionShell } from "./collection-shell";
 import { getSavedStamps } from "./get-saved-stamps";
 import { StampGrid } from "./stamp-grid";
+import { PANEL_ATTRIBUTE } from "./collection-panel";
 import styles from "./collection-layout.module.css";
 
 export async function CollectionLayout({ children }: PropsWithChildren) {
@@ -18,7 +19,9 @@ export async function CollectionLayout({ children }: PropsWithChildren) {
         <Logo />
         <AvatarLink href={ACCOUNT_ROUTE} name={user.name} />
       </header>
-      <div className={styles.aside}>{children}</div>
+      <div className={styles.aside} {...{ [PANEL_ATTRIBUTE]: true }}>
+        {children}
+      </div>
       <main className={styles.main}>
         <h1>
           <VisuallyHidden>Your collection</VisuallyHidden>

@@ -60,9 +60,9 @@ export function createEditorState(stamp: Pick<Stamp, "design" | "photo">): Edito
   };
 }
 
-export function getArtworkFields(
-  state: EditorState,
-): Pick<StampArtwork, "design" | "photoImageId"> {
+export type EditorArtwork = Pick<StampArtwork, "design" | "photoImageId">;
+
+export function getArtworkFields(state: EditorState): EditorArtwork {
   return {
     design: {
       backgroundColor: state.backgroundColor,

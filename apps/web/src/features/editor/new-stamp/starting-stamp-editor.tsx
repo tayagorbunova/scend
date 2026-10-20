@@ -29,7 +29,7 @@ export function StartingStampEditor({ perfume, cutout }: StartingStampEditorProp
 
   return (
     <EditorProvider createInitialState={createStartingState}>
-      <EditorScreen perfume={perfume} placeholderUrl={null} shouldFocusHeading />
+      <EditorScreen editedStamp={{ kind: "new", perfume }} />
     </EditorProvider>
   );
 }

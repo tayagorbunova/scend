@@ -38,7 +38,7 @@ export {
   MAX_TEXT_LENGTH,
   MIN_TEXT_SCALE,
 } from "./stamp-design-limits.ts";
-export { STAMP_STATUSES } from "./stamp-status.ts";
+export { STAMP_STATUSES, type StampStatus } from "./stamp-status.ts";
 export {
   STAMP_EXPORT_SCALE,
   STAMP_HEIGHT,

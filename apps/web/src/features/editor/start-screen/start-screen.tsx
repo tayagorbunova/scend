@@ -1,11 +1,14 @@
 "use client";
 
 import type { Perfume } from "@scend/contracts";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { useLeaveGuard } from "@/lib/leave-guard/leave-guard";
 import { COLLECTION_ROUTE } from "@/lib/routes";
 import { Button } from "@/ui/button";
 import { IconButtonLink } from "@/ui/icon-button-link";
 import { CloseIcon } from "@/ui/icons";
+import { ConfirmPopover } from "@/ui/popover";
 import type { PhotoUpload } from "../photos/use-photo-upload";
 import { AddPerfumeForm } from "./add-perfume-form";
 import { PerfumeField } from "./perfume-field";
@@ -33,11 +36,42 @@ export function StartScreen({ upload, isWaitingForCutout, onContinue }: StartScr
   const [choice, setChoice] = useState<PerfumeChoice>({ query: "", perfume: null });
   const [isAddingOwn, setIsAddingOwn] = useState(false);
   const [hasTriedToContinue, setHasTriedToContinue] = useState(false);
+  const [leaveTarget, setLeaveTarget] = useState<string | null>(null);
   const perfumeInputRef = useRef<HTMLInputElement>(null);
+  const closeRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const hasPickedSomething = choice.perfume !== null || !upload.isIdle;
   let perfumeError;
 
   if (hasTriedToContinue && !choice.perfume) {
     perfumeError = CHOOSE_PERFUME_MESSAGE;
+  }
+
+  function requestLeave(href: string) {
+    if (!hasPickedSomething) {
+      return false;
+    }
+
+    setLeaveTarget(href);
+    return true;
+  }
+
+  useLeaveGuard(requestLeave);
+
+  function keepCreating() {
+    setLeaveTarget(null);
+  }
+
+  function handleLeaveOpenChange(isOpen: boolean) {
+    if (!isOpen) {
+      keepCreating();
+    }
+  }
+
+  function leave() {
+    if (leaveTarget) {
+      router.push(leaveTarget);
+    }
   }
 
   function changeQuery(query: string) {
@@ -70,11 +104,28 @@ export function StartScreen({ upload, isWaitingForCutout, onContinue }: StartScr
   return (
     <div className={styles.screen}>
       <h1 className={styles.title}>Create a Scend</h1>
-      <div className={styles.close}>
+      <div ref={closeRef} className={styles.close}>
         <IconButtonLink href={COLLECTION_ROUTE} label="Close">
           <CloseIcon />
         </IconButtonLink>
       </div>
+      <ConfirmPopover
+        triggerRef={closeRef}
+        isOpen={leaveTarget !== null}
+        title="Leave without creating your stamp?"
+        placement="bottom end"
+        actions={
+          <>
+            <Button variant="secondary" onPress={keepCreating}>
+              Keep creating
+            </Button>
+            <Button onPress={leave}>Leave</Button>
+          </>
+        }
+        onOpenChange={handleLeaveOpenChange}
+      >
+        <p>Your photo and perfume choice won&apos;t be kept.</p>
+      </ConfirmPopover>
       <div className={styles.content}>
         <PhotoDropZone upload={upload} />
         <div className={styles.fields}>

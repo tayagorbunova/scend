@@ -12,7 +12,7 @@ type ExistingStampEditorProps = {
 export function ExistingStampEditor({ stamp }: ExistingStampEditorProps) {
   return (
     <EditorProvider key={stamp.id} createInitialState={() => createEditorState(stamp)}>
-      <EditorScreen perfume={stamp.perfume} placeholderUrl={stamp.thumbnailUrl} />
+      <EditorScreen editedStamp={{ kind: "existing", stamp }} />
     </EditorProvider>
   );
 }

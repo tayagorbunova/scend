@@ -2,12 +2,21 @@
 
 import { STAMP_HEIGHT, STAMP_WIDTH, type Stamp } from "@scend/contracts";
 import type { ClipFuncOutput } from "konva/lib/Container";
+import type Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import Image from "next/image";
-import { useId, useRef, type CSSProperties, type KeyboardEvent } from "react";
+import {
+  useId,
+  useImperativeHandle,
+  useRef,
+  type CSSProperties,
+  type KeyboardEvent,
+  type Ref,
+} from "react";
 import { Group, Layer, Stage } from "react-konva";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import { VisuallyHidden } from "@/ui/visually-hidden";
+import { exportStampPicture } from "../saving/export-stamp-picture";
 import { useEditorDispatch, useEditorState } from "../state/editor-provider";
 import type { EditorTarget, ElementTransform, StampText } from "../state/editor-state";
 import { CanvasBackground } from "./canvas-background";
@@ -45,14 +54,20 @@ function clipToStampOutline(): ClipFuncOutput {
   return [new Path2D(STAMP_OUTLINE_PATH)];
 }
 
+export type StampCanvasHandle = {
+  exportPicture: () => Promise<Blob>;
+};
+
 type StampCanvasProps = {
+  ref: Ref<StampCanvasHandle>;
   placeholderUrl: Stamp["thumbnailUrl"] | null;
 };
 
-export function StampCanvas({ placeholderUrl }: StampCanvasProps) {
+export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
   const state = useEditorState();
   const dispatch = useEditorDispatch();
   const canvasRef = useRef<HTMLDivElement>(null);
+  const stampRef = useRef<Konva.Group>(null);
   const instructionsId = useId();
   const inlineInstructionsId = useId();
   const scale = useStampScale(canvasRef);
@@ -112,8 +127,12 @@ export function StampCanvas({ placeholderUrl }: StampCanvasProps) {
     interaction.kind === "text" && interaction.isEditing
       ? state.texts.find((text) => text.id === interaction.id)
       : undefined;
-  const isReady =
-    scale !== null && isCanvasReady({ font: fontStatus, photo: photo?.status ?? null });
+  const loads = { font: fontStatus, photo: photo?.status ?? null };
+  const isReady = scale !== null && isCanvasReady(loads);
+
+  useImperativeHandle(ref, () => ({
+    exportPicture: () => exportStampPicture(stampRef.current, loads),
+  }));
 
   return (
     <div className={styles.area}>
@@ -139,7 +158,7 @@ export function StampCanvas({ placeholderUrl }: StampCanvasProps) {
             onTouchStart={handleStagePress}
           >
             <Layer>
-              <Group clipFunc={clipToStampOutline}>
+              <Group ref={stampRef} clipFunc={clipToStampOutline}>
                 <CanvasBackground
                   backgroundColor={state.backgroundColor}
                   noise={state.noise}
