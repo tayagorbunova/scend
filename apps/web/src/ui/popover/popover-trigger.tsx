@@ -16,14 +16,14 @@ export type PopoverPlacement = NonNullable<AriaPopoverProps["placement"]>;
 
 type PopoverTriggerProps = PropsWithChildren<{
   trigger: ReactNode;
-  anchorRef?: RefObject<Element | null>;
+  triggerRef?: RefObject<Element | null>;
   title: string;
   placement?: PopoverPlacement;
 }>;
 
 export function PopoverTrigger({
   trigger,
-  anchorRef,
+  triggerRef,
   title,
   placement = "top start",
   children,
@@ -32,7 +32,7 @@ export function PopoverTrigger({
     <DialogTrigger>
       {trigger}
       <AriaPopover
-        triggerRef={anchorRef}
+        triggerRef={triggerRef}
         placement={placement}
         offset={OVERLAY_OFFSET}
         className={`${surfaceStyles.surface} ${styles.panel}`}

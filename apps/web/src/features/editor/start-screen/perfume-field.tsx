@@ -66,7 +66,7 @@ export function PerfumeField({
         errorMessage={errorMessage}
         inputRef={inputRef}
         inputValue={query}
-        options={search.perfumes.map(toOption)}
+        items={search.perfumes.map(toOption)}
         emptyMessage={TOO_SHORT_MESSAGE}
         selectedId={chosenPerfume?.id ?? null}
         action={addOwnAction}

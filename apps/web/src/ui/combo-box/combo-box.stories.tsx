@@ -19,7 +19,7 @@ const meta = {
     label: "Perfume",
     placeholder: "Search by brand or name",
     inputValue: "",
-    options: [],
+    items: [],
     emptyMessage: "Type at least 2 characters.",
     selectedId: null,
     action: { label: "Not in the list? Add it yourself", onAction: fn() },
@@ -37,11 +37,11 @@ const meta = {
     const [inputValue, setInputValue] = useState(args.inputValue);
     const [selectedId, setSelectedId] = useState(args.selectedId);
     const query = inputValue.trim().toLowerCase();
-    let options = args.options;
+    let items = args.items;
     let action;
 
     if (query.length >= 2) {
-      options = PERFUMES.filter((perfume) => perfume.label.toLowerCase().includes(query));
+      items = PERFUMES.filter((perfume) => perfume.label.toLowerCase().includes(query));
       action = args.action;
     }
 
@@ -59,7 +59,7 @@ const meta = {
       <ComboBox
         {...args}
         inputValue={inputValue}
-        options={options}
+        items={items}
         action={action}
         selectedId={selectedId}
         onInputChange={changeInput}

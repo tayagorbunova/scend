@@ -39,7 +39,7 @@ type ComboBoxProps = {
   errorMessage?: string;
   inputValue: string;
   inputRef?: Ref<HTMLInputElement>;
-  options: ComboBoxOption[];
+  items: ComboBoxOption[];
   emptyMessage: string;
   selectedId: ComboBoxOption["id"] | null;
   action?: ComboBoxAction;
@@ -60,7 +60,7 @@ export function ComboBox({
   errorMessage,
   inputValue,
   inputRef,
-  options,
+  items,
   emptyMessage,
   selectedId,
   action,
@@ -119,7 +119,7 @@ export function ComboBox({
         offset={OVERLAY_OFFSET}
       >
         <ListBox className={popoverStyles.listBox} renderEmptyState={renderEmptyState}>
-          <Collection items={options}>
+          <Collection items={items}>
             {(option) => (
               <ListBoxItem id={option.id} textValue={option.label} className={popoverStyles.option}>
                 {({ isSelected }) => (

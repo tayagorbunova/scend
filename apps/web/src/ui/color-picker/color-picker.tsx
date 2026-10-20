@@ -22,7 +22,7 @@ import styles from "./color-picker.module.css";
 type ColorPickerProps = {
   label: string;
   value: string;
-  anchorRef?: RefObject<Element | null>;
+  triggerRef?: RefObject<Element | null>;
   placement?: PopoverPlacement;
   tooltipPlacement?: TooltipPlacement;
   onChange: (hex: string) => void;
@@ -31,7 +31,7 @@ type ColorPickerProps = {
 export function ColorPicker({
   label,
   value,
-  anchorRef,
+  triggerRef,
   placement,
   tooltipPlacement,
   onChange,
@@ -43,7 +43,7 @@ export function ColorPicker({
   return (
     <AriaColorPicker value={parseColor(value)} onChange={handleChange}>
       <PopoverTrigger
-        anchorRef={anchorRef}
+        triggerRef={triggerRef}
         placement={placement}
         title={label}
         trigger={

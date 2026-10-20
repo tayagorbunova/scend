@@ -26,7 +26,7 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
   return (
     <Toolbar ref={toolbarRef} label="Stamp tools">
       <PopoverTrigger
-        anchorRef={toolbarRef}
+        triggerRef={toolbarRef}
         title="Layers"
         trigger={
           <IconButton variant="ghost" label="Layers" tooltipPlacement="top">
@@ -37,7 +37,7 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
         <LayersList />
       </PopoverTrigger>
       <PopoverTrigger
-        anchorRef={toolbarRef}
+        triggerRef={toolbarRef}
         title="Effects"
         trigger={
           <IconButton variant="ghost" label="Effects" tooltipPlacement="top">
@@ -57,7 +57,7 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
         <TextIcon />
       </IconButton>
       <PopoverTrigger
-        anchorRef={toolbarRef}
+        triggerRef={toolbarRef}
         title="Photo"
         trigger={
           <IconButton variant="ghost" label="Photo" tooltipPlacement="top">

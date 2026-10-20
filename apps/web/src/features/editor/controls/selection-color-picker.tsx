@@ -28,7 +28,7 @@ export function SelectionColorPicker() {
       {selectedText && (
         <ColorPicker
           key="text"
-          anchorRef={panelRef}
+          triggerRef={panelRef}
           placement="left top"
           tooltipPlacement="left"
           label="Text color"
@@ -39,7 +39,7 @@ export function SelectionColorPicker() {
       {!selectedText && (
         <ColorPicker
           key="background"
-          anchorRef={panelRef}
+          triggerRef={panelRef}
           placement="left top"
           tooltipPlacement="left"
           label="Background color"
