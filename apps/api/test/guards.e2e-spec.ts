@@ -45,6 +45,17 @@ describe("guards on every endpoint", () => {
     },
   );
 
+  it("lets only the web origin read responses, with credentials", async () => {
+    const fromWeb = await request(app.getHttpServer()).get("/stamps").set("Origin", WEB_ORIGIN);
+    const fromOtherSite = await request(app.getHttpServer())
+      .get("/stamps")
+      .set("Origin", OTHER_SITE);
+
+    expect(fromWeb.headers["access-control-allow-origin"]).toBe(WEB_ORIGIN);
+    expect(fromWeb.headers["access-control-allow-credentials"]).toBe("true");
+    expect(fromOtherSite.headers["access-control-allow-origin"]).toBe(WEB_ORIGIN);
+  });
+
   it.each(WRITE_ENDPOINTS)(
     "$method $path refuses another site, even with a session",
     async ({ method, path }) => {
