@@ -1,6 +1,11 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { OnApplicationShutdown } from "@nestjs/common";
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { CONFIG, type Config } from "../config/index.ts";
 
@@ -42,6 +47,10 @@ export class StorageService implements OnApplicationShutdown {
         CacheControl: CACHE_CONTROL,
       }),
     );
+  }
+
+  async deleteFile(key: string) {
+    await this.client.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: key }));
   }
 
   createSignedReadUrl(key: string) {

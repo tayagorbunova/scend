@@ -22,9 +22,12 @@ export {
   createStampSchema,
   stampListSchema,
   stampSchema,
+  updateStampSchema,
   type CreateStampRequest,
   type Stamp,
+  type StampArtwork,
   type StampList,
+  type UpdateStampRequest,
 } from "./stamp.ts";
 export { stampDesignSchema, type StampDesign } from "./stamp-design.ts";
 export { STAMP_STATUSES } from "./stamp-status.ts";

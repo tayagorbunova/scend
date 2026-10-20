@@ -1,9 +1,12 @@
-import { Body, Controller, Get, Post } from "@nestjs/common";
+import { Body, Controller, Get, Param, Patch, Post } from "@nestjs/common";
 import {
   createStampSchema,
+  stampSchema,
+  updateStampSchema,
   type CreateStampRequest,
   type Stamp,
   type StampList,
+  type UpdateStampRequest,
 } from "@scend/contracts";
 import { CurrentUser, type SessionUser } from "../auth/index.ts";
 import { StampsService } from "./stamps.service.ts";
@@ -23,5 +26,14 @@ export class StampsController {
     @Body({ schema: createStampSchema }) request: CreateStampRequest,
   ): Promise<Stamp> {
     return this.stamps.createStamp(user.id, request);
+  }
+
+  @Patch(":id")
+  updateStamp(
+    @CurrentUser() user: SessionUser,
+    @Param("id", { schema: stampSchema.shape.id }) id: Stamp["id"],
+    @Body({ schema: updateStampSchema }) changes: UpdateStampRequest,
+  ): Promise<Stamp> {
+    return this.stamps.updateStamp(user.id, id, changes);
   }
 }

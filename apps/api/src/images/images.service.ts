@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { HttpStatus, Injectable } from "@nestjs/common";
+import { HttpStatus, Injectable, Logger } from "@nestjs/common";
 import {
   DAILY_CUTOUT_LIMIT,
-  type CreateStampRequest,
+  type StampArtwork,
   type UploadedPhoto,
   type UploadedStampPicture,
 } from "@scend/contracts";
@@ -29,7 +29,7 @@ type StampPictureFailure = Exclude<StampPictureProcessing["status"], "processed"
 
 type RemovalFailure = Exclude<BackgroundRemovalResult["status"], "removed">;
 
-type StampImageIds = Pick<CreateStampRequest, "pictureImageId" | "photoImageId">;
+type StampImageIds = Pick<StampArtwork, "pictureImageId" | "photoImageId">;
 
 export type StampImagesCheck =
   | { status: "usable" }
@@ -109,6 +109,8 @@ function toThumbnailStorageKey(userId: ImageRow["userId"], imageId: ImageRow["id
 
 @Injectable()
 export class ImagesService {
+  private readonly logger = new Logger(ImagesService.name);
+
   constructor(
     private readonly database: DatabaseService,
     private readonly storage: StorageService,
@@ -180,6 +182,29 @@ export class ImagesService {
     }
 
     return { status: "usable" };
+  }
+
+  async releaseImages(tx: DatabaseTransaction, imageIds: ImageRow["id"][]) {
+    const released = await tx.delete(images).where(inArray(images.id, imageIds)).returning({
+      storageKey: images.storageKey,
+      thumbnailStorageKey: images.thumbnailStorageKey,
+    });
+
+    return released.flatMap((image) =>
+      image.thumbnailStorageKey
+        ? [image.storageKey, image.thumbnailStorageKey]
+        : [image.storageKey],
+    );
+  }
+
+  async deleteFiles(keys: string[]) {
+    const results = await Promise.allSettled(keys.map((key) => this.storage.deleteFile(key)));
+
+    results.forEach((result, index) => {
+      if (result.status === "rejected") {
+        this.logger.error(`Could not delete the file ${keys[index]}`, String(result.reason));
+      }
+    });
   }
 
   async createDisplayUrls(imageIds: ImageRow["id"][]) {

@@ -65,14 +65,16 @@ describe("creating a stamp", () => {
     expect(stamp).toEqual({
       id: stamp.id,
       status: "saved",
-      design: request.design,
+      design: request.artwork.design,
       perfume: sharedPerfume,
       thumbnailUrl: await storage.createSignedReadUrl(
-        `users/${user.id}/${request.pictureImageId}-thumbnail.webp`,
+        `users/${user.id}/${request.artwork.pictureImageId}-thumbnail.webp`,
       ),
       photo: {
-        id: request.photoImageId,
-        url: await storage.createSignedReadUrl(`users/${user.id}/${request.photoImageId}.webp`),
+        id: request.artwork.photoImageId,
+        url: await storage.createSignedReadUrl(
+          `users/${user.id}/${request.artwork.photoImageId}.webp`,
+        ),
       },
       createdAt: stamp.createdAt,
       updatedAt: stamp.createdAt,
@@ -95,7 +97,10 @@ describe("creating a stamp", () => {
     const response = await postStamp(user, {
       ...request,
       userId: otherUser.id,
-      design: { ...request.design, backgroundColor: "#E0458B" },
+      artwork: {
+        ...request.artwork,
+        design: { ...request.artwork.design, backgroundColor: "#E0458B" },
+      },
     }).expect(201);
 
     expect(stampSchema.parse(response.body).design.backgroundColor).toBe("#e0458b");
@@ -104,15 +109,15 @@ describe("creating a stamp", () => {
   });
 
   it.each([
-    { case: "noise above 1", field: "design.noise", change: { noise: 2 } },
+    { case: "noise above 1", field: "artwork.design.noise", change: { noise: 2 } },
     {
       case: "a colour that isn't hex",
-      field: "design.backgroundColor",
+      field: "artwork.design.backgroundColor",
       change: { backgroundColor: "pink" },
     },
     {
       case: "texts that share an id",
-      field: "design.texts",
+      field: "artwork.design.texts",
       change: {
         texts: ["a", "b"].map((text) => ({
           ...PHOTO_PLACEMENT,
@@ -129,7 +134,7 @@ describe("creating a stamp", () => {
 
     const response = await postStamp(user, {
       ...request,
-      design: { ...request.design, ...change },
+      artwork: { ...request.artwork, design: { ...request.artwork.design, ...change } },
     }).expect(400);
     const error = apiErrorSchema.parse(response.body);
 
@@ -137,35 +142,49 @@ describe("creating a stamp", () => {
     expect(error.message).toContain(field);
   });
 
-  it.each(["pictureImageId", "perfumeId"] as const)(
-    "answers 400 naming %s when it's missing",
-    async (field) => {
-      const user = await signUpTestUser(app);
-      const request = Object.entries(await createStampRequest(user, sharedPerfume)).filter(
-        ([key]) => key !== field,
-      );
+  it("answers 400 naming perfumeId when it's missing", async () => {
+    const user = await signUpTestUser(app);
+    const { artwork, status } = await createStampRequest(user, sharedPerfume);
 
-      const response = await postStamp(user, Object.fromEntries(request)).expect(400);
+    const response = await postStamp(user, { artwork, status }).expect(400);
 
-      expect(apiErrorSchema.parse(response.body).message).toContain(field);
-    },
-  );
+    expect(apiErrorSchema.parse(response.body).message).toContain("perfumeId");
+  });
+
+  it("answers 400 naming artwork.pictureImageId when it's missing", async () => {
+    const user = await signUpTestUser(app);
+    const request = await createStampRequest(user, sharedPerfume);
+    const { design, photoImageId } = request.artwork;
+
+    const response = await postStamp(user, {
+      ...request,
+      artwork: { design, photoImageId },
+    }).expect(400);
+
+    expect(apiErrorSchema.parse(response.body).message).toContain("artwork.pictureImageId");
+  });
 
   it.each([
     { case: "a photo without a place in the design", withPhotoId: true, withPlacement: false },
     { case: "a place in the design without a photo", withPhotoId: false, withPlacement: true },
-  ])("answers 400 naming photoImageId for $case", async ({ withPhotoId, withPlacement }) => {
-    const user = await signUpTestUser(app);
-    const request = await createStampRequest(user, sharedPerfume, { withPhoto: true });
+  ])(
+    "answers 400 naming artwork.photoImageId for $case",
+    async ({ withPhotoId, withPlacement }) => {
+      const user = await signUpTestUser(app);
+      const request = await createStampRequest(user, sharedPerfume, { withPhoto: true });
 
-    const response = await postStamp(user, {
-      ...request,
-      photoImageId: withPhotoId ? request.photoImageId : null,
-      design: createDesign(withPlacement ? PHOTO_PLACEMENT : null),
-    }).expect(400);
+      const response = await postStamp(user, {
+        ...request,
+        artwork: {
+          ...request.artwork,
+          photoImageId: withPhotoId ? request.artwork.photoImageId : null,
+          design: createDesign(withPlacement ? PHOTO_PLACEMENT : null),
+        },
+      }).expect(400);
 
-    expect(apiErrorSchema.parse(response.body).message).toContain("photoImageId");
-  });
+      expect(apiErrorSchema.parse(response.body).message).toContain("artwork.photoImageId");
+    },
+  );
 
   describe("perfumes", () => {
     it("links a shared perfume or one of your own", async () => {
@@ -235,9 +254,10 @@ describe("creating a stamp", () => {
       const user = await signUpTestUser(app);
       const request = await createStampRequest(user, sharedPerfume, { withPhoto: true });
 
-      const response = await postStamp(user, { ...request, ...(await change(user)) }).expect(
-        status,
-      );
+      const response = await postStamp(user, {
+        ...request,
+        artwork: { ...request.artwork, ...(await change(user)) },
+      }).expect(status);
 
       expect(apiErrorSchema.parse(response.body).code).toBe(code);
       expect(await listStamps(user)).toEqual([]);
@@ -252,7 +272,10 @@ describe("creating a stamp", () => {
       const second = await createStampRequest(user, sharedPerfume, { withPhoto: true });
       await postStamp(user, first).expect(201);
 
-      const response = await postStamp(user, { ...second, [field]: first[field] }).expect(400);
+      const response = await postStamp(user, {
+        ...second,
+        artwork: { ...second.artwork, [field]: first.artwork[field] },
+      }).expect(400);
 
       expect(apiErrorSchema.parse(response.body).code).toBe(code);
     });
@@ -269,10 +292,12 @@ describe("creating a stamp", () => {
             createStampRequest(user, sharedPerfume, { withPhoto: true }),
           ),
         );
-        const sharedImage = { [field]: requests[0]?.[field] };
+        const sharedImage = { [field]: requests[0]?.artwork[field] };
 
         const responses = await Promise.all(
-          requests.map((request) => postStamp(user, { ...request, ...sharedImage })),
+          requests.map((request) =>
+            postStamp(user, { ...request, artwork: { ...request.artwork, ...sharedImage } }),
+          ),
         );
         const statuses = responses.map((response) => response.status).sort();
         const codes = responses

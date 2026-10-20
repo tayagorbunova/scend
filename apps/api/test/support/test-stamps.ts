@@ -8,6 +8,7 @@ import {
   uploadedStampPictureSchema,
   type CreateStampRequest,
   type Perfume,
+  type StampArtwork,
   type StampDesign,
 } from "@scend/contracts";
 import sharp from "sharp";
@@ -74,32 +75,39 @@ export function createDesign(photo: StampDesign["photo"] = null): StampDesign {
   return { backgroundColor: "#e0458b", noise: 0, photo, texts: [] };
 }
 
-export async function createStampRequest(
+export async function createArtwork(
   user: TestUser,
-  perfume: Pick<Perfume, "id">,
   { withPhoto = false } = {},
-): Promise<CreateStampRequest> {
+): Promise<StampArtwork> {
   const pictureImageId = await uploadStampPicture(user);
 
   if (!withPhoto) {
-    return {
-      perfumeId: perfume.id,
-      status: "saved",
-      design: createDesign(),
-      pictureImageId,
-      photoImageId: null,
-    };
+    return { design: createDesign(), pictureImageId, photoImageId: null };
   }
 
   return {
-    perfumeId: perfume.id,
-    status: "saved",
     design: createDesign(PHOTO_PLACEMENT),
     pictureImageId,
     photoImageId: await uploadPhoto(user),
   };
 }
 
+export async function createStampRequest(
+  user: TestUser,
+  perfume: Pick<Perfume, "id">,
+  { withPhoto = false } = {},
+): Promise<CreateStampRequest> {
+  return {
+    perfumeId: perfume.id,
+    status: "saved",
+    artwork: await createArtwork(user, { withPhoto }),
+  };
+}
+
 export function postStamp(user: TestUser, body: object) {
   return user.agent.post("/stamps").set("Origin", WEB_ORIGIN).send(body);
+}
+
+export function patchStamp(user: TestUser, id: string, body: object) {
+  return user.agent.patch(`/stamps/${id}`).set("Origin", WEB_ORIGIN).send(body);
 }

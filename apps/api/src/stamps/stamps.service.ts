@@ -1,9 +1,15 @@
 import { HttpStatus, Injectable } from "@nestjs/common";
-import type { CreateStampRequest, Perfume, Stamp } from "@scend/contracts";
-import { desc, eq } from "drizzle-orm";
+import type {
+  CreateStampRequest,
+  Perfume,
+  Stamp,
+  StampArtwork,
+  UpdateStampRequest,
+} from "@scend/contracts";
+import { and, desc, eq } from "drizzle-orm";
 import type { SessionUser } from "../auth/index.ts";
 import { CatalogService } from "../catalog/index.ts";
-import { DatabaseService } from "../database/index.ts";
+import { DatabaseService, type DatabaseTransaction } from "../database/index.ts";
 import { ApiException, findUniqueViolation } from "../errors/index.ts";
 import { ImagesService, type StampImagesCheck } from "../images/index.ts";
 import { PHOTO_IMAGE_ID_UNIQUE, PICTURE_IMAGE_ID_UNIQUE, stamps } from "./stamps.schema.ts";
@@ -39,12 +45,20 @@ const IMAGE_CHECK_ERRORS: Record<ImageCheckFailure, ApiErrorDetails> = {
   photo_is_not_a_photo: [HttpStatus.BAD_REQUEST, "NOT_A_PHOTO", "photoImageId must be a photo"],
 };
 
+const STAMP_NOT_FOUND_ERROR: ApiErrorDetails = [
+  HttpStatus.NOT_FOUND,
+  "STAMP_NOT_FOUND",
+  "Stamp not found",
+];
+
+const PICTURE_IN_USE_ERROR: ApiErrorDetails = [
+  HttpStatus.BAD_REQUEST,
+  "PICTURE_IN_USE",
+  "This stamp picture is already used by a stamp",
+];
+
 const IMAGE_IN_USE_ERRORS: Partial<Record<string, ApiErrorDetails>> = {
-  [PICTURE_IMAGE_ID_UNIQUE]: [
-    HttpStatus.BAD_REQUEST,
-    "PICTURE_IN_USE",
-    "This stamp picture is already used by a stamp",
-  ],
+  [PICTURE_IMAGE_ID_UNIQUE]: PICTURE_IN_USE_ERROR,
   [PHOTO_IMAGE_ID_UNIQUE]: [
     HttpStatus.BAD_REQUEST,
     "PHOTO_IN_USE",
@@ -61,6 +75,12 @@ function toImageInUseException(error: unknown) {
 
 function toImageIds(row: StampRow) {
   return row.photoImageId ? [row.pictureImageId, row.photoImageId] : [row.pictureImageId];
+}
+
+function findReplacedImageIds(previous: StampRow, updated: StampRow) {
+  const keptImageIds = toImageIds(updated);
+
+  return toImageIds(previous).filter((imageId) => !keptImageIds.includes(imageId));
 }
 
 function toStampPhoto(row: StampRow, { urlsByImageId }: StampDetails): Stamp["photo"] {
@@ -114,14 +134,22 @@ export class StampsService {
     return { perfumesById, urlsByImageId };
   }
 
+  private async ensureUsableImages(
+    tx: DatabaseTransaction,
+    userId: SessionUser["id"],
+    artwork: StampArtwork,
+  ) {
+    const imageCheck = await this.images.checkStampImages(tx, userId, artwork);
+
+    if (imageCheck.status !== "usable") {
+      throw new ApiException(...IMAGE_CHECK_ERRORS[imageCheck.status]);
+    }
+  }
+
   private async insertStamp(userId: SessionUser["id"], request: CreateStampRequest) {
     try {
       return await this.database.db.transaction(async (tx) => {
-        const imageCheck = await this.images.checkStampImages(tx, userId, request);
-
-        if (imageCheck.status !== "usable") {
-          throw new ApiException(...IMAGE_CHECK_ERRORS[imageCheck.status]);
-        }
+        await this.ensureUsableImages(tx, userId, request.artwork);
 
         const [row] = await tx
           .insert(stamps)
@@ -129,9 +157,9 @@ export class StampsService {
             userId,
             perfumeId: request.perfumeId,
             status: request.status,
-            design: request.design,
-            pictureImageId: request.pictureImageId,
-            photoImageId: request.photoImageId,
+            design: request.artwork.design,
+            pictureImageId: request.artwork.pictureImageId,
+            photoImageId: request.artwork.photoImageId,
           })
           .returning();
 
@@ -140,6 +168,58 @@ export class StampsService {
         }
 
         return row;
+      });
+    } catch (error) {
+      throw toImageInUseException(error) ?? error;
+    }
+  }
+
+  private async saveChanges(
+    userId: SessionUser["id"],
+    id: Stamp["id"],
+    changes: UpdateStampRequest,
+  ) {
+    try {
+      return await this.database.db.transaction(async (tx) => {
+        const [previous] = await tx
+          .select()
+          .from(stamps)
+          .where(and(eq(stamps.id, id), eq(stamps.userId, userId)))
+          .for("update");
+
+        if (!previous) {
+          throw new ApiException(...STAMP_NOT_FOUND_ERROR);
+        }
+
+        if (changes.artwork?.pictureImageId === previous.pictureImageId) {
+          throw new ApiException(...PICTURE_IN_USE_ERROR);
+        }
+
+        if (changes.artwork) {
+          await this.ensureUsableImages(tx, userId, changes.artwork);
+        }
+
+        const [updated] = await tx
+          .update(stamps)
+          .set({
+            status: changes.status,
+            design: changes.artwork?.design,
+            pictureImageId: changes.artwork?.pictureImageId,
+            photoImageId: changes.artwork?.photoImageId,
+          })
+          .where(eq(stamps.id, id))
+          .returning();
+
+        if (!updated) {
+          throw new Error(`Stamp ${id} wasn't returned after its update`);
+        }
+
+        const releasedKeys = await this.images.releaseImages(
+          tx,
+          findReplacedImageIds(previous, updated),
+        );
+
+        return { row: updated, releasedKeys };
       });
     } catch (error) {
       throw toImageInUseException(error) ?? error;
@@ -163,6 +243,14 @@ export class StampsService {
     }
 
     const row = await this.insertStamp(userId, request);
+
+    return toStamp(row, await this.loadDetails(userId, [row]));
+  }
+
+  async updateStamp(userId: SessionUser["id"], id: Stamp["id"], changes: UpdateStampRequest) {
+    const { row, releasedKeys } = await this.saveChanges(userId, id, changes);
+
+    await this.images.deleteFiles(releasedKeys);
 
     return toStamp(row, await this.loadDetails(userId, [row]));
   }
