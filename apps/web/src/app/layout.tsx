@@ -4,7 +4,7 @@ import { geistMono, googleSansFlex } from "@/styles/fonts";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
-  title: "Scend",
+  title: { default: "Scend", template: "%s · Scend" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
