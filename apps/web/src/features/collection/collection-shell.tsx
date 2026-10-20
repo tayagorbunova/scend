@@ -1,28 +1,21 @@
 "use client";
 
-import { useSelectedLayoutSegment } from "next/navigation";
 import type { PropsWithChildren } from "react";
 import { LeaveGuardProvider, useGuardedLinkClicks } from "@/lib/leave-guard/leave-guard";
 import { useCloseEditorOnOutsideClick } from "./use-close-editor-on-outside-click";
+import { useCollectionModes } from "./use-collection-modes";
 import styles from "./collection-layout.module.css";
 
-const EDITOR_SEGMENT = "editor";
-
 function CollectionFrame({ children }: PropsWithChildren) {
-  const segment = useSelectedLayoutSegment();
-  const isEditorOpen = segment === EDITOR_SEGMENT;
+  const { mode, previousMode } = useCollectionModes();
   const handleClickCapture = useGuardedLinkClicks();
-  const outsideClickHandlers = useCloseEditorOnOutsideClick(isEditorOpen);
-  let mode = "collection";
-
-  if (isEditorOpen) {
-    mode = "editor";
-  }
+  const outsideClickHandlers = useCloseEditorOnOutsideClick(mode === "editor");
 
   return (
     <div
       className={styles.page}
       data-mode={mode}
+      data-previous-mode={previousMode}
       onClickCapture={handleClickCapture}
       {...outsideClickHandlers}
     >

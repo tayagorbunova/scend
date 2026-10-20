@@ -1,5 +1,5 @@
-import { NewStamp } from "@/features/editor";
+import { NewStampPage } from "@/features/editor";
 
 export default function Page() {
-  return <NewStamp />;
+  return <NewStampPage />;
 }
