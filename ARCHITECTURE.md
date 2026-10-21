@@ -27,14 +27,14 @@ The API owns every rule and every piece of data. The web app renders and calls t
 - **API clients.** One `request()` core and one `ApiError` type, with a browser client and a server-only client on top (`src/lib/api/`). The server client forwards cookies; the auth feature's `requestForSessionUser` wraps it and turns a 401 into a redirect to `/login`, because `src/lib` never imports features.
 - **Contracts.** `packages/contracts` holds exactly what crosses the wire or must match on both sides, each as a Zod schema with an inferred type. Server-only shapes stay in the API. Plain constants that browser code imports live in modules without Zod, so Zod stays out of the browser bundle. The package ships TypeScript source, checked with `erasableSyntaxOnly` and its own typecheck. Before hosting, either compile it or bundle the API so it is inlined.
 - **Validation.** The API validates every request with the contract schemas. API e2e tests parse every response with its schema; the web app doesn't re-parse responses at runtime.
-- **Auth.** The API is the security boundary: global guards require a session and, for writes, a matching `Origin`. The web app checks the session with one server-only `getSessionUser()` where data is fetched, not in layouts alone. A client watcher on Better Auth's own session state (not TanStack Query) handles sign-out in another tab; a failed background check shows a notice and never unmounts the page.
+- **Auth.** The API is the security boundary: a global guard requires a session, and Nest's built-in CSRF protection (`enableCsrfProtection`) refuses writes from browsers on other origins, except the web app's. The web app checks the session with one server-only `getSessionUser()` where data is fetched, not in layouts alone. A client watcher on Better Auth's own session state (not TanStack Query) handles sign-out in another tab; a failed background check shows a notice and never unmounts the page.
 - **Errors.** The API answers with a stable error `code` and a developer message; the web app maps codes to user-facing text in one place. Each data-fetching route group has an `error.tsx`.
 
 | Status   | Meaning                                          |
 | -------- | ------------------------------------------------ |
 | 400      | Invalid input, or a reference the user can't use |
 | 401      | No session                                       |
-| 403      | Request from another origin                      |
+| 403      | Write from another site's page                   |
 | 404      | Missing, or belongs to someone else              |
 | 409      | Conflicts with the current state                 |
 | 413, 415 | File too large, unsupported type                 |
