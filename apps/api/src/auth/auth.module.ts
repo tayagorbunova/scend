@@ -17,6 +17,5 @@ import { SessionGuard } from "./session.guard.ts";
     { provide: APP_GUARD, useClass: OriginGuard },
     { provide: APP_GUARD, useClass: SessionGuard },
   ],
-  exports: [AUTH],
 })
 export class AuthModule {}
