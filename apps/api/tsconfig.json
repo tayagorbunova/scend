@@ -3,7 +3,6 @@
   "compilerOptions": {
     "target": "ES2024",
     "module": "nodenext",
-    "moduleResolution": "nodenext",
     "types": ["node"],
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
