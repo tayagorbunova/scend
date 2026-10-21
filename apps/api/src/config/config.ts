@@ -14,7 +14,7 @@ const originSchema = z
   .transform((value) => new URL(value))
   .refine(
     (url) => !url.username && !url.password && url.pathname === "/" && !url.search && !url.hash,
-    { message: "must be an origin, without credentials, path, query or fragment", abort: true },
+    { error: "must be an origin, without credentials, path, query or fragment", abort: true },
   )
   .transform((url) => url.origin);
 
