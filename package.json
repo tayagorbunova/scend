@@ -2,12 +2,18 @@
   "name": "scend",
   "version": "0.0.0",
   "private": true,
-  "packageManager": "pnpm@12.1.0",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.1.0",
+      "onFail": "download"
+    }
+  },
   "engines": {
-    "node": ">=24 <25"
+    "node": ">=24.12 <25"
   },
   "scripts": {
-    "dev": "docker compose up -d && (pnpm dev:api & pnpm dev:web)",
+    "dev": "docker compose up -d && pnpm --filter @scend/api --filter @scend/web --parallel run dev",
     "dev:web": "pnpm --dir apps/web dev",
     "dev:api": "pnpm --dir apps/api dev",
     "build": "pnpm --recursive --if-present run build",

@@ -4,8 +4,8 @@ A personal perfume journal. A pnpm workspace with a Next.js web app (`apps/web`)
 
 ## Prerequisites
 
-- Node.js 24 (see `.nvmrc`)
-- pnpm 12 (`corepack enable` picks up the version in `package.json`)
+- Node.js 24.12 or a later 24.x release (see `.nvmrc`)
+- pnpm 12; it downloads and uses the exact version pinned in `devEngines` in `package.json`
 - Docker, for the local PostgreSQL database
 
 ## Setup
