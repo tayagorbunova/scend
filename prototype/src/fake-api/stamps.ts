@@ -33,11 +33,29 @@ async function toStamp(stored: StoredStamp): Promise<Stamp> {
   };
 }
 
-async function assertImagesExist(artwork: StampArtwork) {
-  for (const id of getImageIds(artwork)) {
-    if (!(await readImage(id))) {
-      throw new ApiError(400, "PHOTO_UNAVAILABLE");
-    }
+async function assertImagesExist({ pictureImageId, photoImageId }: StampArtwork) {
+  if (!(await readImage(pictureImageId))) {
+    throw new ApiError(400, "PICTURE_UNAVAILABLE");
+  }
+
+  if (photoImageId && !(await readImage(photoImageId))) {
+    throw new ApiError(409, "PHOTO_UNAVAILABLE");
+  }
+}
+
+function assertImagesUnused(
+  stamps: StoredStamp[],
+  { pictureImageId, photoImageId }: StampArtwork,
+  stampId?: Stamp["id"],
+) {
+  const others = stamps.filter((candidate) => candidate.id !== stampId);
+
+  if (others.some((other) => other.pictureImageId === pictureImageId)) {
+    throw new ApiError(400, "PICTURE_IN_USE");
+  }
+
+  if (photoImageId && others.some((other) => other.photoImageId === photoImageId)) {
+    throw new ApiError(400, "PHOTO_IN_USE");
   }
 }
 
@@ -76,10 +94,14 @@ export async function createStamp(request: CreateStampRequest) {
   const fragrance = await findFragrance(request.fragranceId);
 
   if (!fragrance) {
-    throw new ApiError(400, "FRAGRANCE_NOT_FOUND");
+    throw new ApiError(400, "FRAGRANCE_UNAVAILABLE");
   }
 
   await assertImagesExist(request.artwork);
+
+  const database = await readDatabase();
+
+  assertImagesUnused(database.stamps, request.artwork);
 
   const now = new Date().toISOString();
   const stamp: StoredStamp = {
@@ -92,7 +114,6 @@ export async function createStamp(request: CreateStampRequest) {
     createdAt: now,
     updatedAt: now,
   };
-  const database = await readDatabase();
 
   await writeDatabase({ ...database, stamps: [...database.stamps, stamp] });
 
@@ -108,7 +129,12 @@ export async function updateStamp(id: Stamp["id"], changes: UpdateStampRequest) 
   }
 
   if (changes.artwork) {
+    if (changes.artwork.pictureImageId === stamp.pictureImageId) {
+      throw new ApiError(400, "PICTURE_IN_USE");
+    }
+
     await assertImagesExist(changes.artwork);
+    assertImagesUnused(database.stamps, changes.artwork, id);
     updated = {
       ...updated,
       design: changes.artwork.design,
