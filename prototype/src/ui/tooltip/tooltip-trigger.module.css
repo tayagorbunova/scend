@@ -1,0 +1,36 @@
+.tooltip {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tooltip[data-entering] {
+    animation: fade-in var(--duration-fast) var(--easing-standard);
+  }
+
+  .tooltip[data-exiting] {
+    animation: fade-out var(--duration-fast) var(--easing-standard);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .tooltip {
+    border: var(--border-width-thin) solid CanvasText;
+  }
+}

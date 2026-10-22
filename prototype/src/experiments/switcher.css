@@ -1,0 +1,81 @@
+.prototype-switcher {
+  position: fixed;
+  inset-block-end: 12px;
+  inset-inline-start: 12px;
+  z-index: 2147483000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font: 13px/1.4 ui-monospace, Menlo, monospace;
+  color: #f5f5f5;
+}
+
+.prototype-switcher__toggle {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 10px;
+  border: 2px solid #f5f5f5;
+  border-radius: 999px;
+  background: #1d1d1f;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.prototype-switcher__toggle:focus-visible,
+.prototype-switcher__panel button:focus-visible,
+.prototype-switcher__option input:focus-visible {
+  outline: 3px solid #4da3ff;
+  outline-offset: 2px;
+}
+
+.prototype-switcher__panel {
+  display: grid;
+  gap: 12px;
+  width: min(300px, calc(100vw - 24px));
+  max-height: calc(100dvh - 90px);
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid #555;
+  border-radius: 10px;
+  background: #1d1d1f;
+  box-shadow: 0 8px 30px rgb(0 0 0 / 35%);
+}
+
+.prototype-switcher__title {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.prototype-switcher__experiment {
+  display: grid;
+  gap: 4px;
+  border: 1px solid #444;
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.prototype-switcher__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prototype-switcher__panel button {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid #888;
+  border-radius: 6px;
+  background: #2c2c2e;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.prototype-switcher__panel button:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
