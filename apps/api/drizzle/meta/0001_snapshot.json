@@ -1,5 +1,5 @@
 {
-  "id": "411a8ad2-ad9f-4802-b966-3f0ec0db3fda",
+  "id": "49d35f16-9ce4-4f88-8240-5132552a0dc6",
   "prevId": "b7d34c33-2ca7-4165-af5e-5663bfedf264",
   "version": "7",
   "dialect": "postgresql",
@@ -553,7 +553,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "no action",
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
@@ -905,7 +905,7 @@
       "checkConstraints": {
         "stamps_photo_image_id_matches_design": {
           "name": "stamps_photo_image_id_matches_design",
-          "value": "(\"stamps\".\"design\" -> 'photo' = 'null'::jsonb) = (\"stamps\".\"photo_image_id\" is null)"
+          "value": "\"stamps\".\"design\" ? 'photo' and (\"stamps\".\"design\" -> 'photo' = 'null'::jsonb) = (\"stamps\".\"photo_image_id\" is null)"
         }
       },
       "isRLSEnabled": false

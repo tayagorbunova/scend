@@ -26,7 +26,7 @@ export const perfumes = pgTable(
     ownerId: uuid("owner_id").references(() => users.id, { onDelete: "restrict" }),
     brandId: uuid("brand_id")
       .notNull()
-      .references(() => brands.id),
+      .references(() => brands.id, { onDelete: "restrict" }),
     name: text("name").notNull(),
     normalizedName: text("normalized_name").notNull(),
     concentration: concentration("concentration").notNull(),
