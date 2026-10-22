@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseConfig } from "./config.ts";
+import { parseConfig, parseDatabaseUrl } from "./config.ts";
 
 const ENVIRONMENT = {
   DATABASE_URL: "postgresql://scend:scend_local@127.0.0.1:5432/scend",
@@ -116,5 +116,19 @@ describe("parseConfig", () => {
         WEB_ORIGIN: "https://scend.app",
       }),
     ).toThrow("BETTER_AUTH_URL");
+  });
+});
+
+describe("parseDatabaseUrl", () => {
+  it("reads the database URL without the other variables, because migrations and the seed need only that", () => {
+    expect(parseDatabaseUrl({ DATABASE_URL: ENVIRONMENT.DATABASE_URL })).toBe(
+      ENVIRONMENT.DATABASE_URL,
+    );
+  });
+
+  it("refuses a URL without a database name", () => {
+    expect(() =>
+      parseDatabaseUrl({ DATABASE_URL: "postgresql://scend:scend_local@127.0.0.1:5432" }),
+    ).toThrow("DATABASE_URL");
   });
 });

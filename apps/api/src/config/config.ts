@@ -78,12 +78,27 @@ const configSchema = z
 
 export type Config = z.output<typeof configSchema>;
 
-export function parseConfig(environment: NodeJS.ProcessEnv): Config {
-  const result = configSchema.safeParse(environment);
+const databaseUrlConfigSchema = z
+  .object({ DATABASE_URL: databaseUrlSchema })
+  .transform((environment) => environment.DATABASE_URL);
+
+function parseEnvironment<Schema extends z.ZodType>(
+  schema: Schema,
+  environment: NodeJS.ProcessEnv,
+): z.output<Schema> {
+  const result = schema.safeParse(environment);
 
   if (!result.success) {
     throw new Error(`Invalid environment variables:\n${z.prettifyError(result.error)}`);
   }
 
   return result.data;
+}
+
+export function parseConfig(environment: NodeJS.ProcessEnv): Config {
+  return parseEnvironment(configSchema, environment);
+}
+
+export function parseDatabaseUrl(environment: NodeJS.ProcessEnv): Config["database"]["url"] {
+  return parseEnvironment(databaseUrlConfigSchema, environment);
 }

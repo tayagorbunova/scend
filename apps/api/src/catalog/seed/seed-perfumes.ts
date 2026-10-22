@@ -4,7 +4,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { z } from "zod";
 // Node runs this file without a build, and its type stripping can't handle the decorators in the config index.
-import { parseConfig } from "../../config/config.ts";
+import { parseDatabaseUrl } from "../../config/config.ts";
 import { normalizeSearchText } from "../normalize-search-text.ts";
 import { upsertSharedPerfumes, type SharedPerfume } from "../upsert-shared-perfumes.ts";
 
@@ -56,7 +56,7 @@ const sharedPerfumes = await readSeedFile();
 
 assertConsistentSeed(sharedPerfumes);
 
-const pool = new Pool({ connectionString: parseConfig(process.env).database.url });
+const pool = new Pool({ connectionString: parseDatabaseUrl(process.env) });
 
 try {
   await upsertSharedPerfumes(drizzle({ client: pool }), sharedPerfumes);
