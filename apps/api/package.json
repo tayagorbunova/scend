@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:check": "drizzle-kit check",
     "db:seed": "node --env-file-if-exists=.env src/catalog/seed/seed-perfumes.ts"
   },
   "dependencies": {
