@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus } from "@nestjs/common";
 import type { ApiErrorBody } from "@scend/contracts";
-import { ApiException } from "./api-exception.ts";
+import { ApiException } from "./api.exception.ts";
 import {
   FOREIGN_KEY_VIOLATION,
   findPostgresError,
