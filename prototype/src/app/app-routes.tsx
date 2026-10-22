@@ -1,9 +1,11 @@
-import { Navigate, Route, Routes } from "react-router";
+import { Navigate, Outlet, Route, Routes } from "react-router";
 import { AccountPage } from "@/features/account";
 import { LoginPage } from "@/features/auth";
 import { CreateStampLink } from "@/features/collection";
+import { EditorPanel, NewStampPage } from "@/features/editor";
 import { ACCOUNT_ROUTE, COLLECTION_ROUTE, EDITOR_ROUTE, LOGIN_ROUTE } from "@/lib/routes";
 import { CollectionRoute } from "./collection-route";
+import { ExistingStampRoute } from "./existing-stamp-route";
 import { PrivateLayout } from "./private-layout";
 import { RootLayout } from "./root-layout";
 import { Titled } from "./titled";
@@ -31,7 +33,24 @@ export function AppRoutes() {
                 </Titled>
               }
             />
-            <Route path={`${EDITOR_ROUTE}/*`} element={null} />
+            <Route
+              path={EDITOR_ROUTE}
+              element={
+                <EditorPanel>
+                  <Outlet />
+                </EditorPanel>
+              }
+            >
+              <Route
+                index
+                element={
+                  <Titled title="Create a Scend">
+                    <NewStampPage />
+                  </Titled>
+                }
+              />
+              <Route path=":id" element={<ExistingStampRoute />} />
+            </Route>
           </Route>
           <Route
             path={ACCOUNT_ROUTE}
