@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { resetDemoData } from "@/fake-api/seed";
+import { COLLECTION_ROUTE } from "@/lib/routes";
 import { chooseOption, useExperiment } from "./experiment-choices";
 import { EXPERIMENTS, type Experiment } from "./experiments";
 import "./switcher.css";
@@ -30,6 +32,17 @@ function ExperimentOptions({ experiment }: ExperimentOptionsProps) {
 
 export function Switcher() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isBusy, setIsBusy] = useState(false);
+
+  async function handleReset() {
+    if (!window.confirm("Reset demo data? Stamps you made here will be deleted.")) {
+      return;
+    }
+
+    setIsBusy(true);
+    await resetDemoData();
+    window.location.assign(COLLECTION_ROUTE);
+  }
 
   return (
     <div className="prototype-switcher">
@@ -44,6 +57,9 @@ export function Switcher() {
           {EXPERIMENTS.map((experiment) => (
             <ExperimentOptions key={experiment.id} experiment={experiment} />
           ))}
+          <button type="button" disabled={isBusy} onClick={() => void handleReset()}>
+            Reset demo data
+          </button>
         </section>
       )}
       <button

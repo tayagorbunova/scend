@@ -1,33 +1,46 @@
-import { Route, Routes } from "react-router";
-import { Button } from "@/ui/button";
-import { Logo } from "@/ui/logo";
-import { Message } from "@/ui/message";
+import { Navigate, Route, Routes } from "react-router";
+import { AccountPage } from "@/features/account";
+import { LoginPage } from "@/features/auth";
+import { ACCOUNT_ROUTE, COLLECTION_ROUTE, LOGIN_ROUTE } from "@/lib/routes";
+import { ButtonLink } from "@/ui/button-link";
+import { PrivateLayout } from "./private-layout";
 import { RootLayout } from "./root-layout";
 import { Titled } from "./titled";
-
-function ScaffoldCheck() {
-  return (
-    <main style={{ display: "grid", gap: "1rem", padding: "2rem", justifyItems: "start" }}>
-      <Logo />
-      <Message kind="status">The prototype is running.</Message>
-      <Button>Primary button</Button>
-      <Button variant="secondary">Secondary button</Button>
-    </main>
-  );
-}
 
 export function AppRoutes() {
   return (
     <Routes>
       <Route element={<RootLayout />}>
+        <Route index element={<Navigate to={COLLECTION_ROUTE} replace />} />
         <Route
-          path="*"
+          path={LOGIN_ROUTE}
           element={
-            <Titled title="Scaffold">
-              <ScaffoldCheck />
+            <Titled title="Sign in">
+              <LoginPage />
             </Titled>
           }
         />
+        <Route element={<PrivateLayout />}>
+          <Route
+            path={COLLECTION_ROUTE}
+            element={
+              <Titled title="Your collection">
+                <main style={{ padding: "2rem" }}>
+                  <ButtonLink href={ACCOUNT_ROUTE}>Account</ButtonLink>
+                </main>
+              </Titled>
+            }
+          />
+          <Route
+            path={ACCOUNT_ROUTE}
+            element={
+              <Titled title="Account">
+                <AccountPage />
+              </Titled>
+            }
+          />
+        </Route>
+        <Route path="*" element={<Navigate to={COLLECTION_ROUTE} replace />} />
       </Route>
     </Routes>
   );
