@@ -5,7 +5,7 @@ import type { StampText } from "../state/editor-state";
 type TemplateText = Omit<StampText, "id" | "text">;
 
 type StampTemplate = Pick<StampDesign, "backgroundColor" | "noise"> & {
-  texts: Record<"brand" | "perfume" | "date", TemplateText>;
+  texts: Record<"brand" | "fragrance" | "date", TemplateText>;
 };
 
 function templateText(position: Pick<TemplateText, "x" | "y" | "fontSize">): TemplateText {
@@ -17,7 +17,7 @@ export const STAMP_TEMPLATE: StampTemplate = {
   noise: 0.25,
   texts: {
     brand: templateText({ x: 32, y: 32, fontSize: 32 }),
-    perfume: templateText({ x: 32, y: 75, fontSize: 24 }),
+    fragrance: templateText({ x: 32, y: 75, fontSize: 24 }),
     date: templateText({ x: 32, y: 548, fontSize: 20 }),
   },
 };

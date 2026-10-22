@@ -1,5 +1,5 @@
 import type { Concentration } from "@scend/contracts";
-import type { brands, perfumes } from "./catalog.schema.ts";
+import type { brands, fragrances } from "./catalog.schema.ts";
 import { buildSearchText } from "./build-search-text.ts";
 import { normalizeSearchText } from "./normalize-search-text.ts";
 import { straightenApostrophes } from "./straighten-apostrophes.ts";
@@ -7,7 +7,7 @@ import { straightenApostrophes } from "./straighten-apostrophes.ts";
 type Brand = typeof brands.$inferSelect;
 type OwnerId = Brand["ownerId"];
 
-export type PerfumeDetails = {
+export type FragranceDetails = {
   name: string;
   concentration: Concentration;
 };
@@ -18,11 +18,11 @@ export function toBrandValues(ownerId: OwnerId, name: string): typeof brands.$in
   return { ownerId, name: brandName, normalizedName: normalizeSearchText(brandName) };
 }
 
-export function toPerfumeValues(
+export function toFragranceValues(
   ownerId: OwnerId,
   brand: Pick<Brand, "id" | "name">,
-  details: PerfumeDetails,
-): typeof perfumes.$inferInsert {
+  details: FragranceDetails,
+): typeof fragrances.$inferInsert {
   const name = straightenApostrophes(details.name);
 
   return {

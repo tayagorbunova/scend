@@ -18,7 +18,7 @@ The API owns every rule and every piece of data. The web app renders and calls t
 - External providers (background removal, storage) sit behind our own wrappers so they can be replaced.
 - The app's own IDs are canonical; nothing depends on a provider's IDs.
 - Personal photos are private by default and never become shared catalog images.
-- Perfumes a user adds stay private to that user.
+- Fragrances a user adds stay private to that user.
 - Every endpoint, module and abstraction has a caller; nothing is built ahead of need.
 
 ## Web and API
@@ -48,7 +48,7 @@ Database constraint errors are mapped to these codes centrally, never surfacing 
 - **Modules.** Feature modules `auth`, `catalog`, `images`, `stamps`; infrastructure modules `config`, `database`, `storage`, `background-removal`. Each module owns its tables and files, and other modules go through its service. Controllers stay thin, services hold the rules, and pure logic lives in small tested functions.
 - **Config.** One Zod schema for all environment variables, parsed at startup and injected as typed config. A missing or invalid value stops the app with a clear message.
 - **Concurrency.** A check and the write it guards run in one transaction, with row locks where two requests could touch the same row. Quotas on paid providers are reserved before the call and released if it fails. Every uniqueness or quota rule has a test that sends requests at the same time.
-- **Data model.** Relationships are real columns with foreign keys; JSON columns hold presentation only. A stamp references its picture and its photo by `picture_image_id` and `photo_image_id`; its `design` JSON describes colours, texts and where the photo sits. Brands are their own table so private perfumes can reuse a shared brand. A perfume record is kept minimal.
+- **Data model.** Relationships are real columns with foreign keys; JSON columns hold presentation only. A stamp references its picture and its photo by `picture_image_id` and `photo_image_id`; its `design` JSON describes colours, texts and where the photo sits. Brands are their own table so private fragrances can reuse a shared brand. A fragrance record is kept minimal.
 - **Migrations.** Until the first deployment, one baseline migration is regenerated whenever the schema changes. After that, migrations are incremental and never edited once applied, and changes that delete data run as scripts.
 
 ## Web
@@ -81,7 +81,7 @@ Deliberately not used yet: a monorepo task runner (Turborepo), browser end-to-en
 
 ## Open decisions
 
-- Whether a perfume keeps its concentration.
+- Whether a fragrance keeps its concentration.
 - Storybook's role, decided with the design system rules.
 - Contracts packaging for deployment: compile, or bundle into the API.
 - Hosting for the API, database and web app.

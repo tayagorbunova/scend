@@ -143,7 +143,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
         className={styles.canvas}
         style={CANVAS_SIZE_STYLE}
         role="group"
-        aria-label="Perfume bottle on a stamp background"
+        aria-label="Fragrance bottle on a stamp background"
         aria-describedby={instructionsId}
         tabIndex={0}
         onKeyDown={handleKeyDown}

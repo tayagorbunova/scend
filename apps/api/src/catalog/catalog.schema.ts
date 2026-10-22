@@ -19,8 +19,8 @@ export const brands = pgTable(
   ],
 );
 
-export const perfumes = pgTable(
-  "perfumes",
+export const fragrances = pgTable(
+  "fragrances",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     ownerId: uuid("owner_id").references(() => users.id, { onDelete: "restrict" }),
@@ -33,10 +33,10 @@ export const perfumes = pgTable(
     searchText: text("search_text").notNull(),
   },
   (table) => [
-    index("perfumes_brand_id_idx").on(table.brandId),
-    unique("perfumes_owner_brand_name_concentration_unique")
+    index("fragrances_brand_id_idx").on(table.brandId),
+    unique("fragrances_owner_brand_name_concentration_unique")
       .on(table.ownerId, table.brandId, table.normalizedName, table.concentration)
       .nullsNotDistinct(),
-    index("perfumes_search_text_trgm_idx").using("gin", table.searchText.op("gin_trgm_ops")),
+    index("fragrances_search_text_trgm_idx").using("gin", table.searchText.op("gin_trgm_ops")),
   ],
 );

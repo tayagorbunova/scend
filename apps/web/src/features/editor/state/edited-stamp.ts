@@ -1,14 +1,15 @@
-import type { Perfume, Stamp } from "@scend/contracts";
+import type { Fragrance, Stamp } from "@scend/contracts";
 import { createEditorState, getArtworkFields } from "./editor-state";
 
-export type EditedStamp = { kind: "new"; perfume: Perfume } | { kind: "existing"; stamp: Stamp };
+export type EditedStamp =
+  { kind: "new"; fragrance: Fragrance } | { kind: "existing"; stamp: Stamp };
 
-export function getPerfume(editedStamp: EditedStamp) {
+export function getFragrance(editedStamp: EditedStamp) {
   if (editedStamp.kind === "new") {
-    return editedStamp.perfume;
+    return editedStamp.fragrance;
   }
 
-  return editedStamp.stamp.perfume;
+  return editedStamp.stamp.fragrance;
 }
 
 export function getOpenedArtwork(stamp: Stamp) {

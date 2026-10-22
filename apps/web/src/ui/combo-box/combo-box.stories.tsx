@@ -3,7 +3,7 @@ import { useState } from "react";
 import { fn } from "storybook/test";
 import { ComboBox } from "./combo-box";
 
-const PERFUMES = [
+const FRAGRANCES = [
   { id: "oud-wood", label: "Oud Wood", description: "Tom Ford · Eau de Parfum (EDP)" },
   { id: "shaghaf-oud", label: "Shaghaf Oud", description: "Swiss Arabian · Eau de Parfum (EDP)" },
   { id: "kalemat", label: "Kalemat", description: "Arabian Oud · Unknown / Not specified" },
@@ -16,7 +16,7 @@ const meta = {
     a11y: { config: { rules: [{ id: "label-content-name-mismatch", enabled: false }] } },
   },
   args: {
-    label: "Perfume",
+    label: "Fragrance",
     placeholder: "Search by brand or name",
     inputValue: "",
     items: [],
@@ -41,7 +41,7 @@ const meta = {
     let action;
 
     if (query.length >= 2) {
-      items = PERFUMES.filter((perfume) => perfume.label.toLowerCase().includes(query));
+      items = FRAGRANCES.filter((fragrance) => fragrance.label.toLowerCase().includes(query));
       action = args.action;
     }
 
@@ -52,7 +52,7 @@ const meta = {
 
     function select(id: string) {
       setSelectedId(id);
-      setInputValue(PERFUMES.find((perfume) => perfume.id === id)?.label ?? "");
+      setInputValue(FRAGRANCES.find((fragrance) => fragrance.id === id)?.label ?? "");
     }
 
     return (
@@ -105,7 +105,7 @@ export const Chosen: Story = {
 };
 
 export const Invalid: Story = {
-  args: { errorMessage: "Choose a perfume from the list, or add it yourself." },
+  args: { errorMessage: "Choose a fragrance from the list, or add it yourself." },
 };
 
 export const Filled: Story = {
@@ -123,6 +123,6 @@ export const FilledInvalid: Story = {
   args: {
     variant: "filled",
     isLabelHidden: true,
-    errorMessage: "Choose a perfume from the list, or add it yourself.",
+    errorMessage: "Choose a fragrance from the list, or add it yourself.",
   },
 };

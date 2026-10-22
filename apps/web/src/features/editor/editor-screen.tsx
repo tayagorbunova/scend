@@ -9,7 +9,7 @@ import { usePhotoUpload } from "./photos/use-photo-upload";
 import { isSameArtwork } from "./saving/is-same-artwork";
 import { SaveActions } from "./saving/save-actions";
 import { useStampWrite } from "./saving/use-stamp-write";
-import { getOpenedArtwork, getPerfume, type EditedStamp } from "./state/edited-stamp";
+import { getOpenedArtwork, getFragrance, type EditedStamp } from "./state/edited-stamp";
 import { useEditorDispatch, useEditorState } from "./state/editor-provider";
 import { getArtworkFields } from "./state/editor-state";
 import styles from "./editor-screen.module.css";
@@ -24,7 +24,7 @@ export function EditorScreen({ editedStamp }: EditorScreenProps) {
   const photoUpload = usePhotoUpload((photo) => dispatch({ type: "placePhoto", photo }));
   const { canvasRef, write } = useStampWrite();
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const perfume = getPerfume(editedStamp);
+  const fragrance = getFragrance(editedStamp);
   const artwork = getArtworkFields(state);
   const isLocked = write.isPending || write.isSuccess;
   let placeholderUrl = null;
@@ -43,9 +43,9 @@ export function EditorScreen({ editedStamp }: EditorScreenProps) {
     <div className={styles.screen}>
       <div className={styles.header}>
         <h1 ref={headingRef} className={styles.title} tabIndex={-1}>
-          {perfume.name}
+          {fragrance.name}
         </h1>
-        <p className={styles.brand}>{perfume.brand.name}</p>
+        <p className={styles.brand}>{fragrance.brand.name}</p>
       </div>
       <div className={styles.close}>
         <IconButtonLink href={COLLECTION_ROUTE} label="Close">

@@ -1,6 +1,6 @@
 "use client";
 
-import type { Perfume } from "@scend/contracts";
+import type { Fragrance } from "@scend/contracts";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { useLeaveGuard } from "@/lib/leave-guard/leave-guard";
@@ -10,27 +10,27 @@ import { IconButtonLink } from "@/ui/icon-button-link";
 import { CloseIcon } from "@/ui/icons";
 import { ConfirmPopover } from "@/ui/popover";
 import type { PhotoUpload } from "../photos/use-photo-upload";
-import { AddPerfumeForm } from "./add-perfume-form";
-import { PerfumeField } from "./perfume-field";
+import { AddFragranceForm } from "./add-fragrance-form";
+import { FragranceField } from "./fragrance-field";
 import { PhotoDropZone } from "./photo-drop-zone";
 import styles from "./start-screen.module.css";
 
-const CHOOSE_PERFUME_MESSAGE = "Choose a perfume from the list, or add it yourself.";
+const CHOOSE_FRAGRANCE_MESSAGE = "Choose a fragrance from the list, or add it yourself.";
 
 type StartScreenProps = {
   upload: PhotoUpload;
   isWaitingForCutout: boolean;
-  onContinue: (perfume: Perfume) => void;
+  onContinue: (fragrance: Fragrance) => void;
   onCancelWaiting: () => void;
 };
 
-type PerfumeChoice = {
+type FragranceChoice = {
   query: string;
-  perfume: Perfume | null;
+  fragrance: Fragrance | null;
 };
 
-function getPerfumeText(perfume: Perfume) {
-  return `${perfume.brand.name} ${perfume.name}`;
+function getFragranceText(fragrance: Fragrance) {
+  return `${fragrance.brand.name} ${fragrance.name}`;
 }
 
 export function StartScreen({
@@ -39,18 +39,18 @@ export function StartScreen({
   onContinue,
   onCancelWaiting,
 }: StartScreenProps) {
-  const [choice, setChoice] = useState<PerfumeChoice>({ query: "", perfume: null });
+  const [choice, setChoice] = useState<FragranceChoice>({ query: "", fragrance: null });
   const [isAddingOwn, setIsAddingOwn] = useState(false);
   const [hasTriedToContinue, setHasTriedToContinue] = useState(false);
   const [leaveTarget, setLeaveTarget] = useState<string | null>(null);
-  const perfumeInputRef = useRef<HTMLInputElement>(null);
+  const fragranceInputRef = useRef<HTMLInputElement>(null);
   const closeRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-  const hasPickedSomething = choice.perfume !== null || !upload.isIdle;
-  let perfumeError;
+  const hasPickedSomething = choice.fragrance !== null || !upload.isIdle;
+  let fragranceError;
 
-  if (hasTriedToContinue && !choice.perfume) {
-    perfumeError = CHOOSE_PERFUME_MESSAGE;
+  if (hasTriedToContinue && !choice.fragrance) {
+    fragranceError = CHOOSE_FRAGRANCE_MESSAGE;
   }
 
   function requestLeave(href: string) {
@@ -80,7 +80,7 @@ export function StartScreen({
     }
   }
 
-  function changeChoice(nextChoice: PerfumeChoice) {
+  function changeChoice(nextChoice: FragranceChoice) {
     setChoice(nextChoice);
 
     if (isWaitingForCutout) {
@@ -89,17 +89,17 @@ export function StartScreen({
   }
 
   function changeQuery(query: string) {
-    changeChoice({ query, perfume: null });
+    changeChoice({ query, fragrance: null });
   }
 
-  function choosePerfume(perfume: Perfume) {
-    changeChoice({ query: getPerfumeText(perfume), perfume });
+  function chooseFragrance(fragrance: Fragrance) {
+    changeChoice({ query: getFragranceText(fragrance), fragrance });
     setIsAddingOwn(false);
   }
 
-  function chooseAddedPerfume(perfume: Perfume) {
-    choosePerfume(perfume);
-    perfumeInputRef.current?.focus();
+  function chooseAddedFragrance(fragrance: Fragrance) {
+    chooseFragrance(fragrance);
+    fragranceInputRef.current?.focus();
   }
 
   function startAddingOwn() {
@@ -107,9 +107,9 @@ export function StartScreen({
   }
 
   function handleContinue() {
-    if (!choice.perfume) {
+    if (!choice.fragrance) {
       setHasTriedToContinue(true);
-      perfumeInputRef.current?.focus();
+      fragranceInputRef.current?.focus();
       return;
     }
 
@@ -117,7 +117,7 @@ export function StartScreen({
       upload.reset();
     }
 
-    onContinue(choice.perfume);
+    onContinue(choice.fragrance);
   }
 
   return (
@@ -143,21 +143,23 @@ export function StartScreen({
         }
         onOpenChange={handleLeaveOpenChange}
       >
-        <p>Your photo and perfume choice won&apos;t be kept.</p>
+        <p>Your photo and fragrance choice won&apos;t be kept.</p>
       </ConfirmPopover>
       <div className={styles.content}>
         <PhotoDropZone upload={upload} />
         <div className={styles.fields}>
-          <PerfumeField
-            inputRef={perfumeInputRef}
+          <FragranceField
+            inputRef={fragranceInputRef}
             query={choice.query}
-            chosenPerfume={choice.perfume}
-            errorMessage={perfumeError}
+            chosenFragrance={choice.fragrance}
+            errorMessage={fragranceError}
             onQueryChange={changeQuery}
-            onChoose={choosePerfume}
+            onChoose={chooseFragrance}
             onAddOwn={startAddingOwn}
           />
-          {isAddingOwn && <AddPerfumeForm defaultName={choice.query} onAdd={chooseAddedPerfume} />}
+          {isAddingOwn && (
+            <AddFragranceForm defaultName={choice.query} onAdd={chooseAddedFragrance} />
+          )}
           <div className={styles.continue}>
             <Button isPending={isWaitingForCutout && upload.isPending} onPress={handleContinue}>
               Continue

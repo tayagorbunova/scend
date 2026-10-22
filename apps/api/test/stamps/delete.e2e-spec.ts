@@ -4,7 +4,7 @@ import {
   DAILY_CUTOUT_LIMIT,
   stampListSchema,
   stampSchema,
-  type Perfume,
+  type Fragrance,
 } from "@scend/contracts";
 import { eq } from "drizzle-orm";
 import sharp from "sharp";
@@ -18,7 +18,7 @@ import {
   createArtwork,
   createStampRequest,
   deleteStamp,
-  findSharedPerfume,
+  findSharedFragrance,
   patchStamp,
   postStamp,
 } from "../support/test-stamps.ts";
@@ -29,10 +29,10 @@ const MISSING_ID = "00000000-0000-4000-8000-000000000000";
 describe("deleting a stamp", () => {
   let app: NestExpressApplication;
   let storage: FakeStorage;
-  let sharedPerfume: Perfume;
+  let sharedFragrance: Fragrance;
 
   async function createStamp(user: TestUser, { withPhoto = false } = {}) {
-    const request = await createStampRequest(user, sharedPerfume, { withPhoto });
+    const request = await createStampRequest(user, sharedFragrance, { withPhoto });
     const response = await postStamp(user, request).expect(201);
 
     return stampSchema.parse(response.body);
@@ -65,7 +65,7 @@ describe("deleting a stamp", () => {
   beforeAll(async () => {
     storage = new FakeStorage();
     app = await createTestApp({ storage });
-    sharedPerfume = await findSharedPerfume(app, await signUpTestUser(app));
+    sharedFragrance = await findSharedFragrance(app, await signUpTestUser(app));
   });
 
   afterAll(async () => {
