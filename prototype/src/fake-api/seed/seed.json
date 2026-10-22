@@ -1,4 +1,528 @@
 {
-  "stamps": [],
-  "privateFragrances": []
+  "stamps": [
+    {
+      "id": "8f50a1c4-684b-49ad-8aaa-066898fa3ff2",
+      "status": "saved",
+      "design": {
+        "backgroundColor": "#e0458b",
+        "noise": 0.25,
+        "photo": {
+          "x": 210,
+          "y": 300,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotation": 0
+        },
+        "texts": [
+          {
+            "x": 32,
+            "y": 32,
+            "fontSize": 32,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "brand",
+            "text": "Chanel"
+          },
+          {
+            "x": 32,
+            "y": 75,
+            "fontSize": 24,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "fragrance",
+            "text": "Coco Mademoiselle"
+          },
+          {
+            "x": 32,
+            "y": 548,
+            "fontSize": 20,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "date",
+            "text": "Oct 22, 2026"
+          }
+        ]
+      },
+      "fragrance": {
+        "id": "shared-chanel-coco-mademoiselle-eau_de_parfum",
+        "name": "Coco Mademoiselle",
+        "concentration": "eau_de_parfum",
+        "brand": {
+          "id": "brand-chanel",
+          "name": "Chanel"
+        },
+        "isPrivate": false
+      },
+      "pictureImageId": "ab3fdfc7-f4e4-4788-a2c7-7e75ccdcf251",
+      "photoImageId": "fb121153-a632-40c5-aabd-dc78ea77e47b",
+      "createdAt": "2026-10-22T13:23:54.309Z",
+      "updatedAt": "2026-10-22T13:23:54.309Z"
+    },
+    {
+      "id": "a2545a9d-7f9b-495d-8299-d0a333144bf1",
+      "status": "saved",
+      "design": {
+        "backgroundColor": "#b5651d",
+        "noise": 0.25,
+        "photo": {
+          "x": 210,
+          "y": 300,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotation": 0
+        },
+        "texts": [
+          {
+            "x": 32,
+            "y": 32,
+            "fontSize": 32,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "brand",
+            "text": "Tom Ford"
+          },
+          {
+            "x": 32,
+            "y": 75,
+            "fontSize": 24,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "fragrance",
+            "text": "Oud Wood"
+          },
+          {
+            "x": 32,
+            "y": 548,
+            "fontSize": 20,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "date",
+            "text": "Oct 22, 2026"
+          }
+        ]
+      },
+      "fragrance": {
+        "id": "shared-tom-ford-oud-wood-eau_de_parfum",
+        "name": "Oud Wood",
+        "concentration": "eau_de_parfum",
+        "brand": {
+          "id": "brand-tom-ford",
+          "name": "Tom Ford"
+        },
+        "isPrivate": false
+      },
+      "pictureImageId": "d438ec83-2a1c-4c2c-b8f7-2f9575a523b9",
+      "photoImageId": "0c3c6d90-dff2-4e4a-91d8-d297e020371c",
+      "createdAt": "2026-10-22T13:24:51.118Z",
+      "updatedAt": "2026-10-22T13:24:51.118Z"
+    },
+    {
+      "id": "95014cd8-8de1-46b4-8e54-fb77b93e6d60",
+      "status": "saved",
+      "design": {
+        "backgroundColor": "#2b5ba8",
+        "noise": 0.25,
+        "photo": {
+          "x": 210,
+          "y": 300,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotation": 0
+        },
+        "texts": [
+          {
+            "x": 32,
+            "y": 32,
+            "fontSize": 32,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "brand",
+            "text": "Chanel"
+          },
+          {
+            "x": 32,
+            "y": 75,
+            "fontSize": 24,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "fragrance",
+            "text": "Bleu de Chanel"
+          },
+          {
+            "x": 32,
+            "y": 548,
+            "fontSize": 20,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "date",
+            "text": "Oct 22, 2026"
+          }
+        ]
+      },
+      "fragrance": {
+        "id": "shared-chanel-bleu-de-chanel-eau_de_parfum",
+        "name": "Bleu de Chanel",
+        "concentration": "eau_de_parfum",
+        "brand": {
+          "id": "brand-chanel",
+          "name": "Chanel"
+        },
+        "isPrivate": false
+      },
+      "pictureImageId": "4412f94e-9c5f-496f-8e0e-2a8a1420d5dc",
+      "photoImageId": "dc3fbacd-8ae2-435f-b2eb-c1d4f2fd8855",
+      "createdAt": "2026-10-22T13:25:06.905Z",
+      "updatedAt": "2026-10-22T13:25:06.905Z"
+    },
+    {
+      "id": "dba6a457-1a08-4b23-bb1e-64ec83aca11b",
+      "status": "saved",
+      "design": {
+        "backgroundColor": "#5e8c61",
+        "noise": 0.25,
+        "photo": {
+          "x": 210,
+          "y": 300,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotation": 0
+        },
+        "texts": [
+          {
+            "x": 32,
+            "y": 32,
+            "fontSize": 32,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "brand",
+            "text": "Jo Malone London"
+          },
+          {
+            "x": 32,
+            "y": 75,
+            "fontSize": 24,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "fragrance",
+            "text": "Wood Sage & Sea Salt"
+          },
+          {
+            "x": 32,
+            "y": 548,
+            "fontSize": 20,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "date",
+            "text": "Oct 22, 2026"
+          }
+        ]
+      },
+      "fragrance": {
+        "id": "shared-jo-malone-london-wood-sage-and-sea-salt-eau_de_cologne",
+        "name": "Wood Sage & Sea Salt",
+        "concentration": "eau_de_cologne",
+        "brand": {
+          "id": "brand-jo-malone-london",
+          "name": "Jo Malone London"
+        },
+        "isPrivate": false
+      },
+      "pictureImageId": "d1286f2d-22ae-4b6d-aa8b-f3af494d5959",
+      "photoImageId": "bcd9c0bf-771f-4cd4-85fa-113e7eb373c3",
+      "createdAt": "2026-10-22T13:25:22.842Z",
+      "updatedAt": "2026-10-22T13:25:22.842Z"
+    },
+    {
+      "id": "28b4f356-f520-4ab1-82b4-839336fc2440",
+      "status": "saved",
+      "design": {
+        "backgroundColor": "#8e5bb5",
+        "noise": 0.25,
+        "photo": {
+          "x": 210,
+          "y": 300,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotation": 0
+        },
+        "texts": [
+          {
+            "x": 32,
+            "y": 32,
+            "fontSize": 32,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "brand",
+            "text": "Dior"
+          },
+          {
+            "x": 32,
+            "y": 75,
+            "fontSize": 24,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "fragrance",
+            "text": "J’Adore"
+          },
+          {
+            "x": 32,
+            "y": 548,
+            "fontSize": 20,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "date",
+            "text": "Oct 22, 2026"
+          }
+        ]
+      },
+      "fragrance": {
+        "id": "shared-dior-j-adore-eau_de_parfum",
+        "name": "J’Adore",
+        "concentration": "eau_de_parfum",
+        "brand": {
+          "id": "brand-dior",
+          "name": "Dior"
+        },
+        "isPrivate": false
+      },
+      "pictureImageId": "22c1c523-b887-4583-a729-5029f7355b7c",
+      "photoImageId": "e7d995b3-a41a-4600-a6ae-de1bdcbd1dad",
+      "createdAt": "2026-10-22T13:25:35.779Z",
+      "updatedAt": "2026-10-22T13:25:35.779Z"
+    },
+    {
+      "id": "febb1b2e-eab2-44de-be3c-c2e707200c13",
+      "status": "saved",
+      "design": {
+        "backgroundColor": "#2a2a2e",
+        "noise": 0.25,
+        "photo": {
+          "x": 210,
+          "y": 300,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotation": 0
+        },
+        "texts": [
+          {
+            "x": 32,
+            "y": 32,
+            "fontSize": 32,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "brand",
+            "text": "Chanel"
+          },
+          {
+            "x": 32,
+            "y": 75,
+            "fontSize": 24,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "fragrance",
+            "text": "N°5"
+          },
+          {
+            "x": 32,
+            "y": 548,
+            "fontSize": 20,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "date",
+            "text": "Oct 22, 2026"
+          }
+        ]
+      },
+      "fragrance": {
+        "id": "shared-chanel-n-5-eau_de_parfum",
+        "name": "N°5",
+        "concentration": "eau_de_parfum",
+        "brand": {
+          "id": "brand-chanel",
+          "name": "Chanel"
+        },
+        "isPrivate": false
+      },
+      "pictureImageId": "99f26665-ca27-49a2-b8f2-5c8c90691571",
+      "photoImageId": "8d80d3db-e778-4698-a255-ff5820d192a3",
+      "createdAt": "2026-10-22T13:25:56.576Z",
+      "updatedAt": "2026-10-22T13:25:56.576Z"
+    },
+    {
+      "id": "6deedc2d-2c41-44a0-bd8c-8fa18fe7e546",
+      "status": "saved",
+      "design": {
+        "backgroundColor": "#e39a1c",
+        "noise": 0.25,
+        "photo": {
+          "x": 210,
+          "y": 300,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotation": 0
+        },
+        "texts": [
+          {
+            "x": 32,
+            "y": 32,
+            "fontSize": 32,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "brand",
+            "text": "Jo Malone London"
+          },
+          {
+            "x": 32,
+            "y": 75,
+            "fontSize": 24,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "fragrance",
+            "text": "Lime Basil & Mandarin"
+          },
+          {
+            "x": 32,
+            "y": 548,
+            "fontSize": 20,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "date",
+            "text": "Oct 22, 2026"
+          }
+        ]
+      },
+      "fragrance": {
+        "id": "shared-jo-malone-london-lime-basil-and-mandarin-eau_de_cologne",
+        "name": "Lime Basil & Mandarin",
+        "concentration": "eau_de_cologne",
+        "brand": {
+          "id": "brand-jo-malone-london",
+          "name": "Jo Malone London"
+        },
+        "isPrivate": false
+      },
+      "pictureImageId": "7f2074d3-96d4-46fc-8b3b-01d5a23afb69",
+      "photoImageId": "7d983fad-fbb0-45a6-9afc-1c156f2ecaa4",
+      "createdAt": "2026-10-22T13:26:12.057Z",
+      "updatedAt": "2026-10-22T13:26:12.057Z"
+    },
+    {
+      "id": "d0b366bb-1a35-48d6-a5d0-d2ff7fa7f5e4",
+      "status": "saved",
+      "design": {
+        "backgroundColor": "#c93a4a",
+        "noise": 0.25,
+        "photo": {
+          "x": 210,
+          "y": 300,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotation": 0
+        },
+        "texts": [
+          {
+            "x": 32,
+            "y": 32,
+            "fontSize": 32,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "brand",
+            "text": "Maison Francis Kurkdjian"
+          },
+          {
+            "x": 32,
+            "y": 113.4,
+            "fontSize": 24,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "fragrance",
+            "text": "Baccarat Rouge 540"
+          },
+          {
+            "x": 32,
+            "y": 548,
+            "fontSize": 20,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "date",
+            "text": "Oct 22, 2026"
+          }
+        ]
+      },
+      "fragrance": {
+        "id": "shared-maison-francis-kurkdjian-baccarat-rouge-540-eau_de_parfum",
+        "name": "Baccarat Rouge 540",
+        "concentration": "eau_de_parfum",
+        "brand": {
+          "id": "brand-maison-francis-kurkdjian",
+          "name": "Maison Francis Kurkdjian"
+        },
+        "isPrivate": false
+      },
+      "pictureImageId": "8ee1fcdc-ce54-4571-ad92-2bb0ebfb06f8",
+      "photoImageId": "c740d320-3957-445e-829f-7a92c89dbea4",
+      "createdAt": "2026-10-22T13:26:26.572Z",
+      "updatedAt": "2026-10-22T13:26:26.572Z"
+    }
+  ],
+  "privateFragrances": [
+    {
+      "id": "b88c2ceb-e41a-4c47-8ff4-d66c214684e8",
+      "name": "Proto Musk",
+      "concentration": "unknown",
+      "brand": {
+        "id": "d80a6949-b3ca-4483-8323-24d39b2fdef8",
+        "name": "Test House"
+      },
+      "isPrivate": true
+    }
+  ]
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { saveStartingCollection } from "@/fake-api/save-starting-collection";
 import { resetDemoData } from "@/fake-api/seed";
 import { COLLECTION_ROUTE } from "@/lib/routes";
 import { chooseOption, useExperiment } from "./experiment-choices";
@@ -33,6 +34,7 @@ function ExperimentOptions({ experiment }: ExperimentOptionsProps) {
 export function Switcher() {
   const [isOpen, setIsOpen] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
 
   async function handleReset() {
     if (!window.confirm("Reset demo data? Stamps you made here will be deleted.")) {
@@ -42,6 +44,24 @@ export function Switcher() {
     setIsBusy(true);
     await resetDemoData();
     window.location.assign(COLLECTION_ROUTE);
+  }
+
+  async function handleSaveStartingCollection() {
+    if (!window.confirm("Make the current stamps the starting collection for everyone?")) {
+      return;
+    }
+
+    setIsBusy(true);
+    setStatus(null);
+
+    try {
+      await saveStartingCollection();
+      setStatus("Saved. Commit prototype/src/fake-api/seed to keep it.");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Saving failed.");
+    } finally {
+      setIsBusy(false);
+    }
   }
 
   return (
@@ -60,6 +80,16 @@ export function Switcher() {
           <button type="button" disabled={isBusy} onClick={() => void handleReset()}>
             Reset demo data
           </button>
+          {import.meta.env.DEV && (
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={() => void handleSaveStartingCollection()}
+            >
+              Save as starting collection
+            </button>
+          )}
+          {status && <p role="status">{status}</p>}
         </section>
       )}
       <button

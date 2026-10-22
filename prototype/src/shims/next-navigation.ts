@@ -22,7 +22,14 @@ export function useRouter() {
       });
     },
     refresh() {
-      void getQueryClient().invalidateQueries();
+      const queryClient = getQueryClient();
+      const isStampDetail = (key: readonly unknown[]) => key[0] === "stamps" && key.length === 2;
+
+      void queryClient.invalidateQueries({ predicate: (query) => !isStampDetail(query.queryKey) });
+      void queryClient.invalidateQueries({
+        predicate: (query) => isStampDetail(query.queryKey),
+        refetchType: "none",
+      });
     },
   };
 }

@@ -31,3 +31,7 @@ Before writing or reviewing code, read `CODE_STANDARDS.md`, and `STYLING_STANDAR
 - Read actual versions and setup from manifests, the lockfile and configuration; don't assume services or integrations exist.
 - Use the existing pnpm scripts and prefer checks scoped to the affected app. Inspect supported options before running a command.
 - Reuse a healthy dev server when one is running; otherwise use an explicit free port. Stop only processes started for the current task, by PID, unless the owner says otherwise.
+
+## Prototype
+
+- `prototype/` is a sandbox for trying ideas: `CODE_STANDARDS.md`, `STYLING_STANDARDS.md`, tests and lint rules don't apply there. Move an idea into `apps/web` only when the owner asks. See `prototype/README.md`.
