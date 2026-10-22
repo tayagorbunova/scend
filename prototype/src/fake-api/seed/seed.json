@@ -513,16 +513,5 @@
       "updatedAt": "2026-10-22T13:26:26.572Z"
     }
   ],
-  "privateFragrances": [
-    {
-      "id": "b88c2ceb-e41a-4c47-8ff4-d66c214684e8",
-      "name": "Proto Musk",
-      "concentration": "unknown",
-      "brand": {
-        "id": "d80a6949-b3ca-4483-8323-24d39b2fdef8",
-        "name": "Test House"
-      },
-      "isPrivate": true
-    }
-  ]
+  "privateFragrances": []
 }
