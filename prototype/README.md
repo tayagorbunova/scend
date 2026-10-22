@@ -10,11 +10,13 @@ The code standards, styling standards, tests and lint rules don't apply here.
 
 Then open http://localhost:3100. Any email and password sign you in.
 
+Type-check with `pnpm --dir prototype exec tsc -p tsconfig.json`.
+
 ## What's fake
 
 - Data and images live in this browser's IndexedDB. Every account in the browser sees the same collection.
 - Photos are used as they are; backgrounds aren't removed. Drawn sample bottles are in `sample-photos/` to drag into the editor. `pnpm --dir prototype sample-photos` re-renders them from `sample-photos/source/`.
-- Requests take a short fake delay so pending states still show.
+- Writes take about 400 ms, photo uploads about 900 ms and fragrance searches about 120 ms, so pending states still show. Stamp reads are instant.
 - The fragrance catalog is a copy of `apps/api/src/catalog/seed/fragrances.json`.
 
 ## The switcher

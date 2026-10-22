@@ -41,8 +41,12 @@ export async function findFragrance(id: Fragrance["id"]) {
 export async function searchFragrances(query: string): Promise<FragranceList> {
   const normalizedQuery = normalizeSearchText(query);
 
-  if (query.trim().length < SEARCH_QUERY_LENGTH.min || normalizedQuery === "") {
+  if (query.trim().length < SEARCH_QUERY_LENGTH.min) {
     throw new ApiError(400, "INVALID_REQUEST");
+  }
+
+  if (normalizedQuery === "") {
+    return { items: [] };
   }
 
   const words = normalizedQuery.split(" ");

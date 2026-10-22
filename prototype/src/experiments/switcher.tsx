@@ -42,8 +42,15 @@ export function Switcher() {
     }
 
     setIsBusy(true);
-    await resetDemoData();
-    window.location.assign(COLLECTION_ROUTE);
+    setStatus(null);
+
+    try {
+      await resetDemoData();
+      window.location.assign(COLLECTION_ROUTE);
+    } catch (error) {
+      setIsBusy(false);
+      setStatus(error instanceof Error ? error.message : "Resetting failed.");
+    }
   }
 
   async function handleSaveStartingCollection() {

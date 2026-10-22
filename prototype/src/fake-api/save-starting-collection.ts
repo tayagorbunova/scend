@@ -23,9 +23,11 @@ export async function saveStartingCollection() {
   for (const id of ids) {
     const image = await readImage(id);
 
-    if (image) {
-      images.push({ id, type: image.type, base64: await toBase64(image) });
+    if (!image) {
+      throw new Error(`The image ${id} is missing, so the starting collection was not saved`);
     }
+
+    images.push({ id, type: image.type, base64: await toBase64(image) });
   }
 
   const response = await fetch("/__prototype/save-seed", {

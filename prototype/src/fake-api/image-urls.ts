@@ -1,4 +1,3 @@
-import { ApiError } from "@/lib/api/api-error";
 import { readImage } from "./database";
 
 const urls = new Map<string, string>();
@@ -13,7 +12,7 @@ export async function getImageUrl(id: string) {
   const image = await readImage(id);
 
   if (!image) {
-    throw new ApiError(400, "PHOTO_UNAVAILABLE");
+    throw new Error(`The image ${id} is missing from the browser storage`);
   }
 
   const url = URL.createObjectURL(image);

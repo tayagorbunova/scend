@@ -31,13 +31,16 @@ async function seedIfEmpty() {
 }
 
 export function ensureSeeded() {
-  seeding ??= seedIfEmpty();
+  seeding ??= seedIfEmpty().catch((error: unknown) => {
+    seeding = null;
+    throw error;
+  });
 
   return seeding;
 }
 
 export async function resetDemoData() {
-  await seeding;
+  await seeding?.catch(() => undefined);
   forgetAllImageUrls();
   await clearDatabase();
   seeding = null;

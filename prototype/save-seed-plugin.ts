@@ -31,12 +31,26 @@ async function readJson(request: IncomingMessage) {
     chunks.push(chunk as Buffer);
   }
 
-  return JSON.parse(Buffer.concat(chunks).toString("utf8")) as SeedRequest;
+  return JSON.parse(Buffer.concat(chunks).toString("utf8")) as unknown;
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isSeedRequest(body: unknown): body is SeedRequest {
+  return (
+    isObject(body) &&
+    isObject(body.database) &&
+    Array.isArray(body.database.stamps) &&
+    Array.isArray(body.database.privateFragrances) &&
+    Array.isArray(body.images)
+  );
 }
 
 async function writeSeed({ database, images }: SeedRequest) {
   for (const image of images) {
-    if (!SAFE_ID.test(image.id) || !EXTENSIONS[image.type]) {
+    if (!SAFE_ID.test(image.id) || !Object.hasOwn(EXTENSIONS, image.type)) {
       throw new Error(`Refusing to write image ${image.id} of type ${image.type}`);
     }
   }
@@ -66,9 +80,29 @@ export function saveSeedPlugin(): Plugin {
           return;
         }
 
+        if (!request.headers["content-type"]?.startsWith("application/json")) {
+          response.statusCode = 415;
+          response.end();
+          return;
+        }
+
+        const fetchSite = request.headers["sec-fetch-site"];
+
+        if (fetchSite !== undefined && fetchSite !== "same-origin") {
+          response.statusCode = 403;
+          response.end();
+          return;
+        }
+
         readJson(request)
-          .then(writeSeed)
-          .then(() => {
+          .then(async (body) => {
+            if (!isSeedRequest(body)) {
+              response.statusCode = 400;
+              response.end();
+              return;
+            }
+
+            await writeSeed(body);
             response.statusCode = 204;
             response.end();
           })
