@@ -1,8 +1,9 @@
 import { Navigate, Route, Routes } from "react-router";
 import { AccountPage } from "@/features/account";
 import { LoginPage } from "@/features/auth";
-import { ACCOUNT_ROUTE, COLLECTION_ROUTE, LOGIN_ROUTE } from "@/lib/routes";
-import { ButtonLink } from "@/ui/button-link";
+import { CreateStampLink } from "@/features/collection";
+import { ACCOUNT_ROUTE, COLLECTION_ROUTE, EDITOR_ROUTE, LOGIN_ROUTE } from "@/lib/routes";
+import { CollectionRoute } from "./collection-route";
 import { PrivateLayout } from "./private-layout";
 import { RootLayout } from "./root-layout";
 import { Titled } from "./titled";
@@ -21,16 +22,17 @@ export function AppRoutes() {
           }
         />
         <Route element={<PrivateLayout />}>
-          <Route
-            path={COLLECTION_ROUTE}
-            element={
-              <Titled title="Your collection">
-                <main style={{ padding: "2rem" }}>
-                  <ButtonLink href={ACCOUNT_ROUTE}>Account</ButtonLink>
-                </main>
-              </Titled>
-            }
-          />
+          <Route element={<CollectionRoute />}>
+            <Route
+              path={COLLECTION_ROUTE}
+              element={
+                <Titled title="Your collection">
+                  <CreateStampLink />
+                </Titled>
+              }
+            />
+            <Route path={`${EDITOR_ROUTE}/*`} element={null} />
+          </Route>
           <Route
             path={ACCOUNT_ROUTE}
             element={
