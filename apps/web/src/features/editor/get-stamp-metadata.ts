@@ -7,5 +7,5 @@ import { getStamp } from "./get-stamp";
 export async function getStampMetadata(id: Stamp["id"]): Promise<Metadata> {
   const stamp = await getStamp(id);
 
-  return { title: stamp.perfume.name };
+  return { title: stamp.fragrance.name };
 }

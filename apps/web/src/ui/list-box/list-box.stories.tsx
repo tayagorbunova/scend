@@ -10,7 +10,7 @@ const meta = {
     items: [
       { id: "photo", label: "Bottle", icon: <ImageIcon /> },
       { id: "brand", label: "Byredo", icon: <TextIcon /> },
-      { id: "name", label: "A very long perfume name that doesn't fit", icon: <TextIcon /> },
+      { id: "name", label: "A very long fragrance name that doesn't fit", icon: <TextIcon /> },
     ],
     selectedId: null,
     onSelect: fn(),

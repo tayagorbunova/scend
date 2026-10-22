@@ -54,7 +54,7 @@ export function useStampWrite() {
 
     if (stamp.kind === "new") {
       const artwork = await addPicture(write.artwork);
-      await createStamp({ perfumeId: stamp.perfume.id, status, artwork });
+      await createStamp({ fragranceId: stamp.fragrance.id, status, artwork });
     } else if (write.hasArtworkChanged) {
       const artwork = await addPicture(write.artwork);
       await updateStamp(stamp.stamp.id, { status, artwork });

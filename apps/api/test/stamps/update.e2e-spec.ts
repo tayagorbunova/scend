@@ -3,7 +3,7 @@ import {
   apiErrorSchema,
   stampListSchema,
   stampSchema,
-  type Perfume,
+  type Fragrance,
   type Stamp,
 } from "@scend/contracts";
 import { eq } from "drizzle-orm";
@@ -16,7 +16,7 @@ import {
   createArtwork,
   createDesign,
   createStampRequest,
-  findSharedPerfume,
+  findSharedFragrance,
   patchStamp,
   postStamp,
   uploadStampPicture,
@@ -29,10 +29,10 @@ const MISSING_ID = "00000000-0000-4000-8000-000000000000";
 describe("updating a stamp", () => {
   let app: NestExpressApplication;
   let storage: FakeStorage;
-  let sharedPerfume: Perfume;
+  let sharedFragrance: Fragrance;
 
   async function createStamp(user: TestUser, { withPhoto = false, status = "saved" } = {}) {
-    const request = await createStampRequest(user, sharedPerfume, { withPhoto });
+    const request = await createStampRequest(user, sharedFragrance, { withPhoto });
     const response = await postStamp(user, { ...request, status }).expect(201);
 
     return stampSchema.parse(response.body);
@@ -59,7 +59,7 @@ describe("updating a stamp", () => {
   beforeAll(async () => {
     storage = new FakeStorage();
     app = await createTestApp({ storage });
-    sharedPerfume = await findSharedPerfume(app, await signUpTestUser(app));
+    sharedFragrance = await findSharedFragrance(app, await signUpTestUser(app));
   });
 
   afterAll(async () => {

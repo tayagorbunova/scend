@@ -1,7 +1,7 @@
 import { HttpStatus, Injectable } from "@nestjs/common";
 import type {
   CreateStampRequest,
-  Perfume,
+  Fragrance,
   Stamp,
   StampArtwork,
   UpdateStampRequest,
@@ -21,14 +21,14 @@ type ApiErrorDetails = ConstructorParameters<typeof ApiException>;
 type ImageCheckFailure = Exclude<StampImagesCheck["status"], "usable">;
 
 type StampDetails = {
-  perfumesById: Map<Perfume["id"], Perfume>;
+  fragrancesById: Map<Fragrance["id"], Fragrance>;
   urlsByImageId: Map<StampRow["pictureImageId"], string>;
 };
 
-const PERFUME_UNAVAILABLE_ERROR: ApiErrorDetails = [
+const FRAGRANCE_UNAVAILABLE_ERROR: ApiErrorDetails = [
   HttpStatus.BAD_REQUEST,
-  "PERFUME_UNAVAILABLE",
-  "perfumeId must be a shared perfume or one of yours",
+  "FRAGRANCE_UNAVAILABLE",
+  "fragranceId must be a shared fragrance or one of yours",
 ];
 
 const IMAGE_CHECK_ERRORS: Record<ImageCheckFailure, ApiErrorDetails> = {
@@ -98,18 +98,18 @@ function toStampPhoto(row: StampRow, { urlsByImageId }: StampDetails): Stamp["ph
 }
 
 function toStamp(row: StampRow, details: StampDetails): Stamp {
-  const perfume = details.perfumesById.get(row.perfumeId);
+  const fragrance = details.fragrancesById.get(row.fragranceId);
   const thumbnailUrl = details.urlsByImageId.get(row.pictureImageId);
 
-  if (!perfume || !thumbnailUrl) {
-    throw new Error(`Stamp ${row.id} is missing its perfume or picture`);
+  if (!fragrance || !thumbnailUrl) {
+    throw new Error(`Stamp ${row.id} is missing its fragrance or picture`);
   }
 
   return {
     id: row.id,
     status: row.status,
     design: row.design,
-    perfume,
+    fragrance,
     thumbnailUrl,
     photo: toStampPhoto(row, details),
     createdAt: row.createdAt.toISOString(),
@@ -130,12 +130,12 @@ export class StampsService {
     userId: SessionUser["id"],
     rows: StampRow[],
   ): Promise<StampDetails> {
-    const [perfumesById, urlsByImageId] = await Promise.all([
-      this.catalog.findPerfumesById(tx, userId, [...new Set(rows.map((row) => row.perfumeId))]),
+    const [fragrancesById, urlsByImageId] = await Promise.all([
+      this.catalog.findFragrancesById(tx, userId, [...new Set(rows.map((row) => row.fragranceId))]),
       this.images.createDisplayUrls(tx, rows.flatMap(toImageIds)),
     ]);
 
-    return { perfumesById, urlsByImageId };
+    return { fragrancesById, urlsByImageId };
   }
 
   private async ensureUsableImages(
@@ -159,7 +159,7 @@ export class StampsService {
           .insert(stamps)
           .values({
             userId,
-            perfumeId: request.perfumeId,
+            fragranceId: request.fragranceId,
             status: request.status,
             design: request.artwork.design,
             pictureImageId: request.artwork.pictureImageId,
@@ -268,8 +268,8 @@ export class StampsService {
   }
 
   async createStamp(userId: SessionUser["id"], request: CreateStampRequest) {
-    if (!(await this.catalog.isUsablePerfume(userId, request.perfumeId))) {
-      throw new ApiException(...PERFUME_UNAVAILABLE_ERROR);
+    if (!(await this.catalog.isUsableFragrance(userId, request.fragranceId))) {
+      throw new ApiException(...FRAGRANCE_UNAVAILABLE_ERROR);
     }
 
     return this.insertStamp(userId, request);

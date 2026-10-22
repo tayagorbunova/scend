@@ -10,8 +10,8 @@ import { signUpTestUser, type TestUser } from "./support/test-users.ts";
 const OTHER_SITE = "https://attacker.example";
 
 const ENDPOINTS = [
-  { method: "get", path: "/perfumes?query=chanel" },
-  { method: "post", path: "/perfumes" },
+  { method: "get", path: "/fragrances?query=chanel" },
+  { method: "post", path: "/fragrances" },
   { method: "post", path: "/images/photos" },
   { method: "post", path: "/images/stamp-pictures" },
   { method: "get", path: "/stamps" },

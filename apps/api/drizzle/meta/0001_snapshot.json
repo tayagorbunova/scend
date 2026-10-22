@@ -1,5 +1,5 @@
 {
-  "id": "49d35f16-9ce4-4f88-8240-5132552a0dc6",
+  "id": "7f825692-51ff-46a9-bbc2-e595a761e273",
   "prevId": "b7d34c33-2ca7-4165-af5e-5663bfedf264",
   "version": "7",
   "dialect": "postgresql",
@@ -447,8 +447,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.perfumes": {
-      "name": "perfumes",
+    "public.fragrances": {
+      "name": "fragrances",
       "schema": "",
       "columns": {
         "id": {
@@ -497,8 +497,8 @@
         }
       },
       "indexes": {
-        "perfumes_brand_id_idx": {
-          "name": "perfumes_brand_id_idx",
+        "fragrances_brand_id_idx": {
+          "name": "fragrances_brand_id_idx",
           "columns": [
             {
               "expression": "brand_id",
@@ -512,8 +512,8 @@
           "method": "btree",
           "with": {}
         },
-        "perfumes_search_text_trgm_idx": {
-          "name": "perfumes_search_text_trgm_idx",
+        "fragrances_search_text_trgm_idx": {
+          "name": "fragrances_search_text_trgm_idx",
           "columns": [
             {
               "expression": "search_text",
@@ -530,9 +530,9 @@
         }
       },
       "foreignKeys": {
-        "perfumes_owner_id_users_id_fk": {
-          "name": "perfumes_owner_id_users_id_fk",
-          "tableFrom": "perfumes",
+        "fragrances_owner_id_users_id_fk": {
+          "name": "fragrances_owner_id_users_id_fk",
+          "tableFrom": "fragrances",
           "tableTo": "users",
           "columnsFrom": [
             "owner_id"
@@ -543,9 +543,9 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "perfumes_brand_id_brands_id_fk": {
-          "name": "perfumes_brand_id_brands_id_fk",
-          "tableFrom": "perfumes",
+        "fragrances_brand_id_brands_id_fk": {
+          "name": "fragrances_brand_id_brands_id_fk",
+          "tableFrom": "fragrances",
           "tableTo": "brands",
           "columnsFrom": [
             "brand_id"
@@ -559,8 +559,8 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "perfumes_owner_brand_name_concentration_unique": {
-          "name": "perfumes_owner_brand_name_concentration_unique",
+        "fragrances_owner_brand_name_concentration_unique": {
+          "name": "fragrances_owner_brand_name_concentration_unique",
           "nullsNotDistinct": true,
           "columns": [
             "owner_id",
@@ -746,8 +746,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "perfume_id": {
-          "name": "perfume_id",
+        "fragrance_id": {
+          "name": "fragrance_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -814,11 +814,11 @@
           "method": "btree",
           "with": {}
         },
-        "stamps_perfume_id_idx": {
-          "name": "stamps_perfume_id_idx",
+        "stamps_fragrance_id_idx": {
+          "name": "stamps_fragrance_id_idx",
           "columns": [
             {
-              "expression": "perfume_id",
+              "expression": "fragrance_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -844,12 +844,12 @@
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
-        "stamps_perfume_id_perfumes_id_fk": {
-          "name": "stamps_perfume_id_perfumes_id_fk",
+        "stamps_fragrance_id_fragrances_id_fk": {
+          "name": "stamps_fragrance_id_fragrances_id_fk",
           "tableFrom": "stamps",
-          "tableTo": "perfumes",
+          "tableTo": "fragrances",
           "columnsFrom": [
-            "perfume_id"
+            "fragrance_id"
           ],
           "columnsTo": [
             "id"

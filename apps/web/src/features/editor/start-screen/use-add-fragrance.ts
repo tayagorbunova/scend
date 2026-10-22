@@ -1,7 +1,7 @@
-import type { Perfume } from "@scend/contracts";
+import type { Fragrance } from "@scend/contracts";
 import { useMutation } from "@tanstack/react-query";
 import { getApiErrorMessage } from "@/lib/api/get-api-error-message";
-import { addPerfume } from "./perfumes-api";
+import { addFragrance } from "./fragrances-api";
 
 const CHECK_FIELDS_MESSAGE = "Check the brand and the name, then try again.";
 
@@ -10,14 +10,14 @@ const ADD_ERROR_MESSAGES = {
   NEEDS_LETTER_OR_NUMBER: CHECK_FIELDS_MESSAGE,
 };
 
-export function getAddPerfumeErrorMessage(error: Error) {
+export function getAddFragranceErrorMessage(error: Error) {
   return getApiErrorMessage(
     error,
     ADD_ERROR_MESSAGES,
-    "Could not add your perfume. Please try again.",
+    "Could not add your fragrance. Please try again.",
   );
 }
 
-export function useAddPerfume(onAdd: (perfume: Perfume) => void) {
-  return useMutation({ mutationFn: addPerfume, onSuccess: onAdd });
+export function useAddFragrance(onAdd: (fragrance: Fragrance) => void) {
+  return useMutation({ mutationFn: addFragrance, onSuccess: onAdd });
 }

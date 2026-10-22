@@ -1,4 +1,4 @@
-import type { Perfume, UploadedPhoto } from "@scend/contracts";
+import type { Fragrance, UploadedPhoto } from "@scend/contracts";
 import { useEditorFont } from "../canvas/use-editor-font";
 import { EditorScreen } from "../editor-screen";
 import { EditorProvider } from "../state/editor-provider";
@@ -7,11 +7,11 @@ import { countTextLines } from "./count-text-lines";
 import { STAMP_TEMPLATE } from "./stamp-template";
 
 type StartingStampEditorProps = {
-  perfume: Perfume;
+  fragrance: Fragrance;
   cutout: UploadedPhoto | null;
 };
 
-export function StartingStampEditor({ perfume, cutout }: StartingStampEditorProps) {
+export function StartingStampEditor({ fragrance, cutout }: StartingStampEditorProps) {
   const fontStatus = useEditorFont();
 
   if (fontStatus === "loading") {
@@ -20,16 +20,16 @@ export function StartingStampEditor({ perfume, cutout }: StartingStampEditorProp
 
   function createStartingState() {
     return buildStartingState({
-      perfume,
+      fragrance,
       cutout,
       date: new Date(),
-      brandLineCount: countTextLines(perfume.brand.name, STAMP_TEMPLATE.texts.brand.fontSize),
+      brandLineCount: countTextLines(fragrance.brand.name, STAMP_TEMPLATE.texts.brand.fontSize),
     });
   }
 
   return (
     <EditorProvider createInitialState={createStartingState}>
-      <EditorScreen editedStamp={{ kind: "new", perfume }} />
+      <EditorScreen editedStamp={{ kind: "new", fragrance }} />
     </EditorProvider>
   );
 }

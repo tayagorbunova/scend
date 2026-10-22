@@ -13,7 +13,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:check": "drizzle-kit check",
-    "db:seed": "node --env-file-if-exists=.env src/catalog/seed/seed-perfumes.ts"
+    "db:seed": "node --env-file-if-exists=.env src/catalog/seed/seed-fragrances.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1152.0",

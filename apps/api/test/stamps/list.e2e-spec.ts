@@ -1,16 +1,16 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { stampListSchema, stampSchema, type Perfume } from "@scend/contracts";
+import { stampListSchema, stampSchema, type Fragrance } from "@scend/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../support/create-test-app.ts";
-import { createStampRequest, findSharedPerfume, postStamp } from "../support/test-stamps.ts";
+import { createStampRequest, findSharedFragrance, postStamp } from "../support/test-stamps.ts";
 import { signUpTestUser, type TestUser } from "../support/test-users.ts";
 
 describe("listing stamps", () => {
   let app: NestExpressApplication;
-  let sharedPerfume: Perfume;
+  let sharedFragrance: Fragrance;
 
   async function createStamp(user: TestUser, status: "draft" | "saved") {
-    const request = await createStampRequest(user, sharedPerfume);
+    const request = await createStampRequest(user, sharedFragrance);
     const response = await postStamp(user, { ...request, status }).expect(201);
 
     return stampSchema.parse(response.body);
@@ -18,7 +18,7 @@ describe("listing stamps", () => {
 
   beforeAll(async () => {
     app = await createTestApp();
-    sharedPerfume = await findSharedPerfume(app, await signUpTestUser(app));
+    sharedFragrance = await findSharedFragrance(app, await signUpTestUser(app));
   });
 
   afterAll(async () => {

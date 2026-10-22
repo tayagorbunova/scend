@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { perfumeSchema } from "./perfume.ts";
+import { fragranceSchema } from "./fragrance.ts";
 import { stampDesignSchema } from "./stamp-design.ts";
 import { STAMP_STATUSES } from "./stamp-status.ts";
 
@@ -15,7 +15,7 @@ const stampArtworkSchema = z
   });
 
 export const createStampSchema = z.object({
-  perfumeId: z.uuid(),
+  fragranceId: z.uuid(),
   status: z.enum(STAMP_STATUSES),
   artwork: stampArtworkSchema,
 });
@@ -33,7 +33,7 @@ export const stampSchema = z.object({
   id: z.uuid(),
   status: z.enum(STAMP_STATUSES),
   design: stampDesignSchema,
-  perfume: perfumeSchema,
+  fragrance: fragranceSchema,
   thumbnailUrl: z.url(),
   photo: z.object({ id: z.uuid(), url: z.url() }).nullable(),
   createdAt: z.iso.datetime(),

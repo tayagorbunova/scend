@@ -17,7 +17,7 @@ const CUTOUT: UploadedPhoto = {
 };
 
 function getDateText(date: Date) {
-  const state = buildStartingState({ perfume: OUD_WOOD, cutout: null, date, brandLineCount: 1 });
+  const state = buildStartingState({ fragrance: OUD_WOOD, cutout: null, date, brandLineCount: 1 });
 
   return state.texts.find((text) => text.id === "date")?.text;
 }
@@ -25,7 +25,7 @@ function getDateText(date: Date) {
 describe("buildStartingState", () => {
   it("puts the brand, the name and the date in the template's places, with nothing selected", () => {
     const state = buildStartingState({
-      perfume: OUD_WOOD,
+      fragrance: OUD_WOOD,
       cutout: null,
       date: SEPTEMBER_27,
       brandLineCount: 1,
@@ -36,7 +36,7 @@ describe("buildStartingState", () => {
       noise: STAMP_TEMPLATE.noise,
       texts: [
         { ...STAMP_TEMPLATE.texts.brand, id: "brand", text: "Tom Ford" },
-        { ...STAMP_TEMPLATE.texts.perfume, id: "perfume", text: "Oud Wood" },
+        { ...STAMP_TEMPLATE.texts.fragrance, id: "fragrance", text: "Oud Wood" },
         { ...STAMP_TEMPLATE.texts.date, id: "date", text: "Sep 27, 2026" },
       ],
       photo: null,
@@ -46,19 +46,19 @@ describe("buildStartingState", () => {
 
   it("moves the name below a brand that wraps", () => {
     const state = buildStartingState({
-      perfume: OUD_WOOD,
+      fragrance: OUD_WOOD,
       cutout: null,
       date: SEPTEMBER_27,
       brandLineCount: 2,
     });
     const lineHeight = STAMP_TEMPLATE.texts.brand.fontSize * TEXT_LINE_HEIGHT;
 
-    expect(state.texts[1]?.y).toBe(STAMP_TEMPLATE.texts.perfume.y + lineHeight);
+    expect(state.texts[1]?.y).toBe(STAMP_TEMPLATE.texts.fragrance.y + lineHeight);
   });
 
   it("centres the cutout at the default size and selects it", () => {
     const state = buildStartingState({
-      perfume: OUD_WOOD,
+      fragrance: OUD_WOOD,
       cutout: CUTOUT,
       date: SEPTEMBER_27,
       brandLineCount: 1,

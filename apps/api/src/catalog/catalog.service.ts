@@ -1,46 +1,46 @@
 import { HttpStatus, Injectable } from "@nestjs/common";
-import type { AddPerfumeRequest, Perfume } from "@scend/contracts";
+import type { AddFragranceRequest, Fragrance } from "@scend/contracts";
 import { and, asc, desc, eq, inArray, isNull, like, or, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import type { SessionUser } from "../auth/index.ts";
 import { DatabaseService, type DatabaseTransaction } from "../database/index.ts";
 import { ApiException } from "../errors/index.ts";
-import { brands, perfumes } from "./catalog.schema.ts";
-import { toBrandValues, toPerfumeValues } from "./catalog-values.ts";
+import { brands, fragrances } from "./catalog.schema.ts";
+import { toBrandValues, toFragranceValues } from "./catalog-values.ts";
 import { normalizeSearchText } from "./normalize-search-text.ts";
 
 const MAX_SEARCH_RESULTS = 10;
 const FUZZY_MATCH_THRESHOLD = 0.5;
 
-const perfumeFields = {
-  id: perfumes.id,
-  name: perfumes.name,
-  concentration: perfumes.concentration,
-  ownerId: perfumes.ownerId,
+const fragranceFields = {
+  id: fragrances.id,
+  name: fragrances.name,
+  concentration: fragrances.concentration,
+  ownerId: fragrances.ownerId,
   brand: { id: brands.id, name: brands.name },
 };
 
-type PerfumeRow = Omit<Perfume, "isPrivate"> & Pick<typeof perfumes.$inferSelect, "ownerId">;
+type FragranceRow = Omit<Fragrance, "isPrivate"> & Pick<typeof fragrances.$inferSelect, "ownerId">;
 
 type BrandValues = ReturnType<typeof toBrandValues>;
 
-type PerfumeIdentity = {
+type FragranceIdentity = {
   normalizedBrandName: string;
   normalizedName: string;
-  concentration: Perfume["concentration"];
+  concentration: Fragrance["concentration"];
 };
 
-type AddedPerfume = {
+type AddedFragrance = {
   outcome: "added" | "existing";
-  perfume: Perfume;
+  fragrance: Fragrance;
 };
 
 function isSharedOrOwnedBy(ownerColumn: PgColumn, userId: SessionUser["id"]) {
   return or(isNull(ownerColumn), eq(ownerColumn, userId));
 }
 
-function toPerfume({ ownerId, ...perfume }: PerfumeRow): Perfume {
-  return { ...perfume, isPrivate: ownerId !== null };
+function toFragrance({ ownerId, ...fragrance }: FragranceRow): Fragrance {
+  return { ...fragrance, isPrivate: ownerId !== null };
 }
 
 @Injectable()
@@ -50,16 +50,16 @@ export class CatalogService {
   private findExactMatches(userId: SessionUser["id"], normalizedQuery: string) {
     const everyWord = normalizedQuery
       .split(" ")
-      .map((word) => like(perfumes.searchText, `%${word}%`));
+      .map((word) => like(fragrances.searchText, `%${word}%`));
 
     return this.database.db
-      .select(perfumeFields)
-      .from(perfumes)
-      .innerJoin(brands, eq(brands.id, perfumes.brandId))
-      .where(and(isSharedOrOwnedBy(perfumes.ownerId, userId), ...everyWord))
+      .select(fragranceFields)
+      .from(fragrances)
+      .innerJoin(brands, eq(brands.id, fragrances.brandId))
+      .where(and(isSharedOrOwnedBy(fragrances.ownerId, userId), ...everyWord))
       .orderBy(
-        desc(sql`similarity(${perfumes.searchText}, ${normalizedQuery})`),
-        asc(perfumes.name),
+        desc(sql`similarity(${fragrances.searchText}, ${normalizedQuery})`),
+        asc(fragrances.name),
       )
       .limit(MAX_SEARCH_RESULTS);
   }
@@ -71,18 +71,18 @@ export class CatalogService {
       );
 
       return tx
-        .select(perfumeFields)
-        .from(perfumes)
-        .innerJoin(brands, eq(brands.id, perfumes.brandId))
+        .select(fragranceFields)
+        .from(fragrances)
+        .innerJoin(brands, eq(brands.id, fragrances.brandId))
         .where(
           and(
-            isSharedOrOwnedBy(perfumes.ownerId, userId),
-            sql`${normalizedQuery} <% ${perfumes.searchText}`,
+            isSharedOrOwnedBy(fragrances.ownerId, userId),
+            sql`${normalizedQuery} <% ${fragrances.searchText}`,
           ),
         )
         .orderBy(
-          desc(sql`word_similarity(${normalizedQuery}, ${perfumes.searchText})`),
-          asc(perfumes.name),
+          desc(sql`word_similarity(${normalizedQuery}, ${fragrances.searchText})`),
+          asc(fragrances.name),
         )
         .limit(MAX_SEARCH_RESULTS);
     });
@@ -91,21 +91,21 @@ export class CatalogService {
   private async findIdentical(
     tx: DatabaseTransaction,
     userId: SessionUser["id"],
-    identity: PerfumeIdentity,
+    identity: FragranceIdentity,
   ) {
     const [row] = await tx
-      .select(perfumeFields)
-      .from(perfumes)
-      .innerJoin(brands, eq(brands.id, perfumes.brandId))
+      .select(fragranceFields)
+      .from(fragrances)
+      .innerJoin(brands, eq(brands.id, fragrances.brandId))
       .where(
         and(
-          isSharedOrOwnedBy(perfumes.ownerId, userId),
+          isSharedOrOwnedBy(fragrances.ownerId, userId),
           eq(brands.normalizedName, identity.normalizedBrandName),
-          eq(perfumes.normalizedName, identity.normalizedName),
-          eq(perfumes.concentration, identity.concentration),
+          eq(fragrances.normalizedName, identity.normalizedName),
+          eq(fragrances.concentration, identity.concentration),
         ),
       )
-      .orderBy(sql`${perfumes.ownerId} nulls first`)
+      .orderBy(sql`${fragrances.ownerId} nulls first`)
       .limit(1);
 
     return row;
@@ -150,7 +150,7 @@ export class CatalogService {
     return added;
   }
 
-  async searchPerfumes(userId: SessionUser["id"], query: string) {
+  async searchFragrances(userId: SessionUser["id"], query: string) {
     const normalizedQuery = normalizeSearchText(query);
 
     if (normalizedQuery === "") {
@@ -160,17 +160,20 @@ export class CatalogService {
     const exactMatches = await this.findExactMatches(userId, normalizedQuery);
 
     if (exactMatches.length > 0) {
-      return exactMatches.map(toPerfume);
+      return exactMatches.map(toFragrance);
     }
 
     const similarMatches = await this.findSimilarMatches(userId, normalizedQuery);
 
-    return similarMatches.map(toPerfume);
+    return similarMatches.map(toFragrance);
   }
 
-  async addPerfume(userId: SessionUser["id"], request: AddPerfumeRequest): Promise<AddedPerfume> {
+  async addFragrance(
+    userId: SessionUser["id"],
+    request: AddFragranceRequest,
+  ): Promise<AddedFragrance> {
     const brandValues = toBrandValues(userId, request.brandName);
-    const identity: PerfumeIdentity = {
+    const identity: FragranceIdentity = {
       normalizedBrandName: brandValues.normalizedName,
       normalizedName: normalizeSearchText(request.name),
       concentration: request.concentration,
@@ -184,51 +187,53 @@ export class CatalogService {
       );
     }
 
-    return this.database.db.transaction(async (tx): Promise<AddedPerfume> => {
+    return this.database.db.transaction(async (tx): Promise<AddedFragrance> => {
       const existing = await this.findIdentical(tx, userId, identity);
 
       if (existing) {
-        return { outcome: "existing", perfume: toPerfume(existing) };
+        return { outcome: "existing", fragrance: toFragrance(existing) };
       }
 
       const brand = await this.findOrAddBrand(tx, userId, brandValues);
 
       const [added] = await tx
-        .insert(perfumes)
-        .values(toPerfumeValues(userId, brand, request))
+        .insert(fragrances)
+        .values(toFragranceValues(userId, brand, request))
         .onConflictDoNothing()
-        .returning({ id: perfumes.id });
+        .returning({ id: fragrances.id });
 
-      const perfume = await this.findIdentical(tx, userId, identity);
+      const fragrance = await this.findIdentical(tx, userId, identity);
 
-      if (!perfume) {
-        throw new Error(`The perfume ${request.name} was neither found nor added`);
+      if (!fragrance) {
+        throw new Error(`The fragrance ${request.name} was neither found nor added`);
       }
 
-      return { outcome: added ? "added" : "existing", perfume: toPerfume(perfume) };
+      return { outcome: added ? "added" : "existing", fragrance: toFragrance(fragrance) };
     });
   }
 
-  async isUsablePerfume(userId: SessionUser["id"], perfumeId: Perfume["id"]) {
-    const usablePerfumes = await this.database.db.$count(
-      perfumes,
-      and(eq(perfumes.id, perfumeId), isSharedOrOwnedBy(perfumes.ownerId, userId)),
+  async isUsableFragrance(userId: SessionUser["id"], fragranceId: Fragrance["id"]) {
+    const usableFragrances = await this.database.db.$count(
+      fragrances,
+      and(eq(fragrances.id, fragranceId), isSharedOrOwnedBy(fragrances.ownerId, userId)),
     );
 
-    return usablePerfumes > 0;
+    return usableFragrances > 0;
   }
 
-  async findPerfumesById(
+  async findFragrancesById(
     tx: DatabaseTransaction,
     userId: SessionUser["id"],
-    perfumeIds: Perfume["id"][],
+    fragranceIds: Fragrance["id"][],
   ) {
     const rows = await tx
-      .select(perfumeFields)
-      .from(perfumes)
-      .innerJoin(brands, eq(brands.id, perfumes.brandId))
-      .where(and(inArray(perfumes.id, perfumeIds), isSharedOrOwnedBy(perfumes.ownerId, userId)));
+      .select(fragranceFields)
+      .from(fragrances)
+      .innerJoin(brands, eq(brands.id, fragrances.brandId))
+      .where(
+        and(inArray(fragrances.id, fragranceIds), isSharedOrOwnedBy(fragrances.ownerId, userId)),
+      );
 
-    return new Map(rows.map((row) => [row.id, toPerfume(row)]));
+    return new Map(rows.map((row) => [row.id, toFragrance(row)]));
   }
 }
