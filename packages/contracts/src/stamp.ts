@@ -12,7 +12,7 @@ const stampArtworkSchema = z
   .refine(
     (artwork) => (artwork.design.photoPlacement === null) === (artwork.photoImageId === null),
     {
-      message: "A photo needs a place in the design, and a place in the design needs a photo",
+      error: "A photo needs a place in the design, and a place in the design needs a photo",
       path: ["photoImageId"],
     },
   );
@@ -29,7 +29,7 @@ export const updateStampSchema = z
     artwork: stampArtworkSchema.optional(),
   })
   .refine((changes) => changes.status !== undefined || changes.artwork !== undefined, {
-    message: "Provide status, artwork, or both",
+    error: "Provide status, artwork, or both",
   });
 
 export const stampSchema = z.object({
