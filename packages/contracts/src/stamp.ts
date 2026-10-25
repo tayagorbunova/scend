@@ -9,10 +9,13 @@ const stampArtworkSchema = z
     pictureImageId: z.uuid(),
     photoImageId: z.uuid().nullable(),
   })
-  .refine((artwork) => (artwork.design.photo === null) === (artwork.photoImageId === null), {
-    message: "A photo needs a place in the design, and a place in the design needs a photo",
-    path: ["photoImageId"],
-  });
+  .refine(
+    (artwork) => (artwork.design.photoPlacement === null) === (artwork.photoImageId === null),
+    {
+      message: "A photo needs a place in the design, and a place in the design needs a photo",
+      path: ["photoImageId"],
+    },
+  );
 
 export const createStampSchema = z.object({
   fragranceId: z.uuid(),

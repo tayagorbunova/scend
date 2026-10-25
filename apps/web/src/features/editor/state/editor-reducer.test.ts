@@ -14,7 +14,7 @@ function createStamp(photo: boolean): Pick<Stamp, "design" | "photo"> {
     design: {
       backgroundColor: "#e0458b",
       noise: 0.25,
-      photo: photo ? PLACEMENT : null,
+      photoPlacement: photo ? PLACEMENT : null,
       texts: [TEXT],
     },
     photo: photo ? { id: PHOTO_ID, url: "https://storage.test/photo.webp" } : null,
@@ -211,6 +211,9 @@ describe("photos", () => {
 
     expect(state.photo).toBeNull();
     expect(state.interaction).toEqual({ kind: "none" });
-    expect(getArtworkFields(state)).toMatchObject({ photoImageId: null, design: { photo: null } });
+    expect(getArtworkFields(state)).toMatchObject({
+      photoImageId: null,
+      design: { photoPlacement: null },
+    });
   });
 });

@@ -9,7 +9,7 @@ import type { PhotoSize } from "../fit-photo";
 
 export type StampText = StampDesign["texts"][number];
 
-type PhotoPlacement = NonNullable<StampDesign["photo"]>;
+type PhotoPlacement = NonNullable<StampDesign["photoPlacement"]>;
 
 export type EditorPhoto = Pick<UploadedPhoto, "id" | "url"> & {
   warning: PhotoWarning | null;
@@ -35,7 +35,7 @@ export type EditorState = Pick<StampDesign, "backgroundColor" | "noise" | "texts
 };
 
 function toEditorPhoto({ design, photo }: Pick<Stamp, "design" | "photo">): EditorPhoto | null {
-  if (!photo || !design.photo) {
+  if (!photo || !design.photoPlacement) {
     return null;
   }
 
@@ -44,7 +44,7 @@ function toEditorPhoto({ design, photo }: Pick<Stamp, "design" | "photo">): Edit
     url: photo.url,
     warning: null,
     naturalSize: null,
-    placement: design.photo,
+    placement: design.photoPlacement,
   };
 }
 
@@ -67,7 +67,7 @@ export function getArtworkFields(state: EditorState): EditorArtwork {
     design: {
       backgroundColor: state.backgroundColor,
       noise: state.noise,
-      photo: state.photo?.placement ?? null,
+      photoPlacement: state.photo?.placement ?? null,
       texts: state.texts,
     },
     photoImageId: state.photo?.id ?? null,
