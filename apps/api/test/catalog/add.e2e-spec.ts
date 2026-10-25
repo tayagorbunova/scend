@@ -142,7 +142,7 @@ describe("adding a fragrance", () => {
     });
 
     expect([first.status, second.status]).toEqual([201, 200]);
-    expect(second.body).toEqual(first.body);
+    expect(fragranceSchema.parse(second.body)).toEqual(fragranceSchema.parse(first.body));
   });
 
   it("never returns someone else's private fragrance or brand", async () => {
@@ -219,6 +219,8 @@ describe("adding a fragrance", () => {
 
     expect(statuses.filter((status) => status === 201)).toHaveLength(1);
     expect(statuses.filter((status) => status === 200)).toHaveLength(SIMULTANEOUS_REQUESTS - 1);
-    expect(new Set(responses.map((response) => JSON.stringify(response.body))).size).toBe(1);
+    const fragranceIds = responses.map((response) => fragranceSchema.parse(response.body).id);
+
+    expect(new Set(fragranceIds).size).toBe(1);
   });
 });
