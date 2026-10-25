@@ -94,16 +94,18 @@ describe("deleting a stamp", () => {
   });
 
   it.each([
-    { case: "someone else's stamp", status: 404, stampOf: "other" },
-    { case: "a missing stamp", status: 404, stampOf: "missing" },
-    { case: "an id that isn't a UUID", status: 400, stampOf: "malformed" },
-  ] as const)("answers $status to $case and deletes nothing", async ({ status, stampOf }) => {
+    { case: "someone else's stamp", status: 404, code: "STAMP_NOT_FOUND", stampOf: "other" },
+    { case: "a missing stamp", status: 404, code: "STAMP_NOT_FOUND", stampOf: "missing" },
+    { case: "an id that isn't a UUID", status: 400, code: "INVALID_REQUEST", stampOf: "malformed" },
+  ] as const)("answers $status to $case and deletes nothing", async ({ status, code, stampOf }) => {
     const user = await signUpTestUser(app);
     const owner = await signUpTestUser(app);
     const othersStamp = await createStamp(owner, { withPhoto: true });
     const ids = { other: othersStamp.id, missing: MISSING_ID, malformed: "not-a-uuid" };
 
-    await deleteStamp(user, ids[stampOf]).expect(status);
+    const response = await deleteStamp(user, ids[stampOf]).expect(status);
+
+    expect(apiErrorSchema.parse(response.body).code).toBe(code);
 
     expect(await listStamps(owner)).toEqual([othersStamp]);
     expect(await countImages(owner)).toBe(2);
