@@ -240,7 +240,7 @@ export class StampsService {
           .select()
           .from(stamps)
           .where(eq(stamps.userId, userId))
-          .orderBy(desc(stamps.updatedAt));
+          .orderBy(desc(stamps.updatedAt), desc(stamps.id));
         const details = await this.loadDetails(tx, userId, rows);
 
         return rows.map((row) => toStamp(row, details));
