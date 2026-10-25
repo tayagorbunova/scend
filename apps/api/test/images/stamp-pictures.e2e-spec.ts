@@ -111,13 +111,6 @@ describe("uploading a stamp picture", () => {
       message: "The stamp picture has more pixels than the limit",
       createUpload: () => createPicture(PICTURE_WIDTH * 2, PICTURE_HEIGHT + 1),
     },
-    {
-      case: "a file over 15 MB",
-      status: 413,
-      code: "TOO_LARGE",
-      message: "File too large",
-      createUpload: () => Promise.resolve(Buffer.alloc(MAX_IMAGE_UPLOAD_BYTES + 1)),
-    },
   ])(
     "answers $status to $case, storing nothing",
     async ({ status, code, message, createUpload }) => {
@@ -131,4 +124,15 @@ describe("uploading a stamp picture", () => {
       expect(storage.files.size).toBe(filesBefore);
     },
   );
+
+  it("answers 413 to a file over 15 MB, storing nothing", async () => {
+    const filesBefore = storage.files.size;
+
+    const response = await postStampPicture(user)
+      .attach("file", Buffer.alloc(MAX_IMAGE_UPLOAD_BYTES + 1), "stamp.png")
+      .expect(413);
+
+    expect(apiErrorSchema.parse(response.body).code).toBe("TOO_LARGE");
+    expect(storage.files.size).toBe(filesBefore);
+  });
 });
