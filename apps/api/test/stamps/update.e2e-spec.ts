@@ -222,6 +222,41 @@ describe("updating a stamp", () => {
     expect(stampListSchema.parse(ownersList.body)).toEqual({ items: [othersStamp] });
   });
 
+  it("answers 400, never 500, to creates that reuse pictures their stamps' saves are replacing at the same moment", async () => {
+    const user = await signUpTestUser(app);
+    const stamps = await Promise.all(
+      Array.from({ length: SIMULTANEOUS_REQUESTS }, () => createStamp(user)),
+    );
+    const artworks = await Promise.all(stamps.map(() => createArtwork(user)));
+
+    const responses = await Promise.all(
+      stamps.flatMap((stamp, index) => [
+        patchStamp(user, stamp.id, { artwork: artworks[index] }),
+        postStamp(user, {
+          fragranceId: sharedFragrance.id,
+          status: "saved",
+          artwork: {
+            design: createDesign(),
+            pictureImageId: pictureImageIdOf(stamp),
+            photoImageId: null,
+          },
+        }),
+      ]),
+    );
+    const saves = responses.filter((_response, index) => index % 2 === 0);
+    const creates = responses.filter((_response, index) => index % 2 === 1);
+
+    expect(saves.map((response) => response.status)).toEqual(
+      Array<number>(SIMULTANEOUS_REQUESTS).fill(200),
+    );
+    for (const create of creates) {
+      expect(create.status).toBe(400);
+      expect(["PICTURE_IN_USE", "PICTURE_UNAVAILABLE"]).toContain(
+        apiErrorSchema.parse(create.body).code,
+      );
+    }
+  });
+
   it("leaves no orphaned pictures when several saves of one stamp run at once", async () => {
     const user = await signUpTestUser(app);
     const stamp = await createStamp(user);

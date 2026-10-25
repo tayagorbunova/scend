@@ -77,6 +77,10 @@ function toImageIds(row: StampRow) {
   return row.photoImageId ? [row.pictureImageId, row.photoImageId] : [row.pictureImageId];
 }
 
+function toArtworkImageIds({ pictureImageId, photoImageId }: StampArtwork) {
+  return photoImageId ? [pictureImageId, photoImageId] : [pictureImageId];
+}
+
 function findReplacedImageIds(previous: StampRow, updated: StampRow) {
   const keptImageIds = toImageIds(updated);
 
@@ -200,6 +204,10 @@ export class StampsService {
         }
 
         if (changes.artwork) {
+          await this.images.lockImages(tx, userId, [
+            ...toImageIds(previous),
+            ...toArtworkImageIds(changes.artwork),
+          ]);
           await this.ensureUsableImages(tx, userId, changes.artwork);
         }
 
@@ -285,16 +293,22 @@ export class StampsService {
 
   async deleteStamp(userId: SessionUser["id"], id: Stamp["id"]) {
     const releasedKeys = await this.database.db.transaction(async (tx) => {
-      const [deleted] = await tx
-        .delete(stamps)
+      const [stamp] = await tx
+        .select()
+        .from(stamps)
         .where(and(eq(stamps.id, id), eq(stamps.userId, userId)))
-        .returning();
+        .for("update");
 
-      if (!deleted) {
+      if (!stamp) {
         throw new ApiException(...STAMP_NOT_FOUND_ERROR);
       }
 
-      return this.images.releaseImages(tx, toImageIds(deleted));
+      const imageIds = toImageIds(stamp);
+
+      await this.images.lockImages(tx, userId, imageIds);
+      await tx.delete(stamps).where(eq(stamps.id, id));
+
+      return this.images.releaseImages(tx, imageIds);
     });
 
     await this.images.deleteFiles(releasedKeys);

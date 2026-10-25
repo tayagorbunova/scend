@@ -147,6 +147,15 @@ export class ImagesService {
     await this.database.db.delete(cutoutUsage).where(eq(cutoutUsage.id, reservationId));
   }
 
+  async lockImages(tx: DatabaseTransaction, userId: SessionUser["id"], imageIds: ImageRow["id"][]) {
+    await tx
+      .select({ id: images.id })
+      .from(images)
+      .where(and(inArray(images.id, imageIds), eq(images.userId, userId)))
+      .orderBy(images.id)
+      .for("update");
+  }
+
   async checkStampImages(
     tx: DatabaseTransaction,
     userId: SessionUser["id"],
