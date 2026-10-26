@@ -16,7 +16,7 @@ import {
 } from "react-aria-components";
 import { IconButton } from "../icon-button";
 import { PopoverTrigger, type PopoverPlacement } from "../popover";
-import type { TooltipPlacement } from "../tooltip";
+import type { TooltipPlacement } from "../tooltip-trigger";
 import fieldStyles from "../field/field.module.css";
 import styles from "./color-picker.module.css";
 
