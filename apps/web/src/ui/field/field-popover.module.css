@@ -1,6 +1,5 @@
 .popover {
   width: var(--trigger-width);
-  max-height: 20rem;
   padding: var(--space-1);
   overflow-y: auto;
 }
