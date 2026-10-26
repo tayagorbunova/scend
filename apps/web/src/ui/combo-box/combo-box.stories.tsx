@@ -50,7 +50,14 @@ const meta = {
   component: ComboBox,
   parameters: {
     // axe's experimental label-in-name rule counts an option's description as part of its label.
-    a11y: { config: { rules: [{ id: "label-content-name-mismatch", enabled: false }] } },
+    a11y: {
+      config: {
+        rules: [
+          { id: "target-size", enabled: true },
+          { id: "label-content-name-mismatch", enabled: false },
+        ],
+      },
+    },
     controls: {
       exclude: [
         "items",
