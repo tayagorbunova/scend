@@ -62,7 +62,7 @@ export function ColorPicker({
           >
             <ColorThumb className={styles.thumb} />
           </ColorArea>
-          <ColorSlider aria-label="Hue" colorSpace="hsb" channel="hue">
+          <ColorSlider colorSpace="hsb" channel="hue">
             <SliderTrack className={styles.track}>
               <ColorThumb className={`${styles.thumb} ${styles.trackThumb}`} />
             </SliderTrack>
