@@ -45,8 +45,8 @@ export function Select({
   return (
     <AriaSelect
       className={`${fieldStyles.field} ${fieldStyles[variant]}`}
-      selectedKey={selectedId}
-      onSelectionChange={handleSelectionChange}
+      value={selectedId}
+      onChange={handleSelectionChange}
     >
       <Label className={fieldStyles.label}>{label}</Label>
       <span className={fieldStyles.control}>
