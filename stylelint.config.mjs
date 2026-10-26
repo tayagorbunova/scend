@@ -39,7 +39,10 @@ export default {
     },
     "scale-unlimited/declaration-strict-value": [
       TOKEN_ONLY_PROPERTIES,
-      { ignoreValues: KEYWORDS_ALLOWED_WITHOUT_TOKENS },
+      {
+        ignoreValues: KEYWORDS_ALLOWED_WITHOUT_TOKENS,
+        ignoreFunctions: { "/color$/": false, background: false, fill: false, stroke: false },
+      },
     ],
     "unit-disallowed-list": ["vh"],
     "declaration-property-value-disallowed-list": {
