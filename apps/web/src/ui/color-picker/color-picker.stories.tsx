@@ -4,6 +4,9 @@ import { ColorPicker } from "./color-picker";
 
 const meta = {
   component: ColorPicker,
+  parameters: {
+    controls: { exclude: ["placement", "tooltipPlacement", "triggerRef", "onChange"] },
+  },
   args: {
     label: "Background color",
     value: "#e0458b",
@@ -15,15 +18,19 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Closed: Story = {};
+const TEST_ONLY = ["!dev"];
+
+export const Playground: Story = {};
 
 export const FocusVisible: Story = {
+  tags: TEST_ONLY,
   play: async ({ userEvent }) => {
     await userEvent.tab();
   },
 };
 
 export const Open: Story = {
+  tags: TEST_ONLY,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button"));
 
@@ -32,6 +39,7 @@ export const Open: Story = {
 };
 
 export const ClosedWithEscape: Story = {
+  tags: TEST_ONLY,
   play: async ({ canvas, userEvent }) => {
     const button = canvas.getByRole("button");
 

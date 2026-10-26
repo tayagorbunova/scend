@@ -12,10 +12,14 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const TwoWords: Story = {};
+export const Playground: Story = {};
 
-export const OneWord: Story = {
-  args: {
-    name: "Taya",
-  },
+export const States: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(2, max-content)", gap: "1rem" }}>
+      <Avatar name="Taya G." />
+      <Avatar name="Taya" />
+    </div>
+  ),
 };

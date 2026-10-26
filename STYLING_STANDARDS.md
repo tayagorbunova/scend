@@ -50,7 +50,7 @@ Respect the reader's text size setting. Browser zoom scales every unit, but the 
 - Visually hidden text uses one shared primitive.
 - Style every state of an interactive component: default, hover, pressed, focus-visible, disabled, and where relevant selected, invalid and pending.
 - Every ui component draws its own focus indicator; consumers never add one.
-- Each state has a Storybook story. Stories run as tests through Vitest, and the accessibility addon checks each one.
+- Every state is covered by a Storybook story. The sidebar shows at most a `Playground` with controls and a `States` grid of everything props can set; states that need a play function, such as hover, pressed and focus-visible, are stories tagged `!dev`, hidden from the sidebar. Stories run as tests through Vitest, and the accessibility addon checks each one.
 
 ## Responsive layout
 

@@ -5,6 +5,7 @@ import { PopoverTrigger } from "./popover-trigger";
 
 const meta = {
   component: PopoverTrigger,
+  parameters: { controls: { exclude: ["trigger", "children", "placement"] } },
   args: {
     title: "Effects",
     trigger: (
@@ -20,9 +21,12 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Closed: Story = {};
+const TEST_ONLY = ["!dev"];
+
+export const Playground: Story = {};
 
 export const Open: Story = {
+  tags: TEST_ONLY,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button"));
   },

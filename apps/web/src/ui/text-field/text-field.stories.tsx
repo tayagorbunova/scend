@@ -7,6 +7,13 @@ const meta = {
     label: "Email",
     name: "email",
     type: "email",
+    description: "",
+    variant: "underlined",
+    isReadOnly: false,
+  },
+  argTypes: {
+    variant: { control: "inline-radio", options: ["underlined", "filled"] },
+    isReadOnly: { control: "boolean" },
   },
   decorators: [
     (Story) => (
@@ -36,36 +43,44 @@ const submitForm: Story["play"] = ({ canvas }) => {
   canvas.getByRole<HTMLInputElement>("textbox").form?.requestSubmit();
 };
 
-export const Default: Story = {};
+const TEST_ONLY = ["!dev"];
+
+export const Playground: Story = {};
+
+export const States: Story = {
+  parameters: { controls: { disable: true } },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "2rem" }}>
+      <TextField {...args} />
+      <TextField
+        {...args}
+        label="Password"
+        name="password"
+        type="password"
+        description="At least 8 characters."
+      />
+      <TextField {...args} isReadOnly />
+      <TextField {...args} variant="filled" />
+    </div>
+  ),
+};
 
 export const Hovered: Story = {
+  tags: TEST_ONLY,
   play: async ({ canvas, userEvent }) => {
     await userEvent.hover(canvas.getByRole("textbox"));
   },
 };
 
 export const Focused: Story = {
+  tags: TEST_ONLY,
   play: async ({ userEvent }) => {
     await userEvent.tab();
   },
 };
 
-export const WithDescription: Story = {
-  args: {
-    label: "Password",
-    name: "password",
-    type: "password",
-    description: "At least 8 characters.",
-  },
-};
-
-export const ReadOnly: Story = {
-  args: {
-    isReadOnly: true,
-  },
-};
-
 export const InvalidFocused: Story = {
+  tags: TEST_ONLY,
   args: {
     validate: validateEmail,
   },
@@ -73,6 +88,7 @@ export const InvalidFocused: Story = {
 };
 
 export const Invalid: Story = {
+  tags: TEST_ONLY,
   args: {
     validate: validateEmail,
   },
@@ -82,13 +98,8 @@ export const Invalid: Story = {
   },
 };
 
-export const Filled: Story = {
-  args: {
-    variant: "filled",
-  },
-};
-
 export const FilledFocused: Story = {
+  tags: TEST_ONLY,
   args: {
     variant: "filled",
   },
@@ -98,6 +109,7 @@ export const FilledFocused: Story = {
 };
 
 export const FilledInvalid: Story = {
+  tags: TEST_ONLY,
   args: {
     variant: "filled",
     validate: validateEmail,

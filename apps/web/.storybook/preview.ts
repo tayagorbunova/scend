@@ -7,6 +7,7 @@ document.documentElement.classList.add(googleSansFlex.variable, geistMono.variab
 const preview: Preview = {
   parameters: {
     a11y: { test: "error" },
+    controls: { exclude: /^(on[A-Z].*|ref|.+Ref)$/ },
   },
 };
 
