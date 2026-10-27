@@ -27,7 +27,7 @@ export function UnsavedChangesPanel({
   onSave,
 }: UnsavedChangesPanelProps) {
   function handleOpenChange(isNowOpen: boolean) {
-    if (!isNowOpen) {
+    if (!isNowOpen && !isSaving) {
       onKeepEditing();
     }
   }
