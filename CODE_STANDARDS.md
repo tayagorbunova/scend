@@ -29,8 +29,9 @@ Rules for TypeScript and React code in Scend. ESLint and Prettier enforce format
 ## Organization
 
 - Feature code lives in its feature folder and is used from outside only through the folder's `index.ts`. Export only what is used outside the folder.
-- In the web app, files inside a feature are grouped by kind: `components/`, `hooks/`, `helpers/`, `types/`, `constants/`, `styles/` and `state/` (a store or reducer), each created only when needed. Every component has its own folder in `components/`, named after it, with its `.tsx`, its CSS module, and any hook or helper only it uses. The kind folders hold what several components share. Tests sit next to what they test, and component folders have no `index.ts`.
-- A large feature is split into areas (`editor/canvas/`), each laid out the same way.
+- In the web app, files inside a feature are grouped by kind: `components/`, `hooks/`, `helpers/`, `types/`, `constants/`, `styles/` and `state/`, each created only when needed. Every component has its own folder in `components/`, named after it, with its `.tsx`, its CSS module, and any hook or helper only it uses. The kind folders hold what several components share. Tests sit next to what they test, and component folders have no `index.ts`.
+- `state/` holds only the store or reducer, its provider and its selectors. Types that several files share go in `types/`; a type that belongs to one function or store stays in its file.
+- A large feature is split into areas (`editor/canvas/`), each laid out the same way. Code used by one area lives in that area, so the feature's root holds only what several areas share.
 - In the API, each Nest module has its own folder. Its Nest files (`*.module`, `*.controller`, `*.service`, `*.schema`, `*.guard`, `*.decorator`, `*.filter`) stay at the module's root, where the suffix names their kind; plain functions go in `helpers/`, with their specs next to them.
 - Code with a shared responsibility moves to a shared folder instead of being reached across features.
 - Shapes that cross the API boundary are Zod schemas in `@scend/contracts`, defined once when the feature is built and imported by both apps. UI-only and server-only types stay with their owners. Shared types never replace runtime validation at the API.
