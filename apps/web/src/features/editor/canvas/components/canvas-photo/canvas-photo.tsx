@@ -5,6 +5,7 @@ import { Image as KonvaImage } from "react-konva";
 import { getFittedPhotoSize } from "../../../helpers/fit-photo";
 import type { EditorPhoto, EditorState } from "../../../types/editor-state";
 import type { ElementTransform } from "../../../types/element-transform";
+import type { PhotoSize } from "../../../types/photo-size";
 import { cacheNode } from "../../helpers/cache-node";
 import { NOISE_FILTERS } from "../../helpers/noise-filters";
 import { readTransform } from "../../helpers/read-transform";
@@ -12,6 +13,7 @@ import { readTransform } from "../../helpers/read-transform";
 type CanvasPhotoProps = Pick<EditorState, "noise"> & {
   nodeId: string;
   placement: EditorPhoto["placement"];
+  naturalSize: PhotoSize;
   image: HTMLImageElement;
   scale: number;
   onSelect: () => void;
@@ -21,6 +23,7 @@ type CanvasPhotoProps = Pick<EditorState, "noise"> & {
 export function CanvasPhoto({
   nodeId,
   placement,
+  naturalSize,
   image,
   noise,
   scale,
@@ -28,7 +31,7 @@ export function CanvasPhoto({
   onPlace,
 }: CanvasPhotoProps) {
   const photoRef = useRef<Konva.Image>(null);
-  const size = getFittedPhotoSize({ width: image.naturalWidth, height: image.naturalHeight });
+  const size = getFittedPhotoSize(naturalSize);
 
   useEffect(() => {
     const node = photoRef.current;
@@ -42,7 +45,7 @@ export function CanvasPhoto({
     return () => {
       node.clearCache();
     };
-  }, [image, scale]);
+  }, [image, naturalSize, scale]);
 
   function handlePlace(event: KonvaEventObject<Event>) {
     onPlace(readTransform(event.target));

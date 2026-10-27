@@ -152,11 +152,12 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
                   noise={state.noise}
                   scale={scale}
                 />
-                {state.photo && photo?.image && (
+                {state.photo?.naturalSize && photo?.image && (
                   <CanvasPhoto
                     key={state.photo.id}
                     nodeId={getPhotoNodeId(state.photo.id)}
                     placement={state.photo.placement}
+                    naturalSize={state.photo.naturalSize}
                     image={photo.image}
                     noise={state.noise}
                     scale={scale}
