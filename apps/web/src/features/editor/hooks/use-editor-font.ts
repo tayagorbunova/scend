@@ -9,8 +9,11 @@ export function useEditorFont() {
   useEffect(() => {
     let isCancelled = false;
 
+    // The family list also names next/font's local(Arial) fallback, and load() rejects if any face fails.
+    const [family] = fraunces.style.fontFamily.split(",");
+
     document.fonts
-      .load(`400 24px ${fraunces.style.fontFamily}`)
+      .load(`400 24px ${family}`)
       .then((faces) => {
         if (!isCancelled) {
           setStatus(faces.length > 0 ? "ready" : "error");
