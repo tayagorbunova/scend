@@ -49,7 +49,7 @@ export function SelectionTransformer({
       keepRatio
       flipEnabled={false}
       rotateEnabled
-      anchorSize={12}
+      anchorSize={14}
       anchorCornerRadius={3}
       boundBoxFunc={keepWithinLimits}
     />
