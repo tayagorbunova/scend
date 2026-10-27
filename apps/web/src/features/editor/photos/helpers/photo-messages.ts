@@ -10,8 +10,8 @@ const UPLOAD_ERROR_MESSAGES = {
   UNREADABLE_IMAGE: CANNOT_CUT_OUT_MESSAGE,
   TOO_MANY_PIXELS: CANNOT_CUT_OUT_MESSAGE,
   CANNOT_CUT_OUT: CANNOT_CUT_OUT_MESSAGE,
-  HEIC_NOT_SUPPORTED: "HEIC photos aren't supported yet, please use JPEG or PNG",
-  UNSUPPORTED_IMAGE_TYPE: "Only JPEG, PNG and WebP photos are supported",
+  HEIC_NOT_SUPPORTED: "HEIC photos aren't supported yet. Please use JPEG, PNG or WebP.",
+  UNSUPPORTED_IMAGE_TYPE: "Only JPEG, PNG and WebP photos are supported.",
   TOO_LARGE: TOO_BIG_MESSAGE,
   DAILY_LIMIT_REACHED: `You've reached today's limit of ${DAILY_CUTOUT_LIMIT} photos. Please try again tomorrow.`,
   BACKGROUND_REMOVAL_UNAVAILABLE:
