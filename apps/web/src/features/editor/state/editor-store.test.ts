@@ -9,19 +9,23 @@ const OTHER_PHOTO_ID = "22222222-2222-4222-8222-222222222222";
 const PLACEMENT = { x: 100, y: 200, rotation: 10, scaleX: 1.5, scaleY: 1.5 };
 const TEXT = { ...NEW_TEXT, id: "brand", text: "Le Labo", fontSize: 40 };
 
-function createStamp(photo: boolean): Pick<Stamp, "design" | "photo"> {
+type StampPhoto = "with photo" | "without photo";
+
+function createStamp(photo: StampPhoto): Pick<Stamp, "design" | "photo"> {
+  const hasPhoto = photo === "with photo";
+
   return {
     design: {
       backgroundColor: "#e0458b",
       noise: 0.25,
-      photoPlacement: photo ? PLACEMENT : null,
+      photoPlacement: hasPhoto ? PLACEMENT : null,
       texts: [TEXT],
     },
-    photo: photo ? { id: PHOTO_ID, url: "https://storage.test/photo.webp" } : null,
+    photo: hasPhoto ? { id: PHOTO_ID, url: "https://storage.test/photo.webp" } : null,
   };
 }
 
-function createStore(photo: boolean) {
+function createStore(photo: StampPhoto) {
   return createEditorStore(createEditorState(createStamp(photo)));
 }
 
@@ -31,7 +35,7 @@ function selectText(store: EditorStoreApi) {
 
 describe("selection and editing", () => {
   it("starts editing a text by selecting it, and stops without losing the selection", () => {
-    const store = createStore(true);
+    const store = createStore("with photo");
     const { actions } = store.getState();
 
     actions.startEditing(TEXT.id);
@@ -44,7 +48,7 @@ describe("selection and editing", () => {
   });
 
   it("keeps the edited text selected when the canvas is pressed, so the editor's blur can save it", () => {
-    const store = createStore(true);
+    const store = createStore("with photo");
     const { actions } = store.getState();
 
     actions.startEditing(TEXT.id);
@@ -56,7 +60,7 @@ describe("selection and editing", () => {
   });
 
   it("ignores a selection of something that isn't on the stamp", () => {
-    const store = createStore(false);
+    const store = createStore("without photo");
     const { actions } = store.getState();
     const before = store.getState();
 
@@ -69,7 +73,7 @@ describe("selection and editing", () => {
 
 describe("texts", () => {
   it("adds a new text and selects it", () => {
-    const store = createStore(false);
+    const store = createStore("without photo");
 
     store.getState().actions.addText("new");
 
@@ -78,7 +82,7 @@ describe("texts", () => {
   });
 
   it(`refuses a text beyond ${MAX_TEXT_BLOCKS}, whatever the button shows`, () => {
-    const store = createStore(false);
+    const store = createStore("without photo");
 
     for (let index = 0; index < MAX_TEXT_BLOCKS + 1; index += 1) {
       store.getState().actions.addText(`text-${index}`);
@@ -88,7 +92,7 @@ describe("texts", () => {
   });
 
   it("deletes a text and clears its selection", () => {
-    const store = createStore(false);
+    const store = createStore("without photo");
 
     selectText(store);
     store.getState().actions.deleteText(TEXT.id);
@@ -98,7 +102,7 @@ describe("texts", () => {
   });
 
   it("changes a text's content and colour", () => {
-    const store = createStore(false);
+    const store = createStore("without photo");
     const { actions } = store.getState();
 
     actions.changeText(TEXT.id, "Santal 33");
@@ -110,7 +114,7 @@ describe("texts", () => {
 
 describe("moving, rotating and scaling the selection", () => {
   it("moves and rotates the selected text", () => {
-    const store = createStore(false);
+    const store = createStore("without photo");
     const { actions } = store.getState();
 
     selectText(store);
@@ -121,7 +125,7 @@ describe("moving, rotating and scaling the selection", () => {
   });
 
   it("keeps a text's scale between 0.25 and a 200 px rendered size", () => {
-    const store = createStore(false);
+    const store = createStore("without photo");
     const { actions } = store.getState();
 
     selectText(store);
@@ -135,7 +139,7 @@ describe("moving, rotating and scaling the selection", () => {
   });
 
   it("doesn't scale the photo until its size is known", () => {
-    const store = createStore(true);
+    const store = createStore("with photo");
     const before = store.getState();
 
     store.getState().actions.scaleSelection(2);
@@ -144,7 +148,7 @@ describe("moving, rotating and scaling the selection", () => {
   });
 
   it("clamps the photo's scale once it has been measured", () => {
-    const store = createStore(true);
+    const store = createStore("with photo");
     const { actions } = store.getState();
 
     actions.measurePhoto(PHOTO_ID, { width: 300, height: 1200 });
@@ -154,7 +158,7 @@ describe("moving, rotating and scaling the selection", () => {
   });
 
   it("ignores a measurement of a photo that was replaced in the meantime", () => {
-    const store = createStore(true);
+    const store = createStore("with photo");
 
     store.getState().actions.measurePhoto(OTHER_PHOTO_ID, { width: 300, height: 1200 });
 
@@ -162,7 +166,7 @@ describe("moving, rotating and scaling the selection", () => {
   });
 
   it("places an element where the pointer left it, with its scale clamped", () => {
-    const store = createStore(false);
+    const store = createStore("without photo");
 
     store
       .getState()
@@ -185,7 +189,7 @@ describe("photos", () => {
   };
 
   it("centres a first photo and selects it", () => {
-    const store = createStore(false);
+    const store = createStore("without photo");
 
     store.getState().actions.placePhoto(uploaded);
 
@@ -200,7 +204,7 @@ describe("photos", () => {
   });
 
   it("keeps the old photo's position, size and rotation for a replacement", () => {
-    const store = createStore(true);
+    const store = createStore("with photo");
 
     store.getState().actions.placePhoto(uploaded);
 
@@ -208,7 +212,7 @@ describe("photos", () => {
   });
 
   it("removes the photo and clears its selection", () => {
-    const store = createStore(true);
+    const store = createStore("with photo");
 
     store.getState().actions.removePhoto();
 
