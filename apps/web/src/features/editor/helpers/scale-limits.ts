@@ -1,5 +1,5 @@
 import { MAX_FONT_SIZE, MAX_PHOTO_SCALE, MIN_TEXT_SCALE } from "@scend/contracts";
-import type { PhotoSize } from "./fit-photo";
+import type { PhotoSize } from "../types/photo-size";
 
 const MIN_ELEMENT_SIZE = 20;
 

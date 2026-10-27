@@ -9,7 +9,7 @@ import {
 } from "react";
 import { fraunces } from "@/styles/fonts";
 import { TEXT_BOX_WIDTH, TEXT_LINE_HEIGHT, TEXT_PADDING } from "../../../constants/text-box";
-import type { StampText } from "../../../state/editor-state";
+import type { StampText } from "../../../types/editor-state";
 import styles from "./inline-text-editor.module.css";
 
 export type EditFinish = ({ result: "save"; text: StampText["text"] } | { result: "cancel" }) & {

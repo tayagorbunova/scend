@@ -1,9 +1,5 @@
-import {
-  getSelectedTarget,
-  selectIsEditingText,
-  type EditorState,
-  type EditorTarget,
-} from "../../../state/editor-state";
+import { getSelectedTarget, selectIsEditingText } from "../../../state/editor-selectors";
+import type { EditorState, EditorTarget } from "../../../types/editor-state";
 import type { EditorActions } from "../../../state/editor-store";
 
 const MOVE_STEP = 5;

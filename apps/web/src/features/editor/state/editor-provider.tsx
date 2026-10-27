@@ -2,7 +2,7 @@
 
 import { createContext, use, useState, type PropsWithChildren } from "react";
 import { useStore } from "zustand";
-import type { EditorState } from "./editor-state";
+import type { EditorState } from "../types/editor-state";
 import { createEditorStore, type EditorStore, type EditorStoreApi } from "./editor-store";
 
 const EditorStoreContext = createContext<EditorStoreApi | null>(null);

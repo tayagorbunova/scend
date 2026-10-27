@@ -1,7 +1,7 @@
 import type { Fragrance, UploadedPhoto } from "@scend/contracts";
 import { DEFAULT_PHOTO_PLACEMENT } from "../../../constants/editor-defaults";
 import { TEXT_LINE_HEIGHT } from "../../../constants/text-box";
-import type { EditorPhoto, EditorState } from "../../../state/editor-state";
+import type { EditorPhoto, EditorState } from "../../../types/editor-state";
 import { STAMP_TEMPLATE } from "./stamp-template";
 
 const MONTH_NAMES = [

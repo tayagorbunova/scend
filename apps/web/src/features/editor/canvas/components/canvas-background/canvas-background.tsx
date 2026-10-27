@@ -2,7 +2,7 @@ import { STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
 import type Konva from "konva";
 import { useEffect, useRef } from "react";
 import { Rect } from "react-konva";
-import type { EditorState } from "../../../state/editor-state";
+import type { EditorState } from "../../../types/editor-state";
 import { cacheNode } from "../../helpers/cache-node";
 import { NOISE_FILTERS } from "../../helpers/noise-filters";
 

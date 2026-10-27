@@ -5,13 +5,8 @@ import {
   getTextScaleLimits,
   type ScaleLimits,
 } from "../../../helpers/scale-limits";
-import {
-  selectIsEditingText,
-  selectSelectedText,
-  type EditorPhoto,
-  type EditorState,
-  type StampText,
-} from "../../../state/editor-state";
+import { selectIsEditingText, selectSelectedText } from "../../../state/editor-selectors";
+import type { EditorPhoto, EditorState, StampText } from "../../../types/editor-state";
 
 type SelectionBox = {
   nodeId: string;

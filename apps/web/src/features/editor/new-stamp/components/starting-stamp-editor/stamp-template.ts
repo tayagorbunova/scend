@@ -1,6 +1,6 @@
 import type { StampDesign } from "@scend/contracts";
 import { DEFAULT_TEXT_COLOR } from "../../../constants/editor-defaults";
-import type { StampText } from "../../../state/editor-state";
+import type { StampText } from "../../../types/editor-state";
 
 type TemplateText = Omit<StampText, "id" | "text">;
 

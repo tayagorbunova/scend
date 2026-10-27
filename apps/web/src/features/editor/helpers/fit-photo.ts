@@ -1,11 +1,7 @@
 import { STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
+import type { PhotoSize } from "../types/photo-size";
 
 const PHOTO_FIT_SHARE = 0.7;
-
-export type PhotoSize = {
-  width: number;
-  height: number;
-};
 
 export function getFittedPhotoSize(naturalSize: PhotoSize): PhotoSize {
   const scale = Math.min(

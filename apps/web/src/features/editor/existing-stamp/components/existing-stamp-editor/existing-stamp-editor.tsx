@@ -1,9 +1,9 @@
 "use client";
 
 import type { Stamp } from "@scend/contracts";
-import { EditorScreen } from "../editor-screen/editor-screen";
-import { EditorProvider } from "../../state/editor-provider";
-import { createEditorState } from "../../state/editor-state";
+import { EditorScreen } from "../../../components/editor-screen/editor-screen";
+import { EditorProvider } from "../../../state/editor-provider";
+import { createEditorState } from "../../../helpers/editor-artwork";
 
 type ExistingStampEditorProps = {
   stamp: Stamp;

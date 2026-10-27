@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { ColorPicker } from "@/ui/color-picker";
 import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
-import { selectSelectedText } from "../../../state/editor-state";
+import { selectSelectedText } from "../../../state/editor-selectors";
 import styles from "./selection-color-picker.module.css";
 
 export function SelectionColorPicker() {

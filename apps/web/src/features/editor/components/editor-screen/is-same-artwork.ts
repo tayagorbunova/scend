@@ -1,4 +1,4 @@
-import type { EditorArtwork } from "../../state/editor-state";
+import type { EditorArtwork } from "../../helpers/editor-artwork";
 
 function isDeepEqual(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) {

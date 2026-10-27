@@ -18,11 +18,8 @@ import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import { VisuallyHidden } from "@/ui/visually-hidden";
 import { exportStampPicture } from "../../../saving/helpers/export-stamp-picture";
 import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
-import {
-  selectIsEditingText,
-  selectSelectedText,
-  type StampText,
-} from "../../../state/editor-state";
+import { selectIsEditingText, selectSelectedText } from "../../../state/editor-selectors";
+import type { StampText } from "../../../types/editor-state";
 import { CanvasBackground } from "../canvas-background/canvas-background";
 import { CanvasPhoto } from "../canvas-photo/canvas-photo";
 import { CanvasText } from "../canvas-text/canvas-text";

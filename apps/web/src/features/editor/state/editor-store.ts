@@ -3,16 +3,11 @@ import { immer } from "zustand/middleware/immer";
 import { createStore } from "zustand/vanilla";
 import { clampScale, getPhotoScaleLimits, getTextScaleLimits } from "../helpers/scale-limits";
 import { DEFAULT_PHOTO_PLACEMENT, NEW_TEXT } from "../constants/editor-defaults";
-import { getFittedPhotoSize, type PhotoSize } from "../helpers/fit-photo";
-import {
-  getSelectedTarget,
-  selectIsEditingText,
-  type EditorPhoto,
-  type EditorState,
-  type EditorTarget,
-  type ElementTransform,
-  type StampText,
-} from "./editor-state";
+import { getFittedPhotoSize } from "../helpers/fit-photo";
+import type { EditorPhoto, EditorState, EditorTarget, StampText } from "../types/editor-state";
+import type { ElementTransform } from "../types/element-transform";
+import type { PhotoSize } from "../types/photo-size";
+import { getSelectedTarget, selectIsEditingText } from "./editor-selectors";
 
 export type EditorActions = {
   select: (target: EditorTarget) => void;

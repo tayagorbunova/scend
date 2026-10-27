@@ -1,11 +1,9 @@
 import type { Stamp } from "@scend/contracts";
 import { describe, expect, it } from "vitest";
 import { NEW_TEXT } from "../../../constants/editor-defaults";
-import {
-  createEditorState,
-  getSelectedTarget,
-  type EditorState,
-} from "../../../state/editor-state";
+import { createEditorState } from "../../../helpers/editor-artwork";
+import { getSelectedTarget } from "../../../state/editor-selectors";
+import type { EditorState } from "../../../types/editor-state";
 import { createEditorStore, type EditorStoreApi } from "../../../state/editor-store";
 import { getKeyboardCommand, type KeyPress } from "./get-keyboard-command";
 

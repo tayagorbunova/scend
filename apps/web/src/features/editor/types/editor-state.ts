@@ -1,0 +1,22 @@
+import type { PhotoWarning, StampDesign, UploadedPhoto } from "@scend/contracts";
+import type { PhotoSize } from "./photo-size";
+
+export type StampText = StampDesign["texts"][number];
+
+type PhotoPlacement = NonNullable<StampDesign["photoPlacement"]>;
+
+export type EditorPhoto = Pick<UploadedPhoto, "id" | "url"> & {
+  warning: PhotoWarning | null;
+  naturalSize: PhotoSize | null;
+  placement: PhotoPlacement;
+};
+
+export type EditorTarget = { kind: "photo" } | { kind: "text"; id: StampText["id"] };
+
+type Interaction =
+  { kind: "none" } | { kind: "photo" } | { kind: "text"; id: StampText["id"]; isEditing: boolean };
+
+export type EditorState = Pick<StampDesign, "backgroundColor" | "noise" | "texts"> & {
+  photo: EditorPhoto | null;
+  interaction: Interaction;
+};

@@ -9,9 +9,11 @@ import { usePhotoUpload } from "../../photos/hooks/use-photo-upload";
 import { isSameArtwork } from "./is-same-artwork";
 import { SaveActions } from "../../saving/components/save-actions/save-actions";
 import { useStampWrite } from "../../saving/hooks/use-stamp-write";
-import { getOpenedArtwork, getFragrance, type EditedStamp } from "../../state/edited-stamp";
+import { getArtworkFields, getOpenedArtwork } from "../../helpers/editor-artwork";
+import { getFragrance } from "../../helpers/edited-stamp";
+import type { EditedStamp } from "../../types/edited-stamp";
 import { useEditorActions, useEditorStore } from "../../state/editor-provider";
-import { getArtworkFields, selectIsEditingText } from "../../state/editor-state";
+import { selectIsEditingText } from "../../state/editor-selectors";
 import styles from "./editor-screen.module.css";
 
 type EditorScreenProps = {

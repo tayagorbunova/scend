@@ -5,8 +5,8 @@ import { useRef } from "react";
 import { ApiError } from "@/lib/api/api-error";
 import { COLLECTION_ROUTE } from "@/lib/routes";
 import type { StampCanvasHandle } from "../../canvas/components/stamp-canvas/stamp-canvas";
-import type { EditedStamp } from "../../state/edited-stamp";
-import type { EditorArtwork } from "../../state/editor-state";
+import type { EditedStamp } from "../../types/edited-stamp";
+import type { EditorArtwork } from "../../helpers/editor-artwork";
 import { assertCanvasMounted } from "../helpers/export-stamp-picture";
 import { createStamp, deleteStamp, updateStamp, uploadStampPicture } from "../helpers/stamps-api";
 

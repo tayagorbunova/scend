@@ -1,7 +1,8 @@
 import { ImageIcon, TextIcon } from "@/ui/icons";
 import { ListBox, type ListBoxOption } from "@/ui/list-box";
 import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
-import { getSelectedTarget, type EditorTarget } from "../../../state/editor-state";
+import { getSelectedTarget } from "../../../state/editor-selectors";
+import type { EditorTarget } from "../../../types/editor-state";
 
 const PHOTO_ID = "photo";
 const TEXT_ID_PREFIX = "text:";

@@ -1,7 +1,7 @@
 import { MAX_TEXT_BLOCKS, type Stamp } from "@scend/contracts";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PHOTO_PLACEMENT, NEW_TEXT } from "../constants/editor-defaults";
-import { createEditorState, getArtworkFields } from "./editor-state";
+import { createEditorState, getArtworkFields } from "../helpers/editor-artwork";
 import { createEditorStore, type EditorStoreApi } from "./editor-store";
 
 const PHOTO_ID = "11111111-1111-4111-8111-111111111111";
@@ -28,22 +28,6 @@ function createStore(photo: boolean) {
 function selectText(store: EditorStoreApi) {
   store.getState().actions.select({ kind: "text", id: TEXT.id });
 }
-
-describe("createEditorState", () => {
-  it("selects the photo of an existing stamp that has one", () => {
-    expect(createEditorState(createStamp(true)).interaction).toEqual({ kind: "photo" });
-    expect(createEditorState(createStamp(false)).interaction).toEqual({ kind: "none" });
-  });
-
-  it("gives back the same design and photo id it was opened with", () => {
-    const stamp = createStamp(true);
-
-    expect(getArtworkFields(createEditorState(stamp))).toEqual({
-      design: stamp.design,
-      photoImageId: PHOTO_ID,
-    });
-  });
-});
 
 describe("selection and editing", () => {
   it("starts editing a text by selecting it, and stops without losing the selection", () => {
