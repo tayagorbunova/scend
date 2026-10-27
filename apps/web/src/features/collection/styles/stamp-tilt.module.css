@@ -1,7 +1,37 @@
 .tilt {
   --tilt-direction: 1;
+  --duration-wobble: 450ms;
+  --easing-wobble: var(--easing-out-soft);
 
   transform-origin: 50% 60%;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .tilt {
+    --easing-wobble: linear(
+      0,
+      0.3597 5%,
+      0.683 10%,
+      0.962 15%,
+      1.1842 20%,
+      1.3304 25%,
+      1.375 30%,
+      1.3506 35%,
+      1.2818 40%,
+      1.1812 45%,
+      1.0688 50%,
+      0.9682 55%,
+      0.8994 60%,
+      0.875 65%,
+      0.8811 70%,
+      0.8983 75%,
+      0.9235 80%,
+      0.9515 85%,
+      0.9767 90%,
+      0.9939 95%,
+      1
+    );
+  }
 }
 
 .tilt[data-tilt="left"] {
