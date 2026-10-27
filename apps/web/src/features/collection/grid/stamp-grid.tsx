@@ -9,7 +9,7 @@ import { StampThumbnail } from "./stamp-thumbnail";
 import { useHoverPausedAfterNavigation } from "./use-hover-paused-after-navigation";
 import { useNearViewportMarker } from "./use-near-viewport-marker";
 import styles from "./stamp-grid.module.css";
-import tiltStyles from "./stamp-tilt.module.css";
+import tiltStyles from "../stamp-tilt.module.css";
 
 type StampGridProps = {
   stamps: Stamp[];

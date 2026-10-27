@@ -6,10 +6,10 @@ import { VisuallyHidden } from "@/ui/visually-hidden";
 import type { PropsWithChildren } from "react";
 import { CollectionShell } from "./collection-shell";
 import { getSavedStamps } from "./get-saved-stamps";
-import { StampGrid } from "./stamp-grid";
+import { StampGrid } from "../grid/stamp-grid";
 import { PANEL_ATTRIBUTE } from "./collection-panel";
 import styles from "./collection-layout.module.css";
-import "./collection-transitions.css";
+import "../collection-transitions.css";
 
 export async function CollectionLayout({ children }: PropsWithChildren) {
   const [user, stamps] = await Promise.all([ensureSessionUser(), getSavedStamps()]);
