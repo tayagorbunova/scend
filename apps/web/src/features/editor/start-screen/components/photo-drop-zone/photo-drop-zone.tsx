@@ -73,6 +73,10 @@ export function PhotoDropZone({ upload }: PhotoDropZoneProps) {
   }
 
   function handleSelect(file: File) {
+    if (upload.isPending) {
+      return;
+    }
+
     setPreview({ url: URL.createObjectURL(file), isShowable: true });
     upload.mutate(file);
   }
