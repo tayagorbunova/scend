@@ -17,10 +17,6 @@ export function PhotoControls({ upload }: PhotoControlsProps) {
   const chooseLabel = photo ? "Replace photo" : "Add photo";
   const warningMessage = photo?.warning ? PHOTO_WARNING_MESSAGES[photo.warning] : "";
 
-  function handleRemove() {
-    dispatch({ type: "removePhoto" });
-  }
-
   return (
     <div className={styles.controls}>
       <div className={styles.row}>
@@ -33,7 +29,11 @@ export function PhotoControls({ upload }: PhotoControlsProps) {
           {chooseLabel}
         </FileButton>
         {photo && (
-          <Button variant="secondary" isDisabled={upload.isPending} onPress={handleRemove}>
+          <Button
+            variant="secondary"
+            isDisabled={upload.isPending}
+            onPress={() => dispatch({ type: "removePhoto" })}
+          >
             Remove photo
           </Button>
         )}

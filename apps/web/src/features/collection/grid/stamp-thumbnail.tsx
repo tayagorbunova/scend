@@ -30,14 +30,6 @@ export function StampThumbnail({ stamp }: StampThumbnailProps) {
     }
   }, []);
 
-  function handleLoad() {
-    setStatus("loaded");
-  }
-
-  function handleError() {
-    setStatus("failed");
-  }
-
   return (
     <span className={styles.thumbnail} data-status={status}>
       <svg
@@ -55,8 +47,8 @@ export function StampThumbnail({ stamp }: StampThumbnailProps) {
         width={STAMP_THUMBNAIL_WIDTH}
         height={STAMP_THUMBNAIL_HEIGHT}
         unoptimized
-        onLoad={handleLoad}
-        onError={handleError}
+        onLoad={() => setStatus("loaded")}
+        onError={() => setStatus("failed")}
       />
     </span>
   );

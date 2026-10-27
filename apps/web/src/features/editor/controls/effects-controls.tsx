@@ -6,10 +6,6 @@ export function EffectsControls() {
   const { noise } = useEditorState();
   const dispatch = useEditorDispatch();
 
-  function handleNoiseChange(value: number) {
-    dispatch({ type: "setNoise", noise: value });
-  }
-
   return (
     <div className={styles.effects}>
       <Slider
@@ -19,7 +15,7 @@ export function EffectsControls() {
         maxValue={1}
         step={0.01}
         formatOptions={{ style: "percent" }}
-        onChange={handleNoiseChange}
+        onChange={(value) => dispatch({ type: "setNoise", noise: value })}
       />
     </div>
   );

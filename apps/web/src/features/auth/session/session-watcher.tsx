@@ -32,10 +32,6 @@ export function SessionWatcher({ userId, children }: SessionWatcherProps) {
     }
   }, [isSignedOut, isOtherUser, router, queryClient]);
 
-  function handleRetry() {
-    void refetch();
-  }
-
   if (isSignedOut || isOtherUser) {
     return <Message kind="status">Checking your session…</Message>;
   }
@@ -46,7 +42,7 @@ export function SessionWatcher({ userId, children }: SessionWatcherProps) {
     notice = (
       <div className={styles.notice}>
         <Message kind="alert">Could not check your session. Please try again.</Message>
-        <Button variant="secondary" onPress={handleRetry}>
+        <Button variant="secondary" onPress={() => void refetch()}>
           Retry
         </Button>
       </div>

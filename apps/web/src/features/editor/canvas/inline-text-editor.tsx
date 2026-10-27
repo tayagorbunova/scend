@@ -88,10 +88,6 @@ export function InlineTextEditor({ text, instructionsId, onFinish }: InlineTextE
     }
   }
 
-  function handleBlur() {
-    finish({ result: "save", text: draft, via: "blur" });
-  }
-
   return (
     <textarea
       ref={inputRef}
@@ -103,7 +99,7 @@ export function InlineTextEditor({ text, instructionsId, onFinish }: InlineTextE
       maxLength={MAX_TEXT_LENGTH}
       spellCheck={false}
       onChange={(event) => setDraft(event.target.value)}
-      onBlur={handleBlur}
+      onBlur={() => finish({ result: "save", text: draft, via: "blur" })}
       onKeyDown={handleKeyDown}
     />
   );

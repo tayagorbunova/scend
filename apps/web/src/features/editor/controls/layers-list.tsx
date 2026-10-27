@@ -38,11 +38,12 @@ export function LayersList() {
   const selected = getSelectedTarget(state);
   const selectedId = selected ? toOptionId(selected) : null;
 
-  function handleSelect(optionId: ListBoxOption["id"]) {
-    dispatch({ type: "select", target: toTarget(optionId) });
-  }
-
   return (
-    <ListBox label="Stamp layers" items={items} selectedId={selectedId} onSelect={handleSelect} />
+    <ListBox
+      label="Stamp layers"
+      items={items}
+      selectedId={selectedId}
+      onSelect={(optionId) => dispatch({ type: "select", target: toTarget(optionId) })}
+    />
   );
 }

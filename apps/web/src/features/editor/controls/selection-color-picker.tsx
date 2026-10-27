@@ -13,10 +13,6 @@ export function SelectionColorPicker() {
       ? state.texts.find((text) => text.id === interaction.id)
       : undefined;
 
-  function handleBackgroundChange(color: string) {
-    dispatch({ type: "setBackgroundColor", color });
-  }
-
   function handleTextColorChange(color: string) {
     if (selectedText) {
       dispatch({ type: "setTextColor", id: selectedText.id, color });
@@ -44,7 +40,7 @@ export function SelectionColorPicker() {
           tooltipPlacement="left"
           label="Background color"
           value={state.backgroundColor}
-          onChange={handleBackgroundChange}
+          onChange={(color) => dispatch({ type: "setBackgroundColor", color })}
         />
       )}
     </div>

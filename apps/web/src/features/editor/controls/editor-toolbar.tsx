@@ -19,10 +19,6 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
   const dispatch = useEditorDispatch();
   const toolbarRef = useRef<HTMLDivElement>(null);
 
-  function handleAddText() {
-    dispatch({ type: "addText", id: crypto.randomUUID() });
-  }
-
   return (
     <Toolbar ref={toolbarRef} label="Stamp tools">
       <PopoverTrigger
@@ -52,7 +48,7 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
         label="Add text"
         tooltipPlacement="top"
         isDisabled={state.texts.length >= MAX_TEXT_BLOCKS}
-        onPress={handleAddText}
+        onPress={() => dispatch({ type: "addText", id: crypto.randomUUID() })}
       >
         <TextIcon />
       </IconButton>
