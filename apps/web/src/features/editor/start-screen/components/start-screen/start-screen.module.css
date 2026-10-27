@@ -18,6 +18,11 @@
   line-height: var(--line-height-tight);
 }
 
+/* The heading takes focus from code to anchor the panel; it isn't a control, so it draws no ring. */
+.title:focus-visible {
+  outline: var(--focus-ring-width) solid transparent;
+}
+
 .close {
   grid-area: close;
 }

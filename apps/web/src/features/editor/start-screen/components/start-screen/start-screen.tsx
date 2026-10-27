@@ -1,6 +1,6 @@
 import type { Fragrance } from "@scend/contracts";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLeaveGuard } from "@/lib/leave-guard/leave-guard";
 import { COLLECTION_ROUTE } from "@/lib/routes";
 import { Button } from "@/ui/button";
@@ -43,6 +43,7 @@ export function StartScreen({
   const [leaveTarget, setLeaveTarget] = useState<string | null>(null);
   const fragranceInputRef = useRef<HTMLInputElement>(null);
   const closeRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const router = useRouter();
   const hasPickedSomething = choice.fragrance !== null || !upload.isIdle;
   let fragranceError;
@@ -50,6 +51,10 @@ export function StartScreen({
   if (hasTriedToContinue && !choice.fragrance) {
     fragranceError = CHOOSE_FRAGRANCE_MESSAGE;
   }
+
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, []);
 
   function requestLeave(href: string) {
     if (!hasPickedSomething) {
@@ -120,7 +125,9 @@ export function StartScreen({
 
   return (
     <div className={styles.screen}>
-      <h1 className={styles.title}>Create a Scend</h1>
+      <h1 ref={headingRef} className={styles.title} tabIndex={-1}>
+        Create a Scend
+      </h1>
       <div ref={closeRef} className={styles.close}>
         <IconButtonLink href={COLLECTION_ROUTE} label="Close">
           <CloseIcon />
