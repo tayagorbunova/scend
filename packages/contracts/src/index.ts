@@ -10,16 +10,16 @@ export {
   PHOTO_TYPES,
   type PhotoWarning,
 } from "./photo.ts";
-export { PERFUME_TEXT_MAX_LENGTH, SEARCH_QUERY_LENGTH } from "./perfume-limits.ts";
+export { FRAGRANCE_TEXT_MAX_LENGTH, SEARCH_QUERY_LENGTH } from "./fragrance-limits.ts";
 export {
-  addPerfumeSchema,
-  perfumeListSchema,
-  perfumeSchema,
-  perfumeSearchQuerySchema,
-  type AddPerfumeRequest,
-  type Perfume,
-  type PerfumeList,
-} from "./perfume.ts";
+  addFragranceSchema,
+  fragranceListSchema,
+  fragranceSchema,
+  fragranceSearchQuerySchema,
+  type AddFragranceRequest,
+  type Fragrance,
+  type FragranceList,
+} from "./fragrance.ts";
 export {
   createStampSchema,
   stampListSchema,

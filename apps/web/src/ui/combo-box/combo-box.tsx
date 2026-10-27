@@ -90,13 +90,13 @@ export function ComboBox({
       className={`${fieldStyles.field} ${fieldStyles[variant]}`}
       aria-label={ariaLabel}
       inputValue={inputValue}
-      selectedKey={selectedId}
+      value={selectedId}
       isInvalid={errorMessage !== undefined}
       allowsCustomValue
       allowsEmptyCollection
       defaultFilter={keepEveryOption}
       onInputChange={onInputChange}
-      onSelectionChange={handleSelectionChange}
+      onChange={handleSelectionChange}
     >
       {!isLabelHidden && <Label className={fieldStyles.label}>{label}</Label>}
       <span className={fieldStyles.control}>

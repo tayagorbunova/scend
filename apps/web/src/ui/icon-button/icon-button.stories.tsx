@@ -4,9 +4,18 @@ import { IconButton } from "./icon-button";
 
 const meta = {
   component: IconButton,
+  parameters: { controls: { exclude: ["children", "tooltipPlacement", "ref"] } },
   args: {
     label: "Save",
     children: <CheckIcon />,
+    variant: "tertiary",
+    isDisabled: false,
+    isPending: false,
+  },
+  argTypes: {
+    variant: { control: "inline-radio", options: ["tertiary", "brand", "danger", "ghost"] },
+    isDisabled: { control: "boolean" },
+    isPending: { control: "boolean" },
   },
 } satisfies Meta<typeof IconButton>;
 
@@ -14,37 +23,59 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Tertiary: Story = {};
+const TEST_ONLY = ["!dev"];
 
-export const Brand: Story = { args: { variant: "brand" } };
+export const Playground: Story = {};
 
-export const Danger: Story = { args: { variant: "danger" } };
-
-export const Ghost: Story = { args: { variant: "ghost" } };
+export const States: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(4, max-content)", gap: "1rem" }}>
+      <IconButton label="Save">
+        <CheckIcon />
+      </IconButton>
+      <IconButton label="Save" variant="brand">
+        <CheckIcon />
+      </IconButton>
+      <IconButton label="Save" variant="danger">
+        <CheckIcon />
+      </IconButton>
+      <IconButton label="Save" variant="ghost">
+        <CheckIcon />
+      </IconButton>
+      <IconButton label="Save" isDisabled>
+        <CheckIcon />
+      </IconButton>
+      <IconButton label="Save" variant="brand" isPending>
+        <CheckIcon />
+      </IconButton>
+    </div>
+  ),
+};
 
 export const Hovered: Story = {
+  tags: TEST_ONLY,
   play: async ({ canvas, userEvent }) => {
     await userEvent.hover(canvas.getByRole("button"));
   },
 };
 
 export const Pressed: Story = {
+  tags: TEST_ONLY,
   play: async ({ canvas, userEvent }) => {
     await userEvent.pointer({ keys: "[MouseLeft>]", target: canvas.getByRole("button") });
   },
 };
 
 export const FocusVisible: Story = {
+  tags: TEST_ONLY,
   play: async ({ userEvent }) => {
     await userEvent.tab();
   },
 };
 
-export const Disabled: Story = { args: { isDisabled: true } };
-
-export const Pending: Story = { args: { variant: "brand", isPending: true } };
-
 export const WithTooltip: Story = {
+  tags: TEST_ONLY,
   args: { tooltipPlacement: "top" },
   play: async ({ userEvent }) => {
     await userEvent.tab();

@@ -1,18 +1,18 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import {
-  perfumeListSchema,
+  fragranceListSchema,
   STAMP_EXPORT_SCALE,
   STAMP_HEIGHT,
   STAMP_WIDTH,
   uploadedPhotoSchema,
   uploadedStampPictureSchema,
   type CreateStampRequest,
-  type Perfume,
+  type Fragrance,
   type StampArtwork,
   type StampDesign,
 } from "@scend/contracts";
 import sharp from "sharp";
-import { upsertSharedPerfumes } from "../../src/catalog/index.ts";
+import { upsertSharedFragrances } from "../../src/catalog/index.ts";
 import { DatabaseService } from "../../src/database/index.ts";
 import { WEB_ORIGIN } from "./test-environment.ts";
 import type { TestUser } from "./test-users.ts";
@@ -56,23 +56,23 @@ export async function uploadPhoto(user: TestUser) {
   return uploadedPhotoSchema.parse(response.body).id;
 }
 
-export async function findSharedPerfume(app: NestExpressApplication, user: TestUser) {
-  await upsertSharedPerfumes(app.get(DatabaseService).db, [
+export async function findSharedFragrance(app: NestExpressApplication, user: TestUser) {
+  await upsertSharedFragrances(app.get(DatabaseService).db, [
     { brand: "Jo Malone London", name: "Lime Basil & Mandarin", concentration: "eau_de_cologne" },
   ]);
 
-  const response = await user.agent.get("/perfumes").query({ query: "lime basil mandarin" });
-  const [perfume] = perfumeListSchema.parse(response.body).items;
+  const response = await user.agent.get("/fragrances").query({ query: "lime basil mandarin" });
+  const [fragrance] = fragranceListSchema.parse(response.body).items;
 
-  if (!perfume) {
-    throw new Error("The shared test perfume wasn't found");
+  if (!fragrance) {
+    throw new Error("The shared test fragrance wasn't found");
   }
 
-  return perfume;
+  return fragrance;
 }
 
-export function createDesign(photo: StampDesign["photo"] = null): StampDesign {
-  return { backgroundColor: "#e0458b", noise: 0, photo, texts: [] };
+export function createDesign(photoPlacement: StampDesign["photoPlacement"] = null): StampDesign {
+  return { backgroundColor: "#e0458b", noise: 0, photoPlacement, texts: [] };
 }
 
 export async function createArtwork(
@@ -94,11 +94,11 @@ export async function createArtwork(
 
 export async function createStampRequest(
   user: TestUser,
-  perfume: Pick<Perfume, "id">,
+  fragrance: Pick<Fragrance, "id">,
   { withPhoto = false } = {},
 ): Promise<CreateStampRequest> {
   return {
-    perfumeId: perfume.id,
+    fragranceId: fragrance.id,
     status: "saved",
     artwork: await createArtwork(user, { withPhoto }),
   };

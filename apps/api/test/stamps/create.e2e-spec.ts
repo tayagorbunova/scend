@@ -2,10 +2,10 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import {
   apiErrorSchema,
   MAX_PHOTO_SCALE,
-  perfumeSchema,
+  fragranceSchema,
   stampListSchema,
   stampSchema,
-  type Perfume,
+  type Fragrance,
 } from "@scend/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../support/create-test-app.ts";
@@ -14,7 +14,7 @@ import { WEB_ORIGIN } from "../support/test-environment.ts";
 import {
   createDesign,
   createStampRequest,
-  findSharedPerfume,
+  findSharedFragrance,
   PHOTO_PLACEMENT,
   postStamp,
   uploadPhoto,
@@ -28,16 +28,16 @@ const MISSING_ID = "00000000-0000-4000-8000-000000000000";
 describe("creating a stamp", () => {
   let app: NestExpressApplication;
   let storage: FakeStorage;
-  let sharedPerfume: Perfume;
+  let sharedFragrance: Fragrance;
 
-  async function addPrivatePerfume(user: TestUser) {
+  async function addPrivateFragrance(user: TestUser) {
     const response = await user.agent
-      .post("/perfumes")
+      .post("/fragrances")
       .set("Origin", WEB_ORIGIN)
       .send({ brandName: "Home Studio", name: "Kitchen Garden", concentration: "unknown" })
       .expect(201);
 
-    return perfumeSchema.parse(response.body);
+    return fragranceSchema.parse(response.body);
   }
 
   async function listStamps(user: TestUser) {
@@ -49,16 +49,16 @@ describe("creating a stamp", () => {
   beforeAll(async () => {
     storage = new FakeStorage();
     app = await createTestApp({ storage });
-    sharedPerfume = await findSharedPerfume(app, await signUpTestUser(app));
+    sharedFragrance = await findSharedFragrance(app, await signUpTestUser(app));
   });
 
   afterAll(async () => {
     await app.close();
   });
 
-  it("answers with the stamp, its perfume and links to its thumbnail and photo", async () => {
+  it("answers with the stamp, its fragrance and links to its thumbnail and photo", async () => {
     const user = await signUpTestUser(app);
-    const request = await createStampRequest(user, sharedPerfume, { withPhoto: true });
+    const request = await createStampRequest(user, sharedFragrance, { withPhoto: true });
 
     const response = await postStamp(user, request).expect(201);
     const stamp = stampSchema.parse(response.body);
@@ -67,7 +67,7 @@ describe("creating a stamp", () => {
       id: stamp.id,
       status: "saved",
       design: request.artwork.design,
-      perfume: sharedPerfume,
+      fragrance: sharedFragrance,
       thumbnailUrl: await storage.createSignedReadUrl(
         `users/${user.id}/${request.artwork.pictureImageId}-thumbnail.webp`,
       ),
@@ -85,7 +85,7 @@ describe("creating a stamp", () => {
   it("answers no photo for a stamp without one", async () => {
     const user = await signUpTestUser(app);
 
-    const response = await postStamp(user, await createStampRequest(user, sharedPerfume));
+    const response = await postStamp(user, await createStampRequest(user, sharedFragrance));
 
     expect(stampSchema.parse(response.body).photo).toBeNull();
   });
@@ -93,7 +93,7 @@ describe("creating a stamp", () => {
   it("stores colours in lower case and ignores unknown fields, such as another user's id", async () => {
     const user = await signUpTestUser(app);
     const otherUser = await signUpTestUser(app);
-    const request = await createStampRequest(user, sharedPerfume);
+    const request = await createStampRequest(user, sharedFragrance);
 
     const response = await postStamp(user, {
       ...request,
@@ -165,7 +165,7 @@ describe("creating a stamp", () => {
     },
   ])("answers 400 naming $field for $case", async ({ field, change }) => {
     const user = await signUpTestUser(app);
-    const request = await createStampRequest(user, sharedPerfume);
+    const request = await createStampRequest(user, sharedFragrance);
 
     const response = await postStamp(user, {
       ...request,
@@ -177,18 +177,18 @@ describe("creating a stamp", () => {
     expect(error.message).toContain(field);
   });
 
-  it("answers 400 naming perfumeId when it's missing", async () => {
+  it("answers 400 naming fragranceId when it's missing", async () => {
     const user = await signUpTestUser(app);
-    const { artwork, status } = await createStampRequest(user, sharedPerfume);
+    const { artwork, status } = await createStampRequest(user, sharedFragrance);
 
     const response = await postStamp(user, { artwork, status }).expect(400);
 
-    expect(apiErrorSchema.parse(response.body).message).toContain("perfumeId");
+    expect(apiErrorSchema.parse(response.body).message).toContain("fragranceId");
   });
 
   it("answers 400 naming artwork.pictureImageId when it's missing", async () => {
     const user = await signUpTestUser(app);
-    const request = await createStampRequest(user, sharedPerfume);
+    const request = await createStampRequest(user, sharedFragrance);
     const { design, photoImageId } = request.artwork;
 
     const response = await postStamp(user, {
@@ -206,7 +206,7 @@ describe("creating a stamp", () => {
     "answers 400 naming artwork.photoImageId for $case",
     async ({ withPhotoId, withPlacement }) => {
       const user = await signUpTestUser(app);
-      const request = await createStampRequest(user, sharedPerfume, { withPhoto: true });
+      const request = await createStampRequest(user, sharedFragrance, { withPhoto: true });
 
       const response = await postStamp(user, {
         ...request,
@@ -221,9 +221,9 @@ describe("creating a stamp", () => {
     },
   );
 
-  it("answers 400 naming artwork.design.photo for a photo scaled past the largest scale", async () => {
+  it("answers 400 naming artwork.design.photoPlacement for a photo scaled past the largest scale", async () => {
     const user = await signUpTestUser(app);
-    const request = await createStampRequest(user, sharedPerfume, { withPhoto: true });
+    const request = await createStampRequest(user, sharedFragrance, { withPhoto: true });
     const photo = { ...PHOTO_PLACEMENT, scaleX: MAX_PHOTO_SCALE + 1, scaleY: MAX_PHOTO_SCALE + 1 };
 
     const response = await postStamp(user, {
@@ -231,35 +231,35 @@ describe("creating a stamp", () => {
       artwork: { ...request.artwork, design: createDesign(photo) },
     }).expect(400);
 
-    expect(apiErrorSchema.parse(response.body).message).toContain("artwork.design.photo");
+    expect(apiErrorSchema.parse(response.body).message).toContain("artwork.design.photoPlacement");
   });
 
-  describe("perfumes", () => {
-    it("links a shared perfume or one of your own", async () => {
+  describe("fragrances", () => {
+    it("links a shared fragrance or one of your own", async () => {
       const user = await signUpTestUser(app);
-      const privatePerfume = await addPrivatePerfume(user);
+      const privateFragrance = await addPrivateFragrance(user);
 
-      const shared = await postStamp(user, await createStampRequest(user, sharedPerfume));
-      const own = await postStamp(user, await createStampRequest(user, privatePerfume));
+      const shared = await postStamp(user, await createStampRequest(user, sharedFragrance));
+      const own = await postStamp(user, await createStampRequest(user, privateFragrance));
 
-      expect(stampSchema.parse(shared.body).perfume).toEqual(sharedPerfume);
-      expect(stampSchema.parse(own.body).perfume).toEqual(privatePerfume);
+      expect(stampSchema.parse(shared.body).fragrance).toEqual(sharedFragrance);
+      expect(stampSchema.parse(own.body).fragrance).toEqual(privateFragrance);
     });
 
-    it("answers someone else's private perfume exactly like a missing one", async () => {
+    it("answers someone else's private fragrance exactly like a missing one", async () => {
       const user = await signUpTestUser(app);
-      const otherUsersPerfume = await addPrivatePerfume(await signUpTestUser(app));
+      const otherUsersFragrance = await addPrivateFragrance(await signUpTestUser(app));
 
       const othersResponse = await postStamp(
         user,
-        await createStampRequest(user, otherUsersPerfume),
+        await createStampRequest(user, otherUsersFragrance),
       ).expect(400);
       const missingResponse = await postStamp(
         user,
         await createStampRequest(user, { id: MISSING_ID }),
       ).expect(400);
 
-      expect(apiErrorSchema.parse(othersResponse.body).code).toBe("PERFUME_UNAVAILABLE");
+      expect(apiErrorSchema.parse(othersResponse.body).code).toBe("FRAGRANCE_UNAVAILABLE");
       expect(othersResponse.body).toEqual(missingResponse.body);
     });
   });
@@ -300,7 +300,7 @@ describe("creating a stamp", () => {
       },
     ])("answers $status to $case", async ({ status, code, change }) => {
       const user = await signUpTestUser(app);
-      const request = await createStampRequest(user, sharedPerfume, { withPhoto: true });
+      const request = await createStampRequest(user, sharedFragrance, { withPhoto: true });
 
       const response = await postStamp(user, {
         ...request,
@@ -316,8 +316,8 @@ describe("creating a stamp", () => {
       { image: "photo", code: "PHOTO_IN_USE", field: "photoImageId" },
     ] as const)("answers 400 to a $image another stamp uses", async ({ code, field }) => {
       const user = await signUpTestUser(app);
-      const first = await createStampRequest(user, sharedPerfume, { withPhoto: true });
-      const second = await createStampRequest(user, sharedPerfume, { withPhoto: true });
+      const first = await createStampRequest(user, sharedFragrance, { withPhoto: true });
+      const second = await createStampRequest(user, sharedFragrance, { withPhoto: true });
       await postStamp(user, first).expect(201);
 
       const response = await postStamp(user, {
@@ -337,7 +337,7 @@ describe("creating a stamp", () => {
         const user = await signUpTestUser(app);
         const requests = await Promise.all(
           Array.from({ length: SIMULTANEOUS_REQUESTS }, () =>
-            createStampRequest(user, sharedPerfume, { withPhoto: true }),
+            createStampRequest(user, sharedFragrance, { withPhoto: true }),
           ),
         );
         const sharedImage = { [field]: requests[0]?.artwork[field] };

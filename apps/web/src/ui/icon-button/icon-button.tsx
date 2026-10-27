@@ -4,7 +4,7 @@ import type { ReactNode, Ref } from "react";
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from "react-aria-components";
 import { AccentRing, getAccentRingState } from "../accent-ring";
 import { Spinner } from "../spinner";
-import { TooltipTrigger, type TooltipPlacement } from "../tooltip";
+import { TooltipTrigger, type TooltipPlacement } from "../tooltip-trigger";
 import styles from "./icon-button.module.css";
 
 const PENDING_LABEL = "Pending";

@@ -1,7 +1,12 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { apiErrorSchema, perfumeListSchema, perfumeSchema, type Perfume } from "@scend/contracts";
+import {
+  apiErrorSchema,
+  fragranceListSchema,
+  fragranceSchema,
+  type Fragrance,
+} from "@scend/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { upsertSharedPerfumes } from "../../src/catalog/index.ts";
+import { upsertSharedFragrances } from "../../src/catalog/index.ts";
 import { DatabaseService } from "../../src/database/index.ts";
 import { createTestApp } from "../support/create-test-app.ts";
 import { WEB_ORIGIN } from "../support/test-environment.ts";
@@ -10,31 +15,31 @@ import { signUpTestUser, type TestUser } from "../support/test-users.ts";
 const SIMULTANEOUS_REQUESTS = 10;
 const OVERSIZED_BODY_LENGTH = 200_000;
 
-describe("adding a perfume", () => {
+describe("adding a fragrance", () => {
   let app: NestExpressApplication;
-  let sharedSantal: Perfume;
+  let sharedSantal: Fragrance;
 
-  function addPerfume(user: TestUser, body: object) {
-    return user.agent.post("/perfumes").set("Origin", WEB_ORIGIN).send(body);
+  function addFragrance(user: TestUser, body: object) {
+    return user.agent.post("/fragrances").set("Origin", WEB_ORIGIN).send(body);
   }
 
   async function search(user: TestUser, query: string) {
-    const response = await user.agent.get("/perfumes").query({ query });
+    const response = await user.agent.get("/fragrances").query({ query });
 
-    return perfumeListSchema.parse(response.body).items;
+    return fragranceListSchema.parse(response.body).items;
   }
 
   beforeAll(async () => {
     app = await createTestApp();
 
-    await upsertSharedPerfumes(app.get(DatabaseService).db, [
+    await upsertSharedFragrances(app.get(DatabaseService).db, [
       { brand: "Le Labo", name: "Santal 33", concentration: "eau_de_parfum" },
     ]);
 
     const user = await signUpTestUser(app);
     const [santal] = await search(user, "le labo santal 33");
 
-    sharedSantal = perfumeSchema.parse(santal);
+    sharedSantal = fragranceSchema.parse(santal);
   });
 
   afterAll(async () => {
@@ -53,7 +58,7 @@ describe("adding a perfume", () => {
     ],
   ])("rejects %s", async (_case, body) => {
     const user = await signUpTestUser(app);
-    const response = await addPerfume(user, body);
+    const response = await addFragrance(user, body);
 
     expect(response.status).toBe(400);
     expect(apiErrorSchema.parse(response.body).code).toBe("INVALID_REQUEST");
@@ -61,7 +66,7 @@ describe("adding a perfume", () => {
 
   it("answers 413, not 500, when the request body is over the JSON size limit", async () => {
     const user = await signUpTestUser(app);
-    const response = await addPerfume(user, {
+    const response = await addFragrance(user, {
       brandName: "a".repeat(OVERSIZED_BODY_LENGTH),
       name: "Too Big",
       concentration: "unknown",
@@ -76,7 +81,7 @@ describe("adding a perfume", () => {
     ["name", { brandName: "Studio", name: "?!", concentration: "unknown" }],
   ])("rejects a %s without a letter or number", async (_case, body) => {
     const user = await signUpTestUser(app);
-    const response = await addPerfume(user, body);
+    const response = await addFragrance(user, body);
 
     expect(response.status).toBe(400);
     expect(apiErrorSchema.parse(response.body)).toEqual({
@@ -85,16 +90,16 @@ describe("adding a perfume", () => {
     });
   });
 
-  it("adds a private perfume that only you can find, by exact or similar spelling", async () => {
+  it("adds a private fragrance that only you can find, by exact or similar spelling", async () => {
     const owner = await signUpTestUser(app);
     const otherUser = await signUpTestUser(app);
 
-    const response = await addPerfume(owner, {
+    const response = await addFragrance(owner, {
       brandName: "Hidden Atelier",
       name: "Quiet Garden",
       concentration: "unknown",
     });
-    const added = perfumeSchema.parse(response.body);
+    const added = fragranceSchema.parse(response.body);
 
     expect(response.status).toBe(201);
     expect(added).toMatchObject({
@@ -109,44 +114,44 @@ describe("adding a perfume", () => {
     expect(await search(otherUser, "hiden atelier")).toEqual([]);
   });
 
-  it("returns the shared perfume instead of adding a copy, ignoring case", async () => {
+  it("returns the shared fragrance instead of adding a copy, ignoring case", async () => {
     const user = await signUpTestUser(app);
 
-    const response = await addPerfume(user, {
+    const response = await addFragrance(user, {
       brandName: "LE LABO",
       name: "santal 33",
       concentration: "eau_de_parfum",
     });
 
     expect(response.status).toBe(200);
-    expect(perfumeSchema.parse(response.body)).toEqual(sharedSantal);
+    expect(fragranceSchema.parse(response.body)).toEqual(sharedSantal);
   });
 
-  it("returns your own private perfume instead of adding a copy, ignoring case", async () => {
+  it("returns your own private fragrance instead of adding a copy, ignoring case", async () => {
     const user = await signUpTestUser(app);
 
-    const first = await addPerfume(user, {
+    const first = await addFragrance(user, {
       brandName: "Studio",
       name: "Second Light",
       concentration: "parfum",
     });
-    const second = await addPerfume(user, {
+    const second = await addFragrance(user, {
       brandName: "studio",
       name: "SECOND light",
       concentration: "parfum",
     });
 
     expect([first.status, second.status]).toEqual([201, 200]);
-    expect(second.body).toEqual(first.body);
+    expect(fragranceSchema.parse(second.body)).toEqual(fragranceSchema.parse(first.body));
   });
 
-  it("never returns someone else's private perfume or brand", async () => {
+  it("never returns someone else's private fragrance or brand", async () => {
     const firstUser = await signUpTestUser(app);
     const secondUser = await signUpTestUser(app);
     const body = { brandName: "Studio", name: "Third Light", concentration: "unknown" };
 
-    const first = perfumeSchema.parse((await addPerfume(firstUser, body)).body);
-    const second = perfumeSchema.parse((await addPerfume(secondUser, body)).body);
+    const first = fragranceSchema.parse((await addFragrance(firstUser, body)).body);
+    const second = fragranceSchema.parse((await addFragrance(secondUser, body)).body);
 
     expect(second.id).not.toBe(first.id);
     expect(second.brand.id).not.toBe(first.brand.id);
@@ -155,14 +160,14 @@ describe("adding a perfume", () => {
   it("reuses a matching shared brand, ignoring case", async () => {
     const user = await signUpTestUser(app);
 
-    const response = await addPerfume(user, {
+    const response = await addFragrance(user, {
       brandName: "le labo",
       name: "Another 13",
       concentration: "unknown",
     });
 
     expect(response.status).toBe(201);
-    expect(perfumeSchema.parse(response.body)).toMatchObject({
+    expect(fragranceSchema.parse(response.body)).toMatchObject({
       brand: sharedSantal.brand,
       isPrivate: true,
     });
@@ -171,44 +176,51 @@ describe("adding a perfume", () => {
   it("reuses your own private brand, ignoring case", async () => {
     const user = await signUpTestUser(app);
 
-    const dawn = perfumeSchema.parse(
-      (await addPerfume(user, { brandName: "Studio", name: "Dawn", concentration: "unknown" }))
+    const dawn = fragranceSchema.parse(
+      (await addFragrance(user, { brandName: "Studio", name: "Dawn", concentration: "unknown" }))
         .body,
     );
-    const dusk = perfumeSchema.parse(
-      (await addPerfume(user, { brandName: "STUDIO", name: "Dusk", concentration: "unknown" }))
+    const dusk = fragranceSchema.parse(
+      (await addFragrance(user, { brandName: "STUDIO", name: "Dusk", concentration: "unknown" }))
         .body,
     );
 
     expect(dusk.brand).toEqual(dawn.brand);
   });
 
-  it("stores typographic apostrophes as straight ones", async () => {
+  it.each([
+    { kind: "a right single quotation mark", apostrophe: "’" },
+    { kind: "a left single quotation mark", apostrophe: "‘" },
+    { kind: "a modifier letter apostrophe, which counts as a letter", apostrophe: "ʼ" },
+  ])("stores $kind as a straight apostrophe", async ({ apostrophe }) => {
     const user = await signUpTestUser(app);
 
-    const response = await addPerfume(user, {
-      brandName: "Maison d’Essai",
-      name: "L’Heure Claire",
+    const response = await addFragrance(user, {
+      brandName: `Maison d${apostrophe}Essai`,
+      name: `L${apostrophe}Heure Claire`,
       concentration: "unknown",
     });
 
-    expect(perfumeSchema.parse(response.body)).toMatchObject({
+    expect(response.status).toBe(201);
+    expect(fragranceSchema.parse(response.body)).toMatchObject({
       name: "L'Heure Claire",
       brand: { name: "Maison d'Essai" },
     });
   });
 
-  it("adds one perfume for identical requests sent at once", async () => {
+  it("adds one fragrance for identical requests sent at once", async () => {
     const user = await signUpTestUser(app);
     const body = { brandName: "Parallel House", name: "Twin", concentration: "unknown" };
 
     const responses = await Promise.all(
-      Array.from({ length: SIMULTANEOUS_REQUESTS }, () => addPerfume(user, body)),
+      Array.from({ length: SIMULTANEOUS_REQUESTS }, () => addFragrance(user, body)),
     );
     const statuses = responses.map((response) => response.status);
 
     expect(statuses.filter((status) => status === 201)).toHaveLength(1);
     expect(statuses.filter((status) => status === 200)).toHaveLength(SIMULTANEOUS_REQUESTS - 1);
-    expect(new Set(responses.map((response) => JSON.stringify(response.body))).size).toBe(1);
+    const fragranceIds = responses.map((response) => fragranceSchema.parse(response.body).id);
+
+    expect(new Set(fragranceIds).size).toBe(1);
   });
 });

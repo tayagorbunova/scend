@@ -2,6 +2,7 @@ import type { NestExpressApplication } from "@nestjs/platform-express";
 import { apiErrorSchema } from "@scend/contracts";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createBrowserHeaders } from "./auth/auth-requests.ts";
 import { createTestApp } from "./support/create-test-app.ts";
 import { WEB_ORIGIN } from "./support/test-environment.ts";
 import { signUpTestUser, type TestUser } from "./support/test-users.ts";
@@ -9,8 +10,8 @@ import { signUpTestUser, type TestUser } from "./support/test-users.ts";
 const OTHER_SITE = "https://attacker.example";
 
 const ENDPOINTS = [
-  { method: "get", path: "/perfumes?query=chanel" },
-  { method: "post", path: "/perfumes" },
+  { method: "get", path: "/fragrances?query=chanel" },
+  { method: "post", path: "/fragrances" },
   { method: "post", path: "/images/photos" },
   { method: "post", path: "/images/stamp-pictures" },
   { method: "get", path: "/stamps" },
@@ -58,22 +59,39 @@ describe("guards on every endpoint", () => {
   });
 
   it.each(WRITE_ENDPOINTS)(
-    "$method $path refuses another site, even with a session",
+    "$method $path refuses a write from another site, even with a session",
     async ({ method, path }) => {
-      const response = await user.agent[method](path).set("Origin", OTHER_SITE);
+      const response = await user.agent[method](path).set(
+        createBrowserHeaders(OTHER_SITE, "cross-site"),
+      );
 
       expect(response.status).toBe(403);
       expect(apiErrorSchema.parse(response.body).code).toBe("FORBIDDEN");
     },
   );
+
+  it("refuses a write from another site in a browser that sends only Origin", async () => {
+    const response = await user.agent.post("/stamps").set("Origin", OTHER_SITE);
+
+    expect(response.status).toBe(403);
+    expect(apiErrorSchema.parse(response.body).code).toBe("FORBIDDEN");
+  });
 
   it.each(WRITE_ENDPOINTS)(
-    "$method $path refuses a write without an Origin header",
+    "$method $path accepts a write from the web app, a different origin on the same site",
     async ({ method, path }) => {
-      const response = await user.agent[method](path);
+      const response = await user.agent[method](path).set(
+        createBrowserHeaders(WEB_ORIGIN, "same-site"),
+      );
 
-      expect(response.status).toBe(403);
-      expect(apiErrorSchema.parse(response.body).code).toBe("FORBIDDEN");
+      expect(response.status).not.toBe(403);
     },
   );
+
+  it("leaves a request without browser headers to the session check, because only browsers can be tricked into a cross-site write", async () => {
+    const response = await request(app.getHttpServer()).post("/stamps");
+
+    expect(response.status).toBe(401);
+    expect(apiErrorSchema.parse(response.body).code).toBe("UNAUTHORIZED");
+  });
 });

@@ -10,6 +10,10 @@ export function configureApp(app: NestExpressApplication) {
 
   app.enableCors({ origin: config.webOrigin, credentials: true });
 
+  app.useSecurityHeaders();
+
+  app.enableCsrfProtection({ trustedOrigins: [config.webOrigin] });
+
   mountAuth(app);
 
   // Better Auth reads the raw request body, so JSON parsing starts after its routes.

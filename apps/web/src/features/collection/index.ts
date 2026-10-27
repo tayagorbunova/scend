@@ -1,2 +1,2 @@
-export { CollectionLayout } from "./collection-layout";
-export { CreateStampLink } from "./create-stamp-link";
+export { CollectionLayout } from "./components/collection-layout/collection-layout";
+export { CreateStampLink } from "./components/create-stamp-link/create-stamp-link";

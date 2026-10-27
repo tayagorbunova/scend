@@ -4,6 +4,7 @@ import { FileDropZone } from "./file-drop-zone";
 
 const meta = {
   component: FileDropZone,
+  parameters: { controls: { exclude: ["children", "onSelect"] } },
   args: {
     label: "Upload photo",
     dropLabel: "Drop or paste a photo",
@@ -35,15 +36,19 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+const TEST_ONLY = ["!dev"];
+
+export const Playground: Story = {};
 
 export const Hovered: Story = {
+  tags: TEST_ONLY,
   play: async ({ canvas, userEvent }) => {
     await userEvent.hover(canvas.getByRole("button", { name: "Upload photo" }));
   },
 };
 
 export const FocusVisible: Story = {
+  tags: TEST_ONLY,
   play: async ({ userEvent }) => {
     await userEvent.tab();
   },

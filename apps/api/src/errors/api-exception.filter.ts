@@ -1,9 +1,7 @@
 import { Catch, Logger } from "@nestjs/common";
 import type { ArgumentsHost, ExceptionFilter } from "@nestjs/common";
 import { HttpAdapterHost } from "@nestjs/core";
-import { toApiError } from "./to-api-error.ts";
-
-const FIRST_SERVER_ERROR_STATUS = 500;
+import { FIRST_SERVER_ERROR_STATUS, toApiError } from "./to-api-error.ts";
 
 @Catch()
 export class ApiExceptionFilter implements ExceptionFilter {

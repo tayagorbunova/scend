@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { perfumeSchema } from "./perfume.ts";
+import { fragranceSchema } from "./fragrance.ts";
 import { stampDesignSchema } from "./stamp-design.ts";
 import { STAMP_STATUSES } from "./stamp-status.ts";
 
@@ -9,13 +9,16 @@ const stampArtworkSchema = z
     pictureImageId: z.uuid(),
     photoImageId: z.uuid().nullable(),
   })
-  .refine((artwork) => (artwork.design.photo === null) === (artwork.photoImageId === null), {
-    message: "A photo needs a place in the design, and a place in the design needs a photo",
-    path: ["photoImageId"],
-  });
+  .refine(
+    (artwork) => (artwork.design.photoPlacement === null) === (artwork.photoImageId === null),
+    {
+      error: "A photo needs a place in the design, and a place in the design needs a photo",
+      path: ["photoImageId"],
+    },
+  );
 
 export const createStampSchema = z.object({
-  perfumeId: z.uuid(),
+  fragranceId: z.uuid(),
   status: z.enum(STAMP_STATUSES),
   artwork: stampArtworkSchema,
 });
@@ -26,14 +29,14 @@ export const updateStampSchema = z
     artwork: stampArtworkSchema.optional(),
   })
   .refine((changes) => changes.status !== undefined || changes.artwork !== undefined, {
-    message: "Provide status, artwork, or both",
+    error: "Provide status, artwork, or both",
   });
 
 export const stampSchema = z.object({
   id: z.uuid(),
   status: z.enum(STAMP_STATUSES),
   design: stampDesignSchema,
-  perfume: perfumeSchema,
+  fragrance: fragranceSchema,
   thumbnailUrl: z.url(),
   photo: z.object({ id: z.uuid(), url: z.url() }).nullable(),
   createdAt: z.iso.datetime(),

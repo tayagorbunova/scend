@@ -12,11 +12,10 @@ import {
   Label,
   SliderTrack,
   parseColor,
-  type Color,
 } from "react-aria-components";
 import { IconButton } from "../icon-button";
 import { PopoverTrigger, type PopoverPlacement } from "../popover";
-import type { TooltipPlacement } from "../tooltip";
+import type { TooltipPlacement } from "../tooltip-trigger";
 import fieldStyles from "../field/field.module.css";
 import styles from "./color-picker.module.css";
 
@@ -37,12 +36,11 @@ export function ColorPicker({
   tooltipPlacement,
   onChange,
 }: ColorPickerProps) {
-  function handleChange(color: Color) {
-    onChange(color.toString("hex").toLowerCase());
-  }
-
   return (
-    <AriaColorPicker value={parseColor(value)} onChange={handleChange}>
+    <AriaColorPicker
+      value={parseColor(value)}
+      onChange={(color) => onChange(color.toString("hex").toLowerCase())}
+    >
       <PopoverTrigger
         triggerRef={triggerRef}
         placement={placement}
@@ -62,7 +60,7 @@ export function ColorPicker({
           >
             <ColorThumb className={styles.thumb} />
           </ColorArea>
-          <ColorSlider aria-label="Hue" colorSpace="hsb" channel="hue">
+          <ColorSlider colorSpace="hsb" channel="hue">
             <SliderTrack className={styles.track}>
               <ColorThumb className={`${styles.thumb} ${styles.trackThumb}`} />
             </SliderTrack>

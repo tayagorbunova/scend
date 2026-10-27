@@ -1,14 +1,14 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { apiErrorSchema, perfumeListSchema, type Perfume } from "@scend/contracts";
+import { apiErrorSchema, fragranceListSchema, type Fragrance } from "@scend/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { upsertSharedPerfumes, type SharedPerfume } from "../../src/catalog/index.ts";
+import { upsertSharedFragrances, type SharedFragrance } from "../../src/catalog/index.ts";
 import { DatabaseService } from "../../src/database/index.ts";
 import { createTestApp } from "../support/create-test-app.ts";
 import { signUpTestUser, type TestUser } from "../support/test-users.ts";
 
-const LIMIT_TEST_PERFUME_COUNT = 12;
+const LIMIT_TEST_FRAGRANCE_COUNT = 12;
 
-const SHARED_PERFUMES: SharedPerfume[] = [
+const SHARED_FRAGRANCES: SharedFragrance[] = [
   { brand: "Tom Ford", name: "Oud Wood", concentration: "eau_de_parfum" },
   { brand: "Tom Ford", name: "Ombré Leather", concentration: "eau_de_parfum" },
   { brand: "Dior", name: "Sauvage", concentration: "eau_de_toilette" },
@@ -17,34 +17,34 @@ const SHARED_PERFUMES: SharedPerfume[] = [
   { brand: "Jo Malone London", name: "Wood Sage & Sea Salt", concentration: "eau_de_cologne" },
   { brand: "Chanel", name: "N°5", concentration: "eau_de_parfum" },
   { brand: "Chanel", name: "Coco Mademoiselle", concentration: "eau_de_parfum" },
-  ...Array.from({ length: LIMIT_TEST_PERFUME_COUNT }, (_, index) => ({
+  ...Array.from({ length: LIMIT_TEST_FRAGRANCE_COUNT }, (_, index) => ({
     brand: "Limit Test House",
     name: `Scent ${index + 1}`,
     concentration: "unknown" as const,
   })),
 ];
 
-function describePerfume(perfume: Perfume) {
-  return `${perfume.brand.name} ${perfume.name} (${perfume.concentration})`;
+function describeFragrance(fragrance: Fragrance) {
+  return `${fragrance.brand.name} ${fragrance.name} (${fragrance.concentration})`;
 }
 
-describe("perfume search", () => {
+describe("fragrance search", () => {
   let app: NestExpressApplication;
   let user: TestUser;
 
   async function search(query: string) {
-    const response = await user.agent.get("/perfumes").query({ query });
+    const response = await user.agent.get("/fragrances").query({ query });
 
     expect(response.status).toBe(200);
 
-    return perfumeListSchema.parse(response.body).items.map(describePerfume);
+    return fragranceListSchema.parse(response.body).items.map(describeFragrance);
   }
 
   beforeAll(async () => {
     app = await createTestApp();
     user = await signUpTestUser(app);
 
-    await upsertSharedPerfumes(app.get(DatabaseService).db, SHARED_PERFUMES);
+    await upsertSharedFragrances(app.get(DatabaseService).db, SHARED_FRAGRANCES);
   });
 
   afterAll(async () => {
@@ -57,13 +57,13 @@ describe("perfume search", () => {
     ["one character after trimming", " a "],
     ["over 100 characters", "a".repeat(101)],
   ])("rejects a query that is %s", async (_case, query) => {
-    const response = await user.agent.get("/perfumes").query({ query });
+    const response = await user.agent.get("/fragrances").query({ query });
 
     expect(response.status).toBe(400);
     expect(apiErrorSchema.parse(response.body).code).toBe("INVALID_REQUEST");
   });
 
-  it("finds a perfume by words from its brand and name, in any order and any case", async () => {
+  it("finds a fragrance by words from its brand and name, in any order and any case", async () => {
     expect(await search("tom ford oud")).toContain("Tom Ford Oud Wood (eau_de_parfum)");
     expect(await search("oud TOM")).toContain("Tom Ford Oud Wood (eau_de_parfum)");
   });
@@ -93,7 +93,7 @@ describe("perfume search", () => {
     expect(results).not.toContain("Dior Sauvage (eau_de_parfum)");
   });
 
-  it("falls back to similar spellings, best match first, only when no perfume has every word", async () => {
+  it("falls back to similar spellings, best match first, only when no fragrance has every word", async () => {
     expect(await search("tom frod")).toContain("Tom Ford Oud Wood (eau_de_parfum)");
     expect(await search("chanel n5")).toEqual([
       "Chanel N°5 (eau_de_parfum)",
@@ -101,7 +101,7 @@ describe("perfume search", () => {
     ]);
   });
 
-  it("returns at most 10 perfumes", async () => {
+  it("returns at most 10 fragrances", async () => {
     expect(await search("limit test house")).toHaveLength(10);
   });
 });

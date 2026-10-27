@@ -1,11 +1,11 @@
 # Scend
 
-A personal perfume journal. A pnpm workspace with a Next.js web app (`apps/web`), a NestJS API (`apps/api`) and shared contracts (`packages/contracts`). How the pieces fit together is in [ARCHITECTURE.md](ARCHITECTURE.md).
+A personal fragrance journal. A pnpm workspace with a Next.js web app (`apps/web`), a NestJS API (`apps/api`) and shared contracts (`packages/contracts`). How the pieces fit together is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Prerequisites
 
-- Node.js 24 (see `.nvmrc`)
-- pnpm 12 (`corepack enable` picks up the version in `package.json`)
+- Node.js 24.12 or a later 24.x release (see `.nvmrc`)
+- pnpm 12; it downloads and uses the exact version pinned in `devEngines` in `package.json`
 - Docker, for the local PostgreSQL database
 
 ## Setup
@@ -19,7 +19,7 @@ pnpm --dir apps/web exec playwright install --only-shell chromium
 
 The last command downloads the headless Chromium that runs the Storybook stories as tests.
 
-Set `BETTER_AUTH_SECRET` in `apps/api/.env` to a random value, for example the output of `openssl rand -base64 32`, `PHOTOROOM_API_KEY` to a Photoroom API key (a sandbox key is free and enough for development), and the four `R2_*` values to a private Cloudflare R2 bucket and an API token for it. Then create the tables, add the shared perfume catalog and start everything:
+Set `BETTER_AUTH_SECRET` in `apps/api/.env` to a random value, for example the output of `openssl rand -base64 32`, `PHOTOROOM_API_KEY` to a Photoroom API key (a sandbox key is free and enough for development), and the four `R2_*` values to a private Cloudflare R2 bucket and an API token for it. Then create the tables, add the shared fragrance catalog and start everything:
 
 ```bash
 docker compose up -d

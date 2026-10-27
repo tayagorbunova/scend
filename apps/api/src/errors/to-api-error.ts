@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus } from "@nestjs/common";
 import type { ApiErrorBody } from "@scend/contracts";
-import { ApiException } from "./api-exception.ts";
+import { ApiException } from "./api.exception.ts";
 import {
   FOREIGN_KEY_VIOLATION,
   findPostgresError,
@@ -8,7 +8,7 @@ import {
 } from "./find-postgres-error.ts";
 
 const FIRST_CLIENT_ERROR_STATUS = 400;
-const FIRST_SERVER_ERROR_STATUS = 500;
+export const FIRST_SERVER_ERROR_STATUS = 500;
 
 const CODES_BY_STATUS: Partial<Record<number, string>> = {
   [HttpStatus.BAD_REQUEST]: "INVALID_REQUEST",

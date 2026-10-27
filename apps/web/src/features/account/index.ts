@@ -1,1 +1,1 @@
-export { AccountPage } from "./account-page";
+export { AccountPage } from "./components/account-page/account-page";

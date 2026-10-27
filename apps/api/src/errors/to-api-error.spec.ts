@@ -1,6 +1,6 @@
 import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
-import { ApiException } from "./api-exception.ts";
+import { ApiException } from "./api.exception.ts";
 import { toApiError } from "./to-api-error.ts";
 
 function createDatabaseError(code: string) {

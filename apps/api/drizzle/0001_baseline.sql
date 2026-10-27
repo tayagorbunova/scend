@@ -57,7 +57,7 @@ CREATE TABLE "brands" (
 	CONSTRAINT "brands_owner_id_normalized_name_unique" UNIQUE NULLS NOT DISTINCT("owner_id","normalized_name")
 );
 --> statement-breakpoint
-CREATE TABLE "perfumes" (
+CREATE TABLE "fragrances" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"owner_id" uuid,
 	"brand_id" uuid NOT NULL,
@@ -65,7 +65,7 @@ CREATE TABLE "perfumes" (
 	"normalized_name" text NOT NULL,
 	"concentration" "concentration" NOT NULL,
 	"search_text" text NOT NULL,
-	CONSTRAINT "perfumes_owner_brand_name_concentration_unique" UNIQUE NULLS NOT DISTINCT("owner_id","brand_id","normalized_name","concentration")
+	CONSTRAINT "fragrances_owner_brand_name_concentration_unique" UNIQUE NULLS NOT DISTINCT("owner_id","brand_id","normalized_name","concentration")
 );
 --> statement-breakpoint
 CREATE TABLE "cutout_usage" (
@@ -89,7 +89,7 @@ CREATE TABLE "images" (
 CREATE TABLE "stamps" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" uuid NOT NULL,
-	"perfume_id" uuid NOT NULL,
+	"fragrance_id" uuid NOT NULL,
 	"status" "stamp_status" NOT NULL,
 	"design" jsonb NOT NULL,
 	"picture_image_id" uuid NOT NULL,
@@ -98,26 +98,26 @@ CREATE TABLE "stamps" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "stamps_picture_image_id_unique" UNIQUE("picture_image_id"),
 	CONSTRAINT "stamps_photo_image_id_unique" UNIQUE("photo_image_id"),
-	CONSTRAINT "stamps_photo_image_id_matches_design" CHECK (("stamps"."design" -> 'photo' = 'null'::jsonb) = ("stamps"."photo_image_id" is null))
+	CONSTRAINT "stamps_photo_image_id_matches_design" CHECK ("stamps"."design" ? 'photoPlacement' and ("stamps"."design" -> 'photoPlacement' = 'null'::jsonb) = ("stamps"."photo_image_id" is null))
 );
 --> statement-breakpoint
 ALTER TABLE "accounts" ADD CONSTRAINT "accounts_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "sessions" ADD CONSTRAINT "sessions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "brands" ADD CONSTRAINT "brands_owner_id_users_id_fk" FOREIGN KEY ("owner_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "perfumes" ADD CONSTRAINT "perfumes_owner_id_users_id_fk" FOREIGN KEY ("owner_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "perfumes" ADD CONSTRAINT "perfumes_brand_id_brands_id_fk" FOREIGN KEY ("brand_id") REFERENCES "public"."brands"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "fragrances" ADD CONSTRAINT "fragrances_owner_id_users_id_fk" FOREIGN KEY ("owner_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "fragrances" ADD CONSTRAINT "fragrances_brand_id_brands_id_fk" FOREIGN KEY ("brand_id") REFERENCES "public"."brands"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "cutout_usage" ADD CONSTRAINT "cutout_usage_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "images" ADD CONSTRAINT "images_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "stamps" ADD CONSTRAINT "stamps_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "stamps" ADD CONSTRAINT "stamps_perfume_id_perfumes_id_fk" FOREIGN KEY ("perfume_id") REFERENCES "public"."perfumes"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "stamps" ADD CONSTRAINT "stamps_fragrance_id_fragrances_id_fk" FOREIGN KEY ("fragrance_id") REFERENCES "public"."fragrances"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "stamps" ADD CONSTRAINT "stamps_picture_image_id_images_id_fk" FOREIGN KEY ("picture_image_id") REFERENCES "public"."images"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "stamps" ADD CONSTRAINT "stamps_photo_image_id_images_id_fk" FOREIGN KEY ("photo_image_id") REFERENCES "public"."images"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "accounts_user_id_idx" ON "accounts" USING btree ("user_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "accounts_provider_account_idx" ON "accounts" USING btree ("provider_id","account_id");--> statement-breakpoint
 CREATE INDEX "sessions_user_id_idx" ON "sessions" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "verifications_identifier_idx" ON "verifications" USING btree ("identifier");--> statement-breakpoint
-CREATE INDEX "perfumes_brand_id_idx" ON "perfumes" USING btree ("brand_id");--> statement-breakpoint
-CREATE INDEX "perfumes_search_text_trgm_idx" ON "perfumes" USING gin ("search_text" gin_trgm_ops);--> statement-breakpoint
+CREATE INDEX "fragrances_brand_id_idx" ON "fragrances" USING btree ("brand_id");--> statement-breakpoint
+CREATE INDEX "fragrances_search_text_trgm_idx" ON "fragrances" USING gin ("search_text" gin_trgm_ops);--> statement-breakpoint
 CREATE INDEX "cutout_usage_user_id_created_at_idx" ON "cutout_usage" USING btree ("user_id","created_at");--> statement-breakpoint
 CREATE INDEX "stamps_user_id_updated_at_idx" ON "stamps" USING btree ("user_id","updated_at");--> statement-breakpoint
-CREATE INDEX "stamps_perfume_id_idx" ON "stamps" USING btree ("perfume_id");
+CREATE INDEX "stamps_fragrance_id_idx" ON "stamps" USING btree ("fragrance_id");

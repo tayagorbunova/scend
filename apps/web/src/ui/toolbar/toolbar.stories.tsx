@@ -5,6 +5,7 @@ import { Toolbar } from "./toolbar";
 
 const meta = {
   component: Toolbar,
+  parameters: { controls: { exclude: ["children"] } },
   args: {
     label: "Stamp tools",
     children: (
@@ -27,9 +28,12 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+const TEST_ONLY = ["!dev"];
+
+export const Playground: Story = {};
 
 export const ArrowKeyNavigation: Story = {
+  tags: TEST_ONLY,
   play: async ({ userEvent }) => {
     await userEvent.tab();
     await userEvent.keyboard("{ArrowRight}");
