@@ -10,7 +10,7 @@ const SAVE_ERROR_MESSAGES = {
 
 export function getStampWriteErrorMessage(error: Error, write: StampWrite) {
   if (write.kind === "delete") {
-    return "Could not delete this stamp. Please try again.";
+    return getApiErrorMessage(error, {}, "Could not delete this stamp. Please try again.");
   }
 
   if (error instanceof PictureExportError) {
