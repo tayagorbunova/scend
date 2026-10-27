@@ -9,6 +9,7 @@ import { Message } from "@/ui/message";
 import { authClient } from "../../helpers/auth-client";
 import { LOGIN_ROUTE } from "@/lib/routes";
 import styles from "./session-watcher.module.css";
+import { useReturnFocus } from "./use-return-focus";
 
 type SessionWatcherProps = PropsWithChildren<{
   userId: Session["user"]["id"];
@@ -31,6 +32,8 @@ export function SessionWatcher({ userId, children }: SessionWatcherProps) {
       router.refresh();
     }
   }, [isSignedOut, isOtherUser, router, queryClient]);
+
+  useReturnFocus(error !== null);
 
   if (isSignedOut || isOtherUser) {
     return <Message kind="status">Checking your session…</Message>;
