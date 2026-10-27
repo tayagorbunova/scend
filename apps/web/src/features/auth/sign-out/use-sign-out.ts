@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { ApiError } from "@/lib/api/api-error";
 import { authClient } from "../auth-client";
@@ -15,10 +15,16 @@ async function signOut() {
 
 export function useSignOut() {
   const router = useRouter();
+  const queryClient = useQueryClient();
+
+  function handleSignedOut() {
+    queryClient.clear();
+    router.replace(LOGIN_ROUTE);
+  }
 
   const signOutRequest = useMutation({
     mutationFn: signOut,
-    onSuccess: () => router.replace(LOGIN_ROUTE),
+    onSuccess: handleSignedOut,
   });
 
   const isPending = signOutRequest.isPending || signOutRequest.isSuccess;

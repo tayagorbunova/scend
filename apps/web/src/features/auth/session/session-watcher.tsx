@@ -1,6 +1,7 @@
 "use client";
 
 import type { Session } from "@scend/contracts";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, type PropsWithChildren } from "react";
 import { Button } from "@/ui/button";
@@ -16,6 +17,7 @@ type SessionWatcherProps = PropsWithChildren<{
 export function SessionWatcher({ userId, children }: SessionWatcherProps) {
   const { data: session, isPending, error, refetch } = authClient.useSession();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const hasAnswer = !isPending && !error;
   const isSignedOut = hasAnswer && !session;
@@ -25,9 +27,10 @@ export function SessionWatcher({ userId, children }: SessionWatcherProps) {
     if (isSignedOut) {
       router.replace(LOGIN_ROUTE);
     } else if (isOtherUser) {
+      queryClient.clear();
       router.refresh();
     }
-  }, [isSignedOut, isOtherUser, router]);
+  }, [isSignedOut, isOtherUser, router, queryClient]);
 
   function handleRetry() {
     void refetch();

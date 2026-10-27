@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { COLLECTION_ROUTE } from "@/lib/routes";
@@ -43,10 +43,16 @@ async function sendAuthRequest({ mode, formData }: AuthRequest) {
 export function useAuthForm() {
   const [mode, setMode] = useState<AuthFormMode>("sign-in");
   const router = useRouter();
+  const queryClient = useQueryClient();
+
+  function handleSignedIn() {
+    queryClient.clear();
+    router.replace(COLLECTION_ROUTE);
+  }
 
   const authRequest = useMutation({
     mutationFn: sendAuthRequest,
-    onSuccess: () => router.replace(COLLECTION_ROUTE),
+    onSuccess: handleSignedIn,
   });
 
   const isSubmitting = authRequest.isPending || authRequest.isSuccess;
