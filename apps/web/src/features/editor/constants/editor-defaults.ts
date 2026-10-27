@@ -1,6 +1,5 @@
 import { STAMP_HEIGHT, STAMP_WIDTH, type StampDesign } from "@scend/contracts";
-
-type StampText = StampDesign["texts"][number];
+import type { StampText } from "../types/editor-state";
 
 export const DEFAULT_TEXT_COLOR = "#ffffff";
 
