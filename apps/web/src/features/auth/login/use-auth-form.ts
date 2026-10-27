@@ -36,7 +36,7 @@ async function sendAuthRequest({ mode, formData }: AuthRequest) {
   }
 
   if (result.error) {
-    throw new ApiError(result.error.status);
+    throw new ApiError(result.error.status, result.error.code ?? null);
   }
 }
 

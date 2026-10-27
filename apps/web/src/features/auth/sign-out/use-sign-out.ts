@@ -9,7 +9,7 @@ async function signOut() {
   const result = await authClient.signOut();
 
   if (result.error) {
-    throw new ApiError(result.error.status);
+    throw new ApiError(result.error.status, result.error.code ?? null);
   }
 }
 
