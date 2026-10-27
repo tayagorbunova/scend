@@ -1,7 +1,7 @@
 import { MAX_TEXT_BLOCKS, type UploadedPhoto } from "@scend/contracts";
-import { clampScale, getPhotoScaleLimits, getTextScaleLimits } from "../scale-limits";
+import { clampScale, getPhotoScaleLimits, getTextScaleLimits } from "../helpers/scale-limits";
 import { DEFAULT_PHOTO_PLACEMENT, NEW_TEXT } from "../constants/editor-defaults";
-import { getFittedPhotoSize, type PhotoSize } from "../fit-photo";
+import { getFittedPhotoSize, type PhotoSize } from "../helpers/fit-photo";
 import {
   getSelectedTarget,
   type EditorPhoto,

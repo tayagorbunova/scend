@@ -5,7 +5,7 @@ import type {
   StampDesign,
   UploadedPhoto,
 } from "@scend/contracts";
-import type { PhotoSize } from "../fit-photo";
+import type { PhotoSize } from "../helpers/fit-photo";
 
 export type StampText = StampDesign["texts"][number];
 

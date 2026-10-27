@@ -1,4 +1,4 @@
-export { ensureSessionUser, requestForSessionUser } from "./session/server-session";
-export { LoginPage } from "./login/login-page";
-export { SessionWatcher } from "./session/session-watcher";
-export { SignOutButton } from "./sign-out/sign-out-button";
+export { ensureSessionUser, requestForSessionUser } from "./helpers/server-session";
+export { LoginPage } from "./components/login-page/login-page";
+export { SessionWatcher } from "./components/session-watcher/session-watcher";
+export { SignOutButton } from "./components/sign-out-button/sign-out-button";
