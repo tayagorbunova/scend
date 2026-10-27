@@ -203,6 +203,16 @@ describe("photos", () => {
     expect(store.getState().interaction).toEqual({ kind: "photo" });
   });
 
+  it("keeps the edited text when an upload finishes, so the open editor doesn't lose its draft", () => {
+    const store = createStore("without photo");
+
+    store.getState().actions.startEditing(TEXT.id);
+    store.getState().actions.placePhoto(uploaded);
+
+    expect(store.getState().photo).toMatchObject({ id: OTHER_PHOTO_ID });
+    expect(store.getState().interaction).toEqual({ kind: "text", id: TEXT.id, isEditing: true });
+  });
+
   it("keeps the old photo's position, size and rotation for a replacement", () => {
     const store = createStore("with photo");
 

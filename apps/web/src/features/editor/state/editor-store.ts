@@ -211,7 +211,10 @@ export function createEditorStore(initialState: EditorState) {
               naturalSize: { width: photo.width, height: photo.height },
               placement: state.photo?.placement ?? DEFAULT_PHOTO_PLACEMENT,
             };
-            state.interaction = { kind: "photo" };
+
+            if (!selectIsEditingText(state)) {
+              state.interaction = { kind: "photo" };
+            }
           }),
 
         measurePhoto: (id, size) =>
