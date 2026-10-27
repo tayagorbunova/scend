@@ -45,7 +45,7 @@ export function CanvasPhoto({
     return () => {
       node.clearCache();
     };
-  }, [image, naturalSize, scale]);
+  }, [image, naturalSize, placement.scaleX, scale]);
 
   function handlePlace(event: KonvaEventObject<Event>) {
     onPlace(readTransform(event.target));

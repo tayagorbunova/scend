@@ -44,7 +44,7 @@ export function CanvasText({
     return () => {
       node.clearCache();
     };
-  }, [text.text, text.fill, text.fontSize, scale, isEditing]);
+  }, [text.text, text.fill, text.fontSize, text.scaleX, scale, isEditing]);
 
   function handlePlace(event: KonvaEventObject<Event>) {
     onPlace(readTransform(event.target));
