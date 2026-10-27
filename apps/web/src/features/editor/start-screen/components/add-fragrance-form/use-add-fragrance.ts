@@ -1,4 +1,3 @@
-import type { Fragrance } from "@scend/contracts";
 import { useMutation } from "@tanstack/react-query";
 import { getApiErrorMessage } from "@/lib/api/get-api-error-message";
 import { addFragrance } from "../../helpers/fragrances-api";
@@ -18,6 +17,6 @@ export function getAddFragranceErrorMessage(error: Error) {
   );
 }
 
-export function useAddFragrance(onAdd: (fragrance: Fragrance) => void) {
-  return useMutation({ mutationFn: addFragrance, onSuccess: onAdd });
+export function useAddFragrance() {
+  return useMutation({ mutationFn: addFragrance });
 }

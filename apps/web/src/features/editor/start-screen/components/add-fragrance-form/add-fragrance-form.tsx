@@ -46,7 +46,7 @@ function isConcentration(id: string): id is Concentration {
 }
 
 export function AddFragranceForm({ defaultName, onAdd }: AddFragranceFormProps) {
-  const add = useAddFragrance(onAdd);
+  const add = useAddFragrance();
   const [concentration, setConcentration] = useState<Concentration>("unknown");
   const headingId = useId();
 
@@ -65,11 +65,15 @@ export function AddFragranceForm({ defaultName, onAdd }: AddFragranceFormProps) 
 
     const formData = new FormData(event.currentTarget);
 
-    add.mutate({
-      brandName: readField(formData, "brandName"),
-      name: readField(formData, "name"),
-      concentration,
-    });
+    // A mutate callback doesn't run once the form has closed, so a late add can't replace the user's pick: https://tanstack.com/query/v5/docs/framework/react/guides/mutations#mutation-side-effects
+    add.mutate(
+      {
+        brandName: readField(formData, "brandName"),
+        name: readField(formData, "name"),
+        concentration,
+      },
+      { onSuccess: onAdd },
+    );
   }
 
   return (
