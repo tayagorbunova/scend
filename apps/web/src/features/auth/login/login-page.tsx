@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { COLLECTION_ROUTE } from "@/lib/routes";
-import { getSessionUser } from "../get-session-user";
+import { getSessionUser } from "../session/server-session";
 import { AuthForm } from "./auth-form";
 import styles from "./login-page.module.css";
 

@@ -1,5 +1,4 @@
-export { ensureSessionUser } from "./ensure-session-user";
+export { ensureSessionUser, requestForSessionUser } from "./session/server-session";
 export { LoginPage } from "./login/login-page";
-export { requestForSessionUser } from "./request-for-session-user";
-export { SessionWatcher } from "./session-watcher";
-export { SignOutButton } from "./sign-out-button";
+export { SessionWatcher } from "./session/session-watcher";
+export { SignOutButton } from "./sign-out/sign-out-button";

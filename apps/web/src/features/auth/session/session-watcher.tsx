@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Fragment, useEffect, type PropsWithChildren } from "react";
 import { Button } from "@/ui/button";
 import { Message } from "@/ui/message";
-import { authClient } from "./auth-client";
+import { authClient } from "../auth-client";
 import { LOGIN_ROUTE } from "@/lib/routes";
 import styles from "./session-watcher.module.css";
 
