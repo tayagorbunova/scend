@@ -20,7 +20,7 @@ Rules for TypeScript and React code in Scend. ESLint and Prettier enforce format
 ## Readability
 
 - Separate logical steps, store actions and distinct initialization blocks with blank lines.
-- Extract substantial inline callbacks, including Konva event handlers, into named handlers. Split long handlers by meaningful behaviour.
+- Extract substantial inline callbacks, including Konva event handlers, into named handlers. A one-statement callback used once stays inline. Split long handlers by meaningful behaviour.
 - Keep main components focused on composition and coordination. Extract cohesive responsibilities into components or hooks, and tolerate small repetition when an abstraction would add awkward parameters or indirection.
 - Give each utility file one specific purpose.
 - Name meaningful defaults and configuration. Keep local constants with their owner and group feature-wide constants by purpose in `constants/`. Leave mock data, initial coordinates and obvious local styling literals inline.
