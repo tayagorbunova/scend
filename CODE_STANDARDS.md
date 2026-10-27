@@ -29,6 +29,7 @@ Rules for TypeScript and React code in Scend. ESLint and Prettier enforce format
 ## Organization
 
 - Feature code lives in its feature folder and is used from outside only through the folder's `index.ts`. Export only what is used outside the folder.
+- When a feature folder holds more than one responsibility, each gets a subfolder named for what it does (`grid/`, `saving/`), not for the file type (`hooks/`, `helpers/`). Files that several subfolders share stay at the feature's root, and shared feature constants stay in `constants/`.
 - Components sit next to their CSS modules. Code with a shared responsibility moves to a shared folder instead of being reached across features.
 - Shapes that cross the API boundary are Zod schemas in `@scend/contracts`, defined once when the feature is built and imported by both apps. UI-only and server-only types stay with their owners. Shared types never replace runtime validation at the API.
 
