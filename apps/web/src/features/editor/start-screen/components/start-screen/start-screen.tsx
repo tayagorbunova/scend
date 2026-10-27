@@ -1,5 +1,3 @@
-"use client";
-
 import type { Fragrance } from "@scend/contracts";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";

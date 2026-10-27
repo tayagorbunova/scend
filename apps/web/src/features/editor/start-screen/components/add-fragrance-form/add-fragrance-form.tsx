@@ -1,5 +1,3 @@
-"use client";
-
 import {
   CONCENTRATIONS,
   FRAGRANCE_TEXT_MAX_LENGTH,
