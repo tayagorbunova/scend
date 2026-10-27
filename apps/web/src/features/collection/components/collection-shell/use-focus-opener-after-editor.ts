@@ -1,5 +1,6 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { EDITOR_ROUTE } from "@/lib/routes";
 
 function isFocusLost() {
   return document.activeElement === null || document.activeElement === document.body;
@@ -19,8 +20,14 @@ export function useFocusOpenerAfterEditor(isEditorOpen: boolean) {
 
     editorPathRef.current = null;
 
-    if (editorPath && isFocusLost()) {
-      document.querySelector<HTMLElement>(`a[href="${CSS.escape(editorPath)}"]`)?.focus();
+    if (!editorPath || !isFocusLost()) {
+      return;
     }
+
+    const opener =
+      document.querySelector<HTMLElement>(`a[href="${CSS.escape(editorPath)}"]`) ??
+      document.querySelector<HTMLElement>(`a[href="${EDITOR_ROUTE}"]`);
+
+    opener?.focus();
   }, [isEditorOpen, pathname]);
 }
