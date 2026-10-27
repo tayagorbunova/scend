@@ -72,7 +72,8 @@ export function InlineTextEditor({ text, instructionsId, onFinish }: InlineTextE
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.nativeEvent.isComposing) {
+    // compositionend can fire before the last key's keydown: https://developer.mozilla.org/en-US/docs/Web/API/Element/keydown_event#keydown_events_with_ime
+    if (event.nativeEvent.isComposing || event.keyCode === 229) {
       return;
     }
 
