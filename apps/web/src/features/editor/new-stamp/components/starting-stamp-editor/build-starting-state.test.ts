@@ -79,7 +79,8 @@ describe("buildStartingState", () => {
     expect(getDateText(new Date(2026, 11, 31))).toBe("Dec 31, 2026");
   });
 
-  it("uses the local date, even late in the evening", () => {
+  it("uses the local date, even just after midnight or late in the evening", () => {
+    expect(getDateText(new Date(2026, 8, 27, 0, 30))).toBe("Sep 27, 2026");
     expect(getDateText(new Date(2026, 8, 27, 23, 59))).toBe("Sep 27, 2026");
   });
 });
