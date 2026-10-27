@@ -5,7 +5,13 @@ import {
   getTextScaleLimits,
   type ScaleLimits,
 } from "../../../helpers/scale-limits";
-import type { EditorPhoto, EditorState, StampText } from "../../../state/editor-state";
+import {
+  selectIsEditingText,
+  selectSelectedText,
+  type EditorPhoto,
+  type EditorState,
+  type StampText,
+} from "../../../state/editor-state";
 
 type SelectionBox = {
   nodeId: string;
@@ -22,19 +28,13 @@ export function getTextNodeId(textId: StampText["id"]) {
 }
 
 export function getSelectionBox(state: EditorState): SelectionBox | null {
-  const { interaction } = state;
+  if (selectIsEditingText(state)) {
+    return null;
+  }
 
-  if (interaction.kind === "text") {
-    if (interaction.isEditing) {
-      return null;
-    }
+  const text = selectSelectedText(state);
 
-    const text = state.texts.find((candidate) => candidate.id === interaction.id);
-
-    if (!text) {
-      return null;
-    }
-
+  if (text) {
     return {
       nodeId: getTextNodeId(text.id),
       baseWidth: TEXT_BOX_WIDTH,
@@ -42,7 +42,7 @@ export function getSelectionBox(state: EditorState): SelectionBox | null {
     };
   }
 
-  if (interaction.kind === "photo" && state.photo?.naturalSize) {
+  if (state.interaction.kind === "photo" && state.photo?.naturalSize) {
     const fittedSize = getFittedPhotoSize(state.photo.naturalSize);
 
     return {

@@ -16,6 +16,7 @@
     "@scend/contracts": "workspace:*",
     "@tanstack/react-query": "^5.104.4",
     "better-auth": "^1.7.10",
+    "immer": "11.1.18",
     "konva": "^10.9.0",
     "next": "16.3.4",
     "react": "19.2.8",

@@ -1,16 +1,14 @@
 import { useRef } from "react";
 import { ColorPicker } from "@/ui/color-picker";
 import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
+import { selectSelectedText } from "../../../state/editor-state";
 import styles from "./selection-color-picker.module.css";
 
 export function SelectionColorPicker() {
-  const texts = useEditorStore((state) => state.texts);
-  const interaction = useEditorStore((state) => state.interaction);
+  const selectedText = useEditorStore(selectSelectedText);
   const backgroundColor = useEditorStore((state) => state.backgroundColor);
   const { setTextColor, setBackgroundColor } = useEditorActions();
   const panelRef = useRef<HTMLDivElement>(null);
-  const selectedText =
-    interaction.kind === "text" ? texts.find((text) => text.id === interaction.id) : undefined;
 
   function handleTextColorChange(color: string) {
     if (selectedText) {

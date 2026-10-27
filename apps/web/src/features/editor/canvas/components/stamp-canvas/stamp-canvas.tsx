@@ -18,12 +18,15 @@ import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import { VisuallyHidden } from "@/ui/visually-hidden";
 import { exportStampPicture } from "../../../saving/helpers/export-stamp-picture";
 import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
-import type { StampText } from "../../../state/editor-state";
+import {
+  selectIsEditingText,
+  selectSelectedText,
+  type StampText,
+} from "../../../state/editor-state";
 import { CanvasBackground } from "../canvas-background/canvas-background";
 import { CanvasPhoto } from "../canvas-photo/canvas-photo";
 import { CanvasText } from "../canvas-text/canvas-text";
-import { getKeyboardAction } from "./get-keyboard-action";
-import { runKeyboardAction } from "./run-keyboard-action";
+import { getKeyboardCommand } from "./get-keyboard-command";
 import { getPhotoNodeId, getSelectionBox, getTextNodeId } from "./get-selection-box";
 import { InlineTextEditor, type EditFinish } from "../inline-text-editor/inline-text-editor";
 import { isCanvasReady } from "./is-canvas-ready";
@@ -104,21 +107,17 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const action = getKeyboardAction(event, state);
+    const command = getKeyboardCommand(event, state);
 
-    if (action) {
+    if (command) {
       event.preventDefault();
-      runKeyboardAction(action, actions);
+      command(actions);
     }
   }
 
   const photo = useImage(state.photo?.url ?? null, handlePhotoLoad);
   const selectionBox = getSelectionBox(state);
-  const { interaction } = state;
-  const editingText =
-    interaction.kind === "text" && interaction.isEditing
-      ? state.texts.find((text) => text.id === interaction.id)
-      : undefined;
+  const editingText = selectIsEditingText(state) ? selectSelectedText(state) : undefined;
   const loads = { font: fontStatus, photo: photo?.status ?? null };
   const isReady = scale !== null && isCanvasReady(loads);
 

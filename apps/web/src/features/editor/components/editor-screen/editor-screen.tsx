@@ -11,7 +11,7 @@ import { SaveActions } from "../../saving/components/save-actions/save-actions";
 import { useStampWrite } from "../../saving/hooks/use-stamp-write";
 import { getOpenedArtwork, getFragrance, type EditedStamp } from "../../state/edited-stamp";
 import { useEditorActions, useEditorStore } from "../../state/editor-provider";
-import { getArtworkFields } from "../../state/editor-state";
+import { getArtworkFields, selectIsEditingText } from "../../state/editor-state";
 import styles from "./editor-screen.module.css";
 
 type EditorScreenProps = {
@@ -57,7 +57,7 @@ export function EditorScreen({ editedStamp }: EditorScreenProps) {
           editedStamp={editedStamp}
           artwork={artwork}
           hasUnsavedChanges={hasUnsavedChanges}
-          isEditingText={state.interaction.kind === "text" && state.interaction.isEditing}
+          isEditingText={selectIsEditingText(state)}
           isUploadingPhoto={photoUpload.isPending}
           write={write}
         />
