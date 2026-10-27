@@ -15,7 +15,7 @@ const PICTURE_HEIGHT = STAMP_HEIGHT * STAMP_EXPORT_SCALE;
 const HALF_TRANSPARENT_PINK = { r: 224, g: 69, b: 139, alpha: 0.5 };
 
 function readFixture(name: string) {
-  return readFile(new URL(`../../test/fixtures/${name}`, import.meta.url));
+  return readFile(new URL(`../../../test/fixtures/${name}`, import.meta.url));
 }
 
 function createPicture(format: "png" | "webp", width: number, height: number) {

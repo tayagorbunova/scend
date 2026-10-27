@@ -5,8 +5,11 @@ import { Pool } from "pg";
 import { z } from "zod";
 // Node runs this file without a build, and its type stripping can't handle the decorators in the config index.
 import { parseDatabaseUrl } from "../../config/config.ts";
-import { normalizeSearchText } from "../search-text/normalize-search-text.ts";
-import { upsertSharedFragrances, type SharedFragrance } from "../upsert-shared-fragrances.ts";
+import { normalizeSearchText } from "../helpers/normalize-search-text.ts";
+import {
+  upsertSharedFragrances,
+  type SharedFragrance,
+} from "../helpers/upsert-shared-fragrances.ts";
 
 const SEED_FILE_URL = new URL("./fragrances.json", import.meta.url);
 

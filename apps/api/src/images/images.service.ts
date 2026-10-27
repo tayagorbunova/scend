@@ -12,10 +12,13 @@ import { BackgroundRemover, type BackgroundRemovalResult } from "../background-r
 import { DatabaseService, type DatabaseTransaction } from "../database/index.ts";
 import { ApiException } from "../errors/index.ts";
 import { StorageService } from "../storage/index.ts";
-import { getCutoutWarning } from "./cutout-warning.ts";
+import { getCutoutWarning } from "./helpers/cutout-warning.ts";
 import { cutoutUsage, images } from "./images.schema.ts";
-import { encodeCutout, preparePhoto, type PhotoPreparation } from "./photo-processing.ts";
-import { processStampPicture, type StampPictureProcessing } from "./stamp-picture-processing.ts";
+import { encodeCutout, preparePhoto, type PhotoPreparation } from "./helpers/photo-processing.ts";
+import {
+  processStampPicture,
+  type StampPictureProcessing,
+} from "./helpers/stamp-picture-processing.ts";
 
 type ApiErrorDetails = ConstructorParameters<typeof ApiException>;
 

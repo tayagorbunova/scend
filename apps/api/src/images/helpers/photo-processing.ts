@@ -1,6 +1,6 @@
 import { MAX_PHOTO_SIDE } from "@scend/contracts";
 import sharp from "sharp";
-import type { PreparedPhoto } from "../background-removal/index.ts";
+import type { PreparedPhoto } from "../../background-removal/index.ts";
 
 // Against decompression bombs: sharp's own default allows about 268 megapixels.
 export const MAX_PHOTO_PIXELS = 64_000_000;

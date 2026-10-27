@@ -1,8 +1,8 @@
 import type { Concentration } from "@scend/contracts";
-import type { brands, fragrances } from "./catalog.schema.ts";
-import { buildSearchText } from "./search-text/build-search-text.ts";
-import { normalizeSearchText } from "./search-text/normalize-search-text.ts";
-import { straightenApostrophes } from "./search-text/straighten-apostrophes.ts";
+import type { brands, fragrances } from "../catalog.schema.ts";
+import { buildSearchText } from "./build-search-text.ts";
+import { normalizeSearchText } from "./normalize-search-text.ts";
+import { straightenApostrophes } from "./straighten-apostrophes.ts";
 
 type Brand = typeof brands.$inferSelect;
 type OwnerId = Brand["ownerId"];

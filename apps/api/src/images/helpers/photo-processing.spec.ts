@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { encodeCutout, MAX_PHOTO_PIXELS, preparePhoto } from "./photo-processing.ts";
 
 function readFixture(name: string) {
-  return readFile(new URL(`../../test/fixtures/${name}`, import.meta.url));
+  return readFile(new URL(`../../../test/fixtures/${name}`, import.meta.url));
 }
 
 async function prepare(file: Buffer) {
