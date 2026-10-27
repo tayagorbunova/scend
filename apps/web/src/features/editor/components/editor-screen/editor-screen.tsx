@@ -10,7 +10,7 @@ import { isSameArtwork } from "./is-same-artwork";
 import { SaveActions } from "../../saving/components/save-actions/save-actions";
 import { useStampWrite } from "../../saving/hooks/use-stamp-write";
 import { getOpenedArtwork, getFragrance, type EditedStamp } from "../../state/edited-stamp";
-import { useEditorDispatch, useEditorState } from "../../state/editor-provider";
+import { useEditorActions, useEditorStore } from "../../state/editor-provider";
 import { getArtworkFields } from "../../state/editor-state";
 import styles from "./editor-screen.module.css";
 
@@ -19,9 +19,9 @@ type EditorScreenProps = {
 };
 
 export function EditorScreen({ editedStamp }: EditorScreenProps) {
-  const state = useEditorState();
-  const dispatch = useEditorDispatch();
-  const photoUpload = usePhotoUpload((photo) => dispatch({ type: "placePhoto", photo }));
+  const state = useEditorStore((current) => current);
+  const { placePhoto } = useEditorActions();
+  const photoUpload = usePhotoUpload(placePhoto);
   const { canvasRef, write } = useStampWrite();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const fragrance = getFragrance(editedStamp);

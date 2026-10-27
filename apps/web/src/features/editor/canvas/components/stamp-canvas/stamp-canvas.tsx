@@ -17,12 +17,13 @@ import { Group, Layer, Stage } from "react-konva";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import { VisuallyHidden } from "@/ui/visually-hidden";
 import { exportStampPicture } from "../../../saving/helpers/export-stamp-picture";
-import { useEditorDispatch, useEditorState } from "../../../state/editor-provider";
-import type { EditorTarget, ElementTransform, StampText } from "../../../state/editor-state";
+import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
+import type { StampText } from "../../../state/editor-state";
 import { CanvasBackground } from "../canvas-background/canvas-background";
 import { CanvasPhoto } from "../canvas-photo/canvas-photo";
 import { CanvasText } from "../canvas-text/canvas-text";
 import { getKeyboardAction } from "./get-keyboard-action";
+import { runKeyboardAction } from "./run-keyboard-action";
 import { getPhotoNodeId, getSelectionBox, getTextNodeId } from "./get-selection-box";
 import { InlineTextEditor, type EditFinish } from "../inline-text-editor/inline-text-editor";
 import { isCanvasReady } from "./is-canvas-ready";
@@ -64,8 +65,8 @@ type StampCanvasProps = {
 };
 
 export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
-  const state = useEditorState();
-  const dispatch = useEditorDispatch();
+  const state = useEditorStore((current) => current);
+  const actions = useEditorActions();
   const canvasRef = useRef<HTMLDivElement>(null);
   const stampRef = useRef<Konva.Group>(null);
   const instructionsId = useId();
@@ -78,33 +79,24 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
       return;
     }
 
-    dispatch({
-      type: "measurePhoto",
-      id: state.photo.id,
-      size: { width: image.naturalWidth, height: image.naturalHeight },
+    actions.measurePhoto(state.photo.id, {
+      width: image.naturalWidth,
+      height: image.naturalHeight,
     });
-  }
-
-  function selectTarget(target: EditorTarget) {
-    dispatch({ type: "select", target });
-  }
-
-  function placeTarget(target: EditorTarget, transform: ElementTransform) {
-    dispatch({ type: "placeElement", target, transform });
   }
 
   function handleStagePress(event: KonvaEventObject<MouseEvent | TouchEvent>) {
     if (event.target === event.target.getStage()) {
-      dispatch({ type: "clearSelection" });
+      actions.clearSelection();
     }
   }
 
   function handleEditFinish(id: StampText["id"], finish: EditFinish) {
     if (finish.result === "save") {
-      dispatch({ type: "changeText", id, text: finish.text });
+      actions.changeText(id, finish.text);
     }
 
-    dispatch({ type: "stopEditing" });
+    actions.stopEditing();
 
     if (finish.via === "keyboard") {
       canvasRef.current?.focus({ preventScroll: true });
@@ -116,7 +108,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
 
     if (action) {
       event.preventDefault();
-      dispatch(action);
+      runKeyboardAction(action, actions);
     }
   }
 
@@ -172,8 +164,8 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
                     image={photo.image}
                     noise={state.noise}
                     scale={scale}
-                    onSelect={() => selectTarget({ kind: "photo" })}
-                    onPlace={(transform) => placeTarget({ kind: "photo" }, transform)}
+                    onSelect={() => actions.select({ kind: "photo" })}
+                    onPlace={(transform) => actions.placeElement({ kind: "photo" }, transform)}
                   />
                 )}
                 {fontStatus === "ready" &&
@@ -185,9 +177,11 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
                       noise={state.noise}
                       scale={scale}
                       isEditing={text.id === editingText?.id}
-                      onSelect={() => selectTarget({ kind: "text", id: text.id })}
-                      onEdit={() => dispatch({ type: "startEditing", id: text.id })}
-                      onPlace={(transform) => placeTarget({ kind: "text", id: text.id }, transform)}
+                      onSelect={() => actions.select({ kind: "text", id: text.id })}
+                      onEdit={() => actions.startEditing(text.id)}
+                      onPlace={(transform) =>
+                        actions.placeElement({ kind: "text", id: text.id }, transform)
+                      }
                     />
                   ))}
               </Group>

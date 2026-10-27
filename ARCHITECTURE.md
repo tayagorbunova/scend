@@ -66,7 +66,7 @@ Database constraint errors are mapped to these codes centrally, never surfacing 
 | Client data        | TanStack Query                                                                                    |
 | Styling            | CSS Modules; React Aria Components wrapped in `src/ui`                                            |
 | Canvas             | Konva with react-konva                                                                            |
-| Editor state       | `useReducer` with context; Zustand only if a measured interaction janks                           |
+| Editor state       | Zustand: one store per open stamp, provided through context; components subscribe with selectors  |
 | API                | NestJS on Express, REST                                                                           |
 | Validation         | Zod schemas in `@scend/contracts`, NestJS `StandardSchemaValidationPipe`                          |
 | Database           | PostgreSQL with Drizzle ORM and `pg`; Docker Compose locally                                      |

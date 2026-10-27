@@ -5,7 +5,7 @@ import { EffectIcon, ImageIcon, LayersIcon, TextIcon } from "@/ui/icons";
 import { PopoverTrigger } from "@/ui/popover";
 import { Toolbar } from "@/ui/toolbar";
 import type { PhotoUpload } from "../../../photos/hooks/use-photo-upload";
-import { useEditorDispatch, useEditorState } from "../../../state/editor-provider";
+import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
 import { EffectsControls } from "../effects-controls/effects-controls";
 import { LayersList } from "../layers-list/layers-list";
 import { PhotoControls } from "../photo-controls/photo-controls";
@@ -15,8 +15,8 @@ type EditorToolbarProps = {
 };
 
 export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
-  const state = useEditorState();
-  const dispatch = useEditorDispatch();
+  const textCount = useEditorStore((state) => state.texts.length);
+  const { addText } = useEditorActions();
   const toolbarRef = useRef<HTMLDivElement>(null);
 
   return (
@@ -47,8 +47,8 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
         variant="ghost"
         label="Add text"
         tooltipPlacement="top"
-        isDisabled={state.texts.length >= MAX_TEXT_BLOCKS}
-        onPress={() => dispatch({ type: "addText", id: crypto.randomUUID() })}
+        isDisabled={textCount >= MAX_TEXT_BLOCKS}
+        onPress={() => addText(crypto.randomUUID())}
       >
         <TextIcon />
       </IconButton>

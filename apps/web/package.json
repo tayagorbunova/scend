@@ -22,7 +22,8 @@
     "react-aria-components": "^1.22.1",
     "react-dom": "19.2.8",
     "react-konva": "^19.3.2",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "zustand": "5.0.15"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "^10.6.2",

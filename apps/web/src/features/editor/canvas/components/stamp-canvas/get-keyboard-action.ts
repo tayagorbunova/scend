@@ -1,13 +1,22 @@
-import type { EditorAction } from "../../../state/editor-reducer";
 import {
   getSelectedTarget,
   type EditorState,
   type EditorTarget,
+  type StampText,
 } from "../../../state/editor-state";
 
 const MOVE_STEP = 5;
 const ROTATION_STEP = 5;
 const SCALE_FACTOR = 1.05;
+
+export type KeyboardAction =
+  | { type: "select"; target: EditorTarget }
+  | { type: "clearSelection" }
+  | { type: "moveSelection"; dx: number; dy: number }
+  | { type: "rotateSelection"; degrees: number }
+  | { type: "scaleSelection"; factor: number }
+  | { type: "startEditing"; id: StampText["id"] }
+  | { type: "deleteText"; id: StampText["id"] };
 
 export type KeyPress = Pick<
   KeyboardEvent,
@@ -50,7 +59,7 @@ function isSameTarget(first: EditorTarget, second: EditorTarget) {
   return first.id === second.id;
 }
 
-function getTabAction(press: KeyPress, state: EditorState): EditorAction | null {
+function getTabAction(press: KeyPress, state: EditorState): KeyboardAction | null {
   const order = getTabOrder(state);
   const selected = getSelectedTarget(state);
   const index = selected ? order.findIndex((target) => isSameTarget(target, selected)) : -1;
@@ -65,7 +74,7 @@ function getTabAction(press: KeyPress, state: EditorState): EditorAction | null 
   return next ? { type: "select", target: next } : null;
 }
 
-function getSelectionAction(press: KeyPress, selected: EditorTarget): EditorAction | null {
+function getSelectionAction(press: KeyPress, selected: EditorTarget): KeyboardAction | null {
   if (press.key === "Escape") {
     return { type: "clearSelection" };
   }
@@ -103,7 +112,7 @@ function getSelectionAction(press: KeyPress, selected: EditorTarget): EditorActi
   return null;
 }
 
-export function getKeyboardAction(press: KeyPress, state: EditorState): EditorAction | null {
+export function getKeyboardAction(press: KeyPress, state: EditorState): KeyboardAction | null {
   if (state.interaction.kind === "text" && state.interaction.isEditing) {
     return null;
   }

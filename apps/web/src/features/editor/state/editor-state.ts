@@ -74,7 +74,7 @@ export function getArtworkFields(state: EditorState): EditorArtwork {
   };
 }
 
-export function getSelectedTarget(state: EditorState): EditorTarget | null {
+export function getSelectedTarget(state: Pick<EditorState, "interaction">): EditorTarget | null {
   if (state.interaction.kind === "none") {
     return null;
   }

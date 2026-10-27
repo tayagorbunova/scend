@@ -7,7 +7,7 @@ import {
   PHOTO_WARNING_MESSAGES,
 } from "../../../photos/helpers/photo-messages";
 import type { PhotoUpload } from "../../../photos/hooks/use-photo-upload";
-import { useEditorDispatch, useEditorState } from "../../../state/editor-provider";
+import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
 import styles from "./photo-controls.module.css";
 
 type PhotoControlsProps = {
@@ -15,8 +15,8 @@ type PhotoControlsProps = {
 };
 
 export function PhotoControls({ upload }: PhotoControlsProps) {
-  const { photo } = useEditorState();
-  const dispatch = useEditorDispatch();
+  const photo = useEditorStore((state) => state.photo);
+  const { removePhoto } = useEditorActions();
   const chooseLabel = photo ? "Replace photo" : "Add photo";
   const warningMessage = photo?.warning ? PHOTO_WARNING_MESSAGES[photo.warning] : "";
 
@@ -32,11 +32,7 @@ export function PhotoControls({ upload }: PhotoControlsProps) {
           {chooseLabel}
         </FileButton>
         {photo && (
-          <Button
-            variant="secondary"
-            isDisabled={upload.isPending}
-            onPress={() => dispatch({ type: "removePhoto" })}
-          >
+          <Button variant="secondary" isDisabled={upload.isPending} onPress={removePhoto}>
             Remove photo
           </Button>
         )}

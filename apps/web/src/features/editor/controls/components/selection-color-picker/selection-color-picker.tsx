@@ -1,21 +1,20 @@
 import { useRef } from "react";
 import { ColorPicker } from "@/ui/color-picker";
-import { useEditorDispatch, useEditorState } from "../../../state/editor-provider";
+import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
 import styles from "./selection-color-picker.module.css";
 
 export function SelectionColorPicker() {
-  const state = useEditorState();
-  const dispatch = useEditorDispatch();
+  const texts = useEditorStore((state) => state.texts);
+  const interaction = useEditorStore((state) => state.interaction);
+  const backgroundColor = useEditorStore((state) => state.backgroundColor);
+  const { setTextColor, setBackgroundColor } = useEditorActions();
   const panelRef = useRef<HTMLDivElement>(null);
-  const { interaction } = state;
   const selectedText =
-    interaction.kind === "text"
-      ? state.texts.find((text) => text.id === interaction.id)
-      : undefined;
+    interaction.kind === "text" ? texts.find((text) => text.id === interaction.id) : undefined;
 
   function handleTextColorChange(color: string) {
     if (selectedText) {
-      dispatch({ type: "setTextColor", id: selectedText.id, color });
+      setTextColor(selectedText.id, color);
     }
   }
 
@@ -39,8 +38,8 @@ export function SelectionColorPicker() {
           placement="left top"
           tooltipPlacement="left"
           label="Background color"
-          value={state.backgroundColor}
-          onChange={(color) => dispatch({ type: "setBackgroundColor", color })}
+          value={backgroundColor}
+          onChange={setBackgroundColor}
         />
       )}
     </div>

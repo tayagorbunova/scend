@@ -1,6 +1,6 @@
 import { ImageIcon, TextIcon } from "@/ui/icons";
 import { ListBox, type ListBoxOption } from "@/ui/list-box";
-import { useEditorDispatch, useEditorState } from "../../../state/editor-provider";
+import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
 import { getSelectedTarget, type EditorTarget } from "../../../state/editor-state";
 
 const PHOTO_ID = "photo";
@@ -19,15 +19,17 @@ function toTarget(optionId: ListBoxOption["id"]): EditorTarget {
 }
 
 export function LayersList() {
-  const state = useEditorState();
-  const dispatch = useEditorDispatch();
+  const photo = useEditorStore((state) => state.photo);
+  const texts = useEditorStore((state) => state.texts);
+  const interaction = useEditorStore((state) => state.interaction);
+  const { select } = useEditorActions();
   const items: ListBoxOption[] = [];
 
-  if (state.photo) {
+  if (photo) {
     items.push({ id: PHOTO_ID, label: "Bottle", icon: <ImageIcon /> });
   }
 
-  state.texts.forEach((text, index) => {
+  texts.forEach((text, index) => {
     items.push({
       id: toOptionId({ kind: "text", id: text.id }),
       label: text.text.trim() || `Empty text ${index + 1}`,
@@ -35,7 +37,7 @@ export function LayersList() {
     });
   });
 
-  const selected = getSelectedTarget(state);
+  const selected = getSelectedTarget({ interaction });
   const selectedId = selected ? toOptionId(selected) : null;
 
   return (
@@ -43,7 +45,7 @@ export function LayersList() {
       label="Stamp layers"
       items={items}
       selectedId={selectedId}
-      onSelect={(optionId) => dispatch({ type: "select", target: toTarget(optionId) })}
+      onSelect={(optionId) => select(toTarget(optionId))}
     />
   );
 }
