@@ -40,7 +40,7 @@ export const stamps = pgTable(
     index("stamps_fragrance_id_idx").on(table.fragranceId),
     check(
       "stamps_photo_image_id_matches_design",
-      sql`${table.design} ? 'photo' and (${table.design} -> 'photo' = 'null'::jsonb) = (${table.photoImageId} is null)`,
+      sql`${table.design} ? 'photoPlacement' and (${table.design} -> 'photoPlacement' = 'null'::jsonb) = (${table.photoImageId} is null)`,
     ),
   ],
 );

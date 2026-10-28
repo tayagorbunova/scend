@@ -52,4 +52,14 @@ describe("auth request limits", () => {
     expect(response.status).toBe(400);
     expect(apiErrorSchema.parse(response.body).code).toBe("INVALID_REQUEST");
   });
+
+  it.each(["", "   "])("refuses a sign-up name that is blank after trimming (%j)", async (name) => {
+    const response = await request(app.getHttpServer())
+      .post("/api/auth/sign-up/email")
+      .set("Origin", WEB_ORIGIN)
+      .send(createSignUpBody(name));
+
+    expect(response.status).toBe(400);
+    expect(apiErrorSchema.parse(response.body).code).toBe("INVALID_REQUEST");
+  });
 });

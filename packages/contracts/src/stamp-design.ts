@@ -36,7 +36,7 @@ const stampTextBlockSchema = stampTransformSchema
     `Text can't be scaled past a ${MAX_FONT_SIZE} px font size`,
   );
 
-const stampPhotoSchema = stampTransformSchema.extend({
+const stampPhotoPlacementSchema = stampTransformSchema.extend({
   scaleX: z.number().positive().max(MAX_PHOTO_SCALE),
   scaleY: z.number().positive().max(MAX_PHOTO_SCALE),
 });
@@ -44,7 +44,7 @@ const stampPhotoSchema = stampTransformSchema.extend({
 export const stampDesignSchema = z.object({
   backgroundColor: hexColorSchema,
   noise: z.number().min(0).max(1),
-  photo: stampPhotoSchema.nullable(),
+  photoPlacement: stampPhotoPlacementSchema.nullable(),
   texts: z
     .array(stampTextBlockSchema)
     .max(MAX_TEXT_BLOCKS)

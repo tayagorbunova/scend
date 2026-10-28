@@ -1,4 +1,4 @@
-const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
+const LETTER_OR_DIGIT = /[\p{L}\p{N}]\p{M}*/u;
 
 export function getInitials(name: string) {
   const letters = name
@@ -14,8 +14,8 @@ export function getInitials(name: string) {
   }
 
   if (letters.length === 1) {
-    return first.toLocaleUpperCase();
+    return first.toUpperCase();
   }
 
-  return (first + last).toLocaleUpperCase();
+  return (first + last).toUpperCase();
 }

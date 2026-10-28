@@ -5,6 +5,15 @@ const meta = {
   component: Button,
   args: {
     children: "Sign in",
+    variant: "primary",
+    isDisabled: false,
+    isPending: false,
+  },
+  argTypes: {
+    children: { control: "text" },
+    variant: { control: "inline-radio", options: ["primary", "secondary"] },
+    isDisabled: { control: "boolean" },
+    isPending: { control: "boolean" },
   },
 } satisfies Meta<typeof Button>;
 
@@ -29,51 +38,57 @@ const SECONDARY_ARGS = {
   children: "Create an account",
 } satisfies Story["args"];
 
-export const Primary: Story = {};
+const TEST_ONLY = ["!dev"];
+
+export const Playground: Story = {};
+
+export const States: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, max-content)", gap: "1rem" }}>
+      <Button>Sign in</Button>
+      <Button isDisabled>Sign in</Button>
+      <Button isPending>Sign in</Button>
+      <Button variant="secondary">Create an account</Button>
+      <Button variant="secondary" isDisabled>
+        Create an account
+      </Button>
+      <Button variant="secondary" isPending>
+        Create an account
+      </Button>
+    </div>
+  ),
+};
 
 export const PrimaryHovered: Story = {
+  tags: TEST_ONLY,
   play: hover,
 };
 
 export const PrimaryPressed: Story = {
+  tags: TEST_ONLY,
   play: press,
 };
 
 export const PrimaryFocusVisible: Story = {
+  tags: TEST_ONLY,
   play: focusWithKeyboard,
 };
 
-export const PrimaryDisabled: Story = {
-  args: { isDisabled: true },
-};
-
-export const PrimaryPending: Story = {
-  args: { isPending: true },
-};
-
-export const Secondary: Story = {
-  args: SECONDARY_ARGS,
-};
-
 export const SecondaryHovered: Story = {
+  tags: TEST_ONLY,
   args: SECONDARY_ARGS,
   play: hover,
 };
 
 export const SecondaryPressed: Story = {
+  tags: TEST_ONLY,
   args: SECONDARY_ARGS,
   play: press,
 };
 
 export const SecondaryFocusVisible: Story = {
+  tags: TEST_ONLY,
   args: SECONDARY_ARGS,
   play: focusWithKeyboard,
-};
-
-export const SecondaryDisabled: Story = {
-  args: { ...SECONDARY_ARGS, isDisabled: true },
-};
-
-export const SecondaryPending: Story = {
-  args: { ...SECONDARY_ARGS, isPending: true },
 };

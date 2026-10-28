@@ -7,8 +7,16 @@ const meta = {
   args: {
     variant: "secondary",
     children: "Add photo",
+    isDisabled: false,
+    isPending: false,
     acceptedFileTypes: ["image/jpeg", "image/png", "image/webp"],
     onSelect: fn(),
+  },
+  argTypes: {
+    children: { control: "text" },
+    variant: { control: "inline-radio", options: ["primary", "secondary"] },
+    isDisabled: { control: "boolean" },
+    isPending: { control: "boolean" },
   },
 } satisfies Meta<typeof FileButton>;
 
@@ -16,8 +24,15 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Playground: Story = {};
 
-export const Pending: Story = { args: { isPending: true } };
-
-export const Disabled: Story = { args: { isDisabled: true } };
+export const States: Story = {
+  parameters: { controls: { disable: true } },
+  render: (args) => (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, max-content)", gap: "1rem" }}>
+      <FileButton {...args} />
+      <FileButton {...args} isPending />
+      <FileButton {...args} isDisabled />
+    </div>
+  ),
+};

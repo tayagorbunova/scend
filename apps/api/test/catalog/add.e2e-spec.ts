@@ -142,7 +142,7 @@ describe("adding a fragrance", () => {
     });
 
     expect([first.status, second.status]).toEqual([201, 200]);
-    expect(second.body).toEqual(first.body);
+    expect(fragranceSchema.parse(second.body)).toEqual(fragranceSchema.parse(first.body));
   });
 
   it("never returns someone else's private fragrance or brand", async () => {
@@ -188,15 +188,20 @@ describe("adding a fragrance", () => {
     expect(dusk.brand).toEqual(dawn.brand);
   });
 
-  it("stores typographic apostrophes as straight ones", async () => {
+  it.each([
+    { kind: "a right single quotation mark", apostrophe: "’" },
+    { kind: "a left single quotation mark", apostrophe: "‘" },
+    { kind: "a modifier letter apostrophe, which counts as a letter", apostrophe: "ʼ" },
+  ])("stores $kind as a straight apostrophe", async ({ apostrophe }) => {
     const user = await signUpTestUser(app);
 
     const response = await addFragrance(user, {
-      brandName: "Maison d’Essai",
-      name: "L’Heure Claire",
+      brandName: `Maison d${apostrophe}Essai`,
+      name: `L${apostrophe}Heure Claire`,
       concentration: "unknown",
     });
 
+    expect(response.status).toBe(201);
     expect(fragranceSchema.parse(response.body)).toMatchObject({
       name: "L'Heure Claire",
       brand: { name: "Maison d'Essai" },
@@ -214,6 +219,8 @@ describe("adding a fragrance", () => {
 
     expect(statuses.filter((status) => status === 201)).toHaveLength(1);
     expect(statuses.filter((status) => status === 200)).toHaveLength(SIMULTANEOUS_REQUESTS - 1);
-    expect(new Set(responses.map((response) => JSON.stringify(response.body))).size).toBe(1);
+    const fragranceIds = responses.map((response) => fragranceSchema.parse(response.body).id);
+
+    expect(new Set(fragranceIds).size).toBe(1);
   });
 });

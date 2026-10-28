@@ -221,7 +221,7 @@ describe("creating a stamp", () => {
     },
   );
 
-  it("answers 400 naming artwork.design.photo for a photo scaled past the largest scale", async () => {
+  it("answers 400 naming artwork.design.photoPlacement for a photo scaled past the largest scale", async () => {
     const user = await signUpTestUser(app);
     const request = await createStampRequest(user, sharedFragrance, { withPhoto: true });
     const photo = { ...PHOTO_PLACEMENT, scaleX: MAX_PHOTO_SCALE + 1, scaleY: MAX_PHOTO_SCALE + 1 };
@@ -231,7 +231,7 @@ describe("creating a stamp", () => {
       artwork: { ...request.artwork, design: createDesign(photo) },
     }).expect(400);
 
-    expect(apiErrorSchema.parse(response.body).message).toContain("artwork.design.photo");
+    expect(apiErrorSchema.parse(response.body).message).toContain("artwork.design.photoPlacement");
   });
 
   describe("fragrances", () => {

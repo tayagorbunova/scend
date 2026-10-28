@@ -16,6 +16,11 @@ describe("getInitials", () => {
     expect(getInitials("Élise Øyen")).toBe("ÉØ");
   });
 
+  it("keeps a letter's accents and vowel signs, even when they're stored as separate marks", () => {
+    expect(getInitials("Élise Martin")).toBe("ÉM");
+    expect(getInitials("निखिल कुमार")).toBe("निकु");
+  });
+
   it("returns an empty string when there are no letters", () => {
     expect(getInitials("")).toBe("");
     expect(getInitials(" ✨ ")).toBe("");

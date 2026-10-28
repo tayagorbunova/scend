@@ -23,8 +23,15 @@ function readName(body: unknown) {
   return undefined;
 }
 
-const rejectLongName = createAuthMiddleware((context) => {
+const rejectInvalidName = createAuthMiddleware((context) => {
   const name = readName(context.body);
+
+  if (typeof name === "string" && name.trim() === "") {
+    throw new APIError("BAD_REQUEST", {
+      code: "INVALID_REQUEST",
+      message: "Enter a name.",
+    });
+  }
 
   if (typeof name === "string" && name.length > NAME_MAX_LENGTH) {
     throw new APIError("BAD_REQUEST", {
@@ -64,7 +71,7 @@ export function createAuth(config: Config, db: Database) {
       ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
     },
     hooks: {
-      before: rejectLongName,
+      before: rejectInvalidName,
     },
     rateLimit: {
       enabled: true,

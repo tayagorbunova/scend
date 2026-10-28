@@ -1,47 +1,32 @@
 "use client";
 
-import { createContext, use, useReducer, type Dispatch, type PropsWithChildren } from "react";
-import { editorReducer, type EditorAction } from "./editor-reducer";
-import type { EditorState } from "./editor-state";
+import { createContext, use, useState, type PropsWithChildren } from "react";
+import { useStore } from "zustand";
+import type { EditorState } from "../types/editor-state";
+import { createEditorStore, type EditorStore, type EditorStoreApi } from "./editor-store";
 
-const EditorStateContext = createContext<EditorState | null>(null);
-
-const EditorDispatchContext = createContext<Dispatch<EditorAction> | null>(null);
+const EditorStoreContext = createContext<EditorStoreApi | null>(null);
 
 type EditorProviderProps = PropsWithChildren<{
   createInitialState: () => EditorState;
 }>;
 
-function callCreator(create: () => EditorState) {
-  return create();
-}
-
 export function EditorProvider({ createInitialState, children }: EditorProviderProps) {
-  const [state, dispatch] = useReducer(editorReducer, createInitialState, callCreator);
+  const [store] = useState(() => createEditorStore(createInitialState()));
 
-  return (
-    <EditorStateContext value={state}>
-      <EditorDispatchContext value={dispatch}>{children}</EditorDispatchContext>
-    </EditorStateContext>
-  );
+  return <EditorStoreContext value={store}>{children}</EditorStoreContext>;
 }
 
-export function useEditorState() {
-  const state = use(EditorStateContext);
+export function useEditorStore<T>(selector: (state: EditorStore) => T) {
+  const store = use(EditorStoreContext);
 
-  if (!state) {
-    throw new Error("useEditorState must be used inside EditorProvider");
+  if (!store) {
+    throw new Error("useEditorStore must be used inside EditorProvider");
   }
 
-  return state;
+  return useStore(store, selector);
 }
 
-export function useEditorDispatch() {
-  const dispatch = use(EditorDispatchContext);
-
-  if (!dispatch) {
-    throw new Error("useEditorDispatch must be used inside EditorProvider");
-  }
-
-  return dispatch;
+export function useEditorActions() {
+  return useEditorStore((state) => state.actions);
 }

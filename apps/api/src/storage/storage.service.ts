@@ -11,6 +11,7 @@ import { CONFIG, type Config } from "../config/index.ts";
 
 const SIGNED_URL_LIFETIME_SECONDS = 2 * 60 * 60;
 const CACHE_CONTROL = "private, max-age=3600";
+const TIME_LIMIT_MS = 30_000;
 
 function getCurrentHourStart() {
   const hourStart = new Date();
@@ -34,6 +35,7 @@ export class StorageService implements OnApplicationShutdown {
         accessKeyId: config.storage.accessKeyId,
         secretAccessKey: config.storage.secretAccessKey,
       },
+      requestHandler: { requestTimeout: TIME_LIMIT_MS, throwOnRequestTimeout: true },
     });
   }
 

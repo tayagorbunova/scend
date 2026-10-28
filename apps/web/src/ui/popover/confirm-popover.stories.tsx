@@ -6,6 +6,9 @@ import { ConfirmPopover } from "./confirm-popover";
 
 const meta = {
   component: ConfirmPopover,
+  parameters: {
+    controls: { exclude: ["isOpen", "actions", "placement", "triggerRef", "onOpenChange"] },
+  },
   args: {
     triggerRef: { current: null },
     isOpen: true,
@@ -54,11 +57,17 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Open: Story = {};
+const TEST_ONLY = ["!dev"];
 
-export const Closed: Story = { args: { isOpen: false } };
+export const Playground: Story = {};
+
+export const Closed: Story = {
+  tags: TEST_ONLY,
+  args: { isOpen: false },
+};
 
 export const ClosedWithEscape: Story = {
+  tags: TEST_ONLY,
   args: { isOpen: false },
   play: async ({ canvas, userEvent }) => {
     const opener = canvas.getByRole("button", { name: "Delete stamp" });

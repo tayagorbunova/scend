@@ -28,7 +28,7 @@ The API owns every rule and every piece of data. The web app renders and calls t
 - **Contracts.** `packages/contracts` holds exactly what crosses the wire or must match on both sides, each as a Zod schema with an inferred type. Server-only shapes stay in the API. Plain constants that browser code imports live in modules without Zod, so Zod stays out of the browser bundle. The package ships TypeScript source, checked with `erasableSyntaxOnly` and its own typecheck. Before hosting, either compile it or bundle the API so it is inlined.
 - **Validation.** The API validates every request with the contract schemas. API e2e tests parse every response with its schema; the web app doesn't re-parse responses at runtime.
 - **Auth.** The API is the security boundary: a global guard requires a session, and Nest's built-in CSRF protection (`enableCsrfProtection`) refuses writes from browsers on other origins, except the web app's. The web app checks the session with one server-only `getSessionUser()` where data is fetched, not in layouts alone. A client watcher on Better Auth's own session state (not TanStack Query) handles sign-out in another tab; a failed background check shows a notice and never unmounts the page.
-- **Errors.** The API answers with a stable error `code` and a developer message; the web app maps codes to user-facing text in one place. Each data-fetching route group has an `error.tsx`.
+- **Errors.** The API answers with a stable error `code` and a developer message; the web app maps codes to user-facing text in one place. An `error.tsx` catches failures below its folder, never in its own folder's layout, so the root one covers the data-fetching layouts; a route adds its own only to keep a failure inside its part of the screen, as the stamp editor does.
 
 | Status   | Meaning                                          |
 | -------- | ------------------------------------------------ |
@@ -58,24 +58,24 @@ Database constraint errors are mapped to these codes centrally, never surfacing 
 
 ## Stack
 
-| Area               | Choice                                                                                            |
-| ------------------ | ------------------------------------------------------------------------------------------------- |
-| Workspace          | pnpm workspaces, Node.js 24 LTS pinned in the repo                                                |
-| Quality            | ESLint for correctness, Prettier for formatting                                                   |
-| Web                | Next.js App Router, React, TypeScript, React Compiler                                             |
-| Client data        | TanStack Query                                                                                    |
-| Styling            | CSS Modules; React Aria Components wrapped in `src/ui`                                            |
-| Canvas             | Konva with react-konva                                                                            |
-| Editor state       | `useReducer` with context; Zustand only if a measured interaction janks                           |
-| API                | NestJS on Express, REST                                                                           |
-| Validation         | Zod schemas in `@scend/contracts`, NestJS `StandardSchemaValidationPipe`                          |
-| Database           | PostgreSQL with Drizzle ORM and `pg`; Docker Compose locally                                      |
-| Search             | PostgreSQL `pg_trgm` over text normalised in the API                                              |
-| Auth               | Better Auth in the API, email and password, data in our database                                  |
-| Files              | Cloudflare R2 through the S3 API: private bucket, signed links, uploads through the API           |
-| Images             | sharp in the API: upright, resized, metadata removed, stored as WebP                              |
-| Background removal | Photoroom API, 20 cutouts per user per 24 hours, only the cutout stored                           |
-| Tests              | Vitest; Nest testing with Supertest; Storybook stories run by Vitest with the accessibility addon |
+| Area               | Choice                                                                                                      |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Workspace          | pnpm workspaces, Node.js 24 LTS pinned in the repo                                                          |
+| Quality            | ESLint for correctness, Prettier for formatting                                                             |
+| Web                | Next.js App Router, React, TypeScript, React Compiler                                                       |
+| Client data        | TanStack Query                                                                                              |
+| Styling            | CSS Modules; React Aria Components wrapped in `src/ui`                                                      |
+| Canvas             | Konva with react-konva                                                                                      |
+| Editor state       | Zustand with Immer: one store per open stamp, provided through context; components subscribe with selectors |
+| API                | NestJS on Express, REST                                                                                     |
+| Validation         | Zod schemas in `@scend/contracts`, NestJS `StandardSchemaValidationPipe`                                    |
+| Database           | PostgreSQL with Drizzle ORM and `pg`; Docker Compose locally                                                |
+| Search             | PostgreSQL `pg_trgm` over text normalised in the API                                                        |
+| Auth               | Better Auth in the API, email and password, data in our database                                            |
+| Files              | Cloudflare R2 through the S3 API: private bucket, signed links, uploads through the API                     |
+| Images             | sharp in the API: upright, resized, metadata removed, stored as WebP                                        |
+| Background removal | Photoroom API, 20 cutouts per user per 24 hours, only the cutout stored                                     |
+| Tests              | Vitest; Nest testing with Supertest; Storybook stories run by Vitest with the accessibility addon           |
 
 Deliberately not used yet: a monorepo task runner (Turborepo), browser end-to-end tests (Playwright, planned before launch) and OpenAPI clients (shared Zod contracts cover them).
 

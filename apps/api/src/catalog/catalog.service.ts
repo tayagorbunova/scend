@@ -6,8 +6,8 @@ import type { SessionUser } from "../auth/index.ts";
 import { DatabaseService, type DatabaseTransaction } from "../database/index.ts";
 import { ApiException } from "../errors/index.ts";
 import { brands, fragrances } from "./catalog.schema.ts";
-import { toBrandValues, toFragranceValues } from "./catalog-values.ts";
-import { normalizeSearchText } from "./normalize-search-text.ts";
+import { toBrandValues, toFragranceValues } from "./helpers/catalog-rows.ts";
+import { normalizeSearchText } from "./helpers/normalize-search-text.ts";
 
 const MAX_SEARCH_RESULTS = 10;
 const FUZZY_MATCH_THRESHOLD = 0.5;

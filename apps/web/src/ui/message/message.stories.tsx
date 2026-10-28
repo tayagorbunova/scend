@@ -3,22 +3,30 @@ import { Message } from "./message";
 
 const meta = {
   component: Message,
+  args: {
+    kind: "status",
+    children: "Checking your session…",
+  },
+  argTypes: {
+    kind: { control: "inline-radio", options: ["status", "alert"] },
+    children: { control: "text" },
+  },
 } satisfies Meta<typeof Message>;
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Status: Story = {
-  args: {
-    kind: "status",
-    children: "Checking your session…",
-  },
-};
+export const Playground: Story = {};
 
-export const Alert: Story = {
-  args: {
-    kind: "alert",
-    children: "Could not sign in. Check your email and password and try again.",
-  },
+export const States: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div style={{ display: "grid", gap: "1rem" }}>
+      <Message kind="status">Checking your session…</Message>
+      <Message kind="alert">
+        Could not sign in. Check your email and password and try again.
+      </Message>
+    </div>
+  ),
 };

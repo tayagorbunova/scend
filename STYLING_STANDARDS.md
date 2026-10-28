@@ -50,7 +50,7 @@ Respect the reader's text size setting. Browser zoom scales every unit, but the 
 - Visually hidden text uses one shared primitive.
 - Style every state of an interactive component: default, hover, pressed, focus-visible, disabled, and where relevant selected, invalid and pending.
 - Every ui component draws its own focus indicator; consumers never add one.
-- Each state has a Storybook story. Stories run as tests through Vitest, and the accessibility addon checks each one.
+- Every state is covered by a Storybook story. The sidebar shows at most a `Playground` with controls and a `States` grid of everything props can set; states that need a play function, such as hover, pressed and focus-visible, are stories tagged `!dev`, hidden from the sidebar. Stories run as tests through Vitest, and the accessibility addon checks each one.
 
 ## Responsive layout
 
@@ -68,7 +68,7 @@ Aim for [WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA.
 
 - Text contrast at least 4.5:1, large text (24px, or 18.67px bold) at least 3:1. Field borders, meaningful icons, focus indicators and state indicators at least 3:1 against adjacent colours, or paired with a non-colour cue. Disabled controls are exempt.
 - Don't convey information by colour alone ([1.4.1](https://www.w3.org/TR/WCAG22/#use-of-color)).
-- Every interactive element shows a visible focus indicator on keyboard focus, built from the focus ring tokens and drawn with `outline`. The only exceptions: focus thickens an underlined text field's underline and colours its label, and draws a thicker accent ring around primary and secondary buttons. Both keep a transparent outline, which forced colours mode turns into a visible ring.
+- Every interactive element shows a visible focus indicator on keyboard focus, built from the focus ring tokens and drawn with `outline`. The only exceptions: focus thickens an underlined text field's underline and colours its label, and draws a thicker accent ring around primary and secondary buttons. Both keep a transparent outline, which forced colours mode turns into a visible ring. The stamp's inline text editor draws a thin dashed outline in the text's own colour, so the edit box matches the text it edits.
 - Forced colours mode replaces author colours and removes `box-shadow` ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors)). Show focus, selected and current states with an outline, border, text or icon.
 - Keep focused elements from being hidden by sticky content ([2.4.11](https://www.w3.org/TR/WCAG22/#focus-not-obscured-minimum)); use `scroll-padding` for sticky headers.
 - Pointer targets at least 24 by 24 CSS px ([2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)); primary controls around 44 by 44.

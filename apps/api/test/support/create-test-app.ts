@@ -25,7 +25,7 @@ export async function createTestApp({
   const app = moduleRef.createNestApplication<NestExpressApplication>(APP_OPTIONS);
 
   configureApp(app);
-  await app.listen(0);
+  await app.listen(0, "127.0.0.1");
 
   return app;
 }

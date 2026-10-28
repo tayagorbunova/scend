@@ -98,7 +98,7 @@ CREATE TABLE "stamps" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "stamps_picture_image_id_unique" UNIQUE("picture_image_id"),
 	CONSTRAINT "stamps_photo_image_id_unique" UNIQUE("photo_image_id"),
-	CONSTRAINT "stamps_photo_image_id_matches_design" CHECK ("stamps"."design" ? 'photo' and ("stamps"."design" -> 'photo' = 'null'::jsonb) = ("stamps"."photo_image_id" is null))
+	CONSTRAINT "stamps_photo_image_id_matches_design" CHECK ("stamps"."design" ? 'photoPlacement' and ("stamps"."design" -> 'photoPlacement' = 'null'::jsonb) = ("stamps"."photo_image_id" is null))
 );
 --> statement-breakpoint
 ALTER TABLE "accounts" ADD CONSTRAINT "accounts_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint

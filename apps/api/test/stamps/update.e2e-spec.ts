@@ -140,6 +140,22 @@ describe("updating a stamp", () => {
     expect(apiErrorSchema.parse(response.body).code).toBe("PHOTO_IN_USE");
   });
 
+  it("answers 400 to a picture another of your stamps uses", async () => {
+    const user = await signUpTestUser(app);
+    const first = await createStamp(user);
+    const stamp = await createStamp(user);
+
+    const response = await patchStamp(user, stamp.id, {
+      artwork: {
+        design: createDesign(),
+        pictureImageId: pictureImageIdOf(first),
+        photoImageId: null,
+      },
+    }).expect(400);
+
+    expect(apiErrorSchema.parse(response.body).code).toBe("PICTURE_IN_USE");
+  });
+
   it("answers 409 when a save sends back a photo that an earlier save removed", async () => {
     const user = await signUpTestUser(app);
     const stamp = await createStamp(user, { withPhoto: true });
@@ -189,19 +205,56 @@ describe("updating a stamp", () => {
   });
 
   it.each([
-    { case: "someone else's stamp", status: 404, stampOf: "other" },
-    { case: "a missing stamp", status: 404, stampOf: "missing" },
-    { case: "an id that isn't a UUID", status: 400, stampOf: "malformed" },
-  ] as const)("answers $status to $case and changes nothing", async ({ status, stampOf }) => {
+    { case: "someone else's stamp", status: 404, code: "STAMP_NOT_FOUND", stampOf: "other" },
+    { case: "a missing stamp", status: 404, code: "STAMP_NOT_FOUND", stampOf: "missing" },
+    { case: "an id that isn't a UUID", status: 400, code: "INVALID_REQUEST", stampOf: "malformed" },
+  ] as const)("answers $status to $case and changes nothing", async ({ status, code, stampOf }) => {
     const user = await signUpTestUser(app);
     const owner = await signUpTestUser(app);
     const othersStamp = await createStamp(owner);
     const ids = { other: othersStamp.id, missing: MISSING_ID, malformed: "not-a-uuid" };
 
-    await patchStamp(user, ids[stampOf], { status: "draft" }).expect(status);
+    const response = await patchStamp(user, ids[stampOf], { status: "draft" }).expect(status);
+
+    expect(apiErrorSchema.parse(response.body).code).toBe(code);
 
     const ownersList = await owner.agent.get("/stamps").expect(200);
-    expect(ownersList.body).toEqual({ items: [othersStamp] });
+    expect(stampListSchema.parse(ownersList.body)).toEqual({ items: [othersStamp] });
+  });
+
+  it("answers 400, never 500, to creates that reuse pictures their stamps' saves are replacing at the same moment", async () => {
+    const user = await signUpTestUser(app);
+    const stamps = await Promise.all(
+      Array.from({ length: SIMULTANEOUS_REQUESTS }, () => createStamp(user)),
+    );
+    const artworks = await Promise.all(stamps.map(() => createArtwork(user)));
+
+    const responses = await Promise.all(
+      stamps.flatMap((stamp, index) => [
+        patchStamp(user, stamp.id, { artwork: artworks[index] }),
+        postStamp(user, {
+          fragranceId: sharedFragrance.id,
+          status: "saved",
+          artwork: {
+            design: createDesign(),
+            pictureImageId: pictureImageIdOf(stamp),
+            photoImageId: null,
+          },
+        }),
+      ]),
+    );
+    const saves = responses.filter((_response, index) => index % 2 === 0);
+    const creates = responses.filter((_response, index) => index % 2 === 1);
+
+    expect(saves.map((response) => response.status)).toEqual(
+      Array<number>(SIMULTANEOUS_REQUESTS).fill(200),
+    );
+    for (const create of creates) {
+      expect(create.status).toBe(400);
+      expect(["PICTURE_IN_USE", "PICTURE_UNAVAILABLE"]).toContain(
+        apiErrorSchema.parse(create.body).code,
+      );
+    }
   });
 
   it("leaves no orphaned pictures when several saves of one stamp run at once", async () => {

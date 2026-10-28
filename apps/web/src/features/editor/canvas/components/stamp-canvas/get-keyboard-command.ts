@@ -1,0 +1,126 @@
+import { getSelectedTarget, selectIsEditingText } from "../../../state/editor-selectors";
+import type { EditorState, EditorTarget } from "../../../types/editor-state";
+import type { EditorActions } from "../../../state/editor-store";
+
+const MOVE_STEP = 5;
+const ROTATION_STEP = 5;
+const SCALE_FACTOR = 1.05;
+
+export type KeyboardCommand = (actions: EditorActions) => void;
+
+export type KeyPress = Pick<
+  KeyboardEvent,
+  "key" | "code" | "shiftKey" | "ctrlKey" | "metaKey" | "altKey"
+>;
+
+const ARROW_MOVES: Partial<Record<string, { dx: number; dy: number }>> = {
+  ArrowLeft: { dx: -MOVE_STEP, dy: 0 },
+  ArrowRight: { dx: MOVE_STEP, dy: 0 },
+  ArrowUp: { dx: 0, dy: -MOVE_STEP },
+  ArrowDown: { dx: 0, dy: MOVE_STEP },
+};
+
+const ROTATIONS_BY_CODE: Partial<Record<string, number>> = {
+  BracketLeft: -ROTATION_STEP,
+  BracketRight: ROTATION_STEP,
+};
+
+const SCALE_FACTORS: Partial<Record<string, number>> = {
+  "+": SCALE_FACTOR,
+  "=": SCALE_FACTOR,
+  "-": 1 / SCALE_FACTOR,
+};
+
+function getTabOrder(state: EditorState): EditorTarget[] {
+  const texts = state.texts.map((text): EditorTarget => ({ kind: "text", id: text.id }));
+
+  if (state.photo?.naturalSize) {
+    return [{ kind: "photo" }, ...texts];
+  }
+
+  return texts;
+}
+
+function isSameTarget(first: EditorTarget, second: EditorTarget) {
+  if (first.kind === "photo" || second.kind === "photo") {
+    return first.kind === second.kind;
+  }
+
+  return first.id === second.id;
+}
+
+function getNextTarget(press: KeyPress, state: EditorState): EditorTarget | undefined {
+  const order = getTabOrder(state);
+  const selected = getSelectedTarget(state);
+  const index = selected ? order.findIndex((target) => isSameTarget(target, selected)) : -1;
+
+  if (index === -1) {
+    return press.shiftKey ? order.at(-1) : order.at(0);
+  }
+
+  return order[index + (press.shiftKey ? -1 : 1)];
+}
+
+function getTabCommand(press: KeyPress, state: EditorState): KeyboardCommand | null {
+  const next = getNextTarget(press, state);
+
+  return next ? (actions) => actions.select(next) : null;
+}
+
+function getSelectionCommand(press: KeyPress, selected: EditorTarget): KeyboardCommand | null {
+  if (press.key === "Escape") {
+    return (actions) => actions.clearSelection();
+  }
+
+  const move = ARROW_MOVES[press.key];
+
+  if (move) {
+    return (actions) => actions.moveSelection(move.dx, move.dy);
+  }
+
+  const degrees = ROTATIONS_BY_CODE[press.code];
+
+  if (degrees !== undefined) {
+    return (actions) => actions.rotateSelection(degrees);
+  }
+
+  const factor = SCALE_FACTORS[press.key];
+
+  if (factor !== undefined) {
+    return (actions) => actions.scaleSelection(factor);
+  }
+
+  if (selected.kind !== "text") {
+    return null;
+  }
+
+  const { id } = selected;
+
+  if (press.key === "Enter") {
+    return (actions) => actions.startEditing(id);
+  }
+
+  if (press.key === "Delete" || press.key === "Backspace") {
+    return (actions) => actions.deleteText(id);
+  }
+
+  return null;
+}
+
+export function getKeyboardCommand(press: KeyPress, state: EditorState): KeyboardCommand | null {
+  if (selectIsEditingText(state)) {
+    return null;
+  }
+
+  if (press.ctrlKey || press.metaKey || press.altKey) {
+    return null;
+  }
+
+  if (press.key === "Tab") {
+    return getTabCommand(press, state);
+  }
+
+  const selected = getSelectedTarget(state);
+
+  return selected ? getSelectionCommand(press, selected) : null;
+}

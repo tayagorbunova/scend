@@ -5,6 +5,7 @@ import {
   stampListSchema,
   stampSchema,
   type Fragrance,
+  type Stamp,
 } from "@scend/contracts";
 import { eq } from "drizzle-orm";
 import sharp from "sharp";
@@ -16,6 +17,7 @@ import { FakeStorage } from "../support/fake-storage.ts";
 import { WEB_ORIGIN } from "../support/test-environment.ts";
 import {
   createArtwork,
+  createDesign,
   createStampRequest,
   deleteStamp,
   findSharedFragrance,
@@ -24,6 +26,7 @@ import {
 } from "../support/test-stamps.ts";
 import { signUpTestUser, type TestUser } from "../support/test-users.ts";
 
+const SIMULTANEOUS_REQUESTS = 10;
 const MISSING_ID = "00000000-0000-4000-8000-000000000000";
 
 describe("deleting a stamp", () => {
@@ -36,6 +39,10 @@ describe("deleting a stamp", () => {
     const response = await postStamp(user, request).expect(201);
 
     return stampSchema.parse(response.body);
+  }
+
+  function pictureImageIdOf(stamp: Stamp) {
+    return /\/([^/]+)-thumbnail\.webp$/.exec(stamp.thumbnailUrl)?.[1];
   }
 
   async function listStamps(user: TestUser) {
@@ -94,16 +101,18 @@ describe("deleting a stamp", () => {
   });
 
   it.each([
-    { case: "someone else's stamp", status: 404, stampOf: "other" },
-    { case: "a missing stamp", status: 404, stampOf: "missing" },
-    { case: "an id that isn't a UUID", status: 400, stampOf: "malformed" },
-  ] as const)("answers $status to $case and deletes nothing", async ({ status, stampOf }) => {
+    { case: "someone else's stamp", status: 404, code: "STAMP_NOT_FOUND", stampOf: "other" },
+    { case: "a missing stamp", status: 404, code: "STAMP_NOT_FOUND", stampOf: "missing" },
+    { case: "an id that isn't a UUID", status: 400, code: "INVALID_REQUEST", stampOf: "malformed" },
+  ] as const)("answers $status to $case and deletes nothing", async ({ status, code, stampOf }) => {
     const user = await signUpTestUser(app);
     const owner = await signUpTestUser(app);
     const othersStamp = await createStamp(owner, { withPhoto: true });
     const ids = { other: othersStamp.id, missing: MISSING_ID, malformed: "not-a-uuid" };
 
-    await deleteStamp(user, ids[stampOf]).expect(status);
+    const response = await deleteStamp(user, ids[stampOf]).expect(status);
+
+    expect(apiErrorSchema.parse(response.body).code).toBe(code);
 
     expect(await listStamps(owner)).toEqual([othersStamp]);
     expect(await countImages(owner)).toBe(2);
@@ -130,6 +139,40 @@ describe("deleting a stamp", () => {
 
     expect(response.status).toBe(429);
     expect(apiErrorSchema.parse(response.body).code).toBe("DAILY_LIMIT_REACHED");
+  });
+
+  it("answers 400, never 500, to creates that reuse pictures of stamps being deleted at the same moment", async () => {
+    const user = await signUpTestUser(app);
+    const stamps = await Promise.all(
+      Array.from({ length: SIMULTANEOUS_REQUESTS }, () => createStamp(user)),
+    );
+
+    const responses = await Promise.all(
+      stamps.flatMap((stamp) => [
+        deleteStamp(user, stamp.id),
+        postStamp(user, {
+          fragranceId: sharedFragrance.id,
+          status: "saved",
+          artwork: {
+            design: createDesign(),
+            pictureImageId: pictureImageIdOf(stamp),
+            photoImageId: null,
+          },
+        }),
+      ]),
+    );
+    const deletes = responses.filter((_response, index) => index % 2 === 0);
+    const creates = responses.filter((_response, index) => index % 2 === 1);
+
+    expect(deletes.map((response) => response.status)).toEqual(
+      Array<number>(SIMULTANEOUS_REQUESTS).fill(204),
+    );
+    for (const create of creates) {
+      expect(create.status).toBe(400);
+      expect(["PICTURE_IN_USE", "PICTURE_UNAVAILABLE"]).toContain(
+        apiErrorSchema.parse(create.body).code,
+      );
+    }
   });
 
   it("leaves none of the stamp's images behind when a save and a delete run at once", async () => {
