@@ -1,16 +1,36 @@
 import { useEffect } from "react";
 import { useSearchParams } from "react-router";
-import { mountExploration, useLabStore } from "./lab-store";
+import { mountExploration, useLabStore, type Tweak } from "./lab-store";
 import { findExploration, stageControls, stageOptions, valuesKey } from "./registry";
-import type { Controls, Values } from "./types";
+import type { Control, Controls, Values } from "./types";
 
-function resolveValues(controls: Controls, stored: Values | undefined): Values {
+function validTweak(control: Control, tweak: unknown): number | string | null {
+  if (typeof tweak !== "object" || tweak === null || !("value" in tweak) || !("base" in tweak)) {
+    return null;
+  }
+
+  const { value, base } = tweak as Tweak;
+
+  if (base !== control.default) {
+    return null;
+  }
+
+  if (control.kind === "range") {
+    return typeof value === "number" && Number.isFinite(value)
+      ? Math.min(control.max, Math.max(control.min, value))
+      : null;
+  }
+
+  if (control.kind === "choice") {
+    return typeof value === "string" && control.options.includes(value) ? value : null;
+  }
+
+  return typeof value === "string" ? value : null;
+}
+
+function resolveValues(controls: Controls, stored: Record<string, Tweak> | undefined): Values {
   return Object.fromEntries(
-    Object.entries(controls).map(([name, control]) => {
-      const value = stored?.[name];
-
-      return [name, typeof value === typeof control.default ? (value as number | string) : control.default];
-    }),
+    Object.entries(controls).map(([name, control]) => [name, validTweak(control, stored?.[name]) ?? control.default]),
   );
 }
 

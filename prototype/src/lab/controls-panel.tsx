@@ -63,7 +63,7 @@ export function ControlsPanel({ explorationId, optionName, valuesKey, controls, 
                 max={control.max}
                 step={control.step}
                 value={value}
-                onChange={(event) => setValue(explorationId, valuesKey, name, Number(event.target.value))}
+                onChange={(event) => setValue(explorationId, valuesKey, name, Number(event.target.value), control.default)}
               />
             )}
             {control.kind === "colour" && (
@@ -71,14 +71,14 @@ export function ControlsPanel({ explorationId, optionName, valuesKey, controls, 
                 id={inputId}
                 type="color"
                 value={String(value)}
-                onChange={(event) => setValue(explorationId, valuesKey, name, event.target.value)}
+                onChange={(event) => setValue(explorationId, valuesKey, name, event.target.value, control.default)}
               />
             )}
             {control.kind === "choice" && (
               <select
                 id={inputId}
                 value={String(value)}
-                onChange={(event) => setValue(explorationId, valuesKey, name, event.target.value)}
+                onChange={(event) => setValue(explorationId, valuesKey, name, event.target.value, control.default)}
               >
                 {control.options.map((option) => (
                   <option key={option}>{option}</option>

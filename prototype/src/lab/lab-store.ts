@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from "react";
 import { EXPLORATIONS } from "./registry";
-import type { Values } from "./types";
+
+export type Tweak = { value: number | string; base: number | string };
 
 type Stored = {
   current?: string;
-  values: Record<string, Values>;
+  values: Record<string, Record<string, Tweak>>;
 };
 
 type LabSnapshot = {
@@ -67,10 +68,16 @@ export function chooseOption(id: string, optionId: string) {
   updateStored(id, (stored) => ({ ...stored, current: optionId }));
 }
 
-export function setValue(id: string, key: string, name: string, value: number | string) {
+export function setValue(
+  id: string,
+  key: string,
+  name: string,
+  value: number | string,
+  base: number | string,
+) {
   updateStored(id, (stored) => ({
     ...stored,
-    values: { ...stored.values, [key]: { ...stored.values[key], [name]: value } },
+    values: { ...stored.values, [key]: { ...stored.values[key], [name]: { value, base } } },
   }));
 }
 

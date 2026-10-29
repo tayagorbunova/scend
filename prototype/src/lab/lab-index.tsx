@@ -12,7 +12,9 @@ function describe(exploration: Exploration) {
   const count = stageOptions(exploration.stage).length;
   const where = exploration.place.kind === "lab" ? "lab page" : `on ${exploration.place.path}`;
 
-  return `${count} ${exploration.stage.kind}, ${where}`;
+  const noun = exploration.stage.kind === "versions" ? "version" : "state";
+
+  return `${count} ${count === 1 ? noun : `${noun}s`}, ${where}`;
 }
 
 export function LabIndex() {
