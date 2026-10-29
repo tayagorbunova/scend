@@ -57,8 +57,16 @@ function ExplorationBar({ id, mounted, isHidden, onPickExploration }: Exploratio
     } else if (Number.isInteger(digit) && digit >= 1 && digit <= Math.min(count, 9)) {
       choose(state.options[digit - 1]!.id);
     } else if (event.key === "r" || event.key === "R") {
+      if (event.repeat) {
+        return;
+      }
+
       replay(id);
     } else if (event.key === "h" || event.key === "H") {
+      if (event.repeat) {
+        return;
+      }
+
       toggleHidden();
     } else {
       return;

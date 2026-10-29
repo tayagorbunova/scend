@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { resetValues, setValue } from "./lab-store";
 import type { Control, Controls, Values } from "./types";
 
@@ -10,25 +10,40 @@ type ControlsPanelProps = {
   values: Values;
 };
 
+type CopyResult = { line: string; status: "copied" | "blocked" };
+
 function formatValue(control: Control, value: number | string) {
   return control.kind === "range" ? `${value}${control.unit}` : String(value);
 }
 
 export function ControlsPanel({ explorationId, optionName, valuesKey, controls, values }: ControlsPanelProps) {
-  const [copied, setCopied] = useState(false);
+  const [copy, setCopy] = useState<CopyResult | null>(null);
+  const fallbackRef = useRef<HTMLTextAreaElement>(null);
   const entries = Object.entries(controls);
+  const settings = entries
+    .map(([name, control]) => `${control.label.toLowerCase()} ${formatValue(control, values[name] ?? control.default)}`)
+    .join(", ");
+  const line = `${explorationId} / ${optionName}: ${settings}`;
+  const result = copy !== null && copy.line === line ? copy.status : null;
+
+  useEffect(() => {
+    if (result === "blocked") {
+      fallbackRef.current?.focus();
+      fallbackRef.current?.select();
+    }
+  }, [result]);
 
   async function handleCopy() {
-    const settings = entries
-      .map(([name, control]) => `${control.label.toLowerCase()} ${formatValue(control, values[name] ?? control.default)}`)
-      .join(", ");
-
-    await navigator.clipboard.writeText(`${explorationId} / ${optionName}: ${settings}`);
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(line);
+      setCopy({ line, status: "copied" });
+    } catch {
+      setCopy({ line, status: "blocked" });
+    }
   }
 
   if (entries.length === 0) {
-    return <p className="lab-controls">No controls for this one.</p>;
+    return <p id="lab-controls" className="lab-controls">No controls for this one.</p>;
   }
 
   return (
@@ -74,18 +89,24 @@ export function ControlsPanel({ explorationId, optionName, valuesKey, controls, 
           </div>
         );
       })}
+      {result === "blocked" && (
+        <div className="lab-controls__fallback">
+          <label htmlFor="lab-copy-line">Copy this line</label>
+          <textarea id="lab-copy-line" ref={fallbackRef} readOnly rows={3} value={line} />
+        </div>
+      )}
       <div className="lab-controls__actions">
         <button
           type="button"
           onClick={() => {
             resetValues(explorationId, valuesKey);
-            setCopied(false);
+            setCopy(null);
           }}
         >
           Reset
         </button>
         <button type="button" onClick={() => void handleCopy()}>
-          {copied ? "Copied" : "Copy"}
+          {result === "copied" ? "Copied" : "Copy"}
         </button>
       </div>
     </section>
