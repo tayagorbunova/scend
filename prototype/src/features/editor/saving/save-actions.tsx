@@ -1,0 +1,140 @@
+import type { StampStatus } from "@scend/contracts";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import { useLeaveGuard } from "@/lib/leave-guard/leave-guard";
+import { COLLECTION_ROUTE } from "@/lib/routes";
+import { IconButton } from "@/ui/icon-button";
+import { CheckIcon } from "@/ui/icons";
+import { Message } from "@/ui/message";
+import type { EditedStamp } from "../state/edited-stamp";
+import type { EditorArtwork } from "../state/editor-state";
+import { DeleteStampButton } from "./delete-stamp-button";
+import { getStampWriteErrorMessage } from "./stamp-write-messages";
+import { UnsavedChangesPanel } from "./unsaved-changes-panel";
+import type { StampWriteMutation } from "./use-stamp-write";
+import { useUnsavedChangesWarning } from "./use-unsaved-changes-warning";
+import styles from "./save-actions.module.css";
+
+type SaveActionsProps = {
+  editedStamp: EditedStamp;
+  artwork: EditorArtwork;
+  hasUnsavedChanges: boolean;
+  isEditingText: boolean;
+  isUploadingPhoto: boolean;
+  write: StampWriteMutation;
+};
+
+export function SaveActions({
+  editedStamp,
+  artwork,
+  hasUnsavedChanges,
+  isEditingText,
+  isUploadingPhoto,
+  write,
+}: SaveActionsProps) {
+  const router = useRouter();
+  const saveButtonRef = useRef<HTMLButtonElement>(null);
+  const [leaveTarget, setLeaveTarget] = useState<string | null>(null);
+  const isLocked = write.isPending || write.isSuccess;
+  const isSaving = isLocked && write.variables?.kind === "save";
+  const isSavedStamp = editedStamp.kind === "existing" && editedStamp.stamp.status === "saved";
+  let saveErrorMessage = null;
+  let leaveStatus: StampStatus = "draft";
+  let leaveSaveLabel = "Save as draft";
+
+  if (write.error && write.variables?.kind === "save") {
+    saveErrorMessage = getStampWriteErrorMessage(write.error, write.variables);
+  }
+
+  if (isSavedStamp) {
+    leaveStatus = "saved";
+    leaveSaveLabel = "Save changes";
+  }
+
+  useUnsavedChangesWarning(hasUnsavedChanges || isEditingText);
+
+  function requestLeave(href: string) {
+    if (isLocked) {
+      return true;
+    }
+
+    if (!hasUnsavedChanges) {
+      return false;
+    }
+
+    if (write.isError) {
+      write.reset();
+    }
+
+    setLeaveTarget(href);
+    return true;
+  }
+
+  useLeaveGuard(requestLeave);
+
+  function save(status: StampStatus, destination: string) {
+    if (isLocked) {
+      return;
+    }
+
+    write.mutate({
+      kind: "save",
+      stamp: editedStamp,
+      status,
+      artwork,
+      hasArtworkChanged: hasUnsavedChanges,
+      destination,
+    });
+  }
+
+  function handleSave() {
+    if (isSavedStamp && !hasUnsavedChanges) {
+      router.push(COLLECTION_ROUTE);
+      return;
+    }
+
+    save("saved", COLLECTION_ROUTE);
+  }
+
+  function handleDiscard() {
+    if (leaveTarget) {
+      router.push(leaveTarget);
+    }
+  }
+
+  function handleSaveAndLeave() {
+    if (leaveTarget) {
+      save(leaveStatus, leaveTarget);
+    }
+  }
+
+  return (
+    <div className={styles.actions}>
+      {saveErrorMessage && !leaveTarget && <Message kind="alert">{saveErrorMessage}</Message>}
+      {editedStamp.kind === "existing" && (
+        <DeleteStampButton id={editedStamp.stamp.id} write={write} isLocked={isLocked} />
+      )}
+      <IconButton
+        ref={saveButtonRef}
+        variant="brand"
+        label="Save"
+        isPending={isSaving}
+        isDisabled={isUploadingPhoto}
+        onPress={handleSave}
+      >
+        <CheckIcon />
+      </IconButton>
+      <UnsavedChangesPanel
+        triggerRef={saveButtonRef}
+        isOpen={leaveTarget !== null}
+        saveLabel={leaveSaveLabel}
+        isSaving={isSaving}
+        isSaveDisabled={isUploadingPhoto}
+        errorMessage={saveErrorMessage}
+        onKeepEditing={() => setLeaveTarget(null)}
+        onDiscard={handleDiscard}
+        onSave={handleSaveAndLeave}
+      />
+    </div>
+  );
+}

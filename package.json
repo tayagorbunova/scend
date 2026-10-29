@@ -16,6 +16,7 @@
     "dev": "docker compose up -d && pnpm --filter @scend/api --filter @scend/web --parallel run dev",
     "dev:web": "pnpm --dir apps/web dev",
     "dev:api": "pnpm --dir apps/api dev",
+    "dev:prototype": "pnpm --dir prototype dev",
     "build": "pnpm --recursive --if-present run build",
     "typecheck": "pnpm --recursive --if-present run typecheck",
     "lint": "eslint . && stylelint \"apps/*/src/**/*.css\"",

@@ -1,0 +1,43 @@
+.screen {
+  display: grid;
+  grid-template-areas:
+    "title close"
+    "content content";
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-6);
+  min-height: 100%;
+  padding: var(--space-6);
+}
+
+.title {
+  grid-area: title;
+  padding: var(--space-2);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+}
+
+.close {
+  grid-area: close;
+}
+
+.content {
+  grid-area: content;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  width: min(100%, 18rem);
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.continue {
+  display: flex;
+  justify-content: center;
+}

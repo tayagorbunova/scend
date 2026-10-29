@@ -1,0 +1,44 @@
+.lab-example {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  min-height: 100dvh;
+  padding: var(--space-8) var(--space-4);
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+.lab-example__button {
+  min-height: 2.75rem;
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: var(--example-radius);
+  background: var(--example-colour);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lab-example__button--bold {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.lab-example__button--playful {
+  padding-inline: var(--space-8);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-example__button {
+    animation: lab-example-enter var(--example-speed) ease-out both;
+  }
+}
+
+@keyframes lab-example-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}

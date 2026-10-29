@@ -1,0 +1,89 @@
+.screen {
+  --side-toolbar-width: calc(var(--size-control-md) + 2 * var(--space-1));
+
+  display: grid;
+  grid-template-areas:
+    "header close"
+    "editor editor"
+    "tools tools"
+    "save save";
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: var(--space-6);
+  height: 100%;
+  padding: var(--space-6);
+}
+
+@media (width >= 40rem) {
+  .screen {
+    grid-template-areas:
+      "header close"
+      "editor editor"
+      "tools save";
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+}
+
+.header {
+  grid-area: header;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2);
+}
+
+.title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+/* The heading takes focus from code to anchor the panel; it isn't a control, so it draws no ring. */
+.title:focus-visible {
+  outline: var(--focus-ring-width) solid transparent;
+}
+
+.brand {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+}
+
+.close {
+  grid-area: close;
+  justify-self: end;
+}
+
+.editor {
+  grid-area: editor;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  padding-inline-end: calc(var(--side-toolbar-width) + var(--space-6));
+}
+
+@media (width >= 40rem) {
+  .editor {
+    padding-inline-start: calc(var(--side-toolbar-width) + var(--space-6));
+  }
+}
+
+.colors {
+  grid-area: editor;
+  justify-self: end;
+  align-self: center;
+}
+
+.tools {
+  grid-area: tools;
+  align-self: end;
+}
+
+.save {
+  grid-area: save;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}

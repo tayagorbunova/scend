@@ -1,0 +1,25 @@
+.input {
+  --field-padding-end: calc(var(--field-padding-inline) + var(--space-6));
+}
+
+.loading {
+  position: absolute;
+  inset-block: 0;
+  right: var(--field-padding-inline);
+  display: flex;
+  align-items: center;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.action {
+  color: var(--color-text-accent);
+}
+
+.empty {
+  display: block;
+  padding: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+}
