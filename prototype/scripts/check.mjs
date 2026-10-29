@@ -31,7 +31,14 @@ if (!id) {
   process.exit(1);
 }
 
-const exploration = findExploration(id);
+let exploration;
+
+try {
+  exploration = findExploration(id);
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
 
 if (exploration.stage.kind !== "states") {
   console.error(`"${id}" still has versions. Checks run on a winner's states.`);
@@ -47,9 +54,6 @@ try {
 
 const outDir = fileURLToPath(new URL(`../.checks/${id}/`, import.meta.url));
 
-await rm(outDir, { recursive: true, force: true });
-await mkdir(outDir, { recursive: true });
-
 function stateUrl(stateId) {
   const path = exploration.place.kind === "lab" ? `/lab/${id}` : exploration.place.path;
   const url = new URL(path, BASE_URL);
@@ -59,7 +63,41 @@ function stateUrl(stateId) {
   return url.href;
 }
 
-async function openPage(browser, combination, url) {
+async function assertStateShown(page, response, state, combination) {
+  const fail = (reason) => {
+    throw new Error(`State "${state.name}" (${combination.name}): ${reason}`);
+  };
+  const requested = new URL(stateUrl(state.id));
+  const reached = new URL(page.url());
+
+  if (!response) {
+    fail("the page gave no response");
+  }
+
+  if (!response.ok()) {
+    fail(`the page answered ${response.status()}`);
+  }
+
+  if (reached.pathname !== requested.pathname) {
+    fail(`the page redirected to ${reached.pathname} instead of ${requested.pathname}`);
+  }
+
+  const region = page.locator('[data-lab-chrome][aria-label="Exploration switcher"]');
+
+  try {
+    await region.first().waitFor({ state: "attached", timeout: 5000 });
+  } catch {
+    fail("the exploration switcher never appeared");
+  }
+
+  const pressed = ((await region.first().locator('button[aria-pressed="true"]').first().textContent()) ?? "").trim();
+
+  if (!pressed.endsWith(state.name)) {
+    fail(`the page shows "${pressed}" instead`);
+  }
+}
+
+async function openPage(browser, combination, state) {
   const context = await browser.newContext({
     viewport: combination.viewport,
     deviceScaleFactor: combination.deviceScaleFactor ?? 1,
@@ -67,42 +105,57 @@ async function openPage(browser, combination, url) {
     reducedMotion: combination.reducedMotion ?? "no-preference",
   });
 
-  await context.addInitScript(
-    ([key, value]) => localStorage.setItem(key, value),
-    [SESSION_KEY, JSON.stringify({ user: { id: "user-check@scend.test", name: "Check" } })],
-  );
+  try {
+    await context.addInitScript(
+      ([key, value]) => localStorage.setItem(key, value),
+      [SESSION_KEY, JSON.stringify({ user: { id: "user-check@scend.test", name: "Check" } })],
+    );
 
-  const page = await context.newPage();
+    const page = await context.newPage();
+    const response = await page.goto(stateUrl(state.id), { waitUntil: "networkidle" });
 
-  await page.goto(url, { waitUntil: "networkidle" });
-  await page.addStyleTag({ content: HIDE_CHROME });
+    await assertStateShown(page, response, state, combination);
+    await page.addStyleTag({ content: HIDE_CHROME });
 
-  if (combination.rootFontSize) {
-    await page.addStyleTag({ content: `html { font-size: ${combination.rootFontSize} !important; }` });
+    if (combination.rootFontSize) {
+      await page.addStyleTag({ content: `html { font-size: ${combination.rootFontSize} !important; }` });
+    }
+
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(SETTLE_MS);
+
+    return { context, page };
+  } catch (error) {
+    await context.close();
+
+    throw error;
   }
-
-  await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(SETTLE_MS);
-
-  return { context, page };
 }
 
-async function runAxe(page) {
+async function runAxe(page, combination) {
   await page.addScriptTag({ path: axePath });
 
   return page.evaluate(
-    (tags) =>
-      window.axe
-        .run({ exclude: [["[data-lab-chrome]"]] }, { runOnly: { type: "tag", values: tags } })
-        .then((results) =>
-          results.violations.map((violation) => ({
-            rule: violation.id,
-            impact: violation.impact,
-            help: violation.help,
-            targets: violation.nodes.map((node) => node.target.join(" ")),
-          })),
-        ),
-    AXE_TAGS,
+    ([tags, skippedRules]) => {
+      const summarise = (items) =>
+        items.map((item) => ({
+          rule: item.id,
+          impact: item.impact,
+          help: item.help,
+          targets: item.nodes.map((node) => node.target.join(" ")),
+        }));
+
+      return window.axe
+        .run(
+          { exclude: [["[data-lab-chrome]"]] },
+          {
+            runOnly: { type: "tag", values: tags },
+            rules: Object.fromEntries(skippedRules.map((rule) => [rule, { enabled: false }])),
+          },
+        )
+        .then((results) => ({ violations: summarise(results.violations), incomplete: summarise(results.incomplete) }));
+    },
+    [AXE_TAGS, combination.forcedColors ? ["color-contrast"] : []],
   );
 }
 
@@ -112,7 +165,7 @@ async function walkTabs(page, stateId) {
   for (let index = 1; index <= MAX_TABS; index += 1) {
     await page.keyboard.press("Tab");
 
-    const focused = page.locator(":focus");
+    const focused = page.locator(":focus").first();
 
     if ((await focused.count()) === 0) {
       break;
@@ -140,50 +193,100 @@ async function walkTabs(page, stateId) {
   return stops;
 }
 
-const browser = await chromium.launch();
-const report = [`# Check: ${exploration.title}`, "", `States: ${stageOptions(exploration.stage).length}. Combinations: ${COMBINATIONS.map((c) => c.name).join(", ")}.`, ""];
-let findingCount = 0;
-
-for (const state of stageOptions(exploration.stage)) {
-  report.push(`## ${state.name} (\`${state.id}\`)`, "", "| Combination | axe findings | Scrolls sideways | Screenshot |", "| --- | --- | --- | --- |");
+async function checkState(browser, state, report) {
+  report.push(
+    `## ${state.name} (\`${state.id}\`)`,
+    "",
+    "| Combination | axe findings | axe needs review | Scrolls sideways | Screenshot |",
+    "| --- | --- | --- | --- | --- |",
+  );
 
   const findings = [];
   let tabStops = [];
+  let findingCount = 0;
 
   for (const combination of COMBINATIONS) {
-    const { context, page } = await openPage(browser, combination, stateUrl(state.id));
-    const file = `${state.id}--${combination.name}.png`;
+    const { context, page } = await openPage(browser, combination, state);
 
-    await page.screenshot({ path: outDir + file, fullPage: true });
+    try {
+      const file = `${state.id}--${combination.name}.png`;
 
-    const violations = await runAxe(page);
-    const scrollsSideways = await page.evaluate(
-      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-    );
+      await page.screenshot({ path: outDir + file, fullPage: true });
 
-    if (combination.name === "1280") {
-      tabStops = await walkTabs(page, state.id);
+      const { violations, incomplete } = await runAxe(page, combination);
+      const scrollsSideways = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      );
+
+      if (combination.name === "1280") {
+        tabStops = await walkTabs(page, state.id);
+      }
+
+      report.push(`| ${combination.name} | ${violations.length} | ${incomplete.length} | ${scrollsSideways ? "yes" : "no"} | ${file} |`);
+
+      for (const violation of violations) {
+        findings.push(`- **${combination.name}**: \`${violation.rule}\` (${violation.impact}) ${violation.help}: ${violation.targets.join(", ")}`);
+      }
+
+      for (const item of incomplete) {
+        findings.push(`- **${combination.name}**: needs review: \`${item.rule}\` (${item.impact ?? "no impact"}) ${item.help}: ${item.targets.join(", ")}`);
+      }
+
+      if (scrollsSideways) {
+        findings.push(`- **${combination.name}**: the page scrolls sideways`);
+      }
+
+      findingCount += violations.length + (scrollsSideways ? 1 : 0);
+    } finally {
+      await context.close();
     }
-
-    report.push(`| ${combination.name} | ${violations.length} | ${scrollsSideways ? "yes" : "no"} | ${file} |`);
-
-    for (const violation of violations) {
-      findings.push(`- **${combination.name}**: \`${violation.rule}\` (${violation.impact}) ${violation.help}: ${violation.targets.join(", ")}`);
-    }
-
-    if (scrollsSideways) {
-      findings.push(`- **${combination.name}**: the page scrolls sideways`);
-    }
-
-    findingCount += violations.length + (scrollsSideways ? 1 : 0);
-    await context.close();
   }
 
   report.push("", "Findings:", "", ...(findings.length > 0 ? findings : ["- None"]), "", "Tab order at 1280:", "");
-  report.push(...(tabStops.length > 0 ? tabStops.map((stop, index) => `${index + 1}. ${stop.name} (${stop.file})`) : ["Nothing is focusable."]), "");
+  report.push(...(tabStops.length > 0 ? tabStops.map((stop, index) => `${index + 1}. ${stop.name} (${stop.file})`) : ["Nothing is focusable."]));
+
+  if (tabStops.length === MAX_TABS) {
+    report.push(`Stopped after ${MAX_TABS} stops.`);
+  }
+
+  report.push("");
+
+  return findingCount;
 }
 
-await browser.close();
-await writeFile(outDir + "report.md", report.join("\n"));
+async function main() {
+  const states = stageOptions(exploration.stage);
+  const report = [
+    `# Check: ${exploration.title}`,
+    "",
+    `States: ${states.length}. Combinations: ${COMBINATIONS.map((c) => c.name).join(", ")}.`,
+    "",
+    "In forced-colours, contrast isn't scanned (axe reads author colours); judge it from the screenshot.",
+    "",
+  ];
+  let findingCount = 0;
 
-console.log(`${findingCount} findings. Report: ${outDir}report.md`);
+  await rm(outDir, { recursive: true, force: true });
+  await mkdir(outDir, { recursive: true });
+
+  const browser = await chromium.launch();
+
+  try {
+    for (const state of states) {
+      findingCount += await checkState(browser, state, report);
+    }
+  } finally {
+    await browser.close();
+  }
+
+  await writeFile(outDir + "report.md", report.join("\n"));
+
+  console.log(`${findingCount} findings. Report: ${outDir}report.md`);
+}
+
+try {
+  await main();
+} catch (error) {
+  console.error(`Check failed: ${error instanceof Error ? error.message : String(error)}`);
+  process.exit(1);
+}
