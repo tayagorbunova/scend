@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Outlet } from "react-router";
-import { Switcher } from "@/experiments";
+import { ProtoPanel } from "@/lab/proto-panel";
 import { QueryProvider } from "@/lib/query/query-provider";
 import { ErrorBoundary } from "./error-boundary";
 import { RootError } from "./root-error";
@@ -13,7 +13,7 @@ export function RootLayout() {
           <Outlet />
         </Suspense>
       </ErrorBoundary>
-      <Switcher />
+      <ProtoPanel />
     </QueryProvider>
   );
 }

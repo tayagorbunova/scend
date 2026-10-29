@@ -3,7 +3,9 @@ import { AccountPage } from "@/features/account";
 import { LoginPage } from "@/features/auth";
 import { CreateStampLink } from "@/features/collection";
 import { EditorPanel, NewStampPage } from "@/features/editor";
-import { ACCOUNT_ROUTE, COLLECTION_ROUTE, EDITOR_ROUTE, LOGIN_ROUTE } from "@/lib/routes";
+import { LabIndex } from "@/lab/lab-index";
+import { LabRoute } from "@/lab/lab-route";
+import { ACCOUNT_ROUTE, COLLECTION_ROUTE, EDITOR_ROUTE, LAB_ROUTE, LOGIN_ROUTE } from "@/lib/routes";
 import { CollectionRoute } from "./collection-route";
 import { ExistingStampRoute } from "./existing-stamp-route";
 import { PrivateLayout } from "./private-layout";
@@ -23,6 +25,15 @@ export function AppRoutes() {
             </Titled>
           }
         />
+        <Route
+          path={LAB_ROUTE}
+          element={
+            <Titled title="Lab">
+              <LabIndex />
+            </Titled>
+          }
+        />
+        <Route path={`${LAB_ROUTE}/:id`} element={<LabRoute />} />
         <Route element={<PrivateLayout />}>
           <Route element={<CollectionRoute />}>
             <Route

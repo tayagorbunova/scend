@@ -1,37 +1,11 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { saveStartingCollection } from "@/fake-api/save-starting-collection";
 import { resetDemoData } from "@/fake-api/seed";
-import { COLLECTION_ROUTE } from "@/lib/routes";
-import { chooseOption, useExperiment } from "./experiment-choices";
-import { EXPERIMENTS, type Experiment } from "./experiments";
-import "./switcher.css";
+import { COLLECTION_ROUTE, LAB_ROUTE } from "@/lib/routes";
+import "./proto-panel.css";
 
-type ExperimentOptionsProps = {
-  experiment: Experiment;
-};
-
-function ExperimentOptions({ experiment }: ExperimentOptionsProps) {
-  const choice = useExperiment(experiment.id);
-
-  return (
-    <fieldset className="prototype-switcher__experiment">
-      <legend>{experiment.label}</legend>
-      {experiment.options.map((option) => (
-        <label key={option} className="prototype-switcher__option">
-          <input
-            type="radio"
-            name={experiment.id}
-            checked={choice === option}
-            onChange={() => chooseOption(experiment.id, option)}
-          />
-          {option}
-        </label>
-      ))}
-    </fieldset>
-  );
-}
-
-export function Switcher() {
+export function ProtoPanel() {
   const [isOpen, setIsOpen] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -72,7 +46,7 @@ export function Switcher() {
   }
 
   return (
-    <div className="prototype-switcher">
+    <div className="prototype-switcher" data-lab-chrome>
       {isOpen && (
         <section
           id="prototype-switcher-panel"
@@ -80,10 +54,9 @@ export function Switcher() {
           aria-label="Prototype switcher"
         >
           <h2 className="prototype-switcher__title">Prototype</h2>
-          {EXPERIMENTS.length === 0 && <p>No experiments yet.</p>}
-          {EXPERIMENTS.map((experiment) => (
-            <ExperimentOptions key={experiment.id} experiment={experiment} />
-          ))}
+          <Link className="prototype-switcher__link" to={LAB_ROUTE} onClick={() => setIsOpen(false)}>
+            Open the lab
+          </Link>
           <button type="button" disabled={isBusy} onClick={() => void handleReset()}>
             Reset demo data
           </button>

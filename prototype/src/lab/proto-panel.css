@@ -25,7 +25,7 @@
 
 .prototype-switcher__toggle:focus-visible,
 .prototype-switcher__panel button:focus-visible,
-.prototype-switcher__option input:focus-visible {
+.prototype-switcher__link:focus-visible {
   outline: 3px solid #4da3ff;
   outline-offset: 2px;
 }
@@ -49,18 +49,8 @@
   letter-spacing: 0.08em;
 }
 
-.prototype-switcher__experiment {
-  display: grid;
-  gap: 4px;
-  border: 1px solid #444;
-  border-radius: 6px;
-  padding: 8px;
-}
-
-.prototype-switcher__option {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.prototype-switcher__link {
+  color: #8cc4ff;
 }
 
 .prototype-switcher__panel button {
