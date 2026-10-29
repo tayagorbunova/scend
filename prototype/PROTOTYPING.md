@@ -7,6 +7,10 @@ How to explore and finish a piece of Scend in the prototype. Read this whenever 
 - Something the app already has: explore it on its real replica screen. The screen calls `useExploration("<id>")` and renders the current version.
 - Something new, or a pure effect: give it a lab page at `/lab/<id>` with realistic surroundings.
 - `src/lab/example/` is the template: `definition.ts` (data) and, for lab pages, `page.tsx`. Add the definition to `src/lab/registry.ts`. Render the current version with `key={key}` from `useExploration`, so Replay works.
+- A replica exploration's definition uses `place: { kind: "replica", path: "<a real route>" }`; for a dynamic route use an id that exists in the seed data. The version components live in `src/lab/<id>/`, and the screen imports them and calls `useExploration("<id>")`.
+- A lab page's folder name must equal the exploration id, and `page.tsx` default-exports the page.
+- `definition.ts` and `registry.ts` are read by Node in the check script: only `import type`, explicit `.ts` paths, no `@/` aliases, no components or `.tsx` imports.
+- If Playwright's Chromium is missing, run `pnpm --dir prototype exec playwright install chromium`.
 
 ## 1. Explore
 
@@ -22,6 +26,7 @@ When the owner picks a winner, delete the other versions and ask: "Build the ful
 ## 3. Full version (only after a yes)
 
 - Switch the definition's stage to `states` and build every state the piece can be in (for example default, hover, pressed, focus, disabled, pending, empty, error, one item, many items, limit reached). Feed each state with mock data. The flip bar now switches states, and `?state=<id>` opens one directly.
+- The stage shape is `stage: { kind: "states", controls: <the winner's controls, with the owner's values as defaults>, states: [{ id: "default", name: "Default" }, …, { id: "stress", name: "Stress" }] }`. Tweaks don't carry over, so if the owner tweaked the winner, ask for a Copy line before switching.
 - Add a `stress` state: worst cases stacked in one labelled column (very long and very short text, missing data, emoji and other scripts, large numbers, many items, a 320px-wide frame). Fix what visibly breaks.
 - Meet the accessibility bar in `STYLING_STANDARDS.md`. Run `pnpm --dir prototype check <id>` with the dev server running, read `.checks/<id>/report.md`, look at the screenshots, fix and re-run until it's clean. axe only catches mechanical problems, so also judge the screenshots and tab order yourself.
 - Report a short table of what was checked, what broke and what was fixed, with anything left open. Then ask: "Add it to the real app now?"

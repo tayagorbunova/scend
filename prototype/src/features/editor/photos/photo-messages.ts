@@ -18,7 +18,7 @@ const UPLOAD_ERROR_MESSAGES = {
     "Removing the background isn't working right now. Please try again in a moment.",
   BACKGROUND_REMOVAL_TOO_SLOW: "Removing the background took too long. Please try again.",
   STORAGE_FULL:
-    "The prototype's browser storage is full. Use Reset demo data in the switcher, then try again.",
+    "The prototype's browser storage is full. Use Reset demo data in the Proto panel, then try again.",
 };
 
 export const PHOTO_WARNING_MESSAGES: Record<PhotoWarning, string> = {

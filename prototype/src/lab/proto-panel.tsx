@@ -51,7 +51,7 @@ export function ProtoPanel() {
         <section
           id="prototype-switcher-panel"
           className="prototype-switcher__panel"
-          aria-label="Prototype switcher"
+          aria-label="Prototype panel"
         >
           <h2 className="prototype-switcher__title">Prototype</h2>
           <Link className="prototype-switcher__link" to={LAB_ROUTE} onClick={() => setIsOpen(false)}>

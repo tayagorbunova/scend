@@ -7,7 +7,7 @@ const SAVE_ERROR_MESSAGES = {
   PHOTO_UNAVAILABLE:
     "Your photo is no longer available. It may have been removed in another tab. Remove the photo or add it again, then save.",
   STORAGE_FULL:
-    "The prototype's browser storage is full. Use Reset demo data in the switcher, then try again.",
+    "The prototype's browser storage is full. Use Reset demo data in the Proto panel, then try again.",
 };
 
 export function getStampWriteErrorMessage(error: Error, write: StampWrite) {
