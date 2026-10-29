@@ -19,19 +19,17 @@ Type-check with `pnpm --dir prototype exec tsc -p tsconfig.json`.
 - Writes take about 400 ms, photo uploads about 900 ms and fragrance searches about 120 ms, so pending states still show. Stamp reads are instant.
 - The fragrance catalog is a copy of `apps/api/src/catalog/seed/fragrances.json`.
 
-## The switcher
+## The Proto panel
 
-The **Proto** button in the bottom-left corner opens the switcher:
+The **Proto** button in the bottom-left corner opens a panel with:
 
-- **Experiments.** Each idea under test has its options here. Your choice is remembered.
-- **Reset demo data** brings back the starting collection.
-- **Save as starting collection** (dev only) makes the current stamps the starting collection by writing them to `src/fake-api/seed/`. Commit that folder to keep it.
+- **Open the lab**, the list of current explorations at `/lab`.
+- **Reset demo data**, which brings back the starting collection.
+- **Save as starting collection** (dev only), which makes the current stamps the starting collection by writing them to `src/fake-api/seed/`. Commit that folder to keep it.
 
-## Adding an experiment
+## The lab
 
-1. Add an entry to `src/experiments/experiments.ts`, for example `{ id: "collection-layout", label: "Collection layout", options: ["Current", "Shelf"] }`. The first option is the default.
-2. Where a screen should differ, call `useExperiment("collection-layout")` from `@/experiments` and branch on the option.
-3. To keep an idea, make it the first option or remove the experiment and keep its code. To drop one, delete the entry and its branches.
+Explorations show versions of a piece one at a time, switched with the flip bar at the bottom of the page: ← and → or 1–9 switch, R replays, H hides. **Controls** tweaks the current version live, and **Copy** copies its values to paste into chat. `pnpm --dir prototype check <id>` screenshots and scans a finished piece's states. How to work with it is in [PROTOTYPING.md](PROTOTYPING.md).
 
 ## How it's built
 

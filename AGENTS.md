@@ -35,3 +35,4 @@ Before writing or reviewing code, read `CODE_STANDARDS.md`, and `STYLING_STANDAR
 ## Prototype
 
 - `prototype/` is a sandbox for trying ideas: `CODE_STANDARDS.md`, `STYLING_STANDARDS.md`, tests and lint rules don't apply there. Move an idea into `apps/web` only when the owner asks. See `prototype/README.md`. Verify prototype changes with `pnpm --dir prototype exec tsc -p tsconfig.json` and a check in the browser.
+- When the owner asks to prototype, explore or try something, read `prototype/PROTOTYPING.md` first and follow it.
