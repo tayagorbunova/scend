@@ -1,7 +1,7 @@
 import { useQueryErrorResetBoundary } from "@tanstack/react-query";
 import { useParams } from "react-router";
 import { StampNotFound } from "@/features/editor";
-import { FragranceCardPage } from "@/features/fragrance-card";
+import { FragranceCardPage } from "@/features/collection";
 import { ApiError } from "@/lib/api/api-error";
 import { ErrorBoundary } from "./error-boundary";
 import { StampError } from "./stamp-error";

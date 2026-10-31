@@ -2,11 +2,10 @@ import type { StampStatus } from "@scend/contracts";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { useLeaveGuard } from "@/lib/leave-guard/leave-guard";
-import { COLLECTION_ROUTE } from "@/lib/routes";
 import { IconButton } from "@/ui/icon-button";
 import { CheckIcon } from "@/ui/icons";
 import { Message } from "@/ui/message";
-import type { EditedStamp } from "../state/edited-stamp";
+import { getCloseHref, type EditedStamp } from "../state/edited-stamp";
 import type { EditorArtwork } from "../state/editor-state";
 import { DeleteStampButton } from "./delete-stamp-button";
 import { getStampWriteErrorMessage } from "./stamp-write-messages";
@@ -89,11 +88,11 @@ export function SaveActions({
 
   function handleSave() {
     if (isSavedStamp && !hasUnsavedChanges) {
-      router.push(COLLECTION_ROUTE);
+      router.push(getCloseHref(editedStamp));
       return;
     }
 
-    save("saved", COLLECTION_ROUTE);
+    save("saved", getCloseHref(editedStamp));
   }
 
   function handleDiscard() {
