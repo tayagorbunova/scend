@@ -1,0 +1,120 @@
+/* Shared parts */
+
+.card-stamp {
+  display: block;
+  flex: none;
+  width: var(--album-stamp-size);
+  rotate: var(--card-stamp-tilt);
+}
+
+/* Album */
+
+.album-card {
+  container: album-card / inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-bottom: var(--space-6);
+}
+
+.album-card__band {
+  height: var(--album-band-height);
+  background: var(--album-band-colour);
+}
+
+/* Comes after the heading in the DOM, so Tab from the focused heading reaches it first. */
+.album-card__nav {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  display: flex;
+  gap: var(--space-2);
+}
+
+.album-card__stamp,
+.album-card__header {
+  --album-stamp-size: min(var(--album-stamp-width), 36cqi);
+}
+
+.album-card__stamp {
+  position: absolute;
+  top: var(--space-6);
+  right: var(--space-6);
+}
+
+.album-card__header {
+  min-width: 0;
+  margin-top: calc(var(--space-4) - var(--space-8));
+  padding-inline: var(--space-6);
+}
+
+/* Keeps the text clear of the part of the stamp that hangs below the band; below it, text runs full width. */
+.album-card__header::before {
+  content: "";
+  float: right;
+  width: calc(var(--album-stamp-size) + var(--space-4));
+  height: max(
+    0rem,
+    var(--space-6) + var(--album-stamp-size) * var(--album-stamp-ratio) - var(--album-band-height) - var(--space-4) +
+      var(--space-2)
+  );
+}
+
+@container album-card (width < 20rem) {
+  .album-card__header::before {
+    display: block;
+    float: none;
+    width: auto;
+  }
+}
+
+.album-card__name {
+  font-size: clamp(1.25rem, 9cqi, 1.75rem);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  overflow-wrap: break-word;
+}
+
+.album-card__name:focus-visible {
+  outline: var(--focus-ring-width) solid transparent;
+}
+
+.album-card__brand {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-normal);
+  overflow-wrap: break-word;
+}
+
+/* Stress */
+
+.card-stress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding-block: var(--space-6);
+}
+
+.card-stress__case {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.card-stress__label {
+  padding-inline: var(--space-6);
+  color: var(--color-text-muted);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+}
+
+.card-stress__frame {
+  border-block: var(--border-width-thin) dashed var(--neutral-200);
+}
+
+.card-stress__frame--narrow {
+  width: min(100%, 320px);
+  border-inline: var(--border-width-thin) dashed var(--neutral-200);
+}

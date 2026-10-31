@@ -1,7 +1,7 @@
 import { usePathname, useSelectedLayoutSegment } from "next/navigation";
 import { useState } from "react";
 
-const EDITOR_SEGMENT = "editor";
+const PANEL_SEGMENTS = new Set(["editor", "fragrance"]);
 
 type CollectionMode = "collection" | "editor";
 
@@ -16,7 +16,7 @@ export function useCollectionModes() {
   const segment = useSelectedLayoutSegment();
   let mode: CollectionMode = "collection";
 
-  if (segment === EDITOR_SEGMENT) {
+  if (segment !== null && PANEL_SEGMENTS.has(segment)) {
     mode = "editor";
   }
 
