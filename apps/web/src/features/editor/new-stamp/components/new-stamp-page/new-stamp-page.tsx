@@ -1,10 +1,10 @@
-import { EditorContentTransition } from "../../../components/editor-content-transition/editor-content-transition";
+import { PanelContentTransition } from "@/features/collection";
 import { NewStamp } from "../new-stamp/new-stamp";
 
 export function NewStampPage() {
   return (
-    <EditorContentTransition>
+    <PanelContentTransition>
       <NewStamp />
-    </EditorContentTransition>
+    </PanelContentTransition>
   );
 }

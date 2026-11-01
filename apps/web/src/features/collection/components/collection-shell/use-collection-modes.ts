@@ -1,9 +1,9 @@
 import { usePathname, useSelectedLayoutSegment } from "next/navigation";
 import { useState } from "react";
 
-const EDITOR_SEGMENT = "editor";
+const PANEL_SEGMENT = "(panel)";
 
-type CollectionMode = "collection" | "editor";
+type CollectionMode = "collection" | "panel";
 
 type LastNavigation = {
   pathname: string;
@@ -16,8 +16,8 @@ export function useCollectionModes() {
   const segment = useSelectedLayoutSegment();
   let mode: CollectionMode = "collection";
 
-  if (segment === EDITOR_SEGMENT) {
-    mode = "editor";
+  if (segment === PANEL_SEGMENT) {
+    mode = "panel";
   }
 
   const [lastNavigation, setLastNavigation] = useState<LastNavigation>({

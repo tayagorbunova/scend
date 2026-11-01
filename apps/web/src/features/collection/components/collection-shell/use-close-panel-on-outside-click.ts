@@ -16,14 +16,14 @@ function isBackgroundPress(event: MouseEvent<HTMLElement>) {
   return target.closest(NOT_BACKGROUND_SELECTOR) === null;
 }
 
-export function useCloseEditorOnOutsideClick(isEditorOpen: boolean) {
+export function useClosePanelOnOutsideClick(isPanelOpen: boolean) {
   const leave = useLeave();
   const pressStartedOnBackgroundRef = useRef(false);
 
   function handlePointerDown(event: PointerEvent<HTMLElement>) {
     const isDialogOpen = document.querySelector(OPEN_DIALOG_SELECTOR) !== null;
 
-    pressStartedOnBackgroundRef.current = isEditorOpen && !isDialogOpen && isBackgroundPress(event);
+    pressStartedOnBackgroundRef.current = isPanelOpen && !isDialogOpen && isBackgroundPress(event);
   }
 
   function handleClick(event: MouseEvent<HTMLElement>) {
