@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { COLLECTION_ROUTE } from "@/lib/routes";
 import { IconButtonLink } from "@/ui/icon-button-link";
 import { CloseIcon } from "@/ui/icons";
 import { StampCanvas } from "../../canvas/components/stamp-canvas/stamp-canvas";
@@ -10,7 +9,7 @@ import { isSameArtwork } from "./is-same-artwork";
 import { SaveActions } from "../../saving/components/save-actions/save-actions";
 import { useStampWrite } from "../../saving/hooks/use-stamp-write";
 import { getArtworkFields, getOpenedArtwork } from "../../helpers/editor-artwork";
-import { getFragrance } from "../../helpers/edited-stamp";
+import { getCloseHref, getFragrance } from "../../helpers/edited-stamp";
 import type { EditedStamp } from "../../types/edited-stamp";
 import { useEditorActions, useEditorStore } from "../../state/editor-provider";
 import { selectIsEditingText } from "../../state/editor-selectors";
@@ -50,7 +49,7 @@ export function EditorScreen({ editedStamp }: EditorScreenProps) {
         <p className={styles.brand}>{fragrance.brand.name}</p>
       </div>
       <div className={styles.close}>
-        <IconButtonLink href={COLLECTION_ROUTE} label="Close">
+        <IconButtonLink href={getCloseHref(editedStamp)} label="Close">
           <CloseIcon />
         </IconButtonLink>
       </div>

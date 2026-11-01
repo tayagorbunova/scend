@@ -2,17 +2,17 @@
 
 import type { PropsWithChildren } from "react";
 import { LeaveGuardProvider, useGuardedLinkClicks } from "@/lib/leave-guard/leave-guard";
-import { useCloseEditorOnOutsideClick } from "./use-close-editor-on-outside-click";
+import { useClosePanelOnOutsideClick } from "./use-close-panel-on-outside-click";
 import { useCollectionModes } from "./use-collection-modes";
-import { useFocusOpenerAfterEditor } from "./use-focus-opener-after-editor";
+import { useFocusOpenerAfterPanel } from "./use-focus-opener-after-panel";
 import styles from "../../styles/collection-layout.module.css";
 
 function CollectionFrame({ children }: PropsWithChildren) {
   const { mode, previousMode } = useCollectionModes();
   const handleClickCapture = useGuardedLinkClicks();
-  const outsideClickHandlers = useCloseEditorOnOutsideClick(mode === "editor");
+  const outsideClickHandlers = useClosePanelOnOutsideClick(mode === "panel");
 
-  useFocusOpenerAfterEditor(mode === "editor");
+  useFocusOpenerAfterPanel(mode === "panel");
 
   return (
     <div

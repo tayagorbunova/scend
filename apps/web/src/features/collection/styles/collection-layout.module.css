@@ -1,5 +1,5 @@
 .page {
-  --editor-panel-width: 51rem;
+  --collection-panel-width: 51rem;
   --collection-stamp-width: 10rem;
   --collection-stamp-gap: var(--space-4);
   --collection-grid-width: calc(
@@ -12,7 +12,7 @@
   padding: var(--space-6);
 }
 
-.page[data-mode="editor"] {
+.page[data-mode="panel"] {
   --collection-direction: collection-opening;
 }
 
@@ -20,7 +20,7 @@
   --collection-direction: collection-closing;
 }
 
-.page[data-mode="editor"][data-previous-mode="editor"] {
+.page[data-mode="panel"][data-previous-mode="panel"] {
   --collection-direction: collection-switching;
 }
 
@@ -41,7 +41,7 @@
   container-type: inline-size;
 }
 
-.page[data-mode="editor"] .main {
+.page[data-mode="panel"] .main {
   display: none;
 }
 
@@ -87,29 +87,29 @@
 }
 
 @media (width >= 75rem) {
-  .page[data-mode="editor"] {
+  .page[data-mode="panel"] {
     --collection-grid-width: calc(2 * var(--collection-stamp-width) + var(--collection-stamp-gap));
 
     grid-template-columns:
       minmax(max-content, 1fr) var(--collection-grid-width)
-      minmax(0, var(--editor-panel-width));
+      minmax(0, var(--collection-panel-width));
   }
 
-  .page[data-mode="editor"] .main {
+  .page[data-mode="panel"] .main {
     display: block;
   }
 
-  .page[data-mode="editor"] .aside {
+  .page[data-mode="panel"] .aside {
     justify-self: end;
     justify-content: flex-start;
     align-items: stretch;
     width: 100%;
-    max-width: var(--editor-panel-width);
+    max-width: var(--collection-panel-width);
   }
 }
 
 @media (width >= 88rem) {
-  .page[data-mode="editor"] {
+  .page[data-mode="panel"] {
     --collection-grid-width: calc(
       3 * var(--collection-stamp-width) + 2 * var(--collection-stamp-gap)
     );

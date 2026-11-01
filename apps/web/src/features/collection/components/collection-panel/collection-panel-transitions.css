@@ -1,0 +1,37 @@
+::view-transition {
+  --collection-panel-rise-duration: 420ms;
+  --collection-panel-rise-delay: 200ms;
+  --collection-panel-rise-distance: 24px;
+  --collection-panel-sink-duration: 200ms;
+  --collection-panel-sink-distance: 16px;
+  --collection-panel-crossfade-duration: 180ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-new(.collection-panel-rise) {
+    animation: collection-panel-rise var(--collection-panel-rise-duration) var(--easing-out)
+      var(--collection-panel-rise-delay) both;
+  }
+
+  ::view-transition-old(.collection-panel-sink) {
+    animation: collection-panel-sink var(--collection-panel-sink-duration) var(--easing-in-out) both;
+  }
+
+  ::view-transition-group(.collection-panel-crossfade) {
+    animation-duration: var(--collection-panel-crossfade-duration);
+  }
+}
+
+@keyframes collection-panel-rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--collection-panel-rise-distance);
+  }
+}
+
+@keyframes collection-panel-sink {
+  to {
+    opacity: 0;
+    translate: 0 var(--collection-panel-sink-distance);
+  }
+}

@@ -1,0 +1,95 @@
+.card {
+  --fragrance-card-band-height: 6.5rem;
+  --fragrance-card-band-colour: color-mix(
+    in srgb,
+    var(--fragrance-card-band-source) 30%,
+    var(--color-surface)
+  );
+  --fragrance-card-stamp-width: 7.25rem;
+  --fragrance-card-stamp-tilt: 4deg;
+
+  container: fragrance-card / inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-bottom: var(--space-6);
+}
+
+.band {
+  height: var(--fragrance-card-band-height);
+  background: var(--fragrance-card-band-colour);
+}
+
+.stamp,
+.header {
+  --fragrance-card-stamp-size: min(var(--fragrance-card-stamp-width), 36cqi);
+}
+
+.stamp {
+  position: absolute;
+  top: var(--space-6);
+  right: var(--space-6);
+  width: var(--fragrance-card-stamp-size);
+  rotate: var(--fragrance-card-stamp-tilt);
+}
+
+.header {
+  min-width: 0;
+  padding-inline: var(--space-6);
+}
+
+/* Keeps the text clear of the part of the stamp below the band; further down, text runs full width. */
+.header::before {
+  content: "";
+  float: right;
+  width: calc(var(--fragrance-card-stamp-size) + var(--space-4));
+  height: max(
+    0rem,
+    var(--space-6) + var(--fragrance-card-stamp-size) * var(--fragrance-card-stamp-ratio) -
+      var(--fragrance-card-band-height) - var(--space-4) + var(--space-2)
+  );
+}
+
+.name {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  overflow-wrap: break-word;
+}
+
+/* The heading takes focus from code to anchor the panel; it isn't a control, so it draws no ring. */
+.name:focus-visible {
+  outline: var(--focus-ring-width) solid transparent;
+}
+
+@container fragrance-card (width < 24rem) {
+  .name {
+    font-size: var(--font-size-lg);
+  }
+}
+
+@container fragrance-card (width < 20rem) {
+  .header::before {
+    display: block;
+    float: none;
+    width: auto;
+  }
+}
+
+.brand {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-normal);
+  overflow-wrap: break-word;
+}
+
+/* After the heading in the DOM, so Tab from the focused heading reaches it first. */
+.nav {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  display: flex;
+  gap: var(--space-2);
+}
