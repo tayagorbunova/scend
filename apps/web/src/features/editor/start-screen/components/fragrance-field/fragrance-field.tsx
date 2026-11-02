@@ -62,7 +62,9 @@ export function FragranceField({
 }: FragranceFieldProps) {
   const search = useFragranceSearch(query, { isPaused: chosenFragrance !== null });
   const items = search.results.map(toOption);
-  const menuTrigger = items.length > 0 ? "focus" : "input";
+  const isChoiceListed =
+    chosenFragrance === null || items.some((item) => item.id === chosenFragrance.id);
+  const menuTrigger = items.length > 0 && isChoiceListed ? "focus" : "input";
   let addOwnAction;
 
   if (isSearchable(query)) {
