@@ -1,12 +1,28 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState, type ComponentProps } from "react";
-import { fn } from "storybook/test";
-import { ComboBox } from "./combo-box";
+import { expect, fn, screen } from "storybook/test";
+import { ComboBox, type ComboBoxOption } from "./combo-box";
 
-const FRAGRANCES = [
-  { id: "oud-wood", label: "Oud Wood", description: "Tom Ford · Eau de Parfum (EDP)" },
-  { id: "shaghaf-oud", label: "Shaghaf Oud", description: "Swiss Arabian · Eau de Parfum (EDP)" },
-  { id: "kalemat", label: "Kalemat", description: "Arabian Oud · Unknown / Not specified" },
+const FRAGRANCES: ComboBoxOption[] = [
+  {
+    id: "oud-wood",
+    label: "Oud Wood",
+    description: "Tom Ford · Eau de Parfum (EDP)",
+    badge: { label: "In your collection", tone: "accent" },
+  },
+  {
+    id: "shaghaf-oud",
+    label: "Shaghaf Oud",
+    description: "Swiss Arabian · Eau de Parfum (EDP)",
+    badge: { label: "Draft in progress", tone: "warning" },
+  },
+  {
+    id: "kalemat",
+    label: "Kalemat",
+    description: "Arabian Oud · Unknown / Not specified",
+    badge: { label: "Added by you", tone: "neutral" },
+  },
+  { id: "oud-ispahan", label: "Oud Ispahan", description: "Dior · Eau de Parfum (EDP)" },
 ];
 
 type SearchableComboBoxProps = ComponentProps<typeof ComboBox>;
@@ -81,11 +97,13 @@ const meta = {
     isLabelHidden: false,
     isLoading: false,
     variant: "underlined",
+    menuTrigger: "input",
     onInputChange: fn(),
     onSelect: fn(),
   },
   argTypes: {
     variant: { control: "inline-radio", options: ["underlined", "filled"] },
+    menuTrigger: { control: "inline-radio", options: ["input", "focus"] },
   },
   decorators: [
     (Story) => (
@@ -160,5 +178,15 @@ export const FilledFocused: Story = {
   args: { variant: "filled", isLabelHidden: true },
   play: async ({ userEvent }) => {
     await userEvent.tab();
+  },
+};
+
+export const OpensOnFocus: Story = {
+  tags: TEST_ONLY,
+  args: { menuTrigger: "focus", inputValue: "Oud Wood", selectedId: "oud-wood" },
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
+
+    await expect(await screen.findByRole("listbox")).toBeVisible();
   },
 };

@@ -1,11 +1,5 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import {
-  apiErrorSchema,
-  stampListSchema,
-  stampSchema,
-  type Fragrance,
-  type Stamp,
-} from "@scend/contracts";
+import { apiErrorSchema, stampListSchema, stampSchema, type Stamp } from "@scend/contracts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DatabaseService } from "../../src/database/index.ts";
@@ -16,7 +10,7 @@ import {
   createArtwork,
   createDesign,
   createStampRequest,
-  findSharedFragrance,
+  addOwnFragrance,
   patchStamp,
   postStamp,
   uploadStampPicture,
@@ -29,10 +23,9 @@ const MISSING_ID = "00000000-0000-4000-8000-000000000000";
 describe("updating a stamp", () => {
   let app: NestExpressApplication;
   let storage: FakeStorage;
-  let sharedFragrance: Fragrance;
 
   async function createStamp(user: TestUser, { withPhoto = false, status = "saved" } = {}) {
-    const request = await createStampRequest(user, sharedFragrance, { withPhoto });
+    const request = await createStampRequest(user, await addOwnFragrance(user), { withPhoto });
     const response = await postStamp(user, { ...request, status }).expect(201);
 
     return stampSchema.parse(response.body);
@@ -59,7 +52,6 @@ describe("updating a stamp", () => {
   beforeAll(async () => {
     storage = new FakeStorage();
     app = await createTestApp({ storage });
-    sharedFragrance = await findSharedFragrance(app, await signUpTestUser(app));
   });
 
   afterAll(async () => {
@@ -233,7 +225,7 @@ describe("updating a stamp", () => {
       stamps.flatMap((stamp, index) => [
         patchStamp(user, stamp.id, { artwork: artworks[index] }),
         postStamp(user, {
-          fragranceId: sharedFragrance.id,
+          fragranceId: stamp.fragrance.id,
           status: "saved",
           artwork: {
             design: createDesign(),

@@ -1,6 +1,7 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import {
-  fragranceListSchema,
+  addFragranceResultSchema,
+  fragranceSearchResultListSchema,
   STAMP_EXPORT_SCALE,
   STAMP_HEIGHT,
   STAMP_WIDTH,
@@ -8,9 +9,11 @@ import {
   uploadedStampPictureSchema,
   type CreateStampRequest,
   type Fragrance,
+  type Stamp,
   type StampArtwork,
   type StampDesign,
 } from "@scend/contracts";
+import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { upsertSharedFragrances } from "../../src/catalog/index.ts";
 import { DatabaseService } from "../../src/database/index.ts";
@@ -56,19 +59,38 @@ export async function uploadPhoto(user: TestUser) {
   return uploadedPhotoSchema.parse(response.body).id;
 }
 
+export function searchFragrances(user: TestUser, query: string | undefined) {
+  return user.agent.get("/stamps/fragrance-search").query({ query });
+}
+
+export async function findFragrances(user: TestUser, query: string) {
+  const response = await searchFragrances(user, query).expect(200);
+
+  return fragranceSearchResultListSchema.parse(response.body).items;
+}
+
+export async function addOwnFragrance(user: TestUser) {
+  const response = await user.agent
+    .post("/stamps/fragrances")
+    .set("Origin", WEB_ORIGIN)
+    .send({ brandName: "Home Studio", name: `Blend ${randomUUID()}`, concentration: "unknown" })
+    .expect(201);
+
+  return addFragranceResultSchema.parse(response.body).fragrance;
+}
+
 export async function findSharedFragrance(app: NestExpressApplication, user: TestUser) {
   await upsertSharedFragrances(app.get(DatabaseService).db, [
     { brand: "Jo Malone London", name: "Lime Basil & Mandarin", concentration: "eau_de_cologne" },
   ]);
 
-  const response = await user.agent.get("/fragrances").query({ query: "lime basil mandarin" });
-  const [fragrance] = fragranceListSchema.parse(response.body).items;
+  const [result] = await findFragrances(user, "lime basil mandarin");
 
-  if (!fragrance) {
+  if (!result) {
     throw new Error("The shared test fragrance wasn't found");
   }
 
-  return fragrance;
+  return result.fragrance;
 }
 
 export function createDesign(photoPlacement: StampDesign["photoPlacement"] = null): StampDesign {
@@ -101,6 +123,15 @@ export async function createStampRequest(
     fragranceId: fragrance.id,
     status: "saved",
     artwork: await createArtwork(user, { withPhoto }),
+  };
+}
+
+export function toExistingStamp(stamp: Stamp) {
+  return {
+    id: stamp.id,
+    status: stamp.status,
+    thumbnailUrl: stamp.thumbnailUrl,
+    design: { backgroundColor: stamp.design.backgroundColor, texts: stamp.design.texts },
   };
 }
 

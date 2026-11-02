@@ -12,6 +12,7 @@ import {
   Text,
   type Key,
 } from "react-aria-components";
+import { Badge, type BadgeTone } from "../badge";
 import { FieldError, OptionCheck, type FieldVariant } from "../field";
 import popoverStyles from "../field/field-popover.module.css";
 import fieldStyles from "../field/field.module.css";
@@ -19,12 +20,19 @@ import type { ListBoxOption } from "../list-box";
 import { OVERLAY_OFFSET } from "../popover/overlay-offset";
 import surfaceStyles from "../popover/overlay-surface.module.css";
 import { Spinner } from "../spinner";
+import { VisuallyHidden } from "../visually-hidden";
 import styles from "./combo-box.module.css";
 
 const LOADING_LABEL = "Searching";
 
+export type ComboBoxBadge = {
+  label: string;
+  tone: BadgeTone;
+};
+
 export type ComboBoxOption = Pick<ListBoxOption, "id" | "label"> & {
   description?: string;
+  badge?: ComboBoxBadge;
 };
 
 type ComboBoxAction = {
@@ -45,6 +53,7 @@ type ComboBoxProps = {
   action?: ComboBoxAction;
   isLoading?: boolean;
   variant?: FieldVariant;
+  menuTrigger?: "input" | "focus";
   onInputChange: (value: string) => void;
   onSelect: (id: ComboBoxOption["id"]) => void;
 };
@@ -66,6 +75,7 @@ export function ComboBox({
   action,
   isLoading = false,
   variant = "underlined",
+  menuTrigger = "input",
   onInputChange,
   onSelect,
 }: ComboBoxProps) {
@@ -94,6 +104,7 @@ export function ComboBox({
       isInvalid={errorMessage !== undefined}
       allowsCustomValue
       allowsEmptyCollection
+      menuTrigger={menuTrigger}
       defaultFilter={keepEveryOption}
       onInputChange={onInputChange}
       onChange={handleSelectionChange}
@@ -121,17 +132,29 @@ export function ComboBox({
         <ListBox className={popoverStyles.listBox} renderEmptyState={renderEmptyState}>
           <Collection items={items}>
             {(option) => (
-              <ListBoxItem id={option.id} textValue={option.label} className={popoverStyles.option}>
+              <ListBoxItem
+                id={option.id}
+                textValue={option.label}
+                className={`${popoverStyles.option} ${styles.option}`}
+              >
                 {({ isSelected }) => (
                   <>
-                    <span className={popoverStyles.optionText}>
-                      <Text slot="label">{option.label}</Text>
+                    <span className={`${popoverStyles.optionText} ${styles.optionText}`}>
+                      <Text slot="label">
+                        {option.label}
+                        {option.badge && <VisuallyHidden>, {option.badge.label}</VisuallyHidden>}
+                      </Text>
                       {option.description && (
                         <Text slot="description" className={popoverStyles.optionDescription}>
                           {option.description}
                         </Text>
                       )}
                     </span>
+                    {option.badge && (
+                      <span className={styles.badge} aria-hidden="true">
+                        <Badge tone={option.badge.tone}>{option.badge.label}</Badge>
+                      </span>
+                    )}
                     {isSelected && <OptionCheck />}
                   </>
                 )}

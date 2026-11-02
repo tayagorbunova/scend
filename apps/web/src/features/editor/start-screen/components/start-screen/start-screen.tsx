@@ -1,4 +1,4 @@
-import type { Fragrance } from "@scend/contracts";
+import type { AddFragranceResult, Fragrance, FragranceSearchResult } from "@scend/contracts";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useLeaveGuard } from "@/lib/leave-guard/leave-guard";
@@ -6,11 +6,20 @@ import { COLLECTION_ROUTE } from "@/lib/routes";
 import { Button } from "@/ui/button";
 import { IconButtonLink } from "@/ui/icon-button-link";
 import { CloseIcon } from "@/ui/icons";
+import { Message } from "@/ui/message";
 import { ConfirmPopover } from "@/ui/popover";
+import { VisuallyHidden } from "@/ui/visually-hidden";
 import type { PhotoUpload } from "../../../photos/hooks/use-photo-upload";
 import { AddFragranceForm } from "../add-fragrance-form/add-fragrance-form";
+import {
+  EXISTING_STAMP_HEADINGS,
+  ExistingStampNotice,
+} from "../existing-stamp-notice/existing-stamp-notice";
+import { ExistingStampPicture } from "../existing-stamp-picture/existing-stamp-picture";
 import { FragranceField } from "../fragrance-field/fragrance-field";
 import { PhotoDropZone } from "../photo-drop-zone/photo-drop-zone";
+import { describeExistingMatch } from "./describe-existing-match";
+import { getExistingStampHref } from "./get-existing-stamp-href";
 import styles from "./start-screen.module.css";
 
 const CHOOSE_FRAGRANCE_MESSAGE = "Choose a fragrance from the list, or add it yourself.";
@@ -24,7 +33,8 @@ type StartScreenProps = {
 
 type FragranceChoice = {
   query: string;
-  fragrance: Fragrance | null;
+  chosen: FragranceSearchResult | null;
+  addOutcome: AddFragranceResult["outcome"] | null;
 };
 
 function getFragranceText(fragrance: Fragrance) {
@@ -37,7 +47,11 @@ export function StartScreen({
   onContinue,
   onCancelWaiting,
 }: StartScreenProps) {
-  const [choice, setChoice] = useState<FragranceChoice>({ query: "", fragrance: null });
+  const [choice, setChoice] = useState<FragranceChoice>({
+    query: "",
+    chosen: null,
+    addOutcome: null,
+  });
   const [isAddingOwn, setIsAddingOwn] = useState(false);
   const [hasTriedToContinue, setHasTriedToContinue] = useState(false);
   const [leaveTarget, setLeaveTarget] = useState<string | null>(null);
@@ -45,11 +59,17 @@ export function StartScreen({
   const closeRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const router = useRouter();
-  const hasPickedSomething = choice.fragrance !== null || !upload.isIdle;
+  const hasPickedSomething = choice.chosen !== null || !upload.isIdle;
+  const existingStamp = choice.chosen?.stamp ?? null;
   let fragranceError;
+  let existingMatchMessage = null;
 
-  if (hasTriedToContinue && !choice.fragrance) {
+  if (hasTriedToContinue && !choice.chosen) {
     fragranceError = CHOOSE_FRAGRANCE_MESSAGE;
+  }
+
+  if (choice.chosen && choice.addOutcome === "existing") {
+    existingMatchMessage = describeExistingMatch(choice.chosen);
   }
 
   useEffect(() => {
@@ -92,16 +112,19 @@ export function StartScreen({
   }
 
   function changeQuery(query: string) {
-    changeChoice({ query, fragrance: null });
+    changeChoice({ query, chosen: null, addOutcome: null });
   }
 
-  function chooseFragrance(fragrance: Fragrance) {
-    changeChoice({ query: getFragranceText(fragrance), fragrance });
+  function chooseFragrance(
+    chosen: FragranceSearchResult,
+    addOutcome: FragranceChoice["addOutcome"] = null,
+  ) {
+    changeChoice({ query: getFragranceText(chosen.fragrance), chosen, addOutcome });
     setIsAddingOwn(false);
   }
 
-  function chooseAddedFragrance(fragrance: Fragrance) {
-    chooseFragrance(fragrance);
+  function chooseAddedFragrance({ outcome, ...chosen }: AddFragranceResult) {
+    chooseFragrance(chosen, outcome);
     fragranceInputRef.current?.focus();
   }
 
@@ -109,8 +132,19 @@ export function StartScreen({
     setIsAddingOwn(true);
   }
 
+  function openExistingStamp() {
+    if (existingStamp) {
+      router.push(getExistingStampHref(existingStamp));
+    }
+  }
+
+  function searchAgain() {
+    changeQuery("");
+    fragranceInputRef.current?.focus();
+  }
+
   function handleContinue() {
-    if (!choice.fragrance) {
+    if (!choice.chosen) {
       setHasTriedToContinue(true);
       fragranceInputRef.current?.focus();
       return;
@@ -120,7 +154,32 @@ export function StartScreen({
       upload.reset();
     }
 
-    onContinue(choice.fragrance);
+    onContinue(choice.chosen.fragrance);
+  }
+
+  let photoSpot = <PhotoDropZone upload={upload} />;
+  let nextStep = (
+    <div className={styles.continue}>
+      <Button isPending={isWaitingForCutout && upload.isPending} onPress={handleContinue}>
+        Continue
+      </Button>
+    </div>
+  );
+
+  if (choice.chosen && existingStamp) {
+    photoSpot = (
+      <div className={styles.existingStamp}>
+        <ExistingStampPicture key={existingStamp.id} stamp={existingStamp} />
+      </div>
+    );
+    nextStep = (
+      <ExistingStampNotice
+        fragranceName={choice.chosen.fragrance.name}
+        status={existingStamp.status}
+        onOpen={openExistingStamp}
+        onSearchAgain={searchAgain}
+      />
+    );
   }
 
   return (
@@ -151,25 +210,25 @@ export function StartScreen({
         <p>Your photo and fragrance choice won&apos;t be kept.</p>
       </ConfirmPopover>
       <div className={styles.content}>
-        <PhotoDropZone upload={upload} />
+        {photoSpot}
         <div className={styles.fields}>
           <FragranceField
             inputRef={fragranceInputRef}
             query={choice.query}
-            chosenFragrance={choice.fragrance}
+            chosenFragrance={choice.chosen?.fragrance ?? null}
             errorMessage={fragranceError}
             onQueryChange={changeQuery}
             onChoose={chooseFragrance}
             onAddOwn={startAddingOwn}
           />
+          {existingMatchMessage && <Message kind="status">{existingMatchMessage}</Message>}
           {isAddingOwn && (
             <AddFragranceForm defaultName={choice.query} onAdd={chooseAddedFragrance} />
           )}
-          <div className={styles.continue}>
-            <Button isPending={isWaitingForCutout && upload.isPending} onPress={handleContinue}>
-              Continue
-            </Button>
-          </div>
+          <VisuallyHidden role="status">
+            {existingStamp && EXISTING_STAMP_HEADINGS[existingStamp.status]}
+          </VisuallyHidden>
+          {nextStep}
         </div>
       </div>
     </div>

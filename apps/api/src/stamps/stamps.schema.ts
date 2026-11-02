@@ -1,12 +1,13 @@
 import { STAMP_STATUSES, type StampDesign } from "@scend/contracts";
 import { sql } from "drizzle-orm";
-import { check, index, jsonb, pgEnum, pgTable, timestamp, uuid } from "drizzle-orm/pg-core";
+import { check, index, jsonb, pgEnum, pgTable, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { users } from "../auth/auth.schema.ts";
 import { fragrances } from "../catalog/catalog.schema.ts";
 import { images } from "../images/images.schema.ts";
 
 export const PICTURE_IMAGE_ID_UNIQUE = "stamps_picture_image_id_unique";
 export const PHOTO_IMAGE_ID_UNIQUE = "stamps_photo_image_id_unique";
+export const USER_ID_FRAGRANCE_ID_UNIQUE = "stamps_user_id_fragrance_id_unique";
 
 export const stampStatus = pgEnum("stamp_status", STAMP_STATUSES);
 
@@ -38,6 +39,7 @@ export const stamps = pgTable(
   (table) => [
     index("stamps_user_id_updated_at_idx").on(table.userId, table.updatedAt),
     index("stamps_fragrance_id_idx").on(table.fragranceId),
+    unique(USER_ID_FRAGRANCE_ID_UNIQUE).on(table.userId, table.fragranceId),
     check(
       "stamps_photo_image_id_matches_design",
       sql`${table.design} ? 'photoPlacement' and (${table.design} -> 'photoPlacement' = 'null'::jsonb) = (${table.photoImageId} is null)`,

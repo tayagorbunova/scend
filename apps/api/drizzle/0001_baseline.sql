@@ -98,6 +98,7 @@ CREATE TABLE "stamps" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "stamps_picture_image_id_unique" UNIQUE("picture_image_id"),
 	CONSTRAINT "stamps_photo_image_id_unique" UNIQUE("photo_image_id"),
+	CONSTRAINT "stamps_user_id_fragrance_id_unique" UNIQUE("user_id","fragrance_id"),
 	CONSTRAINT "stamps_photo_image_id_matches_design" CHECK ("stamps"."design" ? 'photoPlacement' and ("stamps"."design" -> 'photoPlacement' = 'null'::jsonb) = ("stamps"."photo_image_id" is null))
 );
 --> statement-breakpoint

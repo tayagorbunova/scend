@@ -11,14 +11,19 @@ export function isSearchable(query: string) {
   return query.trim().length >= SEARCH_QUERY_LENGTH.min;
 }
 
-export function useFragranceSearch(query: string) {
+type FragranceSearchOptions = {
+  isPaused: boolean;
+};
+
+export function useFragranceSearch(query: string, { isPaused }: FragranceSearchOptions) {
   const searchedQuery = useDebouncedValue(query.trim(), SEARCH_DELAY_MS);
   const canSearch = isSearchable(query) && isSearchable(searchedQuery);
+  const hasSettled = searchedQuery === query.trim();
 
   const search = useQuery({
-    queryKey: ["fragrances", searchedQuery],
+    queryKey: ["fragrance-search", searchedQuery],
     queryFn: ({ signal }) => searchFragrances(searchedQuery, signal),
-    enabled: canSearch,
+    enabled: canSearch && hasSettled && !isPaused,
     placeholderData: keepPreviousData,
     retry: false,
   });
@@ -30,7 +35,7 @@ export function useFragranceSearch(query: string) {
   }
 
   return {
-    fragrances: (canSearch && search.data) || [],
+    results: (canSearch && search.data) || [],
     isSearching: canSearch && search.isFetching,
     errorMessage,
   };
