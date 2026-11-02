@@ -18,9 +18,10 @@ export const fragranceSearchResultListSchema = z.object({
   items: z.array(fragranceSearchResultSchema),
 });
 
-export const addFragranceResultSchema = fragranceSearchResultSchema.extend({
-  outcome: z.enum(["added", "existing"]),
-});
+export const addFragranceResultSchema = z.discriminatedUnion("outcome", [
+  z.object({ outcome: z.literal("added"), fragrance: fragranceSchema, stamp: z.null() }),
+  fragranceSearchResultSchema.extend({ outcome: z.literal("existing") }),
+]);
 
 export type FragranceSearchResult = z.infer<typeof fragranceSearchResultSchema>;
 
