@@ -187,6 +187,11 @@ export class StampsService {
           })
           .from(stamps)
           .where(and(eq(stamps.userId, userId), inArray(stamps.fragranceId, fragranceIds)));
+
+        if (rows.length === 0) {
+          return new Map<Fragrance["id"], ExistingStamp>();
+        }
+
         const urlsByImageId = await this.images.createDisplayUrls(
           tx,
           rows.map((row) => row.pictureImageId),
