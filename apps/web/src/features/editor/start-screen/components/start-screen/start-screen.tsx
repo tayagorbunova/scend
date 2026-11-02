@@ -63,6 +63,7 @@ export function StartScreen({
   const existingStamp = choice.chosen?.stamp ?? null;
   let fragranceError;
   let existingMatchMessage = null;
+  let announcement = null;
 
   if (hasTriedToContinue && !choice.chosen) {
     fragranceError = CHOOSE_FRAGRANCE_MESSAGE;
@@ -70,6 +71,9 @@ export function StartScreen({
 
   if (choice.chosen && choice.addOutcome === "existing") {
     existingMatchMessage = describeExistingMatch(choice.chosen);
+    announcement = existingMatchMessage;
+  } else if (existingStamp) {
+    announcement = EXISTING_STAMP_HEADINGS[existingStamp.status];
   }
 
   useEffect(() => {
@@ -221,13 +225,11 @@ export function StartScreen({
             onChoose={chooseFragrance}
             onAddOwn={startAddingOwn}
           />
-          {existingMatchMessage && <Message kind="status">{existingMatchMessage}</Message>}
+          {existingMatchMessage && <Message kind="note">{existingMatchMessage}</Message>}
           {isAddingOwn && (
             <AddFragranceForm defaultName={choice.query} onAdd={chooseAddedFragrance} />
           )}
-          <VisuallyHidden role="status">
-            {existingStamp && EXISTING_STAMP_HEADINGS[existingStamp.status]}
-          </VisuallyHidden>
+          <VisuallyHidden role="status">{announcement}</VisuallyHidden>
           {nextStep}
         </div>
       </div>

@@ -8,7 +8,7 @@ const meta = {
     children: "Checking your session…",
   },
   argTypes: {
-    kind: { control: "inline-radio", options: ["status", "alert"] },
+    kind: { control: "inline-radio", options: ["status", "note", "alert"] },
     children: { control: "text" },
   },
 } satisfies Meta<typeof Message>;
@@ -24,6 +24,7 @@ export const States: Story = {
   render: () => (
     <div style={{ display: "grid", gap: "1rem" }}>
       <Message kind="status">Checking your session…</Message>
+      <Message kind="note">You already added this fragrance, so we&apos;ve selected it.</Message>
       <Message kind="alert">
         Could not sign in. Check your email and password and try again.
       </Message>
