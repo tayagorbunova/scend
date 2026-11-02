@@ -3,6 +3,7 @@ import type {
   AddFragranceRequest,
   AddFragranceResult,
   CreateStampRequest,
+  ExistingStamp,
   Fragrance,
   FragranceSearchResult,
   Stamp,
@@ -27,8 +28,6 @@ type StampRow = typeof stamps.$inferSelect;
 type ApiErrorDetails = ConstructorParameters<typeof ApiException>;
 
 type ImageCheckFailure = Exclude<StampImagesCheck["status"], "usable">;
-
-type ExistingStamp = NonNullable<FragranceSearchResult["stamp"]>;
 
 type StampDetails = {
   fragrancesById: Map<Fragrance["id"], Fragrance>;

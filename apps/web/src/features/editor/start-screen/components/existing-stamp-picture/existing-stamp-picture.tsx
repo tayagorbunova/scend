@@ -1,11 +1,11 @@
-import type { FragranceSearchResult } from "@scend/contracts";
+import type { ExistingStamp } from "@scend/contracts";
 import { useState } from "react";
 import { StampThumbnail } from "@/components/stamp-thumbnail/stamp-thumbnail";
 import { FailedStampPicture } from "../failed-stamp-picture/failed-stamp-picture";
 import styles from "./existing-stamp-picture.module.css";
 
 type ExistingStampPictureProps = {
-  stamp: NonNullable<FragranceSearchResult["stamp"]>;
+  stamp: ExistingStamp;
 };
 
 export function ExistingStampPicture({ stamp }: ExistingStampPictureProps) {

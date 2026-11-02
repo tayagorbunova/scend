@@ -1,7 +1,5 @@
-import type { FragranceSearchResult } from "@scend/contracts";
+import type { ExistingStamp } from "@scend/contracts";
 import { EDITOR_ROUTE, FRAGRANCE_ROUTE } from "@/lib/routes";
-
-type ExistingStamp = NonNullable<FragranceSearchResult["stamp"]>;
 
 export function getExistingStampHref(stamp: ExistingStamp) {
   if (stamp.status === "draft") {

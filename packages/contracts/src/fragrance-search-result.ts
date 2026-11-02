@@ -23,6 +23,8 @@ export const addFragranceResultSchema = z.discriminatedUnion("outcome", [
   fragranceSearchResultSchema.extend({ outcome: z.literal("existing") }),
 ]);
 
+export type ExistingStamp = z.infer<typeof existingStampSchema>;
+
 export type FragranceSearchResult = z.infer<typeof fragranceSearchResultSchema>;
 
 export type FragranceSearchResultList = z.infer<typeof fragranceSearchResultListSchema>;

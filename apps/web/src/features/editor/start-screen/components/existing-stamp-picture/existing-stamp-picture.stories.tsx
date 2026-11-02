@@ -1,15 +1,8 @@
-import {
-  STAMP_HEIGHT,
-  STAMP_WIDTH,
-  type FragranceSearchResult,
-  type StampDesign,
-} from "@scend/contracts";
+import { STAMP_HEIGHT, STAMP_WIDTH, type ExistingStamp, type StampDesign } from "@scend/contracts";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import { ExistingStampPicture } from "./existing-stamp-picture";
-
-type ExistingStamp = NonNullable<FragranceSearchResult["stamp"]>;
 
 const BROKEN_PICTURE_URL = "data:image/webp;base64,AAAA";
 

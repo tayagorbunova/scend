@@ -22,6 +22,7 @@ export {
   addFragranceResultSchema,
   fragranceSearchResultListSchema,
   type AddFragranceResult,
+  type ExistingStamp,
   type FragranceSearchResult,
   type FragranceSearchResultList,
 } from "./fragrance-search-result.ts";
