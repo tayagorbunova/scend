@@ -1,26 +1,40 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { EDITOR_ROUTE, FRAGRANCE_ROUTE } from "@/lib/routes";
 
 function isFocusLost() {
   return document.activeElement === null || document.activeElement === document.body;
 }
 
-export function useFocusOpenerAfterEditor(isEditorOpen: boolean) {
+function findOpener(panelPath: string) {
+  const stampId = panelPath.split("/")[2];
+  const stampLink = stampId
+    ? document.querySelector<HTMLElement>(
+        `a[href="${CSS.escape(`${FRAGRANCE_ROUTE}/${stampId}`)}"]`,
+      )
+    : null;
+
+  return stampLink ?? document.querySelector<HTMLElement>(`a[href="${EDITOR_ROUTE}"]`);
+}
+
+export function useFocusOpenerAfterEditor(isPanelOpen: boolean) {
   const pathname = usePathname();
-  const editorPathRef = useRef<string | null>(null);
+  const panelPathRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (isEditorOpen) {
-      editorPathRef.current = pathname;
+    if (isPanelOpen) {
+      panelPathRef.current = pathname;
       return;
     }
 
-    const editorPath = editorPathRef.current;
+    const panelPath = panelPathRef.current;
 
-    editorPathRef.current = null;
+    panelPathRef.current = null;
 
-    if (editorPath && isFocusLost()) {
-      document.querySelector<HTMLElement>(`a[href="${CSS.escape(editorPath)}"]`)?.focus();
+    if (!panelPath || !isFocusLost()) {
+      return;
     }
-  }, [isEditorOpen, pathname]);
+
+    findOpener(panelPath)?.focus();
+  }, [isPanelOpen, pathname]);
 }
