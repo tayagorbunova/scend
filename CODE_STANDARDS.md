@@ -33,7 +33,7 @@ Rules for TypeScript and React code in Scend. ESLint and Prettier enforce format
 - `state/` holds only the store or reducer, its provider and its selectors. Types that several files share go in `types/`; a type that belongs to one function or store stays in its file.
 - A large feature is split into areas (`editor/canvas/`), each laid out the same way. Code used by one area lives in that area, so the feature's root holds only what several areas share.
 - In the API, each Nest module has its own folder. Its Nest files (`*.module`, `*.controller`, `*.service`, `*.schema`, `*.guard`, `*.decorator`, `*.filter`) stay at the module's root, where the suffix names their kind; plain functions go in `helpers/`, with their specs next to them.
-- Code with a shared responsibility moves to a shared folder instead of being reached across features.
+- Code with a shared responsibility moves to a shared folder instead of being reached across features. A component that several features use and that works with app data, such as a stamp, goes in `src/components/`, laid out like a feature's `components/`; generic design-system pieces go in `src/ui/`, and non-visual helpers in `src/lib/`.
 - Shapes that cross the API boundary are Zod schemas in `@scend/contracts`, defined once when the feature is built and imported by both apps. UI-only and server-only types stay with their owners. Shared types never replace runtime validation at the API.
 
 ## React and state

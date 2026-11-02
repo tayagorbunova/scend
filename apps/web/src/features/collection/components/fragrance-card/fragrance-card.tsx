@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, type CSSProperties } from "react";
 import { COLLECTION_ROUTE, EDITOR_ROUTE } from "@/lib/routes";
 import { IconButtonLink } from "@/ui/icon-button-link";
 import { ArrowLeftIcon, PencilIcon } from "@/ui/icons";
-import { StampThumbnail } from "../stamp-thumbnail/stamp-thumbnail";
+import { StampThumbnail } from "@/components/stamp-thumbnail/stamp-thumbnail";
 import { CONCENTRATION_LABELS } from "./concentration-labels";
 import styles from "./fragrance-card.module.css";
 

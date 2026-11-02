@@ -6,6 +6,7 @@ import {
   STAMP_THUMBNAIL_WIDTH,
   STAMP_WIDTH,
   type Stamp,
+  type StampDesign,
 } from "@scend/contracts";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -17,10 +18,11 @@ import styles from "./stamp-thumbnail.module.css";
 type ThumbnailStatus = "unknown" | "loading" | "loaded" | "failed";
 
 type StampThumbnailProps = {
-  stamp: Pick<Stamp, "design" | "thumbnailUrl">;
+  stamp: Pick<Stamp, "thumbnailUrl"> & { design: Pick<StampDesign, "backgroundColor" | "texts"> };
+  onError?: () => void;
 };
 
-export function StampThumbnail({ stamp }: StampThumbnailProps) {
+export function StampThumbnail({ stamp, onError }: StampThumbnailProps) {
   const [status, setStatus] = useState<ThumbnailStatus>("unknown");
   const pictureRef = useRef<HTMLImageElement>(null);
 
@@ -29,6 +31,11 @@ export function StampThumbnail({ stamp }: StampThumbnailProps) {
       setStatus((current) => (current === "unknown" ? "loading" : current));
     }
   }, []);
+
+  function handleError() {
+    setStatus("failed");
+    onError?.();
+  }
 
   return (
     <span className={styles.thumbnail} data-status={status}>
@@ -48,7 +55,7 @@ export function StampThumbnail({ stamp }: StampThumbnailProps) {
         height={STAMP_THUMBNAIL_HEIGHT}
         unoptimized
         onLoad={() => setStatus("loaded")}
-        onError={() => setStatus("failed")}
+        onError={handleError}
       />
     </span>
   );
