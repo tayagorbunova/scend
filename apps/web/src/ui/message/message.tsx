@@ -3,10 +3,14 @@ import { AlertIcon } from "../icons";
 import styles from "./message.module.css";
 
 type MessageProps = PropsWithChildren<{
-  kind: "status" | "alert";
+  kind: "status" | "note" | "alert";
 }>;
 
 export function Message({ kind, children }: MessageProps) {
+  if (kind === "note") {
+    return <p className={styles.note}>{children}</p>;
+  }
+
   if (kind === "alert") {
     return (
       <p role="alert" className={styles.alert}>

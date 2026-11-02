@@ -1,5 +1,5 @@
 {
-  "id": "d05a92a0-a0d5-4ceb-a23c-ffac2eb12555",
+  "id": "beb56a26-44ab-4cb4-b0cd-35e706836113",
   "prevId": "b7d34c33-2ca7-4165-af5e-5663bfedf264",
   "version": "7",
   "dialect": "postgresql",
@@ -898,6 +898,14 @@
           "nullsNotDistinct": false,
           "columns": [
             "photo_image_id"
+          ]
+        },
+        "stamps_user_id_fragrance_id_unique": {
+          "name": "stamps_user_id_fragrance_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "user_id",
+            "fragrance_id"
           ]
         }
       },

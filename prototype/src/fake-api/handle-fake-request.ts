@@ -1,9 +1,16 @@
 import type { AddFragranceRequest, CreateStampRequest, UpdateStampRequest } from "@scend/contracts";
 import { ApiError } from "@/lib/api/api-error";
-import { addFragrance, searchFragrances } from "./fragrances";
 import { readUploadedFile, storePhoto, storeStampPicture } from "./images";
 import { ensureSeeded } from "./seed";
-import { createStamp, deleteStamp, getStamp, listStamps, updateStamp } from "./stamps";
+import {
+  addFragranceForStamp,
+  createStamp,
+  deleteStamp,
+  getStamp,
+  listStamps,
+  searchFragrancesForStamp,
+  updateStamp,
+} from "./stamps";
 
 export type FakeRequestInit = {
   method?: string;
@@ -36,6 +43,18 @@ const ROUTES: FakeRoute[] = [
   { method: "GET", path: /^\/stamps$/, delayMs: READ_DELAY_MS, handle: () => listStamps() },
   {
     method: "GET",
+    path: /^\/stamps\/fragrance-search$/,
+    delayMs: SEARCH_DELAY_MS,
+    handle: ({ url }) => searchFragrancesForStamp(url.searchParams.get("query") ?? ""),
+  },
+  {
+    method: "POST",
+    path: /^\/stamps\/fragrances$/,
+    delayMs: WRITE_DELAY_MS,
+    handle: ({ json }) => addFragranceForStamp(json as AddFragranceRequest),
+  },
+  {
+    method: "GET",
     path: /^\/stamps\/([^/]+)$/,
     delayMs: READ_DELAY_MS,
     handle: ({ id }) => getStamp(id),
@@ -57,18 +76,6 @@ const ROUTES: FakeRoute[] = [
     path: /^\/stamps\/([^/]+)$/,
     delayMs: WRITE_DELAY_MS,
     handle: ({ id }) => deleteStamp(id),
-  },
-  {
-    method: "GET",
-    path: /^\/fragrances$/,
-    delayMs: SEARCH_DELAY_MS,
-    handle: ({ url }) => searchFragrances(url.searchParams.get("query") ?? ""),
-  },
-  {
-    method: "POST",
-    path: /^\/fragrances$/,
-    delayMs: WRITE_DELAY_MS,
-    handle: ({ json }) => addFragrance(json as AddFragranceRequest),
   },
   {
     method: "POST",

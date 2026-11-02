@@ -1,9 +1,16 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { apiErrorSchema, fragranceListSchema, type Fragrance } from "@scend/contracts";
+import { apiErrorSchema, stampSchema, type Fragrance } from "@scend/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { upsertSharedFragrances, type SharedFragrance } from "../../src/catalog/index.ts";
 import { DatabaseService } from "../../src/database/index.ts";
 import { createTestApp } from "../support/create-test-app.ts";
+import {
+  createStampRequest,
+  findFragrances,
+  postStamp,
+  searchFragrances,
+  toExistingStamp,
+} from "../support/test-stamps.ts";
 import { signUpTestUser, type TestUser } from "../support/test-users.ts";
 
 const LIMIT_TEST_FRAGRANCE_COUNT = 12;
@@ -28,16 +35,22 @@ function describeFragrance(fragrance: Fragrance) {
   return `${fragrance.brand.name} ${fragrance.name} (${fragrance.concentration})`;
 }
 
-describe("fragrance search", () => {
+describe("fragrance search for a new stamp", () => {
   let app: NestExpressApplication;
   let user: TestUser;
 
   async function search(query: string) {
-    const response = await user.agent.get("/fragrances").query({ query });
+    return (await findFragrances(user, query)).map((result) => describeFragrance(result.fragrance));
+  }
 
-    expect(response.status).toBe(200);
+  async function findOne(searcher: TestUser, query: string) {
+    const [result] = await findFragrances(searcher, query);
 
-    return fragranceListSchema.parse(response.body).items.map(describeFragrance);
+    if (!result) {
+      throw new Error(`Nothing was found for "${query}"`);
+    }
+
+    return result;
   }
 
   beforeAll(async () => {
@@ -57,7 +70,7 @@ describe("fragrance search", () => {
     ["one character after trimming", " a "],
     ["over 100 characters", "a".repeat(101)],
   ])("rejects a query that is %s", async (_case, query) => {
-    const response = await user.agent.get("/fragrances").query({ query });
+    const response = await searchFragrances(user, query);
 
     expect(response.status).toBe(400);
     expect(apiErrorSchema.parse(response.body).code).toBe("INVALID_REQUEST");
@@ -103,5 +116,36 @@ describe("fragrance search", () => {
 
   it("returns at most 10 fragrances", async () => {
     expect(await search("limit test house")).toHaveLength(10);
+  });
+
+  it("says which fragrances you already have a stamp for, with what the notice needs to show it", async () => {
+    const collector = await signUpTestUser(app);
+    const oudWood = (await findOne(collector, "tom ford oud wood")).fragrance;
+    const ombreLeather = (await findOne(collector, "tom ford ombre leather")).fragrance;
+    const saved = await postStamp(collector, await createStampRequest(collector, oudWood));
+    const draft = await postStamp(collector, {
+      ...(await createStampRequest(collector, ombreLeather)),
+      status: "draft",
+    });
+
+    const results = await findFragrances(collector, "tom ford");
+
+    expect(results.map(({ fragrance, stamp }) => [fragrance.name, stamp])).toEqual(
+      expect.arrayContaining([
+        ["Oud Wood", toExistingStamp(stampSchema.parse(saved.body))],
+        ["Ombré Leather", toExistingStamp(stampSchema.parse(draft.body))],
+      ]),
+    );
+    expect((await findOne(collector, "dior sauvage edt")).stamp).toBeNull();
+  });
+
+  it("never shows another user's stamps", async () => {
+    const owner = await signUpTestUser(app);
+    const otherUser = await signUpTestUser(app);
+    const n5 = (await findOne(owner, "chanel 5")).fragrance;
+
+    await postStamp(owner, await createStampRequest(owner, n5)).expect(201);
+
+    expect(await findOne(otherUser, "chanel 5")).toEqual({ fragrance: n5, stamp: null });
   });
 });

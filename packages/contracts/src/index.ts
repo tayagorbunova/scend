@@ -13,13 +13,19 @@ export {
 export { FRAGRANCE_TEXT_MAX_LENGTH, SEARCH_QUERY_LENGTH } from "./fragrance-limits.ts";
 export {
   addFragranceSchema,
-  fragranceListSchema,
   fragranceSchema,
   fragranceSearchQuerySchema,
   type AddFragranceRequest,
   type Fragrance,
-  type FragranceList,
 } from "./fragrance.ts";
+export {
+  addFragranceResultSchema,
+  fragranceSearchResultListSchema,
+  type AddFragranceResult,
+  type ExistingStamp,
+  type FragranceSearchResult,
+  type FragranceSearchResultList,
+} from "./fragrance-search-result.ts";
 export {
   createStampSchema,
   stampListSchema,

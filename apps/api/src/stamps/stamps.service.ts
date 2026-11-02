@@ -1,18 +1,27 @@
 import { HttpStatus, Injectable } from "@nestjs/common";
 import type {
+  AddFragranceRequest,
+  AddFragranceResult,
   CreateStampRequest,
+  ExistingStamp,
   Fragrance,
+  FragranceSearchResult,
   Stamp,
   StampArtwork,
   UpdateStampRequest,
 } from "@scend/contracts";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import type { SessionUser } from "../auth/index.ts";
 import { CatalogService } from "../catalog/index.ts";
 import { DatabaseService, type DatabaseTransaction } from "../database/index.ts";
 import { ApiException, findUniqueViolation } from "../errors/index.ts";
 import { ImagesService, type StampImagesCheck } from "../images/index.ts";
-import { PHOTO_IMAGE_ID_UNIQUE, PICTURE_IMAGE_ID_UNIQUE, stamps } from "./stamps.schema.ts";
+import {
+  PHOTO_IMAGE_ID_UNIQUE,
+  PICTURE_IMAGE_ID_UNIQUE,
+  stamps,
+  USER_ID_FRAGRANCE_ID_UNIQUE,
+} from "./stamps.schema.ts";
 
 type StampRow = typeof stamps.$inferSelect;
 
@@ -57,18 +66,23 @@ const PICTURE_IN_USE_ERROR: ApiErrorDetails = [
   "This stamp picture is already used by a stamp",
 ];
 
-const IMAGE_IN_USE_ERRORS: Partial<Record<string, ApiErrorDetails>> = {
+const UNIQUE_VIOLATION_ERRORS: Partial<Record<string, ApiErrorDetails>> = {
   [PICTURE_IMAGE_ID_UNIQUE]: PICTURE_IN_USE_ERROR,
   [PHOTO_IMAGE_ID_UNIQUE]: [
     HttpStatus.BAD_REQUEST,
     "PHOTO_IN_USE",
     "This photo is already used by another stamp",
   ],
+  [USER_ID_FRAGRANCE_ID_UNIQUE]: [
+    HttpStatus.CONFLICT,
+    "FRAGRANCE_ALREADY_STAMPED",
+    "You already have a stamp for this fragrance",
+  ],
 };
 
-function toImageInUseException(error: unknown) {
+function toUniqueViolationException(error: unknown) {
   const constraint = findUniqueViolation(error);
-  const details = constraint ? IMAGE_IN_USE_ERRORS[constraint] : undefined;
+  const details = constraint ? UNIQUE_VIOLATION_ERRORS[constraint] : undefined;
 
   return details ? new ApiException(...details) : undefined;
 }
@@ -99,6 +113,24 @@ function toStampPhoto(row: StampRow, { urlsByImageId }: StampDetails): Stamp["ph
   }
 
   return { id: row.photoImageId, url };
+}
+
+function toExistingStamp(
+  row: Pick<StampRow, "id" | "status" | "design" | "pictureImageId">,
+  urlsByImageId: StampDetails["urlsByImageId"],
+): ExistingStamp {
+  const thumbnailUrl = urlsByImageId.get(row.pictureImageId);
+
+  if (!thumbnailUrl) {
+    throw new Error(`Stamp ${row.id} is missing its picture`);
+  }
+
+  return {
+    id: row.id,
+    status: row.status,
+    thumbnailUrl,
+    design: { backgroundColor: row.design.backgroundColor, texts: row.design.texts },
+  };
 }
 
 function toStamp(row: StampRow, details: StampDetails): Stamp {
@@ -142,6 +174,37 @@ export class StampsService {
     return { fragrancesById, urlsByImageId };
   }
 
+  private findStampsByFragranceId(userId: SessionUser["id"], fragranceIds: Fragrance["id"][]) {
+    return this.database.db.transaction(
+      async (tx) => {
+        const rows = await tx
+          .select({
+            id: stamps.id,
+            status: stamps.status,
+            design: stamps.design,
+            fragranceId: stamps.fragranceId,
+            pictureImageId: stamps.pictureImageId,
+          })
+          .from(stamps)
+          .where(and(eq(stamps.userId, userId), inArray(stamps.fragranceId, fragranceIds)));
+
+        if (rows.length === 0) {
+          return new Map<Fragrance["id"], ExistingStamp>();
+        }
+
+        const urlsByImageId = await this.images.createDisplayUrls(
+          tx,
+          rows.map((row) => row.pictureImageId),
+        );
+
+        return new Map(
+          rows.map((row) => [row.fragranceId, toExistingStamp(row, urlsByImageId)] as const),
+        );
+      },
+      { isolationLevel: "repeatable read", accessMode: "read only" },
+    );
+  }
+
   private async ensureUsableImages(
     tx: DatabaseTransaction,
     userId: SessionUser["id"],
@@ -178,7 +241,7 @@ export class StampsService {
         return toStamp(row, await this.loadDetails(tx, userId, [row]));
       });
     } catch (error) {
-      throw toImageInUseException(error) ?? error;
+      throw toUniqueViolationException(error) ?? error;
     }
   }
 
@@ -237,7 +300,7 @@ export class StampsService {
         };
       });
     } catch (error) {
-      throw toImageInUseException(error) ?? error;
+      throw toUniqueViolationException(error) ?? error;
     }
   }
 
@@ -273,6 +336,42 @@ export class StampsService {
       },
       { isolationLevel: "repeatable read", accessMode: "read only" },
     );
+  }
+
+  async searchFragrances(
+    userId: SessionUser["id"],
+    query: string,
+  ): Promise<FragranceSearchResult[]> {
+    const found = await this.catalog.searchFragrances(userId, query);
+
+    if (found.length === 0) {
+      return [];
+    }
+
+    const stampsByFragranceId = await this.findStampsByFragranceId(
+      userId,
+      found.map((fragrance) => fragrance.id),
+    );
+
+    return found.map((fragrance) => ({
+      fragrance,
+      stamp: stampsByFragranceId.get(fragrance.id) ?? null,
+    }));
+  }
+
+  async addFragrance(
+    userId: SessionUser["id"],
+    request: AddFragranceRequest,
+  ): Promise<AddFragranceResult> {
+    const { outcome, fragrance } = await this.catalog.addFragrance(userId, request);
+
+    if (outcome === "added") {
+      return { outcome, fragrance, stamp: null };
+    }
+
+    const stampsByFragranceId = await this.findStampsByFragranceId(userId, [fragrance.id]);
+
+    return { outcome, fragrance, stamp: stampsByFragranceId.get(fragrance.id) ?? null };
   }
 
   async createStamp(userId: SessionUser["id"], request: CreateStampRequest) {

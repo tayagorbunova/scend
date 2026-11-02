@@ -8,16 +8,24 @@ import {
   Param,
   Patch,
   Post,
+  Query,
+  Res,
 } from "@nestjs/common";
 import {
+  addFragranceSchema,
   createStampSchema,
+  fragranceSearchQuerySchema,
   stampSchema,
   updateStampSchema,
+  type AddFragranceRequest,
+  type AddFragranceResult,
   type CreateStampRequest,
+  type FragranceSearchResultList,
   type Stamp,
   type StampList,
   type UpdateStampRequest,
 } from "@scend/contracts";
+import type { ServerResponse } from "node:http";
 import { CurrentUser, type SessionUser } from "../auth/index.ts";
 import { StampsService } from "./stamps.service.ts";
 
@@ -28,6 +36,29 @@ export class StampsController {
   @Get()
   async listStamps(@CurrentUser() user: SessionUser): Promise<StampList> {
     return { items: await this.stamps.listStamps(user.id) };
+  }
+
+  @Get("fragrance-search")
+  async searchFragrances(
+    @CurrentUser() user: SessionUser,
+    @Query("query", { schema: fragranceSearchQuerySchema }) query: string,
+  ): Promise<FragranceSearchResultList> {
+    return { items: await this.stamps.searchFragrances(user.id, query) };
+  }
+
+  @Post("fragrances")
+  async addFragrance(
+    @CurrentUser() user: SessionUser,
+    @Body({ schema: addFragranceSchema }) request: AddFragranceRequest,
+    @Res({ passthrough: true }) response: ServerResponse,
+  ): Promise<AddFragranceResult> {
+    const result = await this.stamps.addFragrance(user.id, request);
+
+    if (result.outcome === "existing") {
+      response.statusCode = HttpStatus.OK;
+    }
+
+    return result;
   }
 
   @Get(":id")

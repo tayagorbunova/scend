@@ -1,8 +1,8 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import {
+  addFragranceResultSchema,
   apiErrorSchema,
-  fragranceListSchema,
-  fragranceSchema,
+  stampSchema,
   type Fragrance,
 } from "@scend/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -10,23 +10,31 @@ import { upsertSharedFragrances } from "../../src/catalog/index.ts";
 import { DatabaseService } from "../../src/database/index.ts";
 import { createTestApp } from "../support/create-test-app.ts";
 import { WEB_ORIGIN } from "../support/test-environment.ts";
+import {
+  createStampRequest,
+  findFragrances,
+  postStamp,
+  toExistingStamp,
+} from "../support/test-stamps.ts";
 import { signUpTestUser, type TestUser } from "../support/test-users.ts";
 
 const SIMULTANEOUS_REQUESTS = 10;
 const OVERSIZED_BODY_LENGTH = 200_000;
 
-describe("adding a fragrance", () => {
+describe("adding a fragrance for a new stamp", () => {
   let app: NestExpressApplication;
   let sharedSantal: Fragrance;
 
   function addFragrance(user: TestUser, body: object) {
-    return user.agent.post("/fragrances").set("Origin", WEB_ORIGIN).send(body);
+    return user.agent.post("/stamps/fragrances").set("Origin", WEB_ORIGIN).send(body);
+  }
+
+  function fragranceOf(response: { body: unknown }) {
+    return addFragranceResultSchema.parse(response.body).fragrance;
   }
 
   async function search(user: TestUser, query: string) {
-    const response = await user.agent.get("/fragrances").query({ query });
-
-    return fragranceListSchema.parse(response.body).items;
+    return (await findFragrances(user, query)).map((result) => result.fragrance);
   }
 
   beforeAll(async () => {
@@ -39,7 +47,11 @@ describe("adding a fragrance", () => {
     const user = await signUpTestUser(app);
     const [santal] = await search(user, "le labo santal 33");
 
-    sharedSantal = fragranceSchema.parse(santal);
+    if (!santal) {
+      throw new Error("The shared test fragrance wasn't found");
+    }
+
+    sharedSantal = santal;
   });
 
   afterAll(async () => {
@@ -99,9 +111,10 @@ describe("adding a fragrance", () => {
       name: "Quiet Garden",
       concentration: "unknown",
     });
-    const added = fragranceSchema.parse(response.body);
+    const { outcome, fragrance: added, stamp } = addFragranceResultSchema.parse(response.body);
 
     expect(response.status).toBe(201);
+    expect({ outcome, stamp }).toEqual({ outcome: "added", stamp: null });
     expect(added).toMatchObject({
       name: "Quiet Garden",
       concentration: "unknown",
@@ -124,7 +137,11 @@ describe("adding a fragrance", () => {
     });
 
     expect(response.status).toBe(200);
-    expect(fragranceSchema.parse(response.body)).toEqual(sharedSantal);
+    expect(addFragranceResultSchema.parse(response.body)).toEqual({
+      outcome: "existing",
+      fragrance: sharedSantal,
+      stamp: null,
+    });
   });
 
   it("returns your own private fragrance instead of adding a copy, ignoring case", async () => {
@@ -142,7 +159,11 @@ describe("adding a fragrance", () => {
     });
 
     expect([first.status, second.status]).toEqual([201, 200]);
-    expect(fragranceSchema.parse(second.body)).toEqual(fragranceSchema.parse(first.body));
+    expect(addFragranceResultSchema.parse(second.body)).toEqual({
+      outcome: "existing",
+      fragrance: fragranceOf(first),
+      stamp: null,
+    });
   });
 
   it("never returns someone else's private fragrance or brand", async () => {
@@ -150,8 +171,8 @@ describe("adding a fragrance", () => {
     const secondUser = await signUpTestUser(app);
     const body = { brandName: "Studio", name: "Third Light", concentration: "unknown" };
 
-    const first = fragranceSchema.parse((await addFragrance(firstUser, body)).body);
-    const second = fragranceSchema.parse((await addFragrance(secondUser, body)).body);
+    const first = fragranceOf(await addFragrance(firstUser, body));
+    const second = fragranceOf(await addFragrance(secondUser, body));
 
     expect(second.id).not.toBe(first.id);
     expect(second.brand.id).not.toBe(first.brand.id);
@@ -167,7 +188,7 @@ describe("adding a fragrance", () => {
     });
 
     expect(response.status).toBe(201);
-    expect(fragranceSchema.parse(response.body)).toMatchObject({
+    expect(fragranceOf(response)).toMatchObject({
       brand: sharedSantal.brand,
       isPrivate: true,
     });
@@ -176,13 +197,11 @@ describe("adding a fragrance", () => {
   it("reuses your own private brand, ignoring case", async () => {
     const user = await signUpTestUser(app);
 
-    const dawn = fragranceSchema.parse(
-      (await addFragrance(user, { brandName: "Studio", name: "Dawn", concentration: "unknown" }))
-        .body,
+    const dawn = fragranceOf(
+      await addFragrance(user, { brandName: "Studio", name: "Dawn", concentration: "unknown" }),
     );
-    const dusk = fragranceSchema.parse(
-      (await addFragrance(user, { brandName: "STUDIO", name: "Dusk", concentration: "unknown" }))
-        .body,
+    const dusk = fragranceOf(
+      await addFragrance(user, { brandName: "STUDIO", name: "Dusk", concentration: "unknown" }),
     );
 
     expect(dusk.brand).toEqual(dawn.brand);
@@ -202,7 +221,7 @@ describe("adding a fragrance", () => {
     });
 
     expect(response.status).toBe(201);
-    expect(fragranceSchema.parse(response.body)).toMatchObject({
+    expect(fragranceOf(response)).toMatchObject({
       name: "L'Heure Claire",
       brand: { name: "Maison d'Essai" },
     });
@@ -219,8 +238,25 @@ describe("adding a fragrance", () => {
 
     expect(statuses.filter((status) => status === 201)).toHaveLength(1);
     expect(statuses.filter((status) => status === 200)).toHaveLength(SIMULTANEOUS_REQUESTS - 1);
-    const fragranceIds = responses.map((response) => fragranceSchema.parse(response.body).id);
+    const fragranceIds = responses.map((response) => fragranceOf(response).id);
 
     expect(new Set(fragranceIds).size).toBe(1);
+  });
+
+  it("says you already have a stamp when the fragrance you add again has one", async () => {
+    const user = await signUpTestUser(app);
+    const body = { brandName: "Studio", name: "Kept Light", concentration: "unknown" };
+    const fragrance = fragranceOf(await addFragrance(user, body));
+    const stamp = stampSchema.parse(
+      (await postStamp(user, await createStampRequest(user, fragrance)).expect(201)).body,
+    );
+
+    const response = await addFragrance(user, body);
+
+    expect(addFragranceResultSchema.parse(response.body)).toEqual({
+      outcome: "existing",
+      fragrance,
+      stamp: toExistingStamp(stamp),
+    });
   });
 });

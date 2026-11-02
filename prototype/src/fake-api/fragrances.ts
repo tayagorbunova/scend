@@ -1,9 +1,9 @@
 import {
   SEARCH_QUERY_LENGTH,
   type AddFragranceRequest,
+  type AddFragranceResult,
   type Concentration,
   type Fragrance,
-  type FragranceList,
 } from "@scend/contracts";
 import { ApiError } from "@/lib/api/api-error";
 import catalog from "./catalog.json";
@@ -38,7 +38,7 @@ export async function findFragrance(id: Fragrance["id"]) {
   return (await readAllFragrances()).find((fragrance) => fragrance.id === id) ?? null;
 }
 
-export async function searchFragrances(query: string): Promise<FragranceList> {
+export async function searchFragrances(query: string): Promise<Fragrance[]> {
   const normalizedQuery = normalizeSearchText(query);
 
   if (query.trim().length < SEARCH_QUERY_LENGTH.min) {
@@ -46,19 +46,19 @@ export async function searchFragrances(query: string): Promise<FragranceList> {
   }
 
   if (normalizedQuery === "") {
-    return { items: [] };
+    return [];
   }
 
   const words = normalizedQuery.split(" ");
-  const items = (await readAllFragrances())
+  return (await readAllFragrances())
     .filter((fragrance) => words.every((word) => getSearchText(fragrance).includes(word)))
     .sort((a, b) => a.name.localeCompare(b.name))
     .slice(0, MAX_SEARCH_RESULTS);
-
-  return { items };
 }
 
-export async function addFragrance(request: AddFragranceRequest): Promise<Fragrance> {
+export async function addFragrance(
+  request: AddFragranceRequest,
+): Promise<Pick<AddFragranceResult, "outcome" | "fragrance">> {
   const brandName = request.brandName.trim();
   const name = request.name.trim();
   const normalizedBrand = normalizeSearchText(brandName);
@@ -77,7 +77,7 @@ export async function addFragrance(request: AddFragranceRequest): Promise<Fragra
   );
 
   if (identical) {
-    return identical;
+    return { outcome: "existing", fragrance: identical };
   }
 
   const brand = fragrances.find(
@@ -99,5 +99,5 @@ export async function addFragrance(request: AddFragranceRequest): Promise<Fragra
     privateFragrances: [...database.privateFragrances, fragrance],
   });
 
-  return fragrance;
+  return { outcome: "added", fragrance };
 }

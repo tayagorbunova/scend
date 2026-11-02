@@ -11,7 +11,7 @@ const meta = {
   },
   argTypes: {
     children: { control: "text" },
-    variant: { control: "inline-radio", options: ["primary", "secondary"] },
+    variant: { control: "inline-radio", options: ["primary", "secondary", "text"] },
     isDisabled: { control: "boolean" },
     isPending: { control: "boolean" },
   },
@@ -38,6 +38,11 @@ const SECONDARY_ARGS = {
   children: "Create an account",
 } satisfies Story["args"];
 
+const TEXT_ARGS = {
+  variant: "text",
+  children: "Search again",
+} satisfies Story["args"];
+
 const TEST_ONLY = ["!dev"];
 
 export const Playground: Story = {};
@@ -55,6 +60,13 @@ export const States: Story = {
       </Button>
       <Button variant="secondary" isPending>
         Create an account
+      </Button>
+      <Button variant="text">Search again</Button>
+      <Button variant="text" isDisabled>
+        Search again
+      </Button>
+      <Button variant="text" isPending>
+        Search again
       </Button>
     </div>
   ),
@@ -90,5 +102,23 @@ export const SecondaryPressed: Story = {
 export const SecondaryFocusVisible: Story = {
   tags: TEST_ONLY,
   args: SECONDARY_ARGS,
+  play: focusWithKeyboard,
+};
+
+export const TextHovered: Story = {
+  tags: TEST_ONLY,
+  args: TEXT_ARGS,
+  play: hover,
+};
+
+export const TextPressed: Story = {
+  tags: TEST_ONLY,
+  args: TEXT_ARGS,
+  play: press,
+};
+
+export const TextFocusVisible: Story = {
+  tags: TEST_ONLY,
+  args: TEXT_ARGS,
   play: focusWithKeyboard,
 };

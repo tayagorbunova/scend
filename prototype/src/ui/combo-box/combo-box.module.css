@@ -1,5 +1,7 @@
 .input {
   --field-padding-end: calc(var(--field-padding-inline) + var(--space-6));
+
+  text-overflow: ellipsis;
 }
 
 .loading {
@@ -22,4 +24,18 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-tight);
+}
+
+/* A badge drops below the text when the row is too narrow for both. */
+.option {
+  flex-wrap: wrap;
+}
+
+.option > .optionText {
+  flex-basis: 8rem;
+}
+
+.badge {
+  display: flex;
+  align-self: flex-start;
 }

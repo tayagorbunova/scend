@@ -42,6 +42,11 @@
   gap: var(--space-6);
 }
 
+.existingStamp {
+  display: flex;
+  justify-content: center;
+}
+
 .continue {
   display: flex;
   justify-content: center;

@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { FRAGRANCE_ROUTE } from "@/lib/routes";
 import { getTiltDirection } from "./get-tilt-direction";
-import { StampThumbnail } from "../stamp-thumbnail/stamp-thumbnail";
+import { StampThumbnail } from "@/components/stamp-thumbnail/stamp-thumbnail";
 import { useHoverPausedAfterNavigation } from "./use-hover-paused-after-navigation";
 import { useNearViewportMarker } from "./use-near-viewport-marker";
 import styles from "./stamp-grid.module.css";

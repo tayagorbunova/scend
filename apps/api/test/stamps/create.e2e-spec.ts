@@ -1,8 +1,8 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import {
+  addFragranceResultSchema,
   apiErrorSchema,
   MAX_PHOTO_SCALE,
-  fragranceSchema,
   stampListSchema,
   stampSchema,
   type Fragrance,
@@ -14,6 +14,7 @@ import { WEB_ORIGIN } from "../support/test-environment.ts";
 import {
   createDesign,
   createStampRequest,
+  addOwnFragrance,
   findSharedFragrance,
   PHOTO_PLACEMENT,
   postStamp,
@@ -32,12 +33,12 @@ describe("creating a stamp", () => {
 
   async function addPrivateFragrance(user: TestUser) {
     const response = await user.agent
-      .post("/fragrances")
+      .post("/stamps/fragrances")
       .set("Origin", WEB_ORIGIN)
       .send({ brandName: "Home Studio", name: "Kitchen Garden", concentration: "unknown" })
       .expect(201);
 
-    return fragranceSchema.parse(response.body);
+    return addFragranceResultSchema.parse(response.body).fragrance;
   }
 
   async function listStamps(user: TestUser) {
@@ -317,7 +318,9 @@ describe("creating a stamp", () => {
     ] as const)("answers 400 to a $image another stamp uses", async ({ code, field }) => {
       const user = await signUpTestUser(app);
       const first = await createStampRequest(user, sharedFragrance, { withPhoto: true });
-      const second = await createStampRequest(user, sharedFragrance, { withPhoto: true });
+      const second = await createStampRequest(user, await addOwnFragrance(user), {
+        withPhoto: true,
+      });
       await postStamp(user, first).expect(201);
 
       const response = await postStamp(user, {
@@ -336,8 +339,8 @@ describe("creating a stamp", () => {
       async ({ code, field }) => {
         const user = await signUpTestUser(app);
         const requests = await Promise.all(
-          Array.from({ length: SIMULTANEOUS_REQUESTS }, () =>
-            createStampRequest(user, sharedFragrance, { withPhoto: true }),
+          Array.from({ length: SIMULTANEOUS_REQUESTS }, async () =>
+            createStampRequest(user, await addOwnFragrance(user), { withPhoto: true }),
           ),
         );
         const sharedImage = { [field]: requests[0]?.artwork[field] };
@@ -357,5 +360,55 @@ describe("creating a stamp", () => {
         expect(await listStamps(user)).toHaveLength(1);
       },
     );
+  });
+
+  describe("one stamp per fragrance", () => {
+    it.each(["saved", "draft"] as const)(
+      "answers 409 to a second stamp of a fragrance whose stamp is %s",
+      async (status) => {
+        const user = await signUpTestUser(app);
+        await postStamp(user, {
+          ...(await createStampRequest(user, sharedFragrance)),
+          status,
+        }).expect(201);
+
+        const response = await postStamp(
+          user,
+          await createStampRequest(user, sharedFragrance),
+        ).expect(409);
+
+        expect(apiErrorSchema.parse(response.body).code).toBe("FRAGRANCE_ALREADY_STAMPED");
+        expect(await listStamps(user)).toHaveLength(1);
+      },
+    );
+
+    it("applies to each user separately, so two people can stamp the same fragrance", async () => {
+      const first = await signUpTestUser(app);
+      const second = await signUpTestUser(app);
+
+      await postStamp(first, await createStampRequest(first, sharedFragrance)).expect(201);
+      const response = await postStamp(second, await createStampRequest(second, sharedFragrance));
+
+      expect(response.status).toBe(201);
+    });
+
+    it("lets only one of several simultaneous stamps of the same fragrance through", async () => {
+      const user = await signUpTestUser(app);
+      const requests = await Promise.all(
+        Array.from({ length: SIMULTANEOUS_REQUESTS }, () =>
+          createStampRequest(user, sharedFragrance),
+        ),
+      );
+
+      const responses = await Promise.all(requests.map((request) => postStamp(user, request)));
+      const statuses = responses.map((response) => response.status).sort();
+      const codes = responses
+        .filter((response) => response.status === 409)
+        .map((response) => apiErrorSchema.parse(response.body).code);
+
+      expect(statuses).toEqual([201, ...Array<number>(SIMULTANEOUS_REQUESTS - 1).fill(409)]);
+      expect(new Set(codes)).toEqual(new Set(["FRAGRANCE_ALREADY_STAMPED"]));
+      expect(await listStamps(user)).toHaveLength(1);
+    });
   });
 });

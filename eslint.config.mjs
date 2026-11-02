@@ -27,7 +27,17 @@ const FEATURE_INTERNAL_IMPORTS = {
 
 const FEATURE_IMPORTS = {
   group: ["@/features", "@/features/*"],
-  message: "Shared code in src/ui and src/lib never imports features.",
+  message: "Shared code in src/ui, src/lib and src/components never imports features.",
+};
+
+const SHARED_COMPONENT_IMPORTS = {
+  group: ["@/components", "@/components/*"],
+  message: "src/ui and src/lib never import src/components.",
+};
+
+const SERVER_ONLY_IMPORTS = {
+  group: ["server-only", "next/headers", "@/lib/api/request-from-server"],
+  message: "src/components must work in client components; keep server-only code in features.",
 };
 
 function restrictImports(...patterns) {
@@ -126,18 +136,23 @@ export default defineConfig(
 
   {
     files: ["apps/web/**/*.{ts,tsx}"],
-    ignores: ["apps/web/src/ui/**", "apps/web/src/lib/**"],
+    ignores: ["apps/web/src/ui/**", "apps/web/src/lib/**", "apps/web/src/components/**"],
     rules: restrictImports(REACT_ARIA_IMPORTS, FEATURE_INTERNAL_IMPORTS),
   },
 
   {
     files: ["apps/web/src/lib/**/*.{ts,tsx}"],
-    rules: restrictImports(REACT_ARIA_IMPORTS, FEATURE_IMPORTS),
+    rules: restrictImports(REACT_ARIA_IMPORTS, FEATURE_IMPORTS, SHARED_COMPONENT_IMPORTS),
   },
 
   {
     files: ["apps/web/src/ui/**/*.{ts,tsx}"],
-    rules: restrictImports(FEATURE_IMPORTS),
+    rules: restrictImports(FEATURE_IMPORTS, SHARED_COMPONENT_IMPORTS),
+  },
+
+  {
+    files: ["apps/web/src/components/**/*.{ts,tsx}"],
+    rules: restrictImports(REACT_ARIA_IMPORTS, FEATURE_IMPORTS, SERVER_ONLY_IMPORTS),
   },
 
   {

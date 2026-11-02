@@ -10,7 +10,7 @@ const PENDING_LABEL = "Pending";
 
 type ButtonProps = PropsWithChildren<
   Pick<AriaButtonProps, "type" | "isDisabled" | "isPending" | "onPress"> & {
-    variant?: "primary" | "secondary";
+    variant?: "primary" | "secondary" | "text";
   }
 >;
 
@@ -21,7 +21,9 @@ export function Button({ variant = "primary", children, ...props }: ButtonProps)
         <>
           {isPending && <Spinner label={PENDING_LABEL} />}
           {children}
-          <AccentRing state={getAccentRingState({ isHovered, isFocusVisible })} />
+          {variant !== "text" && (
+            <AccentRing state={getAccentRingState({ isHovered, isFocusVisible })} />
+          )}
         </>
       )}
     </AriaButton>
