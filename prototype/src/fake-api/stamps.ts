@@ -1,5 +1,9 @@
 import type {
+  AddFragranceRequest,
+  AddFragranceResult,
   CreateStampRequest,
+  Fragrance,
+  FragranceSearchResultList,
   Stamp,
   StampArtwork,
   StampList,
@@ -7,7 +11,7 @@ import type {
 } from "@scend/contracts";
 import { ApiError } from "@/lib/api/api-error";
 import { deleteImage, readDatabase, readImage, writeDatabase, type StoredStamp } from "./database";
-import { findFragrance } from "./fragrances";
+import { addFragrance, findFragrance, searchFragrances } from "./fragrances";
 import { forgetImageUrl, getImageUrl } from "./image-urls";
 
 function getImageIds(stamp: Pick<StoredStamp, "pictureImageId" | "photoImageId">) {
@@ -77,6 +81,48 @@ async function findStoredStamp(id: Stamp["id"]) {
   return { database, stamp };
 }
 
+async function findStampsByFragranceId() {
+  const database = await readDatabase();
+
+  const entries = await Promise.all(
+    database.stamps.map(async (stamp) => {
+      const existing = {
+        id: stamp.id,
+        status: stamp.status,
+        thumbnailUrl: await getImageUrl(stamp.pictureImageId),
+        design: { backgroundColor: stamp.design.backgroundColor, texts: stamp.design.texts },
+      };
+
+      return [stamp.fragrance.id, existing] as const;
+    }),
+  );
+
+  return new Map(entries);
+}
+
+export async function searchFragrancesForStamp(query: string): Promise<FragranceSearchResultList> {
+  const [found, stampsByFragranceId] = await Promise.all([
+    searchFragrances(query),
+    findStampsByFragranceId(),
+  ]);
+
+  return {
+    items: found.map((fragrance: Fragrance) => ({
+      fragrance,
+      stamp: stampsByFragranceId.get(fragrance.id) ?? null,
+    })),
+  };
+}
+
+export async function addFragranceForStamp(
+  request: AddFragranceRequest,
+): Promise<AddFragranceResult> {
+  const { outcome, fragrance } = await addFragrance(request);
+  const stampsByFragranceId = await findStampsByFragranceId();
+
+  return { outcome, fragrance, stamp: stampsByFragranceId.get(fragrance.id) ?? null };
+}
+
 export async function listStamps(): Promise<StampList> {
   const database = await readDatabase();
   const newestFirst = [...database.stamps].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -100,6 +146,10 @@ export async function createStamp(request: CreateStampRequest) {
   await assertImagesExist(request.artwork);
 
   const database = await readDatabase();
+
+  if (database.stamps.some((stamp) => stamp.fragrance.id === fragrance.id)) {
+    throw new ApiError(409, "FRAGRANCE_ALREADY_STAMPED");
+  }
 
   assertImagesUnused(database.stamps, request.artwork);
 

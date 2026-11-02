@@ -21,6 +21,9 @@
   --pink-200: #eec7d8;
   --pink-500: #e0458b;
   --pink-600: #c2206a;
+  --pink-700: #9e1a57;
+  --amber-100: #f3e6c0;
+  --amber-700: #6b5310;
   --red-600: #b3261e;
   --red-700: #8c1d18;
 
@@ -29,11 +32,15 @@
   --color-surface-inverse: var(--neutral-800);
   --color-surface-raised: var(--neutral-100);
   --color-surface-accent: var(--pink-200);
+  --color-surface-muted: var(--neutral-200);
+  --color-surface-warning: var(--amber-100);
   --color-text: var(--neutral-1000);
   --color-text-inverse: var(--neutral-0);
   --color-text-label: var(--neutral-800);
   --color-text-muted: var(--neutral-600);
   --color-text-accent: var(--pink-600);
+  --color-text-accent-strong: var(--pink-700);
+  --color-text-warning: var(--amber-700);
   --color-border-field: var(--neutral-1000);
   --color-border-accent: var(--pink-500);
   --color-action-primary: var(--neutral-800);
@@ -60,6 +67,7 @@
   --line-height-normal: 1.5;
   --letter-spacing-wide: 0.2em;
 
+  --space-0-5: 0.125rem;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-4: 1rem;

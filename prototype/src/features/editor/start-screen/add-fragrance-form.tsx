@@ -4,7 +4,7 @@ import {
   CONCENTRATIONS,
   FRAGRANCE_TEXT_MAX_LENGTH,
   type Concentration,
-  type Fragrance,
+  type AddFragranceResult,
 } from "@scend/contracts";
 import { useId, useState, type FormEvent } from "react";
 import { Button } from "@/ui/button";
@@ -24,7 +24,7 @@ const CONCENTRATION_OPTIONS = CONCENTRATIONS.map((concentration) => ({
 
 type AddFragranceFormProps = {
   defaultName: string;
-  onAdd: (fragrance: Fragrance) => void;
+  onAdd: (result: AddFragranceResult) => void;
 };
 
 function validateName(value: string) {

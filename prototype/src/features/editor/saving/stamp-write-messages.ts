@@ -6,6 +6,8 @@ const SAVE_ERROR_MESSAGES = {
   STAMP_NOT_FOUND: "This stamp no longer exists. It may have been deleted in another tab.",
   PHOTO_UNAVAILABLE:
     "Your photo is no longer available. It may have been removed in another tab. Remove the photo or add it again, then save.",
+  FRAGRANCE_ALREADY_STAMPED:
+    "You already have a stamp for this fragrance. Open it from your collection to change it.",
   STORAGE_FULL:
     "The prototype's browser storage is full. Use Reset demo data in the Proto panel, then try again.",
 };

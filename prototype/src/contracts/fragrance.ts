@@ -19,10 +19,6 @@ export const fragranceSchema = z.object({
   isPrivate: z.boolean(),
 });
 
-export const fragranceListSchema = z.object({
-  items: z.array(fragranceSchema),
-});
-
 export const addFragranceSchema = z.object({
   brandName: z.string().trim().min(1).max(FRAGRANCE_TEXT_MAX_LENGTH),
   name: z.string().trim().min(1).max(FRAGRANCE_TEXT_MAX_LENGTH),
@@ -32,5 +28,3 @@ export const addFragranceSchema = z.object({
 export type Fragrance = z.infer<typeof fragranceSchema>;
 
 export type AddFragranceRequest = z.infer<typeof addFragranceSchema>;
-
-export type FragranceList = z.infer<typeof fragranceListSchema>;

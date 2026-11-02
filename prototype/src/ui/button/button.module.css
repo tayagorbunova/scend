@@ -35,9 +35,31 @@
   background: var(--color-action-secondary-pressed);
 }
 
+.text {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-accent);
+  font-size: var(--font-size-sm);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.text[data-hovered] {
+  text-decoration-thickness: var(--border-width-medium);
+}
+
+.text[data-pressed] {
+  color: var(--color-text-accent-strong);
+}
+
 .button[data-focus-visible] {
   outline: var(--focus-ring-width) solid transparent;
   outline-offset: var(--focus-ring-offset);
+}
+
+.text[data-focus-visible] {
+  outline-color: var(--color-focus-ring);
 }
 
 .button[data-disabled] {
