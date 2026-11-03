@@ -1,6 +1,9 @@
 .createStampLink {
   --create-stamp-paper: var(--blush-50);
+  --create-stamp-paper-pressed: var(--blush-75);
+  --create-stamp-edge: var(--blush-300);
   --create-stamp-accent: var(--pink-500);
+  --create-stamp-frame-inset: var(--space-3);
 
   position: relative;
   isolation: isolate;
@@ -11,10 +14,13 @@
   gap: var(--space-4);
   width: var(--collection-stamp-width);
   aspect-ratio: var(--stamp-aspect-ratio);
+  padding-inline: calc(var(--create-stamp-frame-inset) + var(--space-2));
   color: var(--color-text-muted);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-tight);
+  text-align: center;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .shape {
@@ -24,11 +30,17 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: var(--drop-shadow-sm);
 }
 
 .paper {
   fill: var(--create-stamp-paper);
+}
+
+.edge {
+  fill: none;
+  stroke: var(--create-stamp-edge);
+  stroke-width: var(--border-width-thin);
+  vector-effect: non-scaling-stroke;
 }
 
 .outline {
@@ -37,6 +49,13 @@
   stroke-width: var(--border-width-medium);
   vector-effect: non-scaling-stroke;
   opacity: 0;
+}
+
+.frame {
+  position: absolute;
+  z-index: -1;
+  inset: var(--create-stamp-frame-inset);
+  border: var(--border-width-thin) solid var(--create-stamp-edge);
 }
 
 .plus {
@@ -48,12 +67,22 @@
   stroke-linecap: round;
 }
 
+.createStampLink:focus-visible {
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: var(--focus-ring-offset);
+}
+
 .createStampLink:focus-visible .outline {
+  stroke-width: var(--border-width-thick);
   opacity: 1;
 }
 
 .createStampLink:focus-visible .plus {
   stroke: var(--create-stamp-accent);
+}
+
+.createStampLink:active .paper {
+  fill: var(--create-stamp-paper-pressed);
 }
 
 @media (hover: hover) {
@@ -73,5 +102,15 @@
 
   .plus {
     transition: stroke var(--duration-fast) var(--easing-out);
+  }
+}
+
+@media (forced-colors: active) {
+  .outline {
+    stroke: Highlight;
+  }
+
+  .createStampLink:focus-visible .outline {
+    opacity: 0;
   }
 }

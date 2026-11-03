@@ -9,8 +9,6 @@
 }
 
 .tilt:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-focus-ring);
-  outline-offset: var(--focus-ring-offset);
   rotate: calc(4deg * var(--tilt-direction));
 }
 
