@@ -1,6 +1,12 @@
 import { HttpStatus, Injectable } from "@nestjs/common";
-import { WEARS_PAGE_SIZE, type Wear, type WearPage, type WriteWearRequest } from "@scend/contracts";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import {
+  WEARS_PAGE_SIZE,
+  type Stamp,
+  type Wear,
+  type WearPage,
+  type WriteWearRequest,
+} from "@scend/contracts";
+import { and, asc, desc, eq, inArray, notExists, sql } from "drizzle-orm";
 import type { SessionUser } from "../auth/index.ts";
 import { DatabaseService, type DatabaseTransaction } from "../database/index.ts";
 import { ApiException } from "../errors/index.ts";
@@ -241,5 +247,31 @@ export class WearsService {
       await this.lockWear(tx, userId, wearId);
       await tx.delete(wears).where(eq(wears.id, wearId));
     });
+  }
+
+  async removeStampFromWears(tx: DatabaseTransaction, stampId: Stamp["id"]) {
+    const rows = await tx
+      .delete(wearStamps)
+      .where(eq(wearStamps.stampId, stampId))
+      .returning({ wearId: wearStamps.wearId });
+
+    if (rows.length === 0) {
+      return;
+    }
+
+    await tx.delete(wears).where(
+      and(
+        inArray(
+          wears.id,
+          rows.map((row) => row.wearId),
+        ),
+        notExists(
+          tx
+            .select({ wearId: wearStamps.wearId })
+            .from(wearStamps)
+            .where(eq(wearStamps.wearId, wears.id)),
+        ),
+      ),
+    );
   }
 }

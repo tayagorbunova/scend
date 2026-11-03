@@ -8,6 +8,7 @@ import {
 } from "@scend/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../support/create-test-app.ts";
+import { deleteStamp } from "../support/test-stamps.ts";
 import { signUpTestUser } from "../support/test-users.ts";
 import {
   createStamp,
@@ -220,6 +221,24 @@ describe("wears", () => {
 
       expect(response.text).toBe("");
       expect(await listAllWears(user)).toEqual([]);
+    });
+
+    it("a wear written while its stamp is deleted ends up either complete or refused, never pointing at a deleted stamp", async () => {
+      const user = await signUpTestUser(app);
+      const kept = await createStamp(user);
+      const deleted = await createStamp(user);
+
+      const [posted, removed] = await Promise.all([
+        postWear(user, wearBody([kept.id, deleted.id])),
+        deleteStamp(user, deleted.id),
+      ]);
+
+      expect([201, 400]).toContain(posted.status);
+      expect(removed.status).toBe(204);
+
+      const wears = await listAllWears(user);
+
+      expect(wears.flatMap((wear) => wear.stampIds)).not.toContain(deleted.id);
     });
   });
 });

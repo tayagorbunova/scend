@@ -25,6 +25,7 @@ import {
   postStamp,
 } from "../support/test-stamps.ts";
 import { signUpTestUser, type TestUser } from "../support/test-users.ts";
+import { createWear, listAllWears, wearBody } from "../support/test-wears.ts";
 
 const SIMULTANEOUS_REQUESTS = 10;
 const MISSING_ID = "00000000-0000-4000-8000-000000000000";
@@ -110,6 +111,22 @@ describe("deleting a stamp", () => {
 
     expect(await countImages(user)).toBe(0);
     expect(storedKeys(user)).toEqual([]);
+  });
+
+  it("removes it from layered wears and deletes wears that only had it", async () => {
+    const user = await signUpTestUser(app);
+    const stamp = await createStamp(user);
+    const other = await createStamp(user);
+    const solo = await createWear(user, wearBody([stamp.id]));
+    const layered = await createWear(user, wearBody([stamp.id, other.id]));
+
+    await deleteStamp(user, stamp.id).expect(204);
+
+    const wears = await listAllWears(user);
+
+    expect(wears.map((wear) => wear.id)).toEqual([layered.id]);
+    expect(wears[0]?.stampIds).toEqual([other.id]);
+    expect(wears.map((wear) => wear.id)).not.toContain(solo.id);
   });
 
   it.each([
