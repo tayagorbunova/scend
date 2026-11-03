@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <defs><pattern id="t" width="250" height="250" patternUnits="userSpaceOnUse"><rect width="250" height="250" fill="#f6f3ec"/><rect x="2" y="2" width="246" height="246" fill="none" stroke="#d9d4c7" stroke-width="4"/><circle cx="125" cy="125" r="60" fill="none" stroke="#2b5ba8" stroke-width="16"/><path d="M125 20l25 50h-50zM125 230l-25-50h50zM20 125l50-25v50zM230 125l-50 25v-50z" fill="#2b5ba8"/><circle cx="125" cy="125" r="18" fill="#e39a1c"/><path d="M0 0l40 0 0 40zM250 0l-40 0 0 40zM0 250l40 0 0-40zM250 250l-40 0 0-40z" fill="#2b5ba8"/></pattern></defs>
+  <rect width="1000" height="1000" fill="url(#t)"/>
+  <rect width="1000" height="1000" fill="#000" opacity="0.04"/>
+</svg>

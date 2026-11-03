@@ -3,6 +3,7 @@
 import { STAMP_HEIGHT, STAMP_WIDTH, type Stamp } from "@scend/contracts";
 import { useEffect, useId, useRef, type CSSProperties } from "react";
 import { COLLECTION_ROUTE, EDITOR_ROUTE } from "@/lib/routes";
+import { ScendDiary } from "@/lab/scend-diary/scend-diary";
 import { IconButtonLink } from "@/ui/icon-button-link";
 import { ArrowLeftIcon, PencilIcon } from "@/ui/icons";
 import { StampThumbnail } from "./stamp-thumbnail";
@@ -49,6 +50,7 @@ export function FragranceCard({ stamp }: FragranceCardProps) {
           <PencilIcon />
         </IconButtonLink>
       </div>
+      <ScendDiary fragranceName={stamp.fragrance.name} />
     </article>
   );
 }
