@@ -24,8 +24,10 @@ export function CreateStampLink() {
           aria-hidden="true"
         >
           <path className={styles.paper} d={STAMP_OUTLINE_PATH} />
+          <path className={styles.edge} d={STAMP_OUTLINE_PATH} />
           <path className={styles.outline} d={STAMP_OUTLINE_PATH} />
         </svg>
+        <span className={styles.frame} aria-hidden="true" />
         <svg className={styles.plus} viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 4v16M4 12h16" />
         </svg>
