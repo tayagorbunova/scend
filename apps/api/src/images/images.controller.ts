@@ -2,6 +2,7 @@ import { Controller, ParseFilePipe, Post, UploadedFile, UseInterceptors } from "
 import { FileInterceptor } from "@nestjs/platform-express";
 import {
   MAX_IMAGE_UPLOAD_BYTES,
+  type DiaryPhoto,
   type UploadedPhoto,
   type UploadedStampPicture,
 } from "@scend/contracts";
@@ -25,6 +26,15 @@ export class ImagesController {
     @UploadedFile(new ParseFilePipe()) file: IncomingFile,
   ): Promise<UploadedPhoto> {
     return this.images.uploadPhoto(user.id, file.buffer);
+  }
+
+  @Post("diary-photos")
+  @UseInterceptors(FileInterceptor("file", UPLOAD_OPTIONS))
+  uploadDiaryPhoto(
+    @CurrentUser() user: SessionUser,
+    @UploadedFile(new ParseFilePipe()) file: IncomingFile,
+  ): Promise<DiaryPhoto> {
+    return this.images.uploadDiaryPhoto(user.id, file.buffer);
   }
 
   @Post("stamp-pictures")

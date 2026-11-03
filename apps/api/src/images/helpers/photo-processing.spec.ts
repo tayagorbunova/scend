@@ -2,7 +2,13 @@ import { readFile } from "node:fs/promises";
 import { MAX_PHOTO_SIDE } from "@scend/contracts";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { encodeCutout, MAX_PHOTO_PIXELS, preparePhoto } from "./photo-processing.ts";
+import {
+  DIARY_PHOTO_SIDE,
+  encodeCutout,
+  MAX_PHOTO_PIXELS,
+  preparePhoto,
+  processDiaryPhoto,
+} from "./photo-processing.ts";
 
 function readFixture(name: string) {
   return readFile(new URL(`../../../test/fixtures/${name}`, import.meta.url));
@@ -105,5 +111,26 @@ describe("encodeCutout", () => {
 
     expect(encoded).toMatchObject({ width: 120, height: 80 });
     expect(await sharp(encoded.data).metadata()).toMatchObject({ format: "webp", hasAlpha: true });
+  });
+});
+
+describe("processDiaryPhoto", () => {
+  it("turns a sideways diary photo upright, shrinks it to the diary size and removes hidden data", async () => {
+    const result = await processDiaryPhoto(await readFixture("photo-sideways-with-gps.jpg"));
+
+    if (result.status !== "processed") {
+      throw new Error(`Expected a processed photo, got ${result.status}`);
+    }
+
+    const metadata = await sharp(result.photo.data).metadata();
+
+    expect(result.photo).toMatchObject({ height: DIARY_PHOTO_SIDE, width: 1067 });
+    expect(metadata).toMatchObject({ format: "webp", width: 1067, height: DIARY_PHOTO_SIDE });
+    expect(metadata.orientation).toBeUndefined();
+    expect(metadata.exif).toBeUndefined();
+  });
+
+  it("refuses HEIC like the cutout pipeline does", async () => {
+    expect(await processDiaryPhoto(await readFixture("photo.heic"))).toEqual({ status: "heic" });
   });
 });

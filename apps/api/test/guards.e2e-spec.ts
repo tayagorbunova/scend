@@ -14,11 +14,22 @@ const ENDPOINTS = [
   { method: "post", path: "/stamps/fragrances" },
   { method: "post", path: "/images/photos" },
   { method: "post", path: "/images/stamp-pictures" },
+  { method: "post", path: "/images/diary-photos" },
   { method: "get", path: "/stamps" },
   { method: "get", path: "/stamps/00000000-0000-4000-8000-000000000000" },
   { method: "post", path: "/stamps" },
   { method: "patch", path: "/stamps/00000000-0000-4000-8000-000000000000" },
   { method: "delete", path: "/stamps/00000000-0000-4000-8000-000000000000" },
+  { method: "get", path: "/stamps/00000000-0000-4000-8000-000000000000/diary-entries" },
+  { method: "post", path: "/stamps/00000000-0000-4000-8000-000000000000/diary-entries" },
+  {
+    method: "put",
+    path: "/stamps/00000000-0000-4000-8000-000000000000/diary-entries/00000000-0000-4000-8000-000000000001",
+  },
+  {
+    method: "delete",
+    path: "/stamps/00000000-0000-4000-8000-000000000000/diary-entries/00000000-0000-4000-8000-000000000001",
+  },
 ] as const;
 
 const WRITE_ENDPOINTS = ENDPOINTS.filter((endpoint) => endpoint.method !== "get");

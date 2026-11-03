@@ -1,5 +1,5 @@
 import { MAX_PHOTO_SIDE } from "@scend/contracts";
-import sharp from "sharp";
+import sharp, { type Metadata } from "sharp";
 import type { PreparedPhoto } from "../../background-removal/index.ts";
 
 // Against decompression bombs: sharp's own default allows about 268 megapixels.
@@ -7,20 +7,28 @@ export const MAX_PHOTO_PIXELS = 64_000_000;
 const PREPARED_PHOTO_QUALITY = 90;
 // Measured: WebP at 80 is 32–44% smaller for 0.1–0.2 s; re-encoding Photoroom's PNG costs 0.7–1.4 s more.
 const CUTOUT_QUALITY = 80;
+const DIARY_PHOTO_QUALITY = 80;
+// A diary photo can span the 51 rem card, about 1600 device pixels on a 2× screen.
+export const DIARY_PHOTO_SIDE = 1600;
 const PHOTO_FORMATS = new Set(["jpeg", "png", "webp"]);
 
-export type PhotoPreparation =
-  | { status: "prepared"; photo: PreparedPhoto }
+type PhotoRejection =
   | { status: "unreadable" }
   | { status: "heic" }
   | { status: "unsupported" }
   | { status: "too_many_pixels" };
+
+type PhotoCheck = { status: "accepted"; metadata: Metadata } | PhotoRejection;
+
+export type PhotoPreparation = { status: "prepared"; photo: PreparedPhoto } | PhotoRejection;
 
 export type EncodedImage = {
   data: Buffer;
   width: number;
   height: number;
 };
+
+export type DiaryPhotoProcessing = { status: "processed"; photo: EncodedImage } | PhotoRejection;
 
 async function readMetadata(file: Buffer) {
   try {
@@ -30,7 +38,7 @@ async function readMetadata(file: Buffer) {
   }
 }
 
-export async function preparePhoto(file: Buffer): Promise<PhotoPreparation> {
+async function checkPhoto(file: Buffer): Promise<PhotoCheck> {
   const metadata = await readMetadata(file);
 
   if (!metadata) {
@@ -49,12 +57,22 @@ export async function preparePhoto(file: Buffer): Promise<PhotoPreparation> {
     return { status: "too_many_pixels" };
   }
 
+  return { status: "accepted", metadata };
+}
+
+export async function preparePhoto(file: Buffer): Promise<PhotoPreparation> {
+  const check = await checkPhoto(file);
+
+  if (check.status !== "accepted") {
+    return check;
+  }
+
   try {
     const pixels = sharp(file, { limitInputPixels: MAX_PHOTO_PIXELS })
       .autoOrient()
       .resize(MAX_PHOTO_SIDE, MAX_PHOTO_SIDE, { fit: "inside", withoutEnlargement: true });
 
-    if (metadata.hasAlpha) {
+    if (check.metadata.hasAlpha) {
       return {
         status: "prepared",
         photo: { data: await pixels.png().toBuffer(), type: "image/png" },
@@ -75,4 +93,24 @@ export async function encodeCutout(cutout: Buffer): Promise<EncodedImage> {
     .toBuffer({ resolveWithObject: true });
 
   return { data, width: info.width, height: info.height };
+}
+
+export async function processDiaryPhoto(file: Buffer): Promise<DiaryPhotoProcessing> {
+  const check = await checkPhoto(file);
+
+  if (check.status !== "accepted") {
+    return check;
+  }
+
+  try {
+    const { data, info } = await sharp(file, { limitInputPixels: MAX_PHOTO_PIXELS })
+      .autoOrient()
+      .resize(DIARY_PHOTO_SIDE, DIARY_PHOTO_SIDE, { fit: "inside", withoutEnlargement: true })
+      .webp({ quality: DIARY_PHOTO_QUALITY })
+      .toBuffer({ resolveWithObject: true });
+
+    return { status: "processed", photo: { data, width: info.width, height: info.height } };
+  } catch {
+    return { status: "unreadable" };
+  }
 }

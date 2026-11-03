@@ -1,5 +1,5 @@
 {
-  "id": "beb56a26-44ab-4cb4-b0cd-35e706836113",
+  "id": "9031dcbb-3f80-4646-9c1d-aa478517ab41",
   "prevId": "b7d34c33-2ca7-4165-af5e-5663bfedf264",
   "version": "7",
   "dialect": "postgresql",
@@ -679,6 +679,18 @@
           "primaryKey": false,
           "notNull": false
         },
+        "width": {
+          "name": "width",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "height": {
+          "name": "height",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -725,8 +737,168 @@
         "images_thumbnail_storage_key_matches_kind": {
           "name": "images_thumbnail_storage_key_matches_kind",
           "value": "(\"images\".\"kind\" = 'stamp_picture') = (\"images\".\"thumbnail_storage_key\" is not null)"
+        },
+        "images_size_matches_kind": {
+          "name": "images_size_matches_kind",
+          "value": "(\"images\".\"kind\" = 'diary_photo') = (\"images\".\"width\" is not null) and (\"images\".\"kind\" = 'diary_photo') = (\"images\".\"height\" is not null)"
         }
       },
+      "isRLSEnabled": false
+    },
+    "public.diary_entries": {
+      "name": "diary_entries",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "stamp_id": {
+          "name": "stamp_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "text": {
+          "name": "text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "diary_entries_stamp_id_created_at_idx": {
+          "name": "diary_entries_stamp_id_created_at_idx",
+          "columns": [
+            {
+              "expression": "stamp_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "diary_entries_stamp_id_stamps_id_fk": {
+          "name": "diary_entries_stamp_id_stamps_id_fk",
+          "tableFrom": "diary_entries",
+          "tableTo": "stamps",
+          "columnsFrom": [
+            "stamp_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.diary_entry_photos": {
+      "name": "diary_entry_photos",
+      "schema": "",
+      "columns": {
+        "entry_id": {
+          "name": "entry_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "image_id": {
+          "name": "image_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "diary_entry_photos_entry_id_diary_entries_id_fk": {
+          "name": "diary_entry_photos_entry_id_diary_entries_id_fk",
+          "tableFrom": "diary_entry_photos",
+          "tableTo": "diary_entries",
+          "columnsFrom": [
+            "entry_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "diary_entry_photos_image_id_images_id_fk": {
+          "name": "diary_entry_photos_image_id_images_id_fk",
+          "tableFrom": "diary_entry_photos",
+          "tableTo": "images",
+          "columnsFrom": [
+            "image_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "diary_entry_photos_entry_id_position_pk": {
+          "name": "diary_entry_photos_entry_id_position_pk",
+          "columns": [
+            "entry_id",
+            "position"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "diary_entry_photos_image_id_unique": {
+          "name": "diary_entry_photos_image_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "image_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.stamps": {
@@ -939,7 +1111,8 @@
       "schema": "public",
       "values": [
         "photo",
-        "stamp_picture"
+        "stamp_picture",
+        "diary_photo"
       ]
     },
     "public.stamp_status": {

@@ -1,5 +1,6 @@
 import type { Stamp } from "@scend/contracts";
 import { useRef, useState } from "react";
+import { getDiaryLossWarning, useDiaryEntryCount } from "@/features/diary";
 import { Button } from "@/ui/button";
 import { IconButton } from "@/ui/icon-button";
 import { BinIcon } from "@/ui/icons";
@@ -17,6 +18,7 @@ type DeleteStampButtonProps = {
 export function DeleteStampButton({ id, write, isLocked }: DeleteStampButtonProps) {
   const [isConfirming, setIsConfirming] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const diaryLossWarning = getDiaryLossWarning(useDiaryEntryCount(id, isConfirming));
   const isDeleting = isLocked && write.variables?.kind === "delete";
   let errorMessage = null;
 
@@ -76,6 +78,7 @@ export function DeleteStampButton({ id, write, isLocked }: DeleteStampButtonProp
         }
         onOpenChange={handleOpenChange}
       >
+        {diaryLossWarning && <p>{diaryLossWarning}</p>}
         <p>This can&apos;t be undone.</p>
         {errorMessage && <Message kind="alert">{errorMessage}</Message>}
       </ConfirmPopover>

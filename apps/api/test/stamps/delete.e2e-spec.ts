@@ -14,6 +14,7 @@ import { cutoutUsage, images } from "../../src/images/index.ts";
 import { createTestApp } from "../support/create-test-app.ts";
 import { FakeStorage } from "../support/fake-storage.ts";
 import { WEB_ORIGIN } from "../support/test-environment.ts";
+import { postDiaryEntry, uploadDiaryPhoto } from "../support/test-diary.ts";
 import {
   createArtwork,
   createDesign,
@@ -90,6 +91,20 @@ describe("deleting a stamp", () => {
   it("deletes the rows and files of its picture, thumbnail and photo", async () => {
     const user = await signUpTestUser(app);
     const stamp = await createStamp(user, { withPhoto: true });
+
+    await deleteStamp(user, stamp.id).expect(204);
+
+    expect(await countImages(user)).toBe(0);
+    expect(storedKeys(user)).toEqual([]);
+  });
+
+  it("deletes its diary entries and their photo files, because the diary belongs to the stamp", async () => {
+    const user = await signUpTestUser(app);
+    const stamp = await createStamp(user);
+    const photo = await uploadDiaryPhoto(user);
+
+    await postDiaryEntry(user, stamp.id, { text: "Lisbon", photoImageIds: [photo.id] }).expect(201);
+    await postDiaryEntry(user, stamp.id, { text: "Office", photoImageIds: [] }).expect(201);
 
     await deleteStamp(user, stamp.id).expect(204);
 

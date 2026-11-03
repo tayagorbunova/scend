@@ -15,6 +15,12 @@
   cursor: pointer;
 }
 
+.sm {
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+  font-size: var(--font-size-sm);
+}
+
 .icon {
   display: flex;
   width: 1em;

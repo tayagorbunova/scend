@@ -16,6 +16,8 @@ import { CatalogService } from "../catalog/index.ts";
 import { DatabaseService, type DatabaseTransaction } from "../database/index.ts";
 import { ApiException, findUniqueViolation } from "../errors/index.ts";
 import { ImagesService, type StampImagesCheck } from "../images/index.ts";
+import { DiaryEntriesService } from "./diary-entries.service.ts";
+import { STAMP_NOT_FOUND_ERROR } from "./helpers/stamp-not-found.ts";
 import {
   PHOTO_IMAGE_ID_UNIQUE,
   PICTURE_IMAGE_ID_UNIQUE,
@@ -53,12 +55,6 @@ const IMAGE_CHECK_ERRORS: Record<ImageCheckFailure, ApiErrorDetails> = {
   ],
   photo_is_not_a_photo: [HttpStatus.BAD_REQUEST, "NOT_A_PHOTO", "photoImageId must be a photo"],
 };
-
-const STAMP_NOT_FOUND_ERROR: ApiErrorDetails = [
-  HttpStatus.NOT_FOUND,
-  "STAMP_NOT_FOUND",
-  "Stamp not found",
-];
 
 const PICTURE_IN_USE_ERROR: ApiErrorDetails = [
   HttpStatus.BAD_REQUEST,
@@ -159,6 +155,7 @@ export class StampsService {
     private readonly database: DatabaseService,
     private readonly catalog: CatalogService,
     private readonly images: ImagesService,
+    private readonly diaryEntries: DiaryEntriesService,
   ) {}
 
   private async loadDetails(
@@ -402,7 +399,8 @@ export class StampsService {
         throw new ApiException(...STAMP_NOT_FOUND_ERROR);
       }
 
-      const imageIds = toImageIds(stamp);
+      const diaryImageIds = await this.diaryEntries.deleteEntriesOfStamp(tx, id);
+      const imageIds = [...toImageIds(stamp), ...diaryImageIds];
 
       await this.images.lockImages(tx, userId, imageIds);
       await tx.delete(stamps).where(eq(stamps.id, id));

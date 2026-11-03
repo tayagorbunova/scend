@@ -12,7 +12,7 @@ import { DeleteStampButton } from "../delete-stamp-button/delete-stamp-button";
 import { getStampWriteErrorMessage } from "../../helpers/stamp-write-messages";
 import { UnsavedChangesPanel } from "../unsaved-changes-panel/unsaved-changes-panel";
 import type { StampWriteMutation } from "../../hooks/use-stamp-write";
-import { useUnsavedChangesWarning } from "./use-unsaved-changes-warning";
+import { useUnsavedChangesWarning } from "@/lib/leave-guard/use-unsaved-changes-warning";
 import styles from "./save-actions.module.css";
 
 type SaveActionsProps = {

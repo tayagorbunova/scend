@@ -13,6 +13,7 @@ type IconButtonProps = Pick<AriaButtonProps, "isDisabled" | "isPending" | "onPre
   ref?: Ref<HTMLButtonElement>;
   label: string;
   variant?: "tertiary" | "brand" | "danger" | "ghost";
+  size?: "md" | "sm";
   tooltipPlacement?: TooltipPlacement;
   children: ReactNode;
 };
@@ -21,6 +22,7 @@ export function IconButton({
   ref,
   label,
   variant = "tertiary",
+  size = "md",
   tooltipPlacement,
   children,
   ...props
@@ -30,7 +32,7 @@ export function IconButton({
       {...props}
       ref={ref}
       aria-label={label}
-      className={`${styles.iconButton} ${styles[variant]}`}
+      className={`${styles.iconButton} ${styles[variant]} ${size === "sm" ? styles.sm : ""}`}
     >
       {({ isHovered, isFocusVisible, isPending }) => (
         <>
