@@ -9,11 +9,13 @@ const meta = {
     label: "Save",
     children: <CheckIcon />,
     variant: "tertiary",
+    size: "md",
     isDisabled: false,
     isPending: false,
   },
   argTypes: {
     variant: { control: "inline-radio", options: ["tertiary", "brand", "danger", "ghost"] },
+    size: { control: "inline-radio", options: ["md", "sm"] },
     isDisabled: { control: "boolean" },
     isPending: { control: "boolean" },
   },
@@ -47,6 +49,12 @@ export const States: Story = {
         <CheckIcon />
       </IconButton>
       <IconButton label="Save" variant="brand" isPending>
+        <CheckIcon />
+      </IconButton>
+      <IconButton label="Save" size="sm">
+        <CheckIcon />
+      </IconButton>
+      <IconButton label="Save" variant="ghost" size="sm">
         <CheckIcon />
       </IconButton>
     </div>

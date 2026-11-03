@@ -1,6 +1,6 @@
 import { MAX_IMAGE_UPLOAD_BYTES, type UploadedPhoto } from "@scend/contracts";
 import { requestFromBrowser } from "@/lib/api/request-from-browser";
-import { shrinkPhoto } from "./shrink-photo";
+import { shrinkPhoto } from "@/lib/photos/shrink-photo";
 
 export class PhotoTooBigError extends Error {
   constructor() {
