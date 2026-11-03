@@ -30,6 +30,10 @@ const ENDPOINTS = [
     method: "delete",
     path: "/stamps/00000000-0000-4000-8000-000000000000/diary-entries/00000000-0000-4000-8000-000000000001",
   },
+  { method: "get", path: "/wears" },
+  { method: "post", path: "/wears" },
+  { method: "put", path: "/wears/00000000-0000-4000-8000-000000000001" },
+  { method: "delete", path: "/wears/00000000-0000-4000-8000-000000000001" },
 ] as const;
 
 const WRITE_ENDPOINTS = ENDPOINTS.filter((endpoint) => endpoint.method !== "get");
