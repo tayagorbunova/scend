@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { HttpStatus, Injectable, Logger } from "@nestjs/common";
 import {
   DAILY_CUTOUT_LIMIT,
+  type DiaryPhoto,
   type StampArtwork,
   type UploadedPhoto,
   type UploadedStampPicture,
@@ -14,7 +15,12 @@ import { ApiException } from "../errors/index.ts";
 import { StorageService } from "../storage/index.ts";
 import { getCutoutWarning } from "./helpers/cutout-warning.ts";
 import { cutoutUsage, images } from "./images.schema.ts";
-import { encodeCutout, preparePhoto, type PhotoPreparation } from "./helpers/photo-processing.ts";
+import {
+  encodeCutout,
+  preparePhoto,
+  processDiaryPhoto,
+  type PhotoPreparation,
+} from "./helpers/photo-processing.ts";
 import {
   processStampPicture,
   type StampPictureProcessing,
@@ -242,6 +248,58 @@ export class ImagesService {
     return new Map(urls);
   }
 
+  async areOwnDiaryPhotos(
+    tx: DatabaseTransaction,
+    userId: SessionUser["id"],
+    imageIds: ImageRow["id"][],
+  ) {
+    if (imageIds.length === 0) {
+      return true;
+    }
+
+    const ownImages = await tx
+      .select({ kind: images.kind })
+      .from(images)
+      .where(and(inArray(images.id, imageIds), eq(images.userId, userId)))
+      .orderBy(images.id)
+      .for("update");
+
+    return (
+      ownImages.length === imageIds.length &&
+      ownImages.every((image) => image.kind === "diary_photo")
+    );
+  }
+
+  async createDiaryPhotos(tx: DatabaseTransaction, imageIds: ImageRow["id"][]) {
+    if (imageIds.length === 0) {
+      return new Map<ImageRow["id"], DiaryPhoto>();
+    }
+
+    const rows = await tx
+      .select({
+        id: images.id,
+        storageKey: images.storageKey,
+        width: images.width,
+        height: images.height,
+      })
+      .from(images)
+      .where(and(inArray(images.id, imageIds), eq(images.kind, "diary_photo")));
+
+    const photos = await Promise.all(
+      rows.map(async (row): Promise<[ImageRow["id"], DiaryPhoto]> => {
+        if (row.width === null || row.height === null) {
+          throw new Error(`Diary photo ${row.id} has no size`);
+        }
+
+        const url = await this.storage.createSignedReadUrl(row.storageKey);
+
+        return [row.id, { id: row.id, url, width: row.width, height: row.height }];
+      }),
+    );
+
+    return new Map(photos);
+  }
+
   async uploadPhoto(userId: SessionUser["id"], file: Buffer): Promise<UploadedPhoto> {
     const preparation = await preparePhoto(file);
 
@@ -284,6 +342,25 @@ export class ImagesService {
       height: cutout.height,
       warning,
     };
+  }
+
+  async uploadDiaryPhoto(userId: SessionUser["id"], file: Buffer): Promise<DiaryPhoto> {
+    const processing = await processDiaryPhoto(file);
+
+    if (processing.status !== "processed") {
+      throw new ApiException(...PREPARATION_ERRORS[processing.status]);
+    }
+
+    const { data, width, height } = processing.photo;
+    const id = randomUUID();
+    const storageKey = toStorageKey(userId, id);
+
+    await this.storage.saveFile(storageKey, data, WEBP_CONTENT_TYPE);
+    await this.database.db
+      .insert(images)
+      .values({ id, userId, kind: "diary_photo", storageKey, width, height });
+
+    return { id, url: await this.storage.createSignedReadUrl(storageKey), width, height };
   }
 
   async uploadStampPicture(userId: SessionUser["id"], file: Buffer): Promise<UploadedStampPicture> {
