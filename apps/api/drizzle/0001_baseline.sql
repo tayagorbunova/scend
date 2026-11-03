@@ -1,5 +1,5 @@
 CREATE TYPE "public"."concentration" AS ENUM('parfum', 'eau_de_parfum', 'eau_de_toilette', 'eau_de_cologne', 'eau_fraiche', 'perfume_oil', 'body_mist', 'unknown');--> statement-breakpoint
-CREATE TYPE "public"."image_kind" AS ENUM('photo', 'stamp_picture');--> statement-breakpoint
+CREATE TYPE "public"."image_kind" AS ENUM('photo', 'stamp_picture', 'diary_photo');--> statement-breakpoint
 CREATE TYPE "public"."stamp_status" AS ENUM('draft', 'saved');--> statement-breakpoint
 CREATE TABLE "accounts" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
@@ -80,10 +80,29 @@ CREATE TABLE "images" (
 	"kind" "image_kind" NOT NULL,
 	"storage_key" text NOT NULL,
 	"thumbnail_storage_key" text,
+	"width" integer,
+	"height" integer,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "images_storage_key_unique" UNIQUE("storage_key"),
 	CONSTRAINT "images_thumbnail_storage_key_unique" UNIQUE("thumbnail_storage_key"),
-	CONSTRAINT "images_thumbnail_storage_key_matches_kind" CHECK (("images"."kind" = 'stamp_picture') = ("images"."thumbnail_storage_key" is not null))
+	CONSTRAINT "images_thumbnail_storage_key_matches_kind" CHECK (("images"."kind" = 'stamp_picture') = ("images"."thumbnail_storage_key" is not null)),
+	CONSTRAINT "images_size_matches_kind" CHECK (("images"."kind" = 'diary_photo') = ("images"."width" is not null) and ("images"."kind" = 'diary_photo') = ("images"."height" is not null))
+);
+--> statement-breakpoint
+CREATE TABLE "diary_entries" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"stamp_id" uuid NOT NULL,
+	"text" text NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "diary_entry_photos" (
+	"entry_id" uuid NOT NULL,
+	"image_id" uuid NOT NULL,
+	"position" integer NOT NULL,
+	CONSTRAINT "diary_entry_photos_entry_id_position_pk" PRIMARY KEY("entry_id","position"),
+	CONSTRAINT "diary_entry_photos_image_id_unique" UNIQUE("image_id")
 );
 --> statement-breakpoint
 CREATE TABLE "stamps" (
@@ -109,6 +128,9 @@ ALTER TABLE "fragrances" ADD CONSTRAINT "fragrances_owner_id_users_id_fk" FOREIG
 ALTER TABLE "fragrances" ADD CONSTRAINT "fragrances_brand_id_brands_id_fk" FOREIGN KEY ("brand_id") REFERENCES "public"."brands"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "cutout_usage" ADD CONSTRAINT "cutout_usage_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "images" ADD CONSTRAINT "images_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "diary_entries" ADD CONSTRAINT "diary_entries_stamp_id_stamps_id_fk" FOREIGN KEY ("stamp_id") REFERENCES "public"."stamps"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "diary_entry_photos" ADD CONSTRAINT "diary_entry_photos_entry_id_diary_entries_id_fk" FOREIGN KEY ("entry_id") REFERENCES "public"."diary_entries"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "diary_entry_photos" ADD CONSTRAINT "diary_entry_photos_image_id_images_id_fk" FOREIGN KEY ("image_id") REFERENCES "public"."images"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "stamps" ADD CONSTRAINT "stamps_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "stamps" ADD CONSTRAINT "stamps_fragrance_id_fragrances_id_fk" FOREIGN KEY ("fragrance_id") REFERENCES "public"."fragrances"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "stamps" ADD CONSTRAINT "stamps_picture_image_id_images_id_fk" FOREIGN KEY ("picture_image_id") REFERENCES "public"."images"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
@@ -120,5 +142,6 @@ CREATE INDEX "verifications_identifier_idx" ON "verifications" USING btree ("ide
 CREATE INDEX "fragrances_brand_id_idx" ON "fragrances" USING btree ("brand_id");--> statement-breakpoint
 CREATE INDEX "fragrances_search_text_trgm_idx" ON "fragrances" USING gin ("search_text" gin_trgm_ops);--> statement-breakpoint
 CREATE INDEX "cutout_usage_user_id_created_at_idx" ON "cutout_usage" USING btree ("user_id","created_at");--> statement-breakpoint
+CREATE INDEX "diary_entries_stamp_id_created_at_idx" ON "diary_entries" USING btree ("stamp_id","created_at");--> statement-breakpoint
 CREATE INDEX "stamps_user_id_updated_at_idx" ON "stamps" USING btree ("user_id","updated_at");--> statement-breakpoint
 CREATE INDEX "stamps_fragrance_id_idx" ON "stamps" USING btree ("fragrance_id");
