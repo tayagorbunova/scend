@@ -1,4 +1,5 @@
 import type { Stamp } from "@scend/contracts";
+import { ScendDiary } from "@/features/diary";
 import { getStamp } from "../../helpers/get-stamp";
 import { FragranceCard } from "../fragrance-card/fragrance-card";
 import { PanelContentTransition } from "../panel-content-transition/panel-content-transition";
@@ -12,7 +13,9 @@ export async function FragranceCardPage({ id }: FragranceCardPageProps) {
 
   return (
     <PanelContentTransition>
-      <FragranceCard stamp={stamp} />
+      <FragranceCard stamp={stamp}>
+        <ScendDiary stampId={stamp.id} fragranceName={stamp.fragrance.name} />
+      </FragranceCard>
     </PanelContentTransition>
   );
 }

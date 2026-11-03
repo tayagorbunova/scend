@@ -1,0 +1,27 @@
+.diary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding-inline: var(--space-6);
+}
+
+.title {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+}
+
+/* The heading takes focus from code after a delete; it isn't a control, so it draws no ring. */
+.title:focus-visible {
+  outline: var(--focus-ring-width) solid transparent;
+}
+
+.editing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { STAMP_HEIGHT, STAMP_WIDTH, type Stamp } from "@scend/contracts";
-import { useEffect, useId, useRef, type CSSProperties } from "react";
+import { useEffect, useId, useRef, type CSSProperties, type PropsWithChildren } from "react";
 import { COLLECTION_ROUTE, EDITOR_ROUTE } from "@/lib/routes";
 import { IconButtonLink } from "@/ui/icon-button-link";
 import { ArrowLeftIcon, PencilIcon } from "@/ui/icons";
@@ -9,11 +9,11 @@ import { StampThumbnail } from "@/components/stamp-thumbnail/stamp-thumbnail";
 import { CONCENTRATION_LABELS } from "./concentration-labels";
 import styles from "./fragrance-card.module.css";
 
-type FragranceCardProps = {
+type FragranceCardProps = PropsWithChildren<{
   stamp: Pick<Stamp, "id" | "design" | "thumbnailUrl" | "fragrance">;
-};
+}>;
 
-export function FragranceCard({ stamp }: FragranceCardProps) {
+export function FragranceCard({ stamp, children }: FragranceCardProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const headingId = useId();
   const { concentration } = stamp.fragrance;
@@ -49,6 +49,7 @@ export function FragranceCard({ stamp }: FragranceCardProps) {
           <PencilIcon />
         </IconButtonLink>
       </div>
+      {children}
     </article>
   );
 }
