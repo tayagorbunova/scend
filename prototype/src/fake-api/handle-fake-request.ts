@@ -11,6 +11,7 @@ import {
   searchFragrancesForStamp,
   updateStamp,
 } from "./stamps";
+import { listWears } from "./wears";
 
 export type FakeRequestInit = {
   method?: string;
@@ -40,6 +41,12 @@ const UPLOAD_DELAY_MS = 900;
 const INSUFFICIENT_STORAGE = 507;
 
 const ROUTES: FakeRoute[] = [
+  {
+    method: "GET",
+    path: /^\/wears$/,
+    delayMs: SEARCH_DELAY_MS,
+    handle: ({ url }) => listWears(url.searchParams.get("cursor")),
+  },
   { method: "GET", path: /^\/stamps$/, delayMs: READ_DELAY_MS, handle: () => listStamps() },
   {
     method: "GET",

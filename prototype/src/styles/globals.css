@@ -17,7 +17,9 @@
   --neutral-800: #383838;
   --neutral-1000: #000000;
   --blush-50: #faf6f8;
+  --blush-75: #f4ecf0;
   --blush-100: #f1e7ec;
+  --blush-300: #d9cfd4;
   --pink-200: #eec7d8;
   --pink-500: #e0458b;
   --pink-600: #c2206a;
@@ -62,6 +64,7 @@
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;
   --font-size-lg: 1.25rem;
+  --font-size-xl: 1.75rem;
   --font-weight-medium: 500;
   --line-height-tight: 1.2;
   --line-height-normal: 1.5;
@@ -70,6 +73,7 @@
   --space-0-5: 0.125rem;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
+  --space-3: 0.75rem;
   --space-4: 1rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
@@ -89,7 +93,6 @@
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 8%), 0 2px 6px rgb(0 0 0 / 6%);
   --shadow-md: 0 2px 4px rgb(0 0 0 / 6%), 0 8px 18px rgb(0 0 0 / 10%);
-  --drop-shadow-sm: drop-shadow(0 1px 2px rgb(0 0 0 / 5%));
 
   --opacity-disabled: 0.5;
 

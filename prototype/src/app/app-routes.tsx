@@ -3,11 +3,21 @@ import { AccountPage } from "@/features/account";
 import { LoginPage } from "@/features/auth";
 import { CreateStampLink } from "@/features/collection";
 import { EditorPanel, NewStampPage } from "@/features/editor";
+import { HistoryPage } from "@/features/wear-log/history-page";
 import { LabIndex } from "@/lab/lab-index";
 import { LabRoute } from "@/lab/lab-route";
-import { ACCOUNT_ROUTE, COLLECTION_ROUTE, EDITOR_ROUTE, LAB_ROUTE, LOGIN_ROUTE } from "@/lib/routes";
+import {
+  ACCOUNT_ROUTE,
+  COLLECTION_ROUTE,
+  EDITOR_ROUTE,
+  FRAGRANCE_ROUTE,
+  HISTORY_ROUTE,
+  LAB_ROUTE,
+  LOGIN_ROUTE,
+} from "@/lib/routes";
 import { CollectionRoute } from "./collection-route";
 import { ExistingStampRoute } from "./existing-stamp-route";
+import { FragranceCardRoute } from "./fragrance-card-route";
 import { PrivateLayout } from "./private-layout";
 import { RootLayout } from "./root-layout";
 import { Titled } from "./titled";
@@ -45,24 +55,34 @@ export function AppRoutes() {
               }
             />
             <Route
-              path={EDITOR_ROUTE}
               element={
                 <EditorPanel>
                   <Outlet />
                 </EditorPanel>
               }
             >
-              <Route
-                index
-                element={
-                  <Titled title="Create a Scend">
-                    <NewStampPage />
-                  </Titled>
-                }
-              />
-              <Route path=":id" element={<ExistingStampRoute />} />
+              <Route path={EDITOR_ROUTE}>
+                <Route
+                  index
+                  element={
+                    <Titled title="Create a Scend">
+                      <NewStampPage />
+                    </Titled>
+                  }
+                />
+                <Route path=":id" element={<ExistingStampRoute />} />
+              </Route>
+              <Route path={`${FRAGRANCE_ROUTE}/:id`} element={<FragranceCardRoute />} />
             </Route>
           </Route>
+          <Route
+            path={`${HISTORY_ROUTE}/*`}
+            element={
+              <Titled title="History">
+                <HistoryPage />
+              </Titled>
+            }
+          />
           <Route
             path={ACCOUNT_ROUTE}
             element={
