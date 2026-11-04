@@ -1,0 +1,61 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Put,
+  Query,
+} from "@nestjs/common";
+import {
+  wearCursorSchema,
+  wearSchema,
+  writeWearSchema,
+  type Wear,
+  type WearPage,
+  type WriteWearRequest,
+} from "@scend/contracts";
+import { CurrentUser, type SessionUser } from "../auth/index.ts";
+import { WearsService } from "./wears.service.ts";
+
+@Controller()
+export class WearsController {
+  constructor(private readonly wears: WearsService) {}
+
+  @Get("wears")
+  listWears(
+    @CurrentUser() user: SessionUser,
+    @Query("cursor", { schema: wearCursorSchema.optional() }) cursor: string | undefined,
+  ): Promise<WearPage> {
+    return this.wears.listWears(user.id, cursor);
+  }
+
+  @Post("wears")
+  createWear(
+    @CurrentUser() user: SessionUser,
+    @Body({ schema: writeWearSchema }) request: WriteWearRequest,
+  ): Promise<Wear> {
+    return this.wears.createWear(user.id, request);
+  }
+
+  @Put("wears/:wearId")
+  updateWear(
+    @CurrentUser() user: SessionUser,
+    @Param("wearId", { schema: wearSchema.shape.id }) wearId: Wear["id"],
+    @Body({ schema: writeWearSchema }) request: WriteWearRequest,
+  ): Promise<Wear> {
+    return this.wears.updateWear(user.id, wearId, request);
+  }
+
+  @Delete("wears/:wearId")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  deleteWear(
+    @CurrentUser() user: SessionUser,
+    @Param("wearId", { schema: wearSchema.shape.id }) wearId: Wear["id"],
+  ): Promise<void> {
+    return this.wears.deleteWear(user.id, wearId);
+  }
+}

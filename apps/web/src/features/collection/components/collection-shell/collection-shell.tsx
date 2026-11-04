@@ -2,17 +2,19 @@
 
 import type { PropsWithChildren } from "react";
 import { LeaveGuardProvider, useGuardedLinkClicks } from "@/lib/leave-guard/leave-guard";
-import { useClosePanelOnOutsideClick } from "./use-close-panel-on-outside-click";
-import { useCollectionModes } from "./use-collection-modes";
-import { useFocusOpenerAfterPanel } from "./use-focus-opener-after-panel";
+import { useClosePanelOnOutsideClick } from "@/lib/panel/use-close-panel-on-outside-click";
+import { useFocusOpenerAfterPanel } from "@/lib/panel/use-focus-opener-after-panel";
+import { usePanelMode } from "@/lib/panel/use-panel-mode";
+import { COLLECTION_ROUTE } from "@/lib/routes";
+import { findPanelOpener } from "./find-panel-opener";
 import styles from "../../styles/collection-layout.module.css";
 
 function CollectionFrame({ children }: PropsWithChildren) {
-  const { mode, previousMode } = useCollectionModes();
+  const { mode, previousMode } = usePanelMode();
   const handleClickCapture = useGuardedLinkClicks();
-  const outsideClickHandlers = useClosePanelOnOutsideClick(mode === "panel");
+  const outsideClickHandlers = useClosePanelOnOutsideClick(mode === "panel", COLLECTION_ROUTE);
 
-  useFocusOpenerAfterPanel(mode === "panel");
+  useFocusOpenerAfterPanel(mode === "panel", findPanelOpener);
 
   return (
     <div

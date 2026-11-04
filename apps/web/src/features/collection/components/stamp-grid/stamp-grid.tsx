@@ -4,10 +4,10 @@ import type { Stamp } from "@scend/contracts";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { FRAGRANCE_ROUTE } from "@/lib/routes";
-import { getTiltDirection } from "./get-tilt-direction";
+import { getTiltDirection } from "@/lib/get-tilt-direction";
 import { StampThumbnail } from "@/components/stamp-thumbnail/stamp-thumbnail";
 import { useHoverPausedAfterNavigation } from "./use-hover-paused-after-navigation";
-import { useNearViewportMarker } from "./use-near-viewport-marker";
+import { useNearViewportMarker } from "@/lib/use-near-viewport-marker";
 import styles from "./stamp-grid.module.css";
 import tiltStyles from "../../styles/stamp-tilt.module.css";
 

@@ -1,0 +1,10 @@
+::view-transition {
+  --wear-log-shift-duration: 450ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*.wear-log-shift) {
+    animation-duration: var(--wear-log-shift-duration);
+    animation-timing-function: var(--easing-standard);
+  }
+}

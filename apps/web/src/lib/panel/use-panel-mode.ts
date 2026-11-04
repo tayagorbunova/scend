@@ -3,18 +3,18 @@ import { useState } from "react";
 
 const PANEL_SEGMENT = "(panel)";
 
-type CollectionMode = "collection" | "panel";
+type PanelMode = "page" | "panel";
 
 type LastNavigation = {
   pathname: string;
-  mode: CollectionMode;
-  previousMode: CollectionMode;
+  mode: PanelMode;
+  previousMode: PanelMode;
 };
 
-export function useCollectionModes() {
+export function usePanelMode() {
   const pathname = usePathname();
   const segment = useSelectedLayoutSegment();
-  let mode: CollectionMode = "collection";
+  let mode: PanelMode = "page";
 
   if (segment === PANEL_SEGMENT) {
     mode = "panel";

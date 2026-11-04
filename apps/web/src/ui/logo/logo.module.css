@@ -6,7 +6,13 @@
 
 .stamp {
   width: 1.5rem;
-  rotate: 4deg;
+  rotate: var(--logo-stamp-tilt, 4deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stamp {
+    transition: rotate var(--duration-wobble) var(--easing-wobble);
+  }
 }
 
 .wordmark {

@@ -66,3 +66,27 @@ export {
 } from "./stamp-size.ts";
 export { uploadedPhotoSchema, type UploadedPhoto } from "./uploaded-photo.ts";
 export { uploadedStampPictureSchema, type UploadedStampPicture } from "./uploaded-stamp-picture.ts";
+export {
+  wearCursorSchema,
+  wearPageSchema,
+  wearSchema,
+  writeWearSchema,
+  type Wear,
+  type WearPage,
+  type WriteWearRequest,
+} from "./wear.ts";
+export {
+  MOODS,
+  OCCASIONS,
+  TEMPERATURES,
+  TIMES_OF_DAY,
+  WEAR_NOTE_MAX_LENGTH,
+  WEAR_STAMPS_MAX,
+  WEARS_PAGE_SIZE,
+  WEATHER,
+  type Mood,
+  type Occasion,
+  type Temperature,
+  type TimeOfDay,
+  type Weather,
+} from "./wear-options.ts";

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { CloseIcon } from "../icons";
+import { CloseIcon, PlusIcon } from "../icons";
 import { IconButtonLink } from "./icon-button-link";
 
 const meta = {
@@ -9,6 +9,10 @@ const meta = {
     href: "/collection",
     label: "Close",
     children: <CloseIcon />,
+    variant: "tertiary",
+  },
+  argTypes: {
+    variant: { control: "inline-radio", options: ["tertiary", "brand"] },
   },
 } satisfies Meta<typeof IconButtonLink>;
 
@@ -19,6 +23,20 @@ type Story = StoryObj<typeof meta>;
 const TEST_ONLY = ["!dev"];
 
 export const Playground: Story = {};
+
+export const States: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(2, max-content)", gap: "1rem" }}>
+      <IconButtonLink href="/collection" label="Close">
+        <CloseIcon />
+      </IconButtonLink>
+      <IconButtonLink href="/history/new" label="Log what you're wearing" variant="brand">
+        <PlusIcon />
+      </IconButtonLink>
+    </div>
+  ),
+};
 
 export const Hovered: Story = {
   tags: TEST_ONLY,

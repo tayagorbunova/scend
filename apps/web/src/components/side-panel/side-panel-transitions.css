@@ -1,0 +1,32 @@
+::view-transition {
+  --side-panel-rise-duration: 420ms;
+  --side-panel-rise-delay: 200ms;
+  --side-panel-rise-distance: 24px;
+  --side-panel-sink-duration: 200ms;
+  --side-panel-sink-distance: 16px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-new(.side-panel-rise) {
+    animation: side-panel-rise var(--side-panel-rise-duration) var(--easing-out)
+      var(--side-panel-rise-delay) both;
+  }
+
+  ::view-transition-old(.side-panel-sink) {
+    animation: side-panel-sink var(--side-panel-sink-duration) var(--easing-in-out) both;
+  }
+}
+
+@keyframes side-panel-rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--side-panel-rise-distance);
+  }
+}
+
+@keyframes side-panel-sink {
+  to {
+    opacity: 0;
+    translate: 0 var(--side-panel-sink-distance);
+  }
+}

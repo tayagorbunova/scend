@@ -1,5 +1,5 @@
-import { CollectionPanel } from "@/features/collection";
+import { SidePanel } from "@/components/side-panel/side-panel";
 
 export default function Layout({ children }: LayoutProps<"/">) {
-  return <CollectionPanel>{children}</CollectionPanel>;
+  return <SidePanel>{children}</SidePanel>;
 }

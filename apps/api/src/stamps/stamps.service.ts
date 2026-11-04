@@ -18,6 +18,7 @@ import { ApiException, findUniqueViolation } from "../errors/index.ts";
 import { ImagesService, type StampImagesCheck } from "../images/index.ts";
 import { DiaryEntriesService } from "./diary-entries.service.ts";
 import { STAMP_NOT_FOUND_ERROR } from "./helpers/stamp-not-found.ts";
+import { WearsService } from "./wears.service.ts";
 import {
   PHOTO_IMAGE_ID_UNIQUE,
   PICTURE_IMAGE_ID_UNIQUE,
@@ -156,6 +157,7 @@ export class StampsService {
     private readonly catalog: CatalogService,
     private readonly images: ImagesService,
     private readonly diaryEntries: DiaryEntriesService,
+    private readonly wears: WearsService,
   ) {}
 
   private async loadDetails(
@@ -400,6 +402,9 @@ export class StampsService {
       }
 
       const diaryImageIds = await this.diaryEntries.deleteEntriesOfStamp(tx, id);
+
+      await this.wears.removeStampFromWears(tx, id);
+
       const imageIds = [...toImageIds(stamp), ...diaryImageIds];
 
       await this.images.lockImages(tx, userId, imageIds);

@@ -16,7 +16,7 @@
   --collection-direction: collection-opening;
 }
 
-.page[data-mode="collection"] {
+.page[data-mode="page"] {
   --collection-direction: collection-closing;
 }
 

@@ -1,0 +1,26 @@
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  list-style: none;
+}
+
+.tag {
+  --wear-tags-emoji-gap: 0.4em;
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wear-tags-emoji-gap);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.8;
+}
+
+@media (forced-colors: active) {
+  .tag {
+    border: var(--border-width-thin) solid CanvasText;
+  }
+}

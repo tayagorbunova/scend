@@ -1,0 +1,23 @@
+.prompt {
+  /* CSS Modules rename identifiers in view-transition-* values, but not inside custom properties. */
+  --wear-prompt-transition-name: wear-log-prompt;
+  --wear-prompt-transition-class: wear-log-shift;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--size-control-md);
+  view-transition-name: var(--wear-prompt-transition-name);
+  view-transition-class: var(--wear-prompt-transition-class);
+}
+
+.question {
+  flex: 1 1 min-content;
+  max-width: 100%;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  overflow-wrap: break-word;
+}

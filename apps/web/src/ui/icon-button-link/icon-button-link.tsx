@@ -9,14 +9,20 @@ import { renderNextLink } from "../next-link";
 type IconButtonLinkProps = PropsWithChildren<{
   href: string;
   label: string;
+  variant?: "tertiary" | "brand";
 }>;
 
-export function IconButtonLink({ href, label, children }: IconButtonLinkProps) {
+export function IconButtonLink({
+  href,
+  label,
+  variant = "tertiary",
+  children,
+}: IconButtonLinkProps) {
   return (
     <Link
       href={href}
       aria-label={label}
-      className={`${styles.iconButton} ${styles.tertiary}`}
+      className={`${styles.iconButton} ${styles[variant]}`}
       render={renderNextLink}
     >
       {({ isHovered, isFocusVisible }) => (
