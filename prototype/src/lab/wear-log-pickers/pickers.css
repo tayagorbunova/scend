@@ -74,3 +74,10 @@
     background: color-mix(in srgb, var(--choice-tint) 35%, var(--color-surface));
   }
 }
+
+@media (forced-colors: active) {
+  .choice[aria-pressed="true"] {
+    outline: var(--border-width-medium) solid CanvasText;
+    outline-offset: calc(var(--border-width-medium) * -1);
+  }
+}

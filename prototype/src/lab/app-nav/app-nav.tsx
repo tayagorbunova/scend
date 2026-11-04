@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { ACCOUNT_ROUTE, COLLECTION_ROUTE } from "@/lib/routes";
+import { ACCOUNT_ROUTE, COLLECTION_ROUTE, HISTORY_ROUTE } from "@/lib/routes";
 import "./app-nav.css";
 
-export const WEAR_LOG_PATH = "/lab/wear-log";
+export const WEAR_LOG_PATH = HISTORY_ROUTE;
 
 const PAGES = [
   { id: "collection", label: "Collection", href: COLLECTION_ROUTE },

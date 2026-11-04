@@ -3,6 +3,7 @@ import { AccountPage } from "@/features/account";
 import { LoginPage } from "@/features/auth";
 import { CreateStampLink } from "@/features/collection";
 import { EditorPanel, NewStampPage } from "@/features/editor";
+import { HistoryPage } from "@/features/wear-log/history-page";
 import { LabIndex } from "@/lab/lab-index";
 import { LabRoute } from "@/lab/lab-route";
 import {
@@ -10,6 +11,7 @@ import {
   COLLECTION_ROUTE,
   EDITOR_ROUTE,
   FRAGRANCE_ROUTE,
+  HISTORY_ROUTE,
   LAB_ROUTE,
   LOGIN_ROUTE,
 } from "@/lib/routes";
@@ -73,6 +75,14 @@ export function AppRoutes() {
               <Route path={`${FRAGRANCE_ROUTE}/:id`} element={<FragranceCardRoute />} />
             </Route>
           </Route>
+          <Route
+            path={`${HISTORY_ROUTE}/*`}
+            element={
+              <Titled title="History">
+                <HistoryPage />
+              </Titled>
+            }
+          />
           <Route
             path={ACCOUNT_ROUTE}
             element={

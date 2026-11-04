@@ -2,14 +2,13 @@ import { Suspense, type CSSProperties } from "react";
 import { Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import type { Stamp } from "@scend/contracts";
 import { ButtonLink } from "@/ui/button-link";
-import { WEAR_LOG_PATH } from "../app-nav/app-nav";
 import { Diary, type DiaryAttributes } from "../scend-diary/scend-diary";
 import { SCENARIOS } from "../scend-diary/scenarios";
 import { useExploration } from "../use-exploration";
-import { MOCK_WEARS } from "../wear-log/mock-wears";
-import { DayGroup, WearItem } from "../wear-log/parts";
-import { groupByDay, useStampsById } from "../wear-log/shared";
-import "../wear-log/wear-log.css";
+import { MOCK_WEARS } from "@/features/wear-log/mock-wears";
+import { DayGroup, WearItem } from "@/features/wear-log/parts";
+import { NEW_WEAR_PATH, groupByDay, useStampsById } from "@/features/wear-log/shared";
+import "@/features/wear-log/wear-log.css";
 import "./card-tabs.css";
 
 const DIARY_ATTRIBUTES: DiaryAttributes = {
@@ -32,7 +31,7 @@ function WearLogTab({ stamp }: CardTabsProps) {
 
   return (
     <div className="card-wears">
-      <ButtonLink href={`${WEAR_LOG_PATH}?fragrance=${stamp.id}`}>
+      <ButtonLink href={`${NEW_WEAR_PATH}?fragrance=${stamp.id}`}>
         Log a wear
       </ButtonLink>
       {days.map((day) => (

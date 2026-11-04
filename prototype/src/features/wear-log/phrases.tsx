@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { CHOICE_TINTS } from "../wear-log-pickers/choice-tints";
+import { CHOICE_TINTS } from "@/lab/wear-log-pickers/choice-tints";
 import type { Wear } from "./mock-wears";
 import { EMOJI, capitalise } from "./options";
 

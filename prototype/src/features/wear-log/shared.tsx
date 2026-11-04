@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { useSearchParams } from "react-router";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { useLocation } from "react-router";
+import { requestFromBrowser } from "@/lib/api/request-from-browser";
+import { useRouter } from "next/navigation";
+import { WEAR_LOG_PATH } from "@/lab/app-nav/app-nav";
 import type { Stamp } from "@scend/contracts";
 import { StampThumbnail } from "@/features/collection/stamp-thumbnail";
 import { useSavedStamps } from "@/features/collection/use-saved-stamps";
+import { Button } from "@/ui/button";
 import { CheckIcon } from "@/ui/icons";
-import { ChoiceButton } from "../wear-log-pickers/pickers";
-import { MOCK_WEARS, daysAgo, type Wear } from "./mock-wears";
+import { Message } from "@/ui/message";
+import { ChoiceButton } from "@/lab/wear-log-pickers/pickers";
+import { daysAgo, type Wear } from "./mock-wears";
 import { EMOJI, capitalise } from "./options";
 
-const LOAD_MS = 700;
-const DAYS_PER_PAGE = 14;
 
 export type SavedStamp = Stamp;
 
@@ -34,76 +38,65 @@ export function emptyDraft(stampIds: string[] = []): Draft {
   };
 }
 
+export const NEW_WEAR_PATH = `${WEAR_LOG_PATH}/new`;
+const EDIT_WEAR_PATH = `${WEAR_LOG_PATH}/`;
+
 type Drafting = { kind: "closed" } | { kind: "new" } | { kind: "edit"; id: string };
 
+type WearPage = { items: Wear[]; nextCursor: string | null };
+
+// The open panel is a route, like the editor on the collection, so opening and closing it runs a view transition.
+function draftingFromPath(pathname: string): Drafting {
+  if (pathname === NEW_WEAR_PATH) {
+    return { kind: "new" };
+  }
+
+  if (pathname.startsWith(EDIT_WEAR_PATH)) {
+    return { kind: "edit", id: pathname.slice(EDIT_WEAR_PATH.length) };
+  }
+
+  return { kind: "closed" };
+}
+
 export function useWearLog() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const preset = searchParams.get("fragrance");
-  const [wears, setWears] = useState(MOCK_WEARS);
-  const [shownDays, setShownDays] = useState(DAYS_PER_PAGE);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [drafting, setDrafting] = useState<Drafting>(preset ? { kind: "new" } : { kind: "closed" });
-  const [draft, setDraft] = useState(() => emptyDraft(preset ? [preset] : []));
-  const oldest = daysAgo(shownDays);
-  const visible = wears.filter((wear) => wear.date > oldest);
-  const hasMore = visible.length < wears.length;
+  const { pathname } = useLocation();
+  const router = useRouter();
+  const query = useInfiniteQuery({
+    queryKey: ["wears"],
+    queryFn: ({ pageParam }) =>
+      requestFromBrowser<WearPage>(pageParam === null ? "/wears" : `/wears?cursor=${encodeURIComponent(pageParam)}`),
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
+  });
+  const wears = query.data?.pages.flatMap((page) => page.items) ?? [];
+  let load: "ready" | "loading" | "failed" = "ready";
+  let more: "idle" | "loading" | "failed" = "idle";
 
-  function loadMore() {
-    if (isLoadingMore || !hasMore) {
-      return;
-    }
-
-    setIsLoadingMore(true);
-    setTimeout(() => {
-      setShownDays((days) => days + DAYS_PER_PAGE);
-      setIsLoadingMore(false);
-    }, LOAD_MS);
+  if (query.status === "pending") {
+    load = "loading";
+  } else if (query.status === "error") {
+    load = "failed";
   }
 
-  function startNew(stampIds: string[] = []) {
-    setDraft(emptyDraft(stampIds));
-    setDrafting({ kind: "new" });
-  }
-
-  function startEditing(wear: Wear) {
-    const { id: _id, addedAt: _addedAt, ...rest } = wear;
-
-    setDraft(rest);
-    setDrafting({ kind: "edit", id: wear.id });
-  }
-
-  function close() {
-    setDrafting({ kind: "closed" });
-    setDraft(emptyDraft());
-
-    if (preset) {
-      setSearchParams({}, { replace: true });
-    }
-  }
-
-  function save() {
-    if (drafting.kind === "edit") {
-      setWears((current) => current.map((wear) => (wear.id === drafting.id ? { ...wear, ...draft } : wear)));
-    } else {
-      setWears((current) => [{ ...draft, id: crypto.randomUUID(), addedAt: Date.now() }, ...current]);
-    }
-
-    close();
+  if (query.isFetchingNextPage) {
+    more = "loading";
+  } else if (query.isFetchNextPageError) {
+    more = "failed";
   }
 
   return {
     wears,
-    days: groupByDay(visible),
-    hasMore,
-    isLoadingMore,
-    loadMore,
-    drafting,
-    draft,
-    setDraft,
-    startNew,
-    startEditing,
-    close,
-    save,
+    days: groupByDay(wears),
+    load,
+    retryLoad: () => void query.refetch(),
+    hasMore: query.hasNextPage,
+    more,
+    loadMore: () => void query.fetchNextPage(),
+    retryMore: () => void query.fetchNextPage(),
+    drafting: draftingFromPath(pathname),
+    startNew: () => router.push(NEW_WEAR_PATH),
+    startEditing: (wear: Wear) => router.push(`${EDIT_WEAR_PATH}${wear.id}`),
+    close: () => router.push(WEAR_LOG_PATH),
   };
 }
 
@@ -296,17 +289,18 @@ export function WearNames({ stampIds, byId }: { stampIds: string[]; byId: Map<st
 
 type LoadMoreProps = {
   hasMore: boolean;
-  isLoading: boolean;
+  status: "idle" | "loading" | "failed";
   onLoadMore: () => void;
+  onRetry: () => void;
 };
 
-export function LoadMore({ hasMore, isLoading, onLoadMore }: LoadMoreProps) {
-  const ref = useRef<HTMLParagraphElement>(null);
+export function LoadMore({ hasMore, status, onLoadMore, onRetry }: LoadMoreProps) {
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const element = ref.current;
 
-    if (!element || !hasMore) {
+    if (!element || !hasMore || status !== "idle") {
       return;
     }
 
@@ -322,8 +316,19 @@ export function LoadMore({ hasMore, isLoading, onLoadMore }: LoadMoreProps) {
   });
 
   return (
-    <p ref={ref} className="wl-more" role="status">
-      {hasMore ? (isLoading ? "Loading earlier wears…" : "") : "That's every wear."}
-    </p>
+    <div ref={ref} className="wl-more">
+      <p role="status" className="wl-more__status">
+        {status === "loading" && "Loading earlier wears…"}
+        {!hasMore && status === "idle" && "That's every wear."}
+      </p>
+      {status === "failed" && (
+        <div className="wl-more__failed">
+          <Message kind="alert">Couldn't load earlier wears.</Message>
+          <Button variant="secondary" onPress={onRetry}>
+            Try again
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }
