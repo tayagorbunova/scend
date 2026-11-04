@@ -1,0 +1,36 @@
+.dateMark {
+  --date-mark-width: 6.25rem;
+  --date-mark-ring-width: 5rem;
+  --date-mark-ink: #28305e;
+
+  display: block;
+  width: min(var(--date-mark-width), 100%);
+  color: var(--date-mark-ink);
+  rotate: var(--date-mark-tilt);
+  opacity: 0.85;
+  mix-blend-mode: multiply;
+}
+
+.dateMark[data-shape="ring"] {
+  width: min(var(--date-mark-ring-width), 100%);
+}
+
+.dateMark[data-ink="rose"] {
+  --date-mark-ink: #c2475a;
+}
+
+.dateMark[data-ink="ochre"] {
+  --date-mark-ink: #c39a2b;
+}
+
+.dateMark[data-ink="teal"] {
+  --date-mark-ink: #2f7f86;
+}
+
+.dateMark[data-ink="indigo"] {
+  --date-mark-ink: #3a4790;
+}
+
+.dateMark[data-ink="plum"] {
+  --date-mark-ink: #8a4f9e;
+}

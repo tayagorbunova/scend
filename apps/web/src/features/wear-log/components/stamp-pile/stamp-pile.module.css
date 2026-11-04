@@ -1,0 +1,36 @@
+.pile {
+  --stamp-pile-stamp-width: 6rem;
+
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: calc(var(--stamp-pile-stamp-width) * (1 + var(--stamp-pile-spread)));
+}
+
+.stamp {
+  --tilt-direction: 1;
+
+  position: relative;
+  display: block;
+  width: var(--stamp-pile-stamp-width);
+  transform-origin: 50% 60%;
+  rotate: calc(var(--stamp-pile-tilt, 0deg) * var(--tilt-direction));
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 18%));
+}
+
+.stamp + .stamp {
+  position: absolute;
+  top: 0;
+  left: calc(var(--stamp-pile-stamp-width) * var(--stamp-pile-offset));
+}
+
+.stamp[data-tilt="left"] {
+  --tilt-direction: -1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stamp {
+    transition: rotate var(--stamp-pile-tilt-duration, var(--duration-medium))
+      var(--stamp-pile-tilt-easing, var(--easing-out-soft));
+  }
+}

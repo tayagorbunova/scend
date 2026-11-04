@@ -5,7 +5,7 @@ import { Logo } from "@/ui/logo";
 import { VisuallyHidden } from "@/ui/visually-hidden";
 import type { PropsWithChildren } from "react";
 import { CollectionShell } from "../collection-shell/collection-shell";
-import { getSavedStamps } from "./get-saved-stamps";
+import { getSavedStamps } from "../../helpers/get-saved-stamps";
 import { StampGrid } from "../stamp-grid/stamp-grid";
 import { PANEL_ATTRIBUTE } from "@/lib/panel/panel-attribute";
 import styles from "../../styles/collection-layout.module.css";
