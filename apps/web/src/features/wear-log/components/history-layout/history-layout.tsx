@@ -2,9 +2,9 @@ import type { PropsWithChildren } from "react";
 import { ensureSessionUser } from "@/features/auth";
 import { getSavedStamps } from "@/features/collection";
 import { PANEL_ATTRIBUTE } from "@/lib/panel/panel-attribute";
-import { ACCOUNT_ROUTE } from "@/lib/routes";
+import { ACCOUNT_ROUTE, COLLECTION_ROUTE } from "@/lib/routes";
 import { AvatarLink } from "@/ui/avatar-link";
-import { Logo } from "@/ui/logo";
+import { LogoLink } from "@/ui/logo-link";
 import { VisuallyHidden } from "@/ui/visually-hidden";
 import { HistoryShell } from "../history-shell/history-shell";
 import { WearHistory } from "../wear-history/wear-history";
@@ -18,7 +18,7 @@ export async function HistoryLayout({ children }: PropsWithChildren) {
   return (
     <HistoryShell>
       <header className={styles.rail}>
-        <Logo />
+        <LogoLink href={COLLECTION_ROUTE} />
         <AvatarLink href={ACCOUNT_ROUTE} name={user.name} />
       </header>
       <main className={styles.main}>

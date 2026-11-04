@@ -1,0 +1,19 @@
+.logoLink {
+  --logo-link-active-tilt: 12deg;
+
+  display: inline-flex;
+  border-radius: var(--radius-xs);
+  color: inherit;
+  text-decoration: none;
+}
+
+.logoLink[data-hovered],
+.logoLink[data-pressed],
+.logoLink[data-focus-visible] {
+  --logo-stamp-tilt: var(--logo-link-active-tilt);
+}
+
+.logoLink[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}

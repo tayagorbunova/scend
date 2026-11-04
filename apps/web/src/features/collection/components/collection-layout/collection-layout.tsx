@@ -1,7 +1,7 @@
 import { ensureSessionUser } from "@/features/auth";
 import { AvatarLink } from "@/ui/avatar-link";
-import { ACCOUNT_ROUTE } from "@/lib/routes";
-import { Logo } from "@/ui/logo";
+import { ACCOUNT_ROUTE, COLLECTION_ROUTE } from "@/lib/routes";
+import { LogoLink } from "@/ui/logo-link";
 import { VisuallyHidden } from "@/ui/visually-hidden";
 import type { PropsWithChildren } from "react";
 import { CollectionShell } from "../collection-shell/collection-shell";
@@ -17,7 +17,7 @@ export async function CollectionLayout({ children }: PropsWithChildren) {
   return (
     <CollectionShell>
       <header className={styles.rail}>
-        <Logo />
+        <LogoLink href={COLLECTION_ROUTE} />
         <AvatarLink href={ACCOUNT_ROUTE} name={user.name} />
       </header>
       <div className={styles.aside} {...{ [PANEL_ATTRIBUTE]: true }}>
