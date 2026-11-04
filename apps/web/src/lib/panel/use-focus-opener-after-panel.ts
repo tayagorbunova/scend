@@ -1,23 +1,13 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { EDITOR_ROUTE, FRAGRANCE_ROUTE } from "@/lib/routes";
+
+export type FindPanelOpener = (panelPath: string) => HTMLElement | null;
 
 function isFocusLost() {
   return document.activeElement === null || document.activeElement === document.body;
 }
 
-function findOpener(panelPath: string) {
-  const stampId = panelPath.split("/")[2];
-  const stampLink = stampId
-    ? document.querySelector<HTMLElement>(
-        `a[href="${CSS.escape(`${FRAGRANCE_ROUTE}/${stampId}`)}"]`,
-      )
-    : null;
-
-  return stampLink ?? document.querySelector<HTMLElement>(`a[href="${EDITOR_ROUTE}"]`);
-}
-
-export function useFocusOpenerAfterPanel(isPanelOpen: boolean) {
+export function useFocusOpenerAfterPanel(isPanelOpen: boolean, findOpener: FindPanelOpener) {
   const pathname = usePathname();
   const panelPathRef = useRef<string | null>(null);
 
@@ -36,5 +26,5 @@ export function useFocusOpenerAfterPanel(isPanelOpen: boolean) {
     }
 
     findOpener(panelPath)?.focus();
-  }, [isPanelOpen, pathname]);
+  }, [isPanelOpen, pathname, findOpener]);
 }

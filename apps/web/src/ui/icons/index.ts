@@ -9,4 +9,5 @@ export { EffectIcon } from "./effect-icon";
 export { ImageIcon } from "./image-icon";
 export { LayersIcon } from "./layers-icon";
 export { PencilIcon } from "./pencil-icon";
+export { PlusIcon } from "./plus-icon";
 export { TextIcon } from "./text-icon";

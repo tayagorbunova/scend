@@ -1,0 +1,9 @@
+::view-transition {
+  --collection-panel-crossfade-duration: 180ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(.collection-panel-crossfade) {
+    animation-duration: var(--collection-panel-crossfade-duration);
+  }
+}

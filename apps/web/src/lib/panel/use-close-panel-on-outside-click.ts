@@ -1,7 +1,6 @@
 import { useRef, type MouseEvent, type PointerEvent } from "react";
 import { useLeave } from "@/lib/leave-guard/leave-guard";
-import { COLLECTION_ROUTE } from "@/lib/routes";
-import { PANEL_ATTRIBUTE } from "../../constants/collection-panel";
+import { PANEL_ATTRIBUTE } from "./panel-attribute";
 
 const NOT_BACKGROUND_SELECTOR = `a, button, input, textarea, select, label, [${PANEL_ATTRIBUTE}]`;
 const OPEN_DIALOG_SELECTOR = '[role="dialog"], [role="alertdialog"]';
@@ -16,7 +15,7 @@ function isBackgroundPress(event: MouseEvent<HTMLElement>) {
   return target.closest(NOT_BACKGROUND_SELECTOR) === null;
 }
 
-export function useClosePanelOnOutsideClick(isPanelOpen: boolean) {
+export function useClosePanelOnOutsideClick(isPanelOpen: boolean, closeHref: string) {
   const leave = useLeave();
   const pressStartedOnBackgroundRef = useRef(false);
 
@@ -32,7 +31,7 @@ export function useClosePanelOnOutsideClick(isPanelOpen: boolean) {
     pressStartedOnBackgroundRef.current = false;
 
     if (pressStartedOnBackground && isBackgroundPress(event)) {
-      leave(COLLECTION_ROUTE);
+      leave(closeHref);
     }
   }
 

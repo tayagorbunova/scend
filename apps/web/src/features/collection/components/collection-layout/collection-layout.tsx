@@ -7,7 +7,7 @@ import type { PropsWithChildren } from "react";
 import { CollectionShell } from "../collection-shell/collection-shell";
 import { getSavedStamps } from "./get-saved-stamps";
 import { StampGrid } from "../stamp-grid/stamp-grid";
-import { PANEL_ATTRIBUTE } from "../../constants/collection-panel";
+import { PANEL_ATTRIBUTE } from "@/lib/panel/panel-attribute";
 import styles from "../../styles/collection-layout.module.css";
 import "./collection-transitions.css";
 
