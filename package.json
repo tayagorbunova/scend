@@ -27,20 +27,14 @@
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm knip"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
     "@vitest/eslint-plugin": "^1.6.27",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.3.4",
-    "eslint-config-prettier": "^10.1.8",
     "eslint-import-resolver-typescript": "^4.4.5",
-    "eslint-plugin-check-file": "^3.3.2",
-    "eslint-plugin-import-x": "^4.17.1",
     "knip": "^6.41.0",
     "prettier": "^3.9.10",
     "stylelint": "^17.16.0",
-    "stylelint-config-recommended": "^18.0.0",
-    "stylelint-declaration-strict-value": "^1.12.1",
-    "typescript": "catalog:",
-    "typescript-eslint": "^8.71.2"
+    "taya-dev-standards": "github:tayagorbunova/taya-dev-standards#v0.1.0",
+    "typescript": "catalog:"
   }
 }

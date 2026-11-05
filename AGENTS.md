@@ -1,6 +1,6 @@
 # Scend working agreement
 
-Scend's own rules. My shared standards in `~/personal/dev-standards` load in every project and apply here too; where they conflict, these win.
+Scend's own rules. My shared standards in `~/personal/taya-dev-standards` load in every project and apply here too; where they conflict, these win.
 
 Before writing or reviewing code, read `CODE_STANDARDS.md`, and `STYLING_STANDARDS.md` for CSS. `ARCHITECTURE.md` describes how the apps fit together.
 
