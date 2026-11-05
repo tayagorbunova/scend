@@ -1,35 +1,18 @@
 # Code standards
 
-Rules for TypeScript and React code in Scend. ESLint and Prettier enforce formatting, braces, ternaries, file names, import boundaries and cycles, declaration order and element ids, so those rules aren't repeated here. Styling rules are in `STYLING_STANDARDS.md`; architecture is in `ARCHITECTURE.md`.
+Scend's rules for TypeScript and React, on top of the shared code rules. ESLint and Prettier enforce formatting, braces, ternaries, file names, import boundaries and cycles, declaration order and element ids, so those rules aren't repeated here. Styling rules are in `STYLING_STANDARDS.md`; architecture is in `ARCHITECTURE.md`.
 
-## Comments
+## Naming and components
 
-- Tests carry behaviour: when a rule matters, a test named after it keeps it (for example "returns 404, not 403, for another user's stamp").
-- A comment is allowed only for a constraint the code can't show, such as a browser or library quirk or a measured value. Keep it to one line about why, and link a source where there is one.
-- Everything else is explained in conversation, not in the code.
-
-## Naming and types
-
-- Choose accurate, descriptive names without unnecessary qualifiers. Props types are named `<ComponentName>Props`.
-- Avoid unnecessary aliases such as `const { selection } = state`; use `state.selection` when it reads clearly. Destructuring props and hook results is fine.
-- Reuse domain relationships through shared types, `Pick`/`Omit` and indexed access such as `StampTextBlock["id"]`. Name complex update types, but don't build elaborate types only to remove repetition.
-- Model distinct cases with discriminated unions, not magic identifiers. Prefer explicit actions with minimal parameters, such as `startEditing(id)` and `stopEditing()`, over generic setters. Use named choices when a boolean argument would hide intent.
-- A function that throws when a check fails is named `assert…` or `ensure…`.
-- Routes are named constants in `src/lib/routes.ts`, because features link to each other's pages. Attributes or selectors used across files are named constants exported by the module that owns them.
-
-## Readability
-
-- Separate logical steps, store actions and distinct initialization blocks with blank lines.
-- Extract substantial inline callbacks, including Konva event handlers, into named handlers. A one-statement callback used once stays inline. Split long handlers by meaningful behaviour.
+- Props types are named `<ComponentName>Props`.
+- Routes are named constants in `src/lib/routes.ts`, because features link to each other's pages.
 - Keep main components focused on composition and coordination. Extract cohesive responsibilities into components or hooks, and tolerate small repetition when an abstraction would add awkward parameters or indirection.
-- Give each utility file one specific purpose.
-- Name meaningful defaults and configuration. Keep local constants with their owner and group feature-wide constants by purpose in `constants/`. Leave mock data, initial coordinates and obvious local styling literals inline.
-- A value used by both CSS and TypeScript has one source in TypeScript and reaches CSS as a custom property.
 
 ## Organization
 
 - Feature code lives in its feature folder and is used from outside only through the folder's `index.ts`. Export only what is used outside the folder.
 - In the web app, files inside a feature are grouped by kind: `components/`, `hooks/`, `helpers/`, `types/`, `constants/`, `styles/` and `state/`, each created only when needed. Every component has its own folder in `components/`, named after it, with its `.tsx`, its CSS module, and any hook or helper only it uses. The kind folders hold what several components share. Tests sit next to what they test, and component folders have no `index.ts`.
+- Feature-wide constants are grouped by purpose in the feature's `constants/`.
 - `state/` holds only the store or reducer, its provider and its selectors. Types that several files share go in `types/`; a type that belongs to one function or store stays in its file.
 - A large feature is split into areas (`editor/canvas/`), each laid out the same way. Code used by one area lives in that area, so the feature's root holds only what several areas share.
 - In the API, each Nest module has its own folder. Its Nest files (`*.module`, `*.controller`, `*.service`, `*.schema`, `*.guard`, `*.decorator`, `*.filter`) stay at the module's root, where the suffix names their kind; plain functions go in `helpers/`, with their specs next to them.
@@ -47,7 +30,6 @@ Rules for TypeScript and React code in Scend. ESLint and Prettier enforce format
 - Client requests go through TanStack Query, and its status is the flow's one status union. A query passes TanStack's `AbortSignal` to its request, so a replaced or unmounted read is aborted and its stale result ignored. A mutation isn't aborted, because aborting doesn't undo a write on the server; a second trigger is ignored while it's pending.
 - A resource has one mutation state for all its writes (for example saving and deleting a stamp), and editing is locked while a write is pending.
 - Every status the code exposes has a UI branch, or an entry in `docs/todo.md`.
-- Every panel and dialog defines where focus goes when it opens, where it returns when it closes, and its accessible name.
 - When refactoring, preserve cleanup, focus restoration, keyboard defaults and IME behaviour.
 
 ## Tests
