@@ -25,6 +25,10 @@ function validTweak(control: Control, tweak: unknown): number | string | null {
     return typeof value === "string" && control.options.includes(value) ? value : null;
   }
 
+  if (control.kind === "swatches") {
+    return typeof value === "string" && control.options.some((option) => option.id === value) ? value : null;
+  }
+
   return typeof value === "string" ? value : null;
 }
 
