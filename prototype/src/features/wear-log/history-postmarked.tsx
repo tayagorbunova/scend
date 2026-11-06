@@ -42,7 +42,7 @@ function DateMark({ wear }: { wear: Wear }) {
   ];
   const shape = shapes[Math.floor((random() + 0.5) * shapes.length)]!;
   const style = {
-    color: DATE_INKS[Math.floor((random() + 0.5) * DATE_INKS.length)],
+    "--wl-pm-ink": DATE_INKS[Math.floor((random() + 0.5) * DATE_INKS.length)],
     rotate: `${random() * 24}deg`,
   } as CSSProperties;
 
