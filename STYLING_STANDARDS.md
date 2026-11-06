@@ -29,11 +29,4 @@ Scend's styling rules for `apps/web`, on top of the shared styling rules. Stylel
 
 ## Checking UI changes
 
-Check every UI change in the running app or Storybook; a build alone isn't enough. When a screenshot looks broken but DOM measurements look fine, trust the screenshot and resolve the contradiction.
-
-1. Widths: 320px, each breakpoint, and a wide desktop window.
-2. Text size: Chrome's font size setting on "Very large", and 200% zoom. No clipped or overlapping text, and no horizontal scrolling outside two-dimensional content.
-3. Keyboard only: everything is reachable in a logical order, and focus is always visible and never hidden.
-4. DevTools → Rendering: emulate `forced-colors: active`, `prefers-reduced-motion: reduce` and vision deficiencies.
-5. Contrast of every new colour pair.
-6. On a phone: no hover state sticks after a tap, and targets meet the size rule.
+Run the shared UI checks in the running app, or in Storybook for ui components.
