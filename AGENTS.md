@@ -1,11 +1,13 @@
 # Scend working agreement
 
-Scend's own rules. The user's shared standards in `~/personal/taya-dev-standards` load in every project and apply here too; where they conflict, these win.
+Scend's own rules. The user's shared standards in `~/personal/taya-dev-standards` load in every project and apply here too; where they conflict, these win. Rules for one part of the app are in `.claude/rules/` and load when you work on its files. `ARCHITECTURE.md` describes how the apps fit together.
 
-Before writing or reviewing code, read `CODE_STANDARDS.md`, and `STYLING_STANDARDS.md` for CSS. `ARCHITECTURE.md` describes how the apps fit together.
+## Code
 
-@CODE_STANDARDS.md
-@STYLING_STANDARDS.md
+- ESLint and Prettier enforce formatting, braces, ternaries, file names, import boundaries and cycles, declaration order and element ids, so those rules aren't repeated here.
+- Feature code lives in its feature folder and is used from outside only through the folder's `index.ts`. Export only what is used outside the folder.
+- Code with a shared responsibility moves to a shared folder instead of being reached across features.
+- Shapes that cross the API boundary are Zod schemas in `@scend/contracts`, defined once when the feature is built and imported by both apps. UI-only and server-only types stay with their owners. Shared types never replace runtime validation at the API.
 
 ## Environment
 
@@ -13,4 +15,4 @@ Before writing or reviewing code, read `CODE_STANDARDS.md`, and `STYLING_STANDAR
 
 ## Prototype
 
-- `prototype/` is a sandbox for trying ideas: the code and styling standards, tests and lint rules don't apply there. Move an idea into `apps/web` only when the user asks. How it works is in `prototype/README.md`.
+- `prototype/` is a sandbox for trying ideas: Scend's code and styling rules, tests and lint rules don't apply there. Move an idea into `apps/web` only when the user asks. How it works is in `prototype/README.md`.

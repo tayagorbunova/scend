@@ -1,6 +1,12 @@
-# Styling standards
+---
+paths:
+  - "apps/web/**/*.css"
+  - "apps/web/**/*.tsx"
+---
 
-Scend's styling rules for `apps/web`, on top of the shared styling rules. Stylelint enforces the mechanical rules (allowed units per property, token-only values in component CSS, banned values such as `vh`, `transition: all` and `outline: none`), so they aren't repeated here.
+# Web styling
+
+Scend's styling rules, on top of the shared `styling` skill. Stylelint enforces the mechanical rules (allowed units per property, token-only values in component CSS, banned values such as `vh`, `transition: all` and `outline: none`), so they aren't repeated here.
 
 ## Tokens and CSS
 
@@ -29,4 +35,4 @@ Scend's styling rules for `apps/web`, on top of the shared styling rules. Stylel
 
 ## Checking UI changes
 
-Run the UI checks from the shared `styling` skill in the running app, or in Storybook for ui components.
+- Run the UI checks from the shared `styling` skill in the running app, or in Storybook for ui components.
