@@ -1,6 +1,6 @@
 # Scend architecture
 
-How the pieces fit together and the decisions behind them. Conventions for writing code live in `AGENTS.md`.
+How the pieces fit together and the decisions behind them. Conventions for writing code live in `AGENTS.md` and `.claude/rules/`.
 
 ## Shape
 

@@ -1,13 +1,9 @@
-import js from "@eslint/js";
 import { createTypeScriptImportResolver } from "eslint-import-resolver-typescript";
 import { defineConfig, globalIgnores } from "eslint/config";
-import prettier from "eslint-config-prettier/flat";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
-import checkFile from "eslint-plugin-check-file";
-import { importX } from "eslint-plugin-import-x";
 import vitest from "@vitest/eslint-plugin";
-import tseslint from "typescript-eslint";
+import sharedConfig from "taya-dev-standards/eslint";
 
 const REACT_ARIA_IMPORTS = {
   group: [
@@ -50,8 +46,6 @@ const JSX_ID_LITERAL =
 export default defineConfig(
   globalIgnores(["**/dist/", "**/.next/", "**/coverage/", "**/next-env.d.ts", "prototype/"]),
 
-  js.configs.recommended,
-
   {
     files: ["apps/web/**/*.{js,mjs,ts,tsx}"],
     extends: [nextVitals, nextTs],
@@ -63,32 +57,19 @@ export default defineConfig(
     },
   },
 
-  prettier,
+  sharedConfig,
 
   {
     files: ["**/*.{ts,tsx}"],
-    extends: [tseslint.configs.recommendedTypeChecked],
     languageOptions: {
       parserOptions: {
-        projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
-    },
-    rules: {
-      "@typescript-eslint/no-use-before-define": [
-        "error",
-        { functions: true, classes: true, variables: true },
-      ],
     },
   },
 
   {
-    plugins: {
-      "check-file": checkFile,
-      "import-x": importX,
-    },
     settings: {
-      "import-x/parsers": { "@typescript-eslint/parser": [".ts", ".tsx"] },
       "import-x/resolver-next": [
         createTypeScriptImportResolver({
           project: ["apps/*/tsconfig.json", "packages/*/tsconfig.json"],
@@ -97,8 +78,6 @@ export default defineConfig(
       ],
     },
     rules: {
-      curly: ["error", "all"],
-      "no-nested-ternary": "error",
       "no-restricted-syntax": [
         "error",
         {
@@ -110,13 +89,6 @@ export default defineConfig(
           message: "Generate element ids with useId.",
         },
       ],
-      "import-x/no-cycle": "error",
-      "check-file/filename-naming-convention": [
-        "error",
-        { "**/*.{ts,tsx,js,mjs}": "KEBAB_CASE" },
-        { ignoreMiddleExtensions: true },
-      ],
-      "check-file/folder-naming-convention": ["error", { "**/": "KEBAB_CASE" }],
     },
   },
 
