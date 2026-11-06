@@ -42,7 +42,7 @@ Explorations show versions of a piece one at a time, switched with the flip bar 
 
 ### Finishing an exploration
 
-- Switch the definition's stage to `states`: `stage: { kind: "states", controls: <the winner's controls, with my values as defaults>, states: [{ id: "default", name: "Default" }, …, { id: "stress", name: "Stress" }] }`. Tweaks don't carry over, so if I tweaked the winner, ask for a Copy line before switching. The flip bar then switches states, and `?state=<id>` opens one directly.
+- Switch the definition's stage to `states`: `stage: { kind: "states", controls: <the winner's controls, with the user's values as defaults>, states: [{ id: "default", name: "Default" }, …, { id: "stress", name: "Stress" }] }`. Tweaks don't carry over, so if the user tweaked the winner, ask for a Copy line before switching. The flip bar then switches states, and `?state=<id>` opens one directly.
 - Check with `pnpm --dir prototype check <id>` while the dev server runs, and read `.checks/<id>/report.md`. If Playwright's Chromium is missing, run `pnpm --dir prototype exec playwright install chromium`.
 - In `apps/web`, the states become Storybook stories. The finished piece stays in the replica.
 
