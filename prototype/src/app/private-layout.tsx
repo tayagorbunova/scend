@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from "react-router";
 import { SessionWatcher, useSessionUser } from "@/features/auth";
+import { ThemeExploration } from "@/lab/themes/theme-exploration";
 import { LOGIN_ROUTE } from "@/lib/routes";
 
 export function PrivateLayout() {
@@ -11,6 +12,7 @@ export function PrivateLayout() {
 
   return (
     <SessionWatcher userId={user.id}>
+      <ThemeExploration />
       <Outlet />
     </SessionWatcher>
   );

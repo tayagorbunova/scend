@@ -13,6 +13,10 @@ type ControlsPanelProps = {
 type CopyResult = { line: string; status: "copied" | "blocked" };
 
 function formatValue(control: Control, value: number | string) {
+  if (control.kind === "swatches") {
+    return control.options.find((option) => option.id === value)?.name ?? String(value);
+  }
+
   return control.kind === "range" ? `${value}${control.unit}` : String(value);
 }
 
@@ -51,6 +55,34 @@ export function ControlsPanel({ explorationId, optionName, valuesKey, controls, 
       {entries.map(([name, control]) => {
         const value = values[name] ?? control.default;
         const inputId = `lab-control-${name}`;
+
+        if (control.kind === "swatches") {
+          return (
+            <div key={name} className="lab-controls__swatch-row">
+              <span id={inputId}>{control.label}</span>
+              <output>{formatValue(control, value)}</output>
+              <div
+                className="lab-controls__swatches"
+                role="group"
+                aria-labelledby={inputId}
+                style={{ gridTemplateColumns: `repeat(${control.columns}, minmax(0, 1fr))` }}
+              >
+                {control.options.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    className="lab-controls__swatch"
+                    style={{ background: option.colour }}
+                    aria-label={option.name}
+                    aria-pressed={option.id === value}
+                    title={option.name}
+                    onClick={() => setValue(explorationId, valuesKey, name, option.id, control.default)}
+                  />
+                ))}
+              </div>
+            </div>
+          );
+        }
 
         return (
           <div key={name} className="lab-controls__row">

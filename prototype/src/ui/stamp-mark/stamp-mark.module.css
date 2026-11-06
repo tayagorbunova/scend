@@ -1,5 +1,5 @@
 .mark {
-  --stamp-mark-paper: var(--pink-500);
+  --stamp-mark-paper: var(--logo-paper, var(--pink-500));
   --stamp-mark-bottle: var(--neutral-0);
 
   display: block;
