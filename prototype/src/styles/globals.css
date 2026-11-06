@@ -10,24 +10,24 @@
 }
 
 :root {
-  --neutral-0: #ffffff;
-  --neutral-100: #f2f2f2;
-  --neutral-200: #e5e5e5;
-  --neutral-600: #5c5c5c;
-  --neutral-800: #383838;
-  --neutral-1000: #000000;
-  --blush-50: #faf6f8;
-  --blush-75: #f4ecf0;
-  --blush-100: #f1e7ec;
-  --blush-300: #d9cfd4;
-  --pink-200: #eec7d8;
-  --pink-500: #e0458b;
-  --pink-600: #c2206a;
-  --pink-700: #9e1a57;
-  --amber-100: #f3e6c0;
-  --amber-700: #6b5310;
-  --red-600: #b3261e;
-  --red-700: #8c1d18;
+  --neutral-0: oklch(100% 0 0);
+  --neutral-100: oklch(96.12% 0 0);
+  --neutral-200: oklch(92.19% 0 0);
+  --neutral-600: oklch(47.48% 0 0);
+  --neutral-800: oklch(34.07% 0 0);
+  --neutral-1000: oklch(0% 0 0);
+  --blush-50: oklch(97.68% 0.005 345.28);
+  --blush-75: oklch(95.05% 0.0101 345.42);
+  --blush-100: oklch(93.72% 0.0127 345.49);
+  --blush-300: oklch(86.4% 0.0129 345.53);
+  --pink-200: oklch(86.8% 0.0492 350.1);
+  --pink-500: oklch(62.97% 0.1998 356.86);
+  --pink-600: oklch(53.99% 0.2004 359.93);
+  --pink-700: oklch(46.56% 0.1712 359.22);
+  --amber-100: oklch(92.57% 0.0517 91.38);
+  --amber-700: oklch(45.5% 0.086 87.35);
+  --red-600: oklch(50.13% 0.1783 28.7);
+  --red-700: oklch(42% 0.1473 28.14);
 
   --color-background: var(--blush-100);
   --color-surface: var(--neutral-0);

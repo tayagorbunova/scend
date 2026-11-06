@@ -1,7 +1,7 @@
 .dateMark {
   --date-mark-width: 6.25rem;
   --date-mark-ring-width: 5rem;
-  --date-mark-ink: #28305e;
+  --date-mark-ink: oklch(32.75% 0.0816 273.63);
 
   display: block;
   width: min(var(--date-mark-width), 100%);
@@ -16,21 +16,21 @@
 }
 
 .dateMark[data-ink="rose"] {
-  --date-mark-ink: #c2475a;
+  --date-mark-ink: oklch(57.06% 0.1573 14.43);
 }
 
 .dateMark[data-ink="ochre"] {
-  --date-mark-ink: #c39a2b;
+  --date-mark-ink: oklch(70.57% 0.1307 87.14);
 }
 
 .dateMark[data-ink="teal"] {
-  --date-mark-ink: #2f7f86;
+  --date-mark-ink: oklch(55.11% 0.0769 203.3);
 }
 
 .dateMark[data-ink="indigo"] {
-  --date-mark-ink: #3a4790;
+  --date-mark-ink: oklch(42.7% 0.1206 272.69);
 }
 
 .dateMark[data-ink="plum"] {
-  --date-mark-ink: #8a4f9e;
+  --date-mark-ink: oklch(52.84% 0.1346 317.04);
 }

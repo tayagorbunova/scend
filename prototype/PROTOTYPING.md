@@ -18,6 +18,7 @@ How to explore and finish a piece of Scend in the prototype. Read this whenever 
 - Use realistic content in realistic amounts.
 - Versions are visuals only: no edge cases, error states, accessibility work, tests or stress tests yet.
 - Give every version live controls for its two to five key values. When the owner pastes a Copy line, make those values the version's defaults.
+- Write colours in `oklch()`, and prefer the existing tokens. When reusing a hex colour, convert it exactly so it renders the same. Two places stay hex: colour controls, because `<input type="color">` only takes hex, and stamp design colours, which the contract stores as hex.
 
 ## 2. Pick
 

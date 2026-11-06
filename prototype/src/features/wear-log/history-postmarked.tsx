@@ -9,7 +9,14 @@ import { EmojiTags } from "./phrases";
 import { BoxMark, InkFilter, OvalMark, RingMark, ScallopMark } from "./postmarks";
 import { LoadMore, formatDay, parseDate, type SavedStamp, type WearLog } from "./shared";
 
-const DATE_INKS = ["#28305e", "#c2475a", "#c39a2b", "#2f7f86", "#3a4790", "#8a4f9e"];
+const DATE_INKS = [
+  "oklch(32.75% 0.0816 273.63)",
+  "oklch(57.06% 0.1573 14.43)",
+  "oklch(70.57% 0.1307 87.14)",
+  "oklch(55.11% 0.0769 203.3)",
+  "oklch(42.7% 0.1206 272.69)",
+  "oklch(52.84% 0.1346 317.04)",
+];
 const SKELETON_ROWS = 3;
 
 function seededRandom(seed: string) {
