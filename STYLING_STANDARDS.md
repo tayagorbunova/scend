@@ -29,4 +29,4 @@ Scend's styling rules for `apps/web`, on top of the shared styling rules. Stylel
 
 ## Checking UI changes
 
-Run the shared UI checks in the running app, or in Storybook for ui components.
+Run the UI checks from the shared `styling` skill in the running app, or in Storybook for ui components.
