@@ -1,6 +1,4 @@
 import type { PropsWithChildren } from "react";
-import { AppNav } from "@/lab/app-nav/app-nav";
-import { Logo } from "@/ui/logo";
 import { VisuallyHidden } from "@/ui/visually-hidden";
 import { PANEL_ATTRIBUTE } from "./collection-panel";
 import { CollectionShell } from "./collection-shell";
@@ -14,10 +12,7 @@ export function CollectionLayout({ children }: PropsWithChildren) {
 
   return (
     <CollectionShell>
-      <header className={styles.rail}>
-        <Logo />
-        <AppNav current="collection" />
-      </header>
+      <div className={styles.rail} aria-hidden="true" />
       <div className={styles.aside} {...{ [PANEL_ATTRIBUTE]: true }}>
         {children}
       </div>

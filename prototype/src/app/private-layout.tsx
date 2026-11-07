@@ -1,5 +1,7 @@
 import { Navigate, Outlet } from "react-router";
 import { SessionWatcher, useSessionUser } from "@/features/auth";
+import { AppRail } from "@/lab/app-nav/app-rail";
+import { LeaveGuardProvider } from "@/lib/leave-guard/leave-guard";
 import { LOGIN_ROUTE } from "@/lib/routes";
 
 export function PrivateLayout() {
@@ -11,7 +13,10 @@ export function PrivateLayout() {
 
   return (
     <SessionWatcher userId={user.id}>
-      <Outlet />
+      <LeaveGuardProvider>
+        <AppRail />
+        <Outlet />
+      </LeaveGuardProvider>
     </SessionWatcher>
   );
 }

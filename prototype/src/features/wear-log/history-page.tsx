@@ -1,7 +1,5 @@
 import { ViewTransition } from "react";
-import { Logo } from "@/ui/logo";
 import { VisuallyHidden } from "@/ui/visually-hidden";
-import { AppNav } from "@/lab/app-nav/app-nav";
 import { History } from "./history";
 import { Prompt } from "./prompt";
 import { useStampsById, useWearLog } from "./shared";
@@ -20,10 +18,7 @@ export function HistoryPage() {
 
   return (
     <div className="wl-page" data-mode={isOpen ? "form" : "log"}>
-      <header className="wl-rail">
-        <Logo />
-        <AppNav current="wear-log" />
-      </header>
+      <div className="wl-rail" aria-hidden="true" />
       <main className="wl-main">
         <h1>
           <VisuallyHidden>History</VisuallyHidden>
