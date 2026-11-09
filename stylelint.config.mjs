@@ -4,7 +4,7 @@ export default {
     {
       files: ["**/styles/globals.css"],
       rules: {
-        "scale-unlimited/declaration-strict-value": null,
+        "declaration-property-value-allowed-list": null,
       },
     },
   ],
