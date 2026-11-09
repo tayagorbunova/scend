@@ -21,8 +21,9 @@ function entry(
   index: number,
   stamps: EntryProps["stamps"],
   details: Parameters<typeof createStoryWear>[3] = {},
+  wornOn = "2026-11-01",
 ): EntryProps {
-  return { wear: createStoryWear(index, "2026-11-01", stamps, details), stamps };
+  return { wear: createStoryWear(index, wornOn, stamps, details), stamps };
 }
 
 const SINGLE = entry(0, [COCO], { timesOfDay: ["evening"], occasions: ["date"] });
@@ -45,6 +46,12 @@ const STATES: { label: string; props: EntryProps; width?: string }[] = [
     }),
   },
   { label: "No answers", props: entry(3, [WOOD]) },
+  {
+    label: "Eight fragrances, named two and counted",
+    props: entry(7, [...STORY_STAMPS, LONG_NAME, OTHER_SCRIPT], { occasions: ["travel"] }),
+  },
+  { label: "The widest date", props: entry(8, [JADORE], {}, "2026-09-30") },
+  { label: "Last year", props: entry(9, [BLEU], { note: "Midnight." }, "2025-12-31") },
   {
     label: "Long note",
     props: entry(4, [COCO], {
