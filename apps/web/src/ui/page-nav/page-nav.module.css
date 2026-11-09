@@ -1,0 +1,164 @@
+/* Other pages show a short flat dash. The current page's dash is wider and bent into a wave, and it pushes its label right. */
+
+.pageNav {
+  --page-nav-line: calc(var(--line-height-normal) * 1em);
+  --page-nav-dash: 1.25rem;
+  --page-nav-current-dash: 1.75rem;
+  --page-nav-dash-ratio: calc(1.25 / 1.75);
+  --page-nav-wave-height: 0.75rem;
+  --page-nav-gap: var(--space-3);
+  --page-nav-current-gap: var(--space-4);
+  --page-nav-push: calc(
+    var(--page-nav-current-dash) - var(--page-nav-dash) + var(--page-nav-current-gap) -
+      var(--page-nav-gap)
+  );
+  --page-nav-tilt: 6deg;
+  --page-nav-wave-delay: 30ms;
+
+  min-width: 0;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-2);
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  min-width: 0;
+}
+
+.link {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--page-nav-gap);
+  min-width: 0;
+  min-height: var(--size-control-md);
+  padding-block: calc((var(--size-control-md) - var(--page-nav-line)) / 2);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.link[aria-current="page"] {
+  padding-inline-end: calc(var(--space-4) + var(--page-nav-push));
+}
+
+.link[aria-current="page"],
+.link[data-hovered],
+.link[data-pressed] {
+  color: var(--color-text);
+}
+
+.link[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+}
+
+.label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mark {
+  position: relative;
+  flex: none;
+  width: var(--page-nav-dash);
+  height: var(--page-nav-line);
+}
+
+.wave {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--page-nav-current-dash);
+  height: var(--page-nav-wave-height);
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: left center;
+  translate: 0 -50%;
+  scale: var(--page-nav-dash-ratio) 1;
+}
+
+.line {
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  scale: 1 0.001;
+}
+
+.link[aria-current="page"] .wave {
+  scale: 1 1;
+}
+
+.link[aria-current="page"] .line {
+  stroke-width: 1.75;
+  scale: 1 1;
+}
+
+.link[aria-current="page"] .label {
+  translate: var(--page-nav-push) 0;
+}
+
+.link[data-pressed] .mark {
+  rotate: calc(-1 * var(--page-nav-tilt));
+  scale: 0.85;
+}
+
+@media (width >= 75rem) {
+  .list {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .link {
+    transition: color var(--duration-fast) var(--easing-out);
+  }
+
+  .mark {
+    transition:
+      rotate var(--duration-fast) var(--easing-spring),
+      scale var(--duration-fast) var(--easing-spring);
+  }
+
+  /* Leaving: the wave flattens first, then the line shrinks back and the label returns. */
+
+  .wave {
+    transition: scale var(--duration-medium) var(--easing-standard) var(--page-nav-wave-delay);
+  }
+
+  .line {
+    transition:
+      scale var(--duration-medium) var(--easing-standard),
+      stroke-width var(--duration-medium) var(--easing-out);
+  }
+
+  .label {
+    transition: translate var(--duration-medium) var(--easing-standard) var(--page-nav-wave-delay);
+  }
+
+  /* Arriving: the line widens and pushes the label at once, then bends into a wave. */
+
+  .link[aria-current="page"] .wave {
+    transition: scale var(--duration-medium) var(--easing-spring);
+  }
+
+  .link[aria-current="page"] .line {
+    transition:
+      scale var(--duration-medium) var(--easing-spring) var(--page-nav-wave-delay),
+      stroke-width var(--duration-medium) var(--easing-out) var(--page-nav-wave-delay);
+  }
+
+  .link[aria-current="page"] .label {
+    transition: translate var(--duration-medium) var(--easing-spring);
+  }
+}

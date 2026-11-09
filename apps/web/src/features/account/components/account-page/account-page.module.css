@@ -1,15 +1,46 @@
 .page {
+  --account-content-width: 40rem;
+
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-6);
+}
+
+.headerSpace {
+  display: none;
+}
+
+.main {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--space-6);
-  min-height: 100dvh;
-  padding: var(--space-6);
 }
 
 .title {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-tight);
+}
+
+@media (width >= 75rem) {
+  .page {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, var(--account-content-width)) minmax(
+        0,
+        1fr
+      );
+    column-gap: var(--space-16);
+    padding: 0 var(--space-8);
+  }
+
+  .headerSpace {
+    display: block;
+    width: var(--size-site-header);
+  }
+
+  .main {
+    min-height: 100dvh;
+  }
 }
