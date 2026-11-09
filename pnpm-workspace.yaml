@@ -12,8 +12,3 @@ catalog:
   "@types/node": ^24.0.0
   vitest: ^5.0.0
   zod: ^4.6.5
-
-peerDependencyRules:
-  allowedVersions:
-    # The plugin declares stylelint ">=16 <=17", meaning all of 17.x, but pnpm reads it as 17.0.0 only.
-    stylelint-declaration-strict-value>stylelint: "17"

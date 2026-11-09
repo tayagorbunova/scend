@@ -1,31 +1,59 @@
+import { useState } from "react";
 import Link from "next/link";
+import { useLocation } from "react-router";
 import { ACCOUNT_ROUTE, COLLECTION_ROUTE, HISTORY_ROUTE } from "@/lib/routes";
+import { Wave } from "./nav-mark";
 import "./app-nav.css";
 
 export const WEAR_LOG_PATH = HISTORY_ROUTE;
 
-const PAGES = [
-  { id: "collection", label: "Collection", href: COLLECTION_ROUTE },
+type Page = { id: string; label: string; href: string };
+
+const PAGES: Page[] = [
   { id: "wear-log", label: "History", href: WEAR_LOG_PATH },
+  { id: "collection", label: "Collection", href: COLLECTION_ROUTE },
   { id: "account", label: "Account", href: ACCOUNT_ROUTE },
-] as const;
+];
 
-type AppNavProps = {
-  current: (typeof PAGES)[number]["id"];
-};
+function pageAt(pathname: string) {
+  if (pathname.startsWith(HISTORY_ROUTE)) {
+    return "wear-log";
+  }
 
-export function AppNav({ current }: AppNavProps) {
+  return pathname.startsWith(ACCOUNT_ROUTE) ? "account" : "collection";
+}
+
+function useSelectedPage() {
+  const location = pageAt(useLocation().pathname);
+  const [selected, setSelected] = useState(location);
+  const [seenLocation, setSeenLocation] = useState(location);
+
+  if (location !== seenLocation) {
+    setSeenLocation(location);
+    setSelected(location);
+  }
+
+  return { selected, select: setSelected };
+}
+
+export function AppNav() {
+  const { selected, select } = useSelectedPage();
+
   return (
     <nav className="app-nav" aria-label="Pages">
       <ul className="app-nav__list">
         {PAGES.map((page) => (
-          <li key={page.id}>
+          <li key={page.id} className="app-nav__item">
             <Link
               className="app-nav__link"
               href={page.href}
-              aria-current={page.id === current ? "page" : undefined}
+              aria-current={page.id === selected ? "page" : undefined}
+              onClick={() => select(page.id)}
             >
-              {page.label}
+              <span className="nav-slot" aria-hidden="true">
+                <Wave className="nav-wave" />
+              </span>
+              <span className="app-nav__label">{page.label}</span>
             </Link>
           </li>
         ))}

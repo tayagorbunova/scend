@@ -1,7 +1,7 @@
 "use client";
 
 import type { PropsWithChildren } from "react";
-import { LeaveGuardProvider, useGuardedLinkClicks } from "@/lib/leave-guard/leave-guard";
+import { useGuardedLinkClicks } from "@/lib/leave-guard/leave-guard";
 import { useCloseEditorOnOutsideClick } from "./use-close-editor-on-outside-click";
 import { useCollectionModes } from "./use-collection-modes";
 import { useFocusOpenerAfterEditor } from "./use-focus-opener-after-editor";
@@ -28,9 +28,5 @@ function CollectionFrame({ children }: PropsWithChildren) {
 }
 
 export function CollectionShell({ children }: PropsWithChildren) {
-  return (
-    <LeaveGuardProvider>
-      <CollectionFrame>{children}</CollectionFrame>
-    </LeaveGuardProvider>
-  );
+  return <CollectionFrame>{children}</CollectionFrame>;
 }

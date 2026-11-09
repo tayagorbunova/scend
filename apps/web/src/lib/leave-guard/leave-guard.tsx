@@ -27,7 +27,7 @@ function useLeaveHandlerRef() {
   return handlerRef;
 }
 
-function getInternalHref(event: MouseEvent<HTMLElement>) {
+export function getInternalHref(event: MouseEvent<HTMLElement>) {
   const isPlainClick =
     event.button === PRIMARY_BUTTON &&
     !event.metaKey &&
