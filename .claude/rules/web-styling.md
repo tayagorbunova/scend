@@ -26,7 +26,7 @@ Scend's styling rules, on top of the shared `styling` skill. Stylelint enforces 
 ## Layout and accessibility
 
 - Breakpoints: `40rem`, `75rem` and `88rem`, written as literals in media queries (custom properties can't be used there).
-- Focus exceptions: focus thickens an underlined text field's underline and colours its label, draws a thicker accent ring around primary and secondary buttons, and thickens the perforated accent outline of the "Create a Scend" stamp. All three keep a transparent outline. The stamp's inline text editor draws a thin dashed outline in the text's own colour, so the edit box matches the text it edits.
+- Focus exceptions: focus thickens an underlined text field's underline and colours its label, draws a thicker accent ring around primary and secondary buttons, and thickens the perforated accent outline of the "Create a Scend" stamp, and redraws a wear ticket's outline in the focus colour so the ring follows its notches. All four keep a transparent outline. The stamp's inline text editor draws a thin dashed outline in the text's own colour, so the edit box matches the text it edits.
 
 ## Fonts and browsers
 

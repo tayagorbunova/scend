@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useRef } from "react";
 import { Button } from "@/ui/button";
 import { Message } from "@/ui/message";
+import { VisuallyHidden } from "@/ui/visually-hidden";
 import styles from "./load-more.module.css";
 
 export type LoadMoreStatus = "idle" | "loading" | "failed" | "done";
@@ -39,7 +40,7 @@ export function LoadMore({ status, onLoadMore, onRetry }: LoadMoreProps) {
     <div ref={sentinelRef} className={styles.more}>
       <p role="status" className={styles.status}>
         {status === "loading" && "Loading earlier wears…"}
-        {status === "done" && "That's every wear."}
+        {status === "done" && <VisuallyHidden>No earlier wears.</VisuallyHidden>}
       </p>
       {status === "failed" && (
         <div className={styles.failed}>

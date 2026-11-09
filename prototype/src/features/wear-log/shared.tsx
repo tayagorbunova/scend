@@ -10,6 +10,7 @@ import { useSavedStamps } from "@/features/collection/use-saved-stamps";
 import { Button } from "@/ui/button";
 import { CheckIcon } from "@/ui/icons";
 import { Message } from "@/ui/message";
+import { VisuallyHidden } from "@/ui/visually-hidden";
 import { ChoiceButton } from "@/lab/wear-log-pickers/pickers";
 import { daysAgo, type Wear } from "./mock-wears";
 import { EMOJI, capitalise } from "./options";
@@ -319,7 +320,7 @@ export function LoadMore({ hasMore, status, onLoadMore, onRetry }: LoadMoreProps
     <div ref={ref} className="wl-more">
       <p role="status" className="wl-more__status">
         {status === "loading" && "Loading earlier wears…"}
-        {!hasMore && status === "idle" && "That's every wear."}
+        {!hasMore && status === "idle" && <VisuallyHidden>No earlier wears.</VisuallyHidden>}
       </p>
       {status === "failed" && (
         <div className="wl-more__failed">

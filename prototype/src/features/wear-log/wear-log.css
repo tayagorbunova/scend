@@ -556,6 +556,7 @@
 /* History */
 
 .wl-history--pm {
+  container-type: inline-size;
   gap: 0;
 }
 
@@ -602,10 +603,9 @@
   border-bottom: 0;
 }
 
-@media (width >= 40rem) {
+@container (width >= 36rem) {
   .wl-pm__wear {
     grid-template-columns: calc(var(--wl-pm-stamp) * (1 + var(--wl-pm-spread-max)) + var(--space-2)) minmax(0, 1fr);
-    padding-right: 9rem;
   }
 }
 
@@ -670,21 +670,6 @@
   .wl-pm__wear:hover .wl-pm__stamp {
     transition: transform var(--duration-wobble) var(--easing-wobble);
   }
-}
-
-.wl-pm__date-mark {
-  position: absolute;
-  top: 2.25rem;
-  right: var(--space-6);
-  width: 6.25rem;
-  pointer-events: none;
-  mix-blend-mode: multiply;
-  opacity: 0.85;
-  filter: url(#wl-ink-texture);
-}
-
-.wl-pm__date-mark[data-shape="ring"] {
-  width: 5rem;
 }
 
 .wl-pm__body {

@@ -1,15 +1,7 @@
 .entry {
-  --wear-entry-date-mark-space: 9rem;
-  --wear-entry-date-mark-min-width: 5rem;
   --wear-entry-tilt: 4deg;
 
   position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-2) var(--space-4);
-  padding-block: var(--space-9);
-  border-bottom: var(--border-width-thin) solid var(--color-border-divider);
 }
 
 .entry[data-near-viewport] {
@@ -20,21 +12,9 @@
   view-transition-class: var(--wear-entry-transition-class);
 }
 
-.entry:last-child {
-  border-bottom: 0;
-}
-
-@media (width >= 40rem) {
-  .entry {
-    display: grid;
-    grid-template-areas: "stamps body";
-    grid-template-columns: max-content minmax(0, 1fr);
-    align-items: center;
-    padding-right: var(--wear-entry-date-mark-space);
-  }
-}
-
 .entry:has(.link:focus-visible) {
+  --ticket-ink: var(--color-focus-ring);
+  --ticket-outline-width: var(--focus-ring-width);
   --stamp-pile-tilt: var(--wear-entry-tilt);
   --stamp-pile-tilt-duration: var(--duration-wobble);
   --stamp-pile-tilt-easing: var(--easing-wobble);
@@ -48,17 +28,34 @@
   }
 }
 
+/*
+ * The stamp grows into the space the ticket's smaller padding leaves on narrow tickets, so every
+ * ticket keeps the height it had with 1rem and 1.5rem padding. Stamps are 0.7 as wide as tall.
+ */
+.layout {
+  --stamp-pile-size: 6.35rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2) var(--space-4);
+}
+
+@container ticket (width >= 36rem) {
+  .layout {
+    --stamp-pile-size: 6.7rem;
+
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
 .stamps {
-  flex: none;
-  grid-area: stamps;
   align-self: start;
   padding: var(--space-2);
 }
 
 .body {
-  flex-basis: 100%;
-  order: 1;
-  grid-area: body;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -77,30 +74,101 @@
   overflow-wrap: anywhere;
 }
 
-.dateMark {
+.date {
   display: flex;
-  flex: 1 0 calc(var(--wear-entry-date-mark-min-width) + var(--space-6));
-  justify-content: flex-end;
-  padding-right: var(--space-6);
-  pointer-events: none;
+  flex-direction: column;
+  align-items: center;
+  color: var(--color-text-accent);
+  font-family: var(--font-family-mono);
+  line-height: 1;
+  text-transform: uppercase;
 }
 
-@media (width >= 40rem) {
-  .dateMark {
-    position: absolute;
-    top: var(--space-9);
-    right: var(--space-6);
-    width: calc(var(--wear-entry-date-mark-space) - var(--space-6));
-    padding-right: 0;
-  }
+.dateLabel {
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.15em;
 }
 
+.dateDay {
+  margin-block: var(--space-1);
+  font-size: var(--font-size-xl);
+}
+
+/* Focus redraws the ticket's own outline, so the link keeps a transparent one for forced colours. */
 .link {
   position: absolute;
   inset: 0;
+  border-radius: var(--radius-sm);
 }
 
 .link:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline: var(--focus-ring-width) solid transparent;
   outline-offset: 0;
+}
+
+/* Firefox before 121 has no :has(), so it can't redraw the ticket; the link draws the ring instead. */
+@supports not selector(:has(*)) {
+  .link:focus-visible {
+    outline-color: var(--color-focus-ring);
+  }
+}
+
+.skeleton {
+  --wear-entry-pulse-duration: 1.4s;
+  --wear-entry-pulse-delay: 400ms;
+  --wear-entry-pulse-opacity: 0.55;
+}
+
+.skeletonStamp,
+.skeletonLine,
+.skeletonLineShort,
+.skeletonDate {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+}
+
+.skeletonStamp {
+  width: var(--stamp-pile-size);
+  aspect-ratio: var(--wear-entry-stamp-ratio);
+}
+
+.skeletonLine,
+.skeletonLineShort {
+  height: 1rem;
+}
+
+.skeletonLine {
+  width: 60%;
+}
+
+.skeletonLineShort {
+  width: 40%;
+}
+
+.skeletonDate {
+  width: 2rem;
+  height: 3.75rem;
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: var(--wear-entry-pulse-opacity);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    animation: skeleton-pulse var(--wear-entry-pulse-duration) var(--easing-in-out)
+      var(--wear-entry-pulse-delay) infinite;
+  }
+}
+
+@media (forced-colors: active) {
+  .skeletonStamp,
+  .skeletonLine,
+  .skeletonLineShort,
+  .skeletonDate {
+    border: var(--border-width-thin) solid GrayText;
+  }
 }
