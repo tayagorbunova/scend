@@ -1,5 +1,5 @@
 .pile {
-  --stamp-pile-stamp-width: 6rem;
+  --stamp-pile-stamp-width: var(--stamp-pile-size, 6rem);
 
   position: relative;
   isolation: isolate;

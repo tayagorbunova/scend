@@ -24,7 +24,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "knip": "knip",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm knip"
+    "check": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm test && pnpm knip"
   },
   "devDependencies": {
     "@vitest/eslint-plugin": "^1.6.27",

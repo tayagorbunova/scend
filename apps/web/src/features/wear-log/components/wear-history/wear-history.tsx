@@ -2,7 +2,7 @@
 
 import type { Stamp } from "@scend/contracts";
 import { useInfiniteQuery, type UseInfiniteQueryResult } from "@tanstack/react-query";
-import { groupByDay } from "../../helpers/group-by-day";
+import { groupByPeriod } from "../../helpers/group-by-period";
 import { wearsQuery } from "../../helpers/wears-query";
 import type { LoadMoreStatus } from "../load-more/load-more";
 import { WearHistoryView } from "../wear-history-view/wear-history-view";
@@ -41,7 +41,7 @@ export function WearHistory({ stamps }: WearHistoryProps) {
   return (
     <WearHistoryView
       status="success"
-      days={groupByDay(query.data.pages)}
+      periods={groupByPeriod(query.data.pages)}
       stampsById={new Map(stamps.map((stamp) => [stamp.id, stamp]))}
       more={getMoreStatus(query)}
       onLoadMore={() => void query.fetchNextPage()}

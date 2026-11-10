@@ -4,53 +4,27 @@ import { StampThumbnail } from "@/features/collection/stamp-thumbnail";
 import { Button } from "@/ui/button";
 import { Message } from "@/ui/message";
 import { VisuallyHidden } from "@/ui/visually-hidden";
+import { groupByPeriod } from "@/lab/wear-log-edge/periods";
+import { TicketEdge } from "@/lab/wear-log-edge/ticket";
 import type { Wear } from "./mock-wears";
 import { EmojiTags } from "./phrases";
-import { BoxMark, InkFilter, OvalMark, RingMark, ScallopMark } from "./postmarks";
-import { LoadMore, formatDay, parseDate, type SavedStamp, type WearLog } from "./shared";
+import { LoadMore, formatDay, type SavedStamp, type WearLog } from "./shared";
 
-const DATE_INKS = [
-  "oklch(32.75% 0.0816 273.63)",
-  "oklch(57.06% 0.1573 14.43)",
-  "oklch(70.57% 0.1307 87.14)",
-  "oklch(55.11% 0.0769 203.3)",
-  "oklch(42.7% 0.1206 272.69)",
-  "oklch(52.84% 0.1346 317.04)",
-];
 const SKELETON_ROWS = 3;
+const MAX_NAMES = 3;
+const NAMES_BEFORE_MORE = 2;
+const NAME_LIST = new Intl.ListFormat("en-GB", { type: "conjunction" });
 
-function seededRandom(seed: string) {
-  let state = [...seed].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 7);
+// The edit button's label still lists every name, so screen readers hear the whole wear.
+function shortNames(names: string[]) {
+  if (names.length <= MAX_NAMES) {
+    return NAME_LIST.format(names);
+  }
 
-  return () => {
-    state = (state * 1664525 + 1013904223) >>> 0;
-
-    return state / 2 ** 32 - 0.5;
-  };
-}
-
-function DateMark({ wear }: { wear: Wear }) {
-  const random = seededRandom(`${wear.id}:date`);
-  const date = parseDate(wear.date);
-  const weekday = date.toLocaleDateString("en-GB", { weekday: "long" }).toUpperCase();
-  const day = date.toLocaleDateString("en-GB", { day: "numeric", month: "short" }).toUpperCase();
-  const shapes = [
-    <RingMark key="ring" top={weekday} bottom={`· ${date.getFullYear()} ·`} centre={day} />,
-    <OvalMark key="oval" top={`· ${weekday} ·`} bottom={`· ${date.getFullYear()} ·`} centre={day} />,
-    <BoxMark key="box" label={weekday} centre={day} />,
-    <ScallopMark key="scallop" label={weekday} centre={day} />,
-  ];
-  const shape = shapes[Math.floor((random() + 0.5) * shapes.length)]!;
-  const style = {
-    color: DATE_INKS[Math.floor((random() + 0.5) * DATE_INKS.length)],
-    rotate: `${random() * 24}deg`,
-  } as CSSProperties;
-
-  return (
-    <span className="wl-pm__date-mark" data-shape={shape.key} style={style} aria-hidden="true">
-      {shape}
-    </span>
-  );
+  return NAME_LIST.format([
+    ...names.slice(0, NAMES_BEFORE_MORE),
+    `${names.length - NAMES_BEFORE_MORE} more`,
+  ]);
 }
 
 // Every stamp in the pile shares the same spread, so more stamps show narrower strips on the left.
@@ -73,8 +47,11 @@ function PostmarkedWear({ wear, byId, spread, onEdit }: PostmarkedWearProps) {
   const firstLeansRight = getTiltDirection(wear.stampIds[0]!) === "right";
 
   return (
-    <li className="wl-pm__wear" style={{ "--wl-pm-vt-name": `wl-wear-${wear.id}` } as CSSProperties}>
-      <DateMark wear={wear} />
+    <li
+      className="wl-pm__wear tk"
+      style={{ "--wl-pm-vt-name": `wl-wear-${wear.id}` } as CSSProperties}
+    >
+      <span className="tk-paper" aria-hidden="true" />
       <span className="wl-pm__stamps">
         <span className="wl-pm__pile" style={{ "--wl-pm-last": pile.last } as CSSProperties}>
           {wear.stampIds.map((id, index) => {
@@ -94,14 +71,15 @@ function PostmarkedWear({ wear, byId, spread, onEdit }: PostmarkedWearProps) {
         </span>
       </span>
       <span className="wl-pm__body">
-        <span className="wl-pm__names">{names.join(" + ")}</span>
+        <span className="wl-pm__names">{shortNames(names)}</span>
         <EmojiTags wear={wear} />
         {wear.note && <span className="wl-pm__note">“{wear.note}”</span>}
       </span>
+      <TicketEdge wear={wear} />
       <button
         type="button"
         className="wl-wear__open"
-        aria-label={`Edit wear of ${names.join(" and ")}, ${formatDay(wear.date)}`}
+        aria-label={`Edit wear of ${NAME_LIST.format(names)}, ${formatDay(wear.date)}`}
         onClick={onEdit}
       />
     </li>
@@ -112,12 +90,19 @@ function HistorySkeleton() {
   return (
     <div className="wl-pm__skeleton" aria-busy="true">
       <VisuallyHidden role="status">Loading your history</VisuallyHidden>
+      <span className="tk-skeleton-title" aria-hidden="true">
+        &nbsp;
+      </span>
       {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-        <div key={index} className="wl-pm__skeleton-row" aria-hidden="true">
+        <div key={index} className="wl-pm__skeleton-row tk" aria-hidden="true">
+          <span className="tk-paper" />
           <span className="wl-pm__skeleton-stamp" />
           <span className="wl-pm__skeleton-lines">
             <span className="wl-pm__skeleton-line" />
             <span className="wl-pm__skeleton-line wl-pm__skeleton-line--short" />
+          </span>
+          <span className="tk-edge">
+            <span className="tk-skeleton-date" />
           </span>
         </div>
       ))}
@@ -134,7 +119,6 @@ type PostmarkedHistoryProps = {
 export function PostmarkedHistory({ log, byId, spread }: PostmarkedHistoryProps) {
   return (
     <section className="wl-history wl-history--pm" aria-labelledby="wl-history-title">
-      <InkFilter />
       <h2 id="wl-history-title" className="wl-history__title">
         History
       </h2>
@@ -154,13 +138,16 @@ export function PostmarkedHistory({ log, byId, spread }: PostmarkedHistoryProps)
         </div>
       )}
       {log.load === "ready" &&
-        log.days.map((day) => (
-          <section key={day.date} className="wl-pm__day" aria-label={formatDay(day.date)}>
-            <h3 className="wl-pm__day-title" style={{ "--wl-pm-vt-name": `wl-day-${day.date}` } as CSSProperties}>
-              {formatDay(day.date)}
+        groupByPeriod(log.days).map((group) => (
+          <section key={group.key} className="wl-pm__day" aria-label={group.title}>
+            <h3
+              className="wl-pm__day-title"
+              style={{ "--wl-pm-vt-name": `wl-day-${group.key}` } as CSSProperties}
+            >
+              {group.title}
             </h3>
             <ul className="wl-pm__wears">
-              {day.wears.map((wear) => (
+              {group.wears.map((wear) => (
                 <PostmarkedWear
                   key={wear.id}
                   wear={wear}
@@ -173,7 +160,12 @@ export function PostmarkedHistory({ log, byId, spread }: PostmarkedHistoryProps)
           </section>
         ))}
       {log.load === "ready" && log.days.length > 0 && (
-        <LoadMore hasMore={log.hasMore} status={log.more} onLoadMore={log.loadMore} onRetry={log.retryMore} />
+        <LoadMore
+          hasMore={log.hasMore}
+          status={log.more}
+          onLoadMore={log.loadMore}
+          onRetry={log.retryMore}
+        />
       )}
     </section>
   );

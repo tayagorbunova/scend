@@ -1,45 +1,67 @@
-import type { Stamp } from "@scend/contracts";
+import type { Stamp, Wear } from "@scend/contracts";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
-import { groupByDay } from "../../helpers/group-by-day";
-import { createStoryWear, STORY_STAMPS } from "../../helpers/story-wears";
+import { groupByPeriod } from "../../helpers/group-by-period";
+import { createStoryStamp, createStoryWear, STORY_STAMPS } from "../../helpers/story-wears";
 import { WearHistoryView } from "./wear-history-view";
 
 const [COCO, BLEU, JADORE, WOOD, BACCARAT, SANTAL] = STORY_STAMPS;
 
-const STAMPS_BY_ID = new Map<Stamp["id"], Stamp>(STORY_STAMPS.map((stamp) => [stamp.id, stamp]));
+const LONG_NAME = createStoryStamp(
+  10,
+  "Mademoiselle Intense Extraordinaire Absolue Édition Limitée No. 22",
+  "Chanel",
+  "#c8344a",
+);
 
-function isoDaysAgo(days: number) {
-  const date = new Date();
+const OTHER_SCRIPT = createStoryStamp(11, "ジャドール ロール・オン", "ディオール", "#e39a1c");
 
-  date.setDate(date.getDate() - days);
+const STAMPS_BY_ID = new Map<Stamp["id"], Stamp>(
+  [...STORY_STAMPS, LONG_NAME, OTHER_SCRIPT].map((stamp) => [stamp.id, stamp]),
+);
 
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
-  ].join("-");
+// A fixed Thursday, so every kind of heading shows whatever the date is.
+const STORY_NOW = new Date(2026, 10, 12, 12);
+
+function periods(wears: Wear[]) {
+  return groupByPeriod([{ items: wears, nextCursor: null }], STORY_NOW);
 }
 
 const WEARS = [
-  createStoryWear(0, isoDaysAgo(0), [COCO], { timesOfDay: ["evening"], occasions: ["date"] }),
-  createStoryWear(1, isoDaysAgo(0), [BLEU, WOOD], {
+  createStoryWear(0, "2026-11-12", [COCO], { timesOfDay: ["evening"], occasions: ["date"] }),
+  createStoryWear(1, "2026-11-12", [BLEU, WOOD], {
     timesOfDay: ["morning"],
     occasions: ["work"],
     moods: ["confident"],
   }),
-  createStoryWear(2, isoDaysAgo(1), [JADORE], {
+  createStoryWear(2, "2026-11-10", [JADORE], {
     weather: ["rainy"],
     temperatures: ["cool"],
     note: "Smelled even better in the rain.",
   }),
-  createStoryWear(3, isoDaysAgo(3), [BACCARAT, SANTAL, COCO], { occasions: ["night-out"] }),
-  createStoryWear(4, isoDaysAgo(400), [WOOD]),
+  createStoryWear(3, "2026-11-06", [BACCARAT, SANTAL, COCO], { occasions: ["night-out"] }),
+  createStoryWear(4, "2026-10-20", [SANTAL]),
+  createStoryWear(5, "2025-12-31", [WOOD]),
+];
+
+const STRESS_WEARS = [
+  createStoryWear(10, "2026-11-12", [...STORY_STAMPS, LONG_NAME, OTHER_SCRIPT], {
+    timesOfDay: ["morning", "afternoon", "evening", "night"],
+    occasions: ["travel", "special-occasion", "night-out"],
+    moods: ["happy", "energetic", "confident", "romantic"],
+    weather: ["sunny", "windy", "humid"],
+    temperatures: ["warm"],
+    note: "First wear after the summer, and it feels completely different in the cold: Donaudampfschifffahrtsgesellschaftskapitänsmütze.",
+  }),
+  createStoryWear(11, "2026-11-10", [LONG_NAME], { note: "ok" }),
+  createStoryWear(12, "2026-11-06", [OTHER_SCRIPT], { note: "雨の日にちょうどいい香り。🌧️" }),
+  createStoryWear(13, "2026-09-30", [JADORE]),
+  createStoryWear(14, "2025-12-31", [BLEU, LONG_NAME]),
 ];
 
 const LOADED = {
   status: "success",
-  days: groupByDay([{ items: WEARS, nextCursor: null }]),
+  periods: periods(WEARS),
   stampsById: STAMPS_BY_ID,
   more: "idle",
   onLoadMore: fn(),
@@ -70,17 +92,11 @@ export const LoadFailed: Story = {
 };
 
 export const Empty: Story = {
-  render: () => <WearHistoryView {...LOADED} days={[]} more="done" />,
+  render: () => <WearHistoryView {...LOADED} periods={[]} more="done" />,
 };
 
 export const OneWear: Story = {
-  render: () => (
-    <WearHistoryView
-      {...LOADED}
-      days={groupByDay([{ items: WEARS.slice(0, 1), nextCursor: null }])}
-      more="done"
-    />
-  ),
+  render: () => <WearHistoryView {...LOADED} periods={periods(WEARS.slice(0, 1))} more="done" />,
 };
 
 export const LoadingMore: Story = {
@@ -90,3 +106,11 @@ export const LoadingMore: Story = {
 export const MoreFailed: Story = { render: () => <WearHistoryView {...LOADED} more="failed" /> };
 
 export const AllLoaded: Story = { render: () => <WearHistoryView {...LOADED} more="done" /> };
+
+export const Stress: Story = {
+  render: () => (
+    <div style={{ width: "min(100%, 20rem)" }}>
+      <WearHistoryView {...LOADED} periods={periods(STRESS_WEARS)} more="done" />
+    </div>
+  ),
+};

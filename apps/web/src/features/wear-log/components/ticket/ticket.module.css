@@ -1,0 +1,135 @@
+/*
+ * A ticket with a stub on the right, its paper a light blend of white into the page. It has
+ * no outline until a parent sets --ticket-ink and --ticket-outline-width, for example to show focus.
+ */
+
+.ticket {
+  container: ticket / inline-size;
+  position: relative;
+  isolation: isolate;
+}
+
+/* On a narrow ticket the stub and padding shrink, so the content keeps most of the width. */
+.outline,
+.content,
+.stub {
+  --ticket-stub-width: min(6.5rem, 22cqi);
+  --ticket-padding: var(--space-3);
+}
+
+@container ticket (width >= 36rem) {
+  .content {
+    --ticket-padding: var(--space-4);
+  }
+}
+
+.content {
+  padding: var(--ticket-padding);
+  padding-right: calc(var(--ticket-stub-width) + var(--ticket-padding));
+}
+
+.stub {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ticket-stub-width);
+  pointer-events: none;
+}
+
+/*
+ * The ticket is two layers: ::after is the paper, and ::before a ring around it. The paper is
+ * inset by the ring's width, with half-circle notches that much wider, so the ring follows the
+ * notches. The perforation's slits are painted on the paper.
+ */
+.outline {
+  --ticket-notch: 11px;
+  --ticket-paper: color-mix(in oklch, var(--color-surface) 30%, var(--color-background));
+  --ticket-line-width: var(--ticket-outline-width, 0px);
+  --ticket-line-colour: var(--ticket-ink, transparent);
+  --ticket-slit-colour: var(
+    --ticket-ink,
+    color-mix(in oklch, var(--color-text-accent) 40%, var(--color-background))
+  );
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.outline::before,
+.outline::after {
+  content: "";
+  position: absolute;
+}
+
+.outline::before {
+  --ticket-perforation: calc(100% - var(--ticket-stub-width));
+
+  inset: 0;
+  border-radius: var(--radius-sm);
+  background: var(--ticket-line-colour);
+  mask:
+    radial-gradient(circle var(--ticket-notch) at var(--ticket-perforation) 0, #000 98%, #0000)
+      no-repeat,
+    radial-gradient(circle var(--ticket-notch) at var(--ticket-perforation) 100%, #000 98%, #0000)
+      no-repeat,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.outline::after {
+  --ticket-perforation: calc(100% - var(--ticket-stub-width) + var(--ticket-line-width));
+  --ticket-wide-notch: calc(var(--ticket-notch) + var(--ticket-line-width));
+
+  inset: var(--ticket-line-width);
+  border-radius: max(0px, calc(var(--radius-sm) - var(--ticket-line-width)));
+  background-color: var(--ticket-paper);
+  background-image: repeating-linear-gradient(var(--ticket-slit-colour) 0 5px, transparent 5px 9px);
+  background-position: right calc(var(--ticket-stub-width) - var(--ticket-line-width) - 0.75px) top
+    50%;
+  background-size: 1.5px calc(100% - 2 * var(--ticket-notch) - var(--space-3));
+  background-repeat: no-repeat;
+  mask:
+    radial-gradient(
+        circle var(--ticket-wide-notch) at var(--ticket-perforation)
+          calc(var(--ticket-line-width) * -1),
+        #000 98%,
+        #0000
+      )
+      no-repeat,
+    radial-gradient(
+        circle var(--ticket-wide-notch) at var(--ticket-perforation)
+          calc(100% + var(--ticket-line-width)),
+        #000 98%,
+        #0000
+      )
+      no-repeat,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* Forced colours paints the paper the page colour, which hides the ticket, so it gets a thin outline. */
+@media (forced-colors: active) {
+  .outline {
+    --ticket-line-width: var(--ticket-outline-width, var(--border-width-thin));
+    --ticket-slit-colour: CanvasText;
+  }
+
+  .outline::before,
+  .outline::after {
+    forced-color-adjust: none;
+  }
+
+  .outline::before {
+    background: CanvasText;
+  }
+
+  .outline::after {
+    background-color: Canvas;
+  }
+}
