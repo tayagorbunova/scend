@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { findExploration, stageOptions } from "../src/lab/registry.ts";
 
-const BASE_URL = "http://localhost:3100";
+// PROTOTYPE_URL points the check at another running copy, such as a worktree on its own port.
+const BASE_URL = process.env.PROTOTYPE_URL ?? "http://localhost:3100";
 const SESSION_KEY = "scend-prototype:session";
 const SETTLE_MS = 600;
 const MAX_TABS = 30;
