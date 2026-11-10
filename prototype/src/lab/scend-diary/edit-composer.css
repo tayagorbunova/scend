@@ -1,0 +1,96 @@
+.diary-edit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* The new-entry look from reply-composer.css, with no line of its own. */
+
+.diary-edit .diary-composer:not(:has(.diary-composer__input:focus)) {
+  border-bottom-color: transparent;
+}
+
+.diary-edit .diary-composer {
+  margin-top: 0;
+}
+
+/* The text stays exactly where it was before editing, and the field doesn't grow, so nothing above the line moves. */
+.diary-edit .diary-composer__input,
+.diary-edit .diary-composer[data-open] .diary-composer__input {
+  min-height: 1lh;
+  padding-block: 0;
+  transition: none;
+}
+
+/* The space between the text and the toolbar lives inside the toolbar, so it's revealed with it. */
+.diary-edit .diary-composer__actions {
+  margin-top: calc(var(--space-2) - var(--composer-ring-room));
+}
+
+/* An edit mounts closed with nothing below the text, so the line starts where the divider was; opening grows the
+   spacing and the toolbar together, sliding the line down. */
+.diary-edit .diary-composer:not([data-open]) {
+  padding-bottom: 0;
+}
+
+.diary-entry:has(.diary-edit .diary-composer:not([data-open])) + .diary-entry {
+  margin-top: calc(-1 * var(--border-width-thin));
+}
+
+.diary-edit .diary-composer {
+  transition:
+    padding-bottom var(--duration-medium) var(--easing-standard),
+    border-color var(--duration-medium) var(--easing-standard);
+}
+
+
+/* The divider below the entry doubles as the edit's line, so there's only ever one: the edit's own line shows only on the last entry, which has no divider below. */
+.diary-entry:not(:last-child) .diary-edit .diary-composer {
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+
+/* Pull the next entry up by the list gap, so its divider sits where the edit's own line would be. */
+.diary-entry:has(.diary-edit .diary-composer[data-open]) + .diary-entry {
+  margin-top: calc(-1 * (var(--diary-entry-gap) + var(--border-width-thin)));
+}
+
+.diary-entry:has(.diary-edit .diary-composer__input:focus) + .diary-entry {
+  border-top-color: var(--color-focus-ring);
+  box-shadow: 0 calc(-1 * var(--border-width-thin)) 0 0 var(--color-focus-ring);
+}
+
+.diary-entry {
+  transition:
+    margin-top var(--duration-medium) var(--easing-standard),
+    border-color var(--duration-medium) var(--easing-standard),
+    box-shadow var(--duration-medium) var(--easing-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diary-entry,
+  .diary-edit .diary-composer {
+    transition: none;
+  }
+}
+
+/* Photos while editing: the entry's own grid, with remove and upload states drawn on each photo. */
+
+.diary-edit .diary-composer__grid {
+  padding-top: var(--space-2);
+}
+
+.diary-photo-frame > .diary-composer__thumb-overlay {
+  border-radius: var(--diary-photo-radius);
+}
+
+.diary-photo-frame > .diary-composer__remove {
+  top: var(--space-1);
+  right: var(--space-1);
+}
+
+.diary-edit[data-remove="Light"] .diary-photo-frame > .diary-composer__remove {
+  background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  color: var(--color-text);
+}
