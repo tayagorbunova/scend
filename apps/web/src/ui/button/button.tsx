@@ -11,12 +11,16 @@ const PENDING_LABEL = "Pending";
 type ButtonProps = PropsWithChildren<
   Pick<AriaButtonProps, "type" | "isDisabled" | "isPending" | "onPress"> & {
     variant?: "primary" | "secondary" | "text";
+    size?: "md" | "sm";
   }
 >;
 
-export function Button({ variant = "primary", children, ...props }: ButtonProps) {
+export function Button({ variant = "primary", size = "md", children, ...props }: ButtonProps) {
   return (
-    <AriaButton {...props} className={`${styles.button} ${styles[variant]}`}>
+    <AriaButton
+      {...props}
+      className={`${styles.button} ${size === "sm" ? styles.sm : ""} ${styles[variant]}`}
+    >
       {({ isHovered, isFocusVisible, isPending }) => (
         <>
           {isPending && <Spinner label={PENDING_LABEL} />}

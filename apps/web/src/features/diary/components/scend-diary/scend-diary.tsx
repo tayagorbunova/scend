@@ -3,29 +3,24 @@
 import type { DiaryEntry as Entry, Stamp } from "@scend/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useLeaveGuard } from "@/lib/leave-guard/leave-guard";
 import { COLLECTION_ROUTE } from "@/lib/routes";
 import { useUnsavedChangesWarning } from "@/lib/leave-guard/use-unsaved-changes-warning";
 import { VisuallyHidden } from "@/ui/visually-hidden";
 import { diaryEntriesQuery } from "../../helpers/diary-entries-query";
-import {
-  draftFromEntry,
-  EMPTY_DRAFT,
-  hasContent,
-  isSameAsEntry,
-  releasePreviews,
-  toWriteRequest,
-} from "../../helpers/drafts";
-import type { Draft, DraftPhoto } from "../../types/draft";
+import { EMPTY_DRAFT, hasContent, releasePreviews, toWriteRequest } from "../../helpers/drafts";
+import type { DraftPhoto } from "../../types/draft";
 import { DiaryComposer } from "../diary-composer/diary-composer";
 import { DiaryEntries } from "../diary-entries/diary-entries";
 import { DiaryEntry, DiaryEntryTop, type EntryDeletion } from "../diary-entry/diary-entry";
 import { formatEntryDate } from "../diary-entry/format-entry-date";
 import { DiscardEntryPopover } from "../discard-entry-popover/discard-entry-popover";
+import { afterTwoFrames } from "./transitions";
 import { getDiaryWriteMessage } from "./diary-messages";
 import { useDiaryWrite, type DiaryWrite } from "./use-diary-write";
 import { useDraftPhotoUploads } from "./use-draft-photo-uploads";
+import { useEntryEditing } from "./use-entry-editing";
 import styles from "./scend-diary.module.css";
 
 type ScendDiaryProps = {
@@ -33,13 +28,9 @@ type ScendDiaryProps = {
   fragranceName: Stamp["fragrance"]["name"];
 };
 
-function withoutPhoto(draft: Draft, key: DraftPhoto["key"]) {
-  return { ...draft, photos: draft.photos.filter((photo) => photo.key !== key) };
-}
-
 // Two frames, so React Aria's own focus restore for closing overlays and pressed buttons runs first.
 function focusSoon(getElement: () => HTMLElement | null | undefined) {
-  requestAnimationFrame(() => requestAnimationFrame(() => getElement()?.focus()));
+  void afterTwoFrames().then(() => getElement()?.focus());
 }
 
 export function ScendDiary({ stampId, fragranceName }: ScendDiaryProps) {
@@ -48,21 +39,45 @@ export function ScendDiary({ stampId, fragranceName }: ScendDiaryProps) {
   const entries = useQuery(diaryEntriesQuery(stampId));
   const write = useDiaryWrite(stampId);
   const [draft, setDraft] = useState(EMPTY_DRAFT);
-  const [editedEntry, setEditedEntry] = useState<Entry | null>(null);
-  const [editDraft, setEditDraft] = useState(EMPTY_DRAFT);
   const [confirmingDeleteId, setConfirmingDeleteId] = useState<Entry["id"] | null>(null);
   const [leaveHref, setLeaveHref] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const headingRef = useRef<HTMLHeadingElement>(null);
   const newComposerRef = useRef<HTMLDivElement>(null);
   const editComposerRef = useRef<HTMLDivElement>(null);
+  const editingRef = useRef<HTMLDivElement>(null);
   const editButtonRefs = useRef(new Map<Entry["id"], HTMLButtonElement>());
   const newPhotos = useDraftPhotoUploads(setDraft);
-  const editPhotos = useDraftPhotoUploads(setEditDraft);
-  const openComposerRef = editedEntry ? editComposerRef : newComposerRef;
-  const openDraftKind = editedEntry ? "edit" : "new";
-  const isDirty =
-    hasContent(draft) || (editedEntry !== null && !isSameAsEntry(editDraft, editedEntry));
+  const editing = useEntryEditing({
+    composerRef: editComposerRef,
+    onStart: write.reset,
+    onClosed: (entry) => focusSoon(() => editButtonRefs.current.get(entry.id)),
+  });
+  const isDirty = hasContent(draft) || editing.isChanged;
+  const leaveDraftKind = editing.isChanged ? "edit" : "new";
+  const leaveComposerRef = editing.isChanged ? editComposerRef : newComposerRef;
+
+  const editedId = editing.edit?.entry.id;
+
+  useEffect(() => {
+    if (!editedId) {
+      return;
+    }
+
+    let isCurrent = true;
+
+    void afterTwoFrames().then(() => {
+      const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
+      if (isCurrent) {
+        editingRef.current?.scrollIntoView({ block: "nearest", behavior });
+      }
+    });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [editedId]);
 
   useUnsavedChangesWarning(isDirty);
   useLeaveGuard((href) => {
@@ -111,36 +126,25 @@ export function ScendDiary({ stampId, fragranceName }: ScendDiaryProps) {
     );
   }
 
-  function startEditing(entry: Entry) {
-    write.reset();
-    setEditedEntry(entry);
-    setEditDraft(draftFromEntry(entry));
-  }
-
-  function stopEditing(id: Entry["id"]) {
-    releasePreviews(editDraft.photos);
-    write.reset();
-    setEditedEntry(null);
-    setEditDraft(EMPTY_DRAFT);
-    focusSoon(() => editButtonRefs.current.get(id));
-  }
-
   function save() {
-    if (!editedEntry) {
+    if (!editing.edit) {
       return;
     }
 
-    const { id } = editedEntry;
-
     write.mutate(
-      { kind: "save", id, request: toWriteRequest(editDraft) },
+      { kind: "save", id: editing.edit.entry.id, request: toWriteRequest(editing.edit.draft) },
       {
         onSuccess: () => {
           setAnnouncement("Changes saved");
-          stopEditing(id);
+          editing.close();
         },
       },
     );
+  }
+
+  function keepEditing() {
+    editing.keepEditing();
+    focusSoon(() => editComposerRef.current?.querySelector("textarea"));
   }
 
   function askToDelete(id: Entry["id"]) {
@@ -181,26 +185,23 @@ export function ScendDiary({ stampId, fragranceName }: ScendDiaryProps) {
 
   function keepWriting() {
     setLeaveHref(null);
-    focusSoon(() => openComposerRef.current?.querySelector("textarea"));
+    focusSoon(() => leaveComposerRef.current?.querySelector("textarea"));
   }
 
   function discardAndLeave() {
-    releasePreviews([...draft.photos, ...editDraft.photos]);
+    releasePreviews(draft.photos);
     setDraft(EMPTY_DRAFT);
-    setEditedEntry(null);
-    setEditDraft(EMPTY_DRAFT);
+    editing.discard();
     setLeaveHref(null);
     router.push(leaveHref ?? COLLECTION_ROUTE);
   }
 
   function removeNewPhoto(key: DraftPhoto["key"]) {
     releasePreviews(draft.photos.filter((photo) => photo.key === key));
-    setDraft((current) => withoutPhoto(current, key));
-  }
-
-  function removeEditedPhoto(key: DraftPhoto["key"]) {
-    releasePreviews(editDraft.photos.filter((photo) => photo.key === key));
-    setEditDraft((current) => withoutPhoto(current, key));
+    setDraft((current) => ({
+      ...current,
+      photos: current.photos.filter((photo) => photo.key !== key),
+    }));
   }
 
   function setEditButtonRef(id: Entry["id"], element: HTMLButtonElement | null) {
@@ -212,26 +213,27 @@ export function ScendDiary({ stampId, fragranceName }: ScendDiaryProps) {
   }
 
   function renderEntry(entry: Entry) {
-    if (editedEntry?.id === entry.id) {
+    if (editing.edit?.entry.id === entry.id) {
       return (
-        <div className={styles.editing}>
+        <div ref={editingRef} className={styles.editing}>
           <DiaryEntryTop entry={entry} />
           <DiaryComposer
             ref={editComposerRef}
             mode="edit"
+            isOpen={editing.edit.phase === "open"}
             label={`Edit entry from ${formatEntryDate(entry.createdAt)}`}
             placeholder="Write something, or keep a photo"
-            draft={editDraft}
+            draft={editing.edit.draft}
             isPending={isWriting("save", entry.id)}
             isLocked={write.isPending}
             errorMessage={getErrorMessage("save", entry.id)}
             autoFocus
-            onTextChange={(text) => setEditDraft((current) => ({ ...current, text }))}
-            onAddPhotos={(files) => void editPhotos.addPhotos(files)}
-            onRemovePhoto={removeEditedPhoto}
-            onRetryPhotos={() => editPhotos.retryFailedPhotos(editDraft.photos)}
+            onTextChange={editing.setText}
+            onAddPhotos={editing.addPhotos}
+            onRemovePhoto={editing.removePhoto}
+            onRetryPhotos={editing.retryPhotos}
             onSubmit={save}
-            onCancel={() => stopEditing(entry.id)}
+            onCancel={editing.close}
           />
         </div>
       );
@@ -241,9 +243,9 @@ export function ScendDiary({ stampId, fragranceName }: ScendDiaryProps) {
       <DiaryEntry
         entry={entry}
         deletion={getDeletion(entry.id)}
-        isLocked={write.isPending || editedEntry !== null}
+        isLocked={write.isPending}
         editButtonRef={(element) => setEditButtonRef(entry.id, element)}
-        onEdit={() => startEditing(entry)}
+        onEdit={() => editing.request(entry)}
         onAskToDelete={() => askToDelete(entry.id)}
         onCancelDelete={cancelDelete}
         onConfirmDelete={() => confirmDelete(entry.id)}
@@ -275,15 +277,25 @@ export function ScendDiary({ stampId, fragranceName }: ScendDiaryProps) {
         status={entries.status}
         entries={entries.data?.items ?? []}
         onRetry={() => void entries.refetch()}
+        editing={
+          editing.edit && { id: editing.edit.entry.id, isOpen: editing.edit.phase === "open" }
+        }
         renderEntry={renderEntry}
       />
       <VisuallyHidden role="status">{announcement}</VisuallyHidden>
       <DiscardEntryPopover
-        triggerRef={openComposerRef}
+        triggerRef={leaveComposerRef}
         isOpen={leaveHref !== null}
-        draftKind={openDraftKind}
-        onKeepWriting={keepWriting}
+        draftKind={leaveDraftKind}
+        onKeep={keepWriting}
         onDiscard={discardAndLeave}
+      />
+      <DiscardEntryPopover
+        triggerRef={editComposerRef}
+        isOpen={editing.switchTarget !== null}
+        draftKind="edit"
+        onKeep={keepEditing}
+        onDiscard={editing.discardAndSwitch}
       />
     </section>
   );

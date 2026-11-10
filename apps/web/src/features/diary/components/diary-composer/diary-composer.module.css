@@ -1,22 +1,18 @@
 .composer {
+  --diary-composer-ring-room: var(--space-3);
+  --diary-composer-icon-inset: calc((var(--size-control-md) - var(--font-size-lg)) / 2);
+  --diary-composer-veil: color-mix(in oklch, var(--color-surface) 50%, transparent);
+
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
   min-width: 0;
-  padding: var(--space-2) var(--space-4);
-  border: var(--border-width-thin) solid transparent;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-raised);
-}
-
-.composer:focus-within {
-  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  padding-bottom: var(--space-2);
 }
 
 .input {
   field-sizing: content;
   width: 100%;
-  min-height: calc(2lh + 2 * var(--space-2));
+  min-height: calc(1lh + 2 * var(--space-2));
   max-height: calc(12lh + 2 * var(--space-2));
   padding: var(--space-2) 0;
   border: 0;
@@ -29,17 +25,17 @@
   resize: none;
 }
 
+.edit .input {
+  min-height: 1lh;
+  padding-block: 0;
+}
+
 .input::placeholder {
   color: var(--color-text-muted);
 }
 
-/* The composer box draws the ring for its field. */
 .input:focus-visible {
   outline: var(--focus-ring-width) solid transparent;
-}
-
-.composer[data-pending] .input {
-  color: var(--color-text-muted);
 }
 
 .photos {
@@ -47,7 +43,7 @@
   flex-wrap: wrap;
   gap: var(--space-4) var(--space-2);
   margin: 0;
-  padding: var(--space-2) 0 0;
+  padding: var(--space-2) 0;
   list-style: none;
 }
 
@@ -65,10 +61,6 @@
   object-fit: cover;
 }
 
-.thumbnail[data-status="uploading"] .preview {
-  opacity: var(--opacity-disabled);
-}
-
 .overlay {
   position: absolute;
   inset: 0;
@@ -78,6 +70,10 @@
   border-radius: var(--radius-xs);
   color: var(--color-text);
   font-size: var(--font-size-lg);
+}
+
+.uploading {
+  background: var(--diary-composer-veil);
 }
 
 .failed {
@@ -97,6 +93,24 @@
   right: calc(-1 * var(--space-2));
 }
 
+.gridRemove {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+}
+
+.edit:not([data-open]) .gridRemove,
+.edit:not([data-open]) .overlay {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
 .problem {
   display: flex;
   flex-wrap: wrap;
@@ -105,14 +119,39 @@
   gap: var(--space-2);
 }
 
+.toolbar {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.composer[data-open] .toolbar {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  opacity: 1;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-2);
+  min-height: 0;
+  overflow: hidden;
+  margin: calc(-1 * var(--diary-composer-ring-room)) calc(-1 * var(--diary-composer-ring-room))
+    calc(-1 * (var(--diary-composer-ring-room) + var(--space-2)))
+    calc(-1 * (var(--diary-composer-ring-room) + var(--diary-composer-icon-inset)));
+  padding: var(--diary-composer-ring-room);
+  pointer-events: none;
+}
+
+.composer[data-open] .actions > * {
+  pointer-events: auto;
 }
 
 .hint {
+  align-self: center;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
@@ -120,5 +159,85 @@
 .buttons {
   display: flex;
   gap: var(--space-2);
+  margin-top: calc(
+    var(--size-control-md) - var(--diary-composer-icon-inset) - var(--size-button-sm)
+  );
   margin-left: auto;
+}
+
+.new {
+  border-bottom: var(--border-width-thin) solid var(--color-surface-muted);
+}
+
+.new:has(.input:focus) {
+  border-bottom-color: var(--color-focus-ring);
+  box-shadow: 0 var(--border-width-thin) 0 0 var(--color-focus-ring);
+}
+
+@supports not selector(:has(*)) {
+  .new:focus-within {
+    border-bottom-color: var(--color-focus-ring);
+    box-shadow: 0 var(--border-width-thin) 0 0 var(--color-focus-ring);
+  }
+}
+
+.new[data-open] .input {
+  min-height: calc(2lh + 2 * var(--space-2));
+}
+
+.edit:not([data-open]) {
+  padding-bottom: 0;
+}
+
+.grid,
+.edit .messages {
+  padding-top: var(--space-2);
+}
+
+.edit .actions {
+  margin-top: calc(var(--space-2) - var(--diary-composer-ring-room));
+}
+
+.composer[data-pending] .input {
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .composer {
+    transition:
+      padding-bottom var(--duration-medium) var(--easing-standard),
+      border-color var(--duration-medium) var(--easing-standard);
+  }
+
+  .new .input {
+    transition: min-height var(--duration-medium) var(--easing-standard);
+  }
+
+  .toolbar {
+    transition:
+      grid-template-rows var(--duration-medium) var(--easing-standard),
+      opacity var(--duration-fast) var(--easing-standard),
+      visibility 0s linear var(--duration-fast);
+  }
+
+  .composer[data-open] .toolbar {
+    transition:
+      grid-template-rows var(--duration-medium) var(--easing-standard),
+      opacity var(--duration-medium) var(--easing-standard),
+      visibility 0s;
+  }
+
+  .edit .gridRemove,
+  .edit .overlay {
+    transition:
+      opacity var(--duration-fast) var(--easing-standard),
+      visibility 0s linear var(--duration-fast);
+  }
+
+  .edit[data-open] .gridRemove,
+  .edit[data-open] .overlay {
+    transition:
+      opacity var(--duration-medium) var(--easing-standard),
+      visibility 0s;
+  }
 }

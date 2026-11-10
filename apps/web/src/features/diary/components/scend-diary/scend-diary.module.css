@@ -1,9 +1,12 @@
 .diary {
+  --scend-diary-toolbar-room: calc(var(--size-control-md) + var(--space-2));
+
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
   padding-inline: var(--space-6);
+  padding-bottom: var(--scend-diary-toolbar-room);
 }
 
 .title {
@@ -23,5 +26,7 @@
 .editing {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
+  scroll-margin-block: var(--space-6);
+  scroll-margin-bottom: calc(var(--space-6) + var(--scend-diary-toolbar-room));
 }

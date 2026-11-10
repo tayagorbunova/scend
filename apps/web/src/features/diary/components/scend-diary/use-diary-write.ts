@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api/api-error";
 import { deleteDiaryEntry, postDiaryEntry, putDiaryEntry } from "../../helpers/diary-api";
 import { diaryEntriesQuery } from "../../helpers/diary-entries-query";
+import { preloadPhotos } from "../../helpers/preload-photos";
 
 export type DiaryWrite =
   | { kind: "post"; request: WriteDiaryEntryRequest }
@@ -19,6 +20,12 @@ async function deleteIfPresent(stampId: Stamp["id"], id: DiaryEntry["id"]) {
   }
 }
 
+async function withPhotosLoaded(entry: DiaryEntry) {
+  await preloadPhotos(entry.photos);
+
+  return entry;
+}
+
 export function useDiaryWrite(stampId: Stamp["id"]) {
   const queryClient = useQueryClient();
   const query = diaryEntriesQuery(stampId);
@@ -26,9 +33,9 @@ export function useDiaryWrite(stampId: Stamp["id"]) {
   async function writeEntry(write: DiaryWrite) {
     switch (write.kind) {
       case "post":
-        return postDiaryEntry(stampId, write.request);
+        return withPhotosLoaded(await postDiaryEntry(stampId, write.request));
       case "save":
-        return putDiaryEntry(stampId, write.id, write.request);
+        return withPhotosLoaded(await putDiaryEntry(stampId, write.id, write.request));
       case "delete":
         await deleteIfPresent(stampId, write.id);
         return null;

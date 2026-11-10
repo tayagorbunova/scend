@@ -17,6 +17,12 @@
   cursor: pointer;
 }
 
+.sm {
+  min-height: var(--size-button-sm);
+  padding: 0 var(--space-4);
+  font-size: var(--font-size-sm);
+}
+
 .primary {
   background: var(--color-action-primary);
   color: var(--color-text-inverse);
@@ -41,12 +47,10 @@
   background: none;
   color: var(--color-text-accent);
   font-size: var(--font-size-sm);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
 }
 
 .text[data-hovered] {
-  text-decoration-thickness: var(--border-width-medium);
+  color: var(--color-text-accent-strong);
 }
 
 .text[data-pressed] {
@@ -70,6 +74,10 @@
 .button[data-pending] {
   padding-inline: calc(var(--space-6) - (var(--spinner-size) + var(--space-2)) / 2);
   cursor: progress;
+}
+
+.sm[data-pending] {
+  padding-inline: calc(var(--space-4) - (var(--spinner-size) + var(--space-2)) / 2);
 }
 
 @media (prefers-reduced-motion: no-preference) {

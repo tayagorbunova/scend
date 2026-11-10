@@ -16,7 +16,7 @@ function renderEntry(entry: (typeof ENTRIES)[number]) {
 const meta = {
   component: DiaryEntries,
   parameters: { controls: { disable: true } },
-  args: { status: "success", entries: ENTRIES, onRetry: fn(), renderEntry },
+  args: { status: "success", entries: ENTRIES, onRetry: fn(), editing: null, renderEntry },
   decorators: [
     (Story) => (
       <div style={{ maxWidth: "48rem", background: "var(--color-surface)", padding: "1rem" }}>
@@ -49,6 +49,12 @@ export const States: Story = {
       </section>
       <section aria-label="Several entries">
         <DiaryEntries {...args} />
+      </section>
+      <section aria-label="Editing an entry">
+        <DiaryEntries {...args} editing={{ id: ENTRIES[0]!.id, isOpen: true }} />
+      </section>
+      <section aria-label="Editing the last entry">
+        <DiaryEntries {...args} editing={{ id: ENTRIES.at(-1)!.id, isOpen: true }} />
       </section>
     </div>
   ),
