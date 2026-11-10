@@ -1,9 +1,10 @@
-import { useEffect, useRef, type ChangeEvent, type Dispatch, type Ref, type SetStateAction } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type ChangeEvent, type Dispatch, type Ref, type SetStateAction } from "react";
 import { Button } from "@/ui/button";
 import { IconButton } from "@/ui/icon-button";
 import { AlertIcon, ImageIcon } from "@/ui/icons";
 import { Message } from "@/ui/message";
 import { Spinner } from "@/ui/spinner";
+import { PhotoGrid } from "./photo-grid";
 import type { Draft, DraftPhoto, WriteStatus } from "./scenarios";
 
 const UPLOAD_MS = 900;
@@ -31,6 +32,7 @@ type DiaryComposerProps = {
   status: WriteStatus;
   isLocked: boolean;
   autoFocus?: boolean;
+  isClosing?: boolean;
   setDraft: Dispatch<SetStateAction<Draft>>;
   onSubmit: () => void;
   onCancel?: () => void;
@@ -45,6 +47,7 @@ export function DiaryComposer({
   status,
   isLocked,
   autoFocus,
+  isClosing = false,
   setDraft,
   onSubmit,
   onCancel,
@@ -55,6 +58,16 @@ export function DiaryComposer({
   const isUploading = draft.photos.some((photo) => photo.status === "uploading");
   const hasFailedPhoto = draft.photos.some((photo) => photo.status === "failed");
   const canSubmit = hasContent(draft) && !isUploading && !hasFailedPhoto && !isLocked;
+  const [isFocused, setIsFocused] = useState(false);
+  const [hasEntered, setHasEntered] = useState(false);
+  const isOpen = mode === "edit" ? hasEntered && !isClosing : isFocused || hasContent(draft) || status !== "idle";
+
+  /* An edit mounts closed and opens on the next frame, so its toolbar slides open like the new-entry box. */
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setHasEntered(true));
+
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
     const textarea = textareaRef.current;
@@ -99,46 +112,89 @@ export function DiaryComposer({
     setDraft((current) => ({ ...current, photos: current.photos.filter((photo) => photo.id !== id) }));
   }
 
-  return (
-    <div ref={ref} className={`diary-composer diary-composer--${mode}`} data-pending={isPending || undefined}>
-      <textarea
-        className="diary-composer__input"
-        dir="auto"
-        aria-label={label}
-        placeholder={placeholder}
-        value={draft.text}
-        readOnly={isPending}
-        ref={textareaRef}
-        onChange={(event) => setDraft((current) => ({ ...current, text: event.target.value }))}
-      />
-      {draft.photos.length > 0 && (
-        <ul className="diary-composer__photos" aria-label="Photos in this entry">
-          {draft.photos.map((photo, index) => (
-            <li key={photo.id} className="diary-composer__thumb" data-status={photo.status}>
-              <img src={photo.url} alt={`Photo ${index + 1}`} />
-              {photo.status === "uploading" && (
-                <span className="diary-composer__thumb-overlay">
-                  <Spinner label={`Uploading photo ${index + 1}`} />
-                </span>
-              )}
-              {photo.status === "failed" && (
-                <span className="diary-composer__thumb-overlay diary-composer__thumb-overlay--failed">
-                  <AlertIcon />
-                </span>
-              )}
-              <button
-                type="button"
-                className="diary-composer__remove"
-                aria-label={`Remove photo ${index + 1}`}
-                disabled={isPending}
-                onClick={() => removePhoto(photo.id)}
-              >
-                ×
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+  function handleBlur(event: FocusEvent<HTMLDivElement>) {
+    if (!event.currentTarget.contains(event.relatedTarget) && document.hasFocus()) {
+      setIsFocused(false);
+    }
+  }
+
+  const textarea = (
+    <textarea
+      className="diary-composer__input"
+      dir="auto"
+      aria-label={label}
+      placeholder={placeholder}
+      value={draft.text}
+      readOnly={isPending}
+      ref={textareaRef}
+      onChange={(event) => setDraft((current) => ({ ...current, text: event.target.value }))}
+    />
+  );
+
+  function renderPhotoOverlay(photo: DraftPhoto, index: number) {
+    return (
+      <>
+        {photo.status === "uploading" && (
+          <span className="diary-composer__thumb-overlay">
+            <Spinner label={`Uploading photo ${index + 1}`} />
+          </span>
+        )}
+        {photo.status === "failed" && (
+          <span className="diary-composer__thumb-overlay diary-composer__thumb-overlay--failed">
+            <AlertIcon />
+          </span>
+        )}
+        <button
+          type="button"
+          className="diary-composer__remove"
+          aria-label={`Remove photo ${index + 1}`}
+          disabled={isPending}
+          onClick={() => removePhoto(photo.id)}
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </>
+    );
+  }
+
+  /* While editing, photos keep the entry's own grid, so they don't jump between sizes. */
+  const photoGrid = draft.photos.length > 0 && (
+    <div className="diary-composer__grid" role="group" aria-label="Photos in this entry">
+      <PhotoGrid photos={draft.photos} renderOverlay={renderPhotoOverlay} />
+    </div>
+  );
+
+  const photos = mode === "edit" ? photoGrid : draft.photos.length > 0 && (
+    <ul className="diary-composer__photos" aria-label="Photos in this entry">
+      {draft.photos.map((photo, index) => (
+        <li key={photo.id} className="diary-composer__thumb" data-status={photo.status}>
+          <img src={photo.url} alt={`Photo ${index + 1}`} />
+          {photo.status === "uploading" && (
+            <span className="diary-composer__thumb-overlay">
+              <Spinner label={`Uploading photo ${index + 1}`} />
+            </span>
+          )}
+          {photo.status === "failed" && (
+            <span className="diary-composer__thumb-overlay diary-composer__thumb-overlay--failed">
+              <AlertIcon />
+            </span>
+          )}
+          <button
+            type="button"
+            className="diary-composer__remove"
+            aria-label={`Remove photo ${index + 1}`}
+            disabled={isPending}
+            onClick={() => removePhoto(photo.id)}
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+
+  const problems = (
+    <>
       {hasFailedPhoto && (
         <div className="diary-composer__problem">
           <Message kind="alert">A photo didn&apos;t upload. Try again or remove it.</Message>
@@ -152,27 +208,55 @@ export function DiaryComposer({
           {mode === "new" ? "Couldn't post your entry. Please try again." : "Couldn't save your changes. Please try again."}
         </Message>
       )}
-      <div className="diary-composer__actions">
-        <IconButton
-          label="Add photos"
-          variant="ghost"
-          isDisabled={isPending}
-          onPress={() => fileInputRef.current?.click()}
-        >
-          <ImageIcon />
-        </IconButton>
-        <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={handleFiles} />
-        {isUploading && <span className="diary-composer__hint">Uploading…</span>}
-        <span className="diary-composer__buttons">
-          {onCancel && (
-            <Button variant="secondary" isDisabled={isPending} onPress={onCancel}>
-              Cancel
-            </Button>
-          )}
-          <Button isPending={isPending} isDisabled={!canSubmit} onPress={onSubmit}>
-            {mode === "new" ? "Post" : "Save"}
-          </Button>
-        </span>
+    </>
+  );
+
+  const photoButton = (
+    <>
+      <IconButton label="Add photos" variant="ghost" isDisabled={isPending} onPress={() => fileInputRef.current?.click()}>
+        <ImageIcon />
+      </IconButton>
+      <input ref={fileInputRef} type="file" accept="image/*" multiple hidden onChange={handleFiles} />
+    </>
+  );
+
+  const submitButton = (
+    <span className="diary-composer__buttons">
+      {onCancel && (
+        <Button variant="text" isDisabled={isPending} onPress={onCancel}>
+          Cancel
+        </Button>
+      )}
+      <Button
+        isPending={isPending}
+        isDisabled={!canSubmit}
+        onPress={onSubmit}
+      >
+        {mode === "new" ? "Post" : "Save"}
+      </Button>
+    </span>
+  );
+
+  const hint = isUploading && <span className="diary-composer__hint">Uploading…</span>;
+
+  return (
+    <div
+      ref={ref}
+      className={`diary-composer diary-composer--${mode}`}
+      data-open={isOpen || undefined}
+      data-pending={isPending || undefined}
+      onFocus={() => setIsFocused(true)}
+      onBlur={handleBlur}
+    >
+      {textarea}
+      {photos}
+      {problems}
+      <div className="diary-composer__toolbar" inert={!isOpen}>
+        <div className="diary-composer__actions">
+          {photoButton}
+          {hint}
+          {submitButton}
+        </div>
       </div>
     </div>
   );

@@ -82,6 +82,30 @@ export const FocusVisible: Story = {
   },
 };
 
+export const GhostHovered: Story = {
+  tags: TEST_ONLY,
+  args: { variant: "ghost" },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.hover(canvas.getByRole("button"));
+  },
+};
+
+export const GhostFocusVisible: Story = {
+  tags: TEST_ONLY,
+  args: { variant: "ghost" },
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
+  },
+};
+
+export const SmallFocusVisible: Story = {
+  tags: TEST_ONLY,
+  args: { size: "sm" },
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
+  },
+};
+
 export const WithTooltip: Story = {
   tags: TEST_ONLY,
   args: { tooltipPlacement: "top" },

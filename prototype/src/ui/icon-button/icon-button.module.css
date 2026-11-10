@@ -54,7 +54,7 @@
 }
 
 .ghost[data-hovered] {
-  color: var(--color-text-label);
+  color: var(--color-text-accent);
 }
 
 .ghost[data-pressed],

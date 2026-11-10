@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import type { DiaryPhoto } from "./mock-entries";
 
 const ROW_SIZE = 3;
@@ -25,7 +25,7 @@ function getRowSizes(count: number) {
 
 const MIN_SHARE_OF_ROW = 0.15;
 
-function splitIntoRows(photos: DiaryPhoto[]) {
+function splitIntoRows<Photo extends DiaryPhoto>(photos: Photo[]) {
   const sizes = getRowSizes(photos.length);
   let start = 0;
 
@@ -40,12 +40,13 @@ function splitIntoRows(photos: DiaryPhoto[]) {
   });
 }
 
-type PhotoGridProps = {
-  photos: DiaryPhoto[];
+type PhotoGridProps<Photo extends DiaryPhoto> = {
+  photos: Photo[];
+  renderOverlay?: (photo: Photo, index: number) => ReactNode;
 };
 
 /* Each row shares one height, so every photo keeps its own proportions without cropping. */
-export function PhotoGrid({ photos }: PhotoGridProps) {
+export function PhotoGrid<Photo extends DiaryPhoto>({ photos, renderOverlay }: PhotoGridProps<Photo>) {
   if (photos.length === 0) {
     return null;
   }
@@ -61,6 +62,7 @@ export function PhotoGrid({ photos }: PhotoGridProps) {
             {row.map((photo) => (
               <span key={photo.id} className="diary-photo-frame" style={{ flex: `${photo.ratio * 100} 1 0` }}>
                 <DiaryPhotoImage photo={photo} label={`Photo ${photos.indexOf(photo) + 1} of ${photos.length}`} />
+                {renderOverlay?.(photo, photos.indexOf(photo))}
               </span>
             ))}
           </div>

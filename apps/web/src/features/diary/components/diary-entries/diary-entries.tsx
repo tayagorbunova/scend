@@ -11,10 +11,25 @@ type DiaryEntriesProps = {
   status: "pending" | "error" | "success";
   entries: DiaryEntry[];
   onRetry: () => void;
+  editing: { id: DiaryEntry["id"]; isOpen: boolean } | null;
   renderEntry: (entry: DiaryEntry) => ReactNode;
 };
 
-export function DiaryEntries({ status, entries, onRetry, renderEntry }: DiaryEntriesProps) {
+export function DiaryEntries({
+  status,
+  entries,
+  onRetry,
+  editing,
+  renderEntry,
+}: DiaryEntriesProps) {
+  function getEditingState(entry: DiaryEntry) {
+    if (editing?.id !== entry.id) {
+      return undefined;
+    }
+
+    return editing.isOpen ? "open" : "closed";
+  }
+
   if (status === "pending") {
     return (
       <>
@@ -52,7 +67,7 @@ export function DiaryEntries({ status, entries, onRetry, renderEntry }: DiaryEnt
   return (
     <ol className={styles.entries}>
       {entries.map((entry) => (
-        <li key={entry.id} className={styles.item}>
+        <li key={entry.id} className={styles.item} data-editing={getEditingState(entry)}>
           {renderEntry(entry)}
         </li>
       ))}

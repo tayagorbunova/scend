@@ -6,12 +6,14 @@ const meta = {
   args: {
     children: "Sign in",
     variant: "primary",
+    size: "md",
     isDisabled: false,
     isPending: false,
   },
   argTypes: {
     children: { control: "text" },
     variant: { control: "inline-radio", options: ["primary", "secondary", "text"] },
+    size: { control: "inline-radio", options: ["md", "sm"] },
     isDisabled: { control: "boolean" },
     isPending: { control: "boolean" },
   },
@@ -43,6 +45,11 @@ const TEXT_ARGS = {
   children: "Search again",
 } satisfies Story["args"];
 
+const SMALL_ARGS = {
+  size: "sm",
+  children: "Post",
+} satisfies Story["args"];
+
 const TEST_ONLY = ["!dev"];
 
 export const Playground: Story = {};
@@ -67,6 +74,31 @@ export const States: Story = {
       </Button>
       <Button variant="text" isPending>
         Search again
+      </Button>
+      <Button variant="text" size="sm">
+        Cancel
+      </Button>
+      <Button variant="text" size="sm" isDisabled>
+        Cancel
+      </Button>
+      <Button variant="text" size="sm" isPending>
+        Cancel
+      </Button>
+      <Button size="sm">Post</Button>
+      <Button size="sm" isDisabled>
+        Post
+      </Button>
+      <Button size="sm" isPending>
+        Post
+      </Button>
+      <Button variant="secondary" size="sm">
+        Cancel
+      </Button>
+      <Button variant="secondary" size="sm" isDisabled>
+        Cancel
+      </Button>
+      <Button variant="secondary" size="sm" isPending>
+        Cancel
       </Button>
     </div>
   ),
@@ -120,5 +152,23 @@ export const TextPressed: Story = {
 export const TextFocusVisible: Story = {
   tags: TEST_ONLY,
   args: TEXT_ARGS,
+  play: focusWithKeyboard,
+};
+
+export const SmallHovered: Story = {
+  tags: TEST_ONLY,
+  args: SMALL_ARGS,
+  play: hover,
+};
+
+export const SmallPressed: Story = {
+  tags: TEST_ONLY,
+  args: SMALL_ARGS,
+  play: press,
+};
+
+export const SmallFocusVisible: Story = {
+  tags: TEST_ONLY,
+  args: SMALL_ARGS,
   play: focusWithKeyboard,
 };

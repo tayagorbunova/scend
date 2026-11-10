@@ -14,7 +14,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  min-height: var(--size-control-md);
+  min-height: var(--size-control-sm);
 }
 
 .date {
@@ -26,8 +26,7 @@
 .actions {
   display: flex;
   flex: none;
-  gap: var(--space-2);
-  margin-right: calc(-1 * var(--space-2));
+  margin-right: calc(-1 * (var(--size-control-sm) - var(--font-size-md)) / 2);
 }
 
 .text {

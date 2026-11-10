@@ -27,6 +27,7 @@ export function IconButton({
   children,
   ...props
 }: IconButtonProps) {
+  const hasRing = variant === "brand" || variant === "danger";
   const button = (
     <AriaButton
       {...props}
@@ -38,7 +39,7 @@ export function IconButton({
         <>
           {isPending && <Spinner label={PENDING_LABEL} />}
           {!isPending && <span className={styles.icon}>{children}</span>}
-          {variant !== "ghost" && (
+          {hasRing && (
             <AccentRing state={getAccentRingState({ isHovered, isFocusVisible })} shape="rounded" />
           )}
         </>

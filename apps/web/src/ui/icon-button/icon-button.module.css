@@ -18,7 +18,7 @@
 .sm {
   width: var(--size-control-sm);
   height: var(--size-control-sm);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-md);
 }
 
 .icon {
@@ -30,6 +30,10 @@
 .tertiary {
   background: var(--color-action-tertiary);
   color: var(--color-text-label);
+}
+
+.tertiary[data-hovered] {
+  color: var(--color-text-accent);
 }
 
 .tertiary[data-pressed] {
@@ -60,7 +64,7 @@
 }
 
 .ghost[data-hovered] {
-  color: var(--color-text-label);
+  color: var(--color-text-accent);
 }
 
 .ghost[data-pressed],
@@ -74,8 +78,11 @@
   outline-offset: var(--focus-ring-offset);
 }
 
+.tertiary[data-focus-visible],
 .ghost[data-focus-visible] {
   outline-color: var(--color-focus-ring);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+  color: var(--color-focus-ring);
 }
 
 .iconButton[data-disabled] {

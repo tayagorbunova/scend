@@ -72,6 +72,7 @@ export function DiaryEntry({
             ref={editButtonRef}
             label={`Edit entry from ${dateLabel}`}
             variant="ghost"
+            size="sm"
             isDisabled={isLocked}
             onPress={onEdit}
           >
@@ -81,6 +82,7 @@ export function DiaryEntry({
             ref={deleteButtonRef}
             label={`Delete entry from ${dateLabel}`}
             variant="ghost"
+            size="sm"
             isDisabled={isLocked}
             onPress={onAskToDelete}
           >

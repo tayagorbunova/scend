@@ -13,8 +13,11 @@ import type { DiaryEntry } from "./mock-entries";
 import { EMPTY_DRAFT, SCENARIOS, draftFromEntry, type Draft, type Scenario } from "./scenarios";
 import { StressColumn } from "./stress-column";
 import "./scend-diary.css";
+import "./reply-composer.css";
+import "./edit-composer.css";
 
 const WRITE_MS = 400;
+const CLOSE_MS = 300;
 const LOAD_MS = 600;
 
 const UNITS: Record<string, string> = {
@@ -87,6 +90,7 @@ type DiaryProps = {
 
 export function Diary({ attributes, scenario, fragranceName, headingId = "scend-diary-title" }: DiaryProps) {
   const router = useRouter();
+
   const [load, setLoad] = useState(scenario.load);
   const [entries, setEntries] = useState(scenario.entries);
   const [draft, setDraft] = useState(scenario.draft);
@@ -94,6 +98,8 @@ export function Diary({ attributes, scenario, fragranceName, headingId = "scend-
   const [editing, setEditing] = useState(scenario.editing);
   const [deleting, setDeleting] = useState(scenario.deleting);
   const [leaveHref, setLeaveHref] = useState<string | null>(scenario.isLeavePromptOpen ? COLLECTION_ROUTE : null);
+  const [switchTarget, setSwitchTarget] = useState<DiaryEntry | null>(null);
+  const [closingId, setClosingId] = useState<DiaryEntry["id"] | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const headingRef = useRef<HTMLHeadingElement>(null);
   const newComposerRef = useRef<HTMLDivElement>(null);
@@ -142,9 +148,55 @@ export function Diary({ attributes, scenario, fragranceName, headingId = "scend-
     setEditing({ id: entry.id, draft: draftFromEntry(entry), status: "idle" });
   }
 
+  /* Closing mirrors opening: the toolbar slides shut and the line glides back first, then the entry returns to its view. */
+  function closeEditing(after: () => void) {
+    if (!editing) {
+      after();
+
+      return;
+    }
+
+    setClosingId(editing.id);
+    setTimeout(
+      () => {
+        setClosingId(null);
+        after();
+      },
+      matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : CLOSE_MS,
+    );
+  }
+
+  /* One edit at a time: another entry's pencil moves the edit there, asking first if the open one has changes. */
+  function requestEditing(entry: DiaryEntry) {
+    if (isEditDirty) {
+      setSwitchTarget(entry);
+
+      return;
+    }
+
+    closeEditing(() => startEditing(entry));
+  }
+
+  function discardAndSwitch() {
+    const target = switchTarget;
+
+    setSwitchTarget(null);
+
+    if (target) {
+      closeEditing(() => startEditing(target));
+    }
+  }
+
+  function keepEditing() {
+    setSwitchTarget(null);
+    focusLater(() => editComposerRef.current?.querySelector("textarea"));
+  }
+
   function stopEditing(id: DiaryEntry["id"]) {
-    setEditing(null);
-    focusLater(() => editButtonRefs.current.get(id));
+    closeEditing(() => {
+      setEditing(null);
+      focusLater(() => editButtonRefs.current.get(id));
+    });
   }
 
   function setEditDraft(update: SetStateAction<Draft>) {
@@ -256,7 +308,7 @@ export function Diary({ attributes, scenario, fragranceName, headingId = "scend-
             data-deleting={deleting?.id === entry.id && deleting.status === "pending" ? true : undefined}
           >
             {editing?.id === entry.id ? (
-              <>
+              <div className="diary-edit diary-reply">
                 <DiaryEntryTop entry={entry} />
                 <DiaryComposer
                   ref={editComposerRef}
@@ -267,16 +319,17 @@ export function Diary({ attributes, scenario, fragranceName, headingId = "scend-
                   status={editing.status}
                   isLocked={isWritePending && editing.status !== "pending"}
                   autoFocus
+                  isClosing={closingId === entry.id}
                   setDraft={setEditDraft}
                   onSubmit={handleSave}
                   onCancel={() => stopEditing(entry.id)}
                 />
-              </>
+              </div>
             ) : (
               <DiaryEntryView
                 entry={entry}
                 deleteStatus={deleting?.id === entry.id ? deleting.status : null}
-                isLocked={isWritePending || editing !== null}
+                isLocked={isWritePending}
                 editButtonRef={(element) => {
                   if (element) {
                     editButtonRefs.current.set(entry.id, element);
@@ -284,7 +337,7 @@ export function Diary({ attributes, scenario, fragranceName, headingId = "scend-
                     editButtonRefs.current.delete(entry.id);
                   }
                 }}
-                onEdit={() => startEditing(entry)}
+                onEdit={() => requestEditing(entry)}
                 onAskDelete={() => setDeleting({ id: entry.id, status: "confirming" })}
                 onCancelDelete={() => setDeleting(null)}
                 onConfirmDelete={handleConfirmDelete}
@@ -301,17 +354,19 @@ export function Diary({ attributes, scenario, fragranceName, headingId = "scend-
       <h2 ref={headingRef} id={headingId} className="diary__title" tabIndex={-1}>
         Scend diary
       </h2>
-      <DiaryComposer
-        ref={newComposerRef}
-        mode="new"
-        label="New diary entry"
-        placeholder={`Write about ${fragranceName}…`}
-        draft={draft}
-        status={postStatus}
-        isLocked={isWritePending && postStatus !== "pending"}
-        setDraft={setDraft}
-        onSubmit={handlePost}
-      />
+      <div className="diary-reply">
+        <DiaryComposer
+          ref={newComposerRef}
+          mode="new"
+          label="New diary entry"
+          placeholder={`Write about ${fragranceName}…`}
+          draft={draft}
+          status={postStatus}
+          isLocked={isWritePending && postStatus !== "pending"}
+          setDraft={setDraft}
+          onSubmit={handlePost}
+        />
+      </div>
       {renderEntries()}
       <p role="status" className="diary-hidden">
         {announcement}
@@ -319,12 +374,12 @@ export function Diary({ attributes, scenario, fragranceName, headingId = "scend-
       <ConfirmPopover
         triggerRef={editing ? editComposerRef : newComposerRef}
         isOpen={leaveHref !== null}
-        title="Discard this entry?"
+        title={editing ? "Discard your changes?" : "Discard this entry?"}
         placement="bottom"
         actions={
           <>
             <Button variant="secondary" onPress={keepWriting}>
-              Keep writing
+              {editing ? "Keep editing" : "Keep writing"}
             </Button>
             <Button onPress={discardAndLeave}>Discard</Button>
           </>
@@ -332,6 +387,23 @@ export function Diary({ attributes, scenario, fragranceName, headingId = "scend-
         onOpenChange={(isOpen) => !isOpen && keepWriting()}
       >
         <p>{editing ? "Your changes to this entry aren't saved." : "You haven't posted it yet."}</p>
+      </ConfirmPopover>
+      <ConfirmPopover
+        triggerRef={editComposerRef}
+        isOpen={switchTarget !== null}
+        title="Discard your changes?"
+        placement="bottom"
+        actions={
+          <>
+            <Button variant="secondary" onPress={keepEditing}>
+              Keep editing
+            </Button>
+            <Button onPress={discardAndSwitch}>Discard</Button>
+          </>
+        }
+        onOpenChange={(isOpen) => !isOpen && keepEditing()}
+      >
+        <p>Your changes to this entry aren&apos;t saved.</p>
       </ConfirmPopover>
     </section>
   );

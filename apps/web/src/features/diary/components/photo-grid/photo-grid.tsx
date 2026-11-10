@@ -2,7 +2,7 @@
 
 import type { DiaryPhoto } from "@scend/contracts";
 import Image from "next/image";
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { arrangePhotoRows } from "./arrange-photo-rows";
 import styles from "./photo-grid.module.css";
 
@@ -11,15 +11,24 @@ const FLEX_GROW_SCALE = 100;
 
 type GridPhoto = {
   photo: DiaryPhoto;
+  index: number;
   label: string;
   ratio: number;
 };
 
+const IMAGE_LOADING = {
+  lazy: { loading: "lazy", decoding: "async" },
+  instant: { loading: "eager", decoding: "sync" },
+} as const;
+
+type Appearance = keyof typeof IMAGE_LOADING;
+
 type GridImageProps = {
   item: GridPhoto;
+  appearance: Appearance;
 };
 
-function GridImage({ item }: GridImageProps) {
+function GridImage({ item, appearance }: GridImageProps) {
   const [hasFailed, setHasFailed] = useState(false);
 
   if (hasFailed) {
@@ -38,6 +47,7 @@ function GridImage({ item }: GridImageProps) {
       width={item.photo.width}
       height={item.photo.height}
       unoptimized
+      {...IMAGE_LOADING[appearance]}
       onError={() => setHasFailed(true)}
     />
   );
@@ -45,9 +55,11 @@ function GridImage({ item }: GridImageProps) {
 
 type PhotoGridProps = {
   photos: DiaryPhoto[];
+  appearance?: Appearance;
+  renderOverlay?: (index: number) => ReactNode;
 };
 
-export function PhotoGrid({ photos }: PhotoGridProps) {
+export function PhotoGrid({ photos, appearance = "lazy", renderOverlay }: PhotoGridProps) {
   if (photos.length === 0) {
     return null;
   }
@@ -55,6 +67,7 @@ export function PhotoGrid({ photos }: PhotoGridProps) {
   const rows = arrangePhotoRows(
     photos.map((photo, index): GridPhoto => ({
       photo,
+      index,
       label: `Photo ${index + 1} of ${photos.length}`,
       ratio: photo.width / photo.height,
     })),
@@ -76,7 +89,8 @@ export function PhotoGrid({ photos }: PhotoGridProps) {
                 className={styles.cell}
                 style={{ flexGrow: item.ratio * FLEX_GROW_SCALE }}
               >
-                <GridImage item={item} />
+                <GridImage item={item} appearance={appearance} />
+                {renderOverlay?.(item.index)}
               </span>
             ))}
           </div>

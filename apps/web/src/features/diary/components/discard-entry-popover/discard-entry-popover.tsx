@@ -2,11 +2,24 @@ import type { RefObject } from "react";
 import { Button } from "@/ui/button";
 import { ConfirmPopover } from "@/ui/popover";
 
+const COPY = {
+  new: {
+    title: "Discard this entry?",
+    message: "You haven't posted it yet.",
+    keep: "Keep writing",
+  },
+  edit: {
+    title: "Discard your changes?",
+    message: "Your changes to this entry aren't saved.",
+    keep: "Keep editing",
+  },
+};
+
 type DiscardEntryPopoverProps = {
   triggerRef: RefObject<Element | null>;
   isOpen: boolean;
   draftKind: "new" | "edit";
-  onKeepWriting: () => void;
+  onKeep: () => void;
   onDiscard: () => void;
 };
 
@@ -14,15 +27,14 @@ export function DiscardEntryPopover({
   triggerRef,
   isOpen,
   draftKind,
-  onKeepWriting,
+  onKeep,
   onDiscard,
 }: DiscardEntryPopoverProps) {
-  const message =
-    draftKind === "new" ? "You haven't posted it yet." : "Your changes to this entry aren't saved.";
+  const copy = COPY[draftKind];
 
   function handleOpenChange(isNowOpen: boolean) {
     if (!isNowOpen) {
-      onKeepWriting();
+      onKeep();
     }
   }
 
@@ -30,19 +42,19 @@ export function DiscardEntryPopover({
     <ConfirmPopover
       triggerRef={triggerRef}
       isOpen={isOpen}
-      title="Discard this entry?"
+      title={copy.title}
       placement="bottom"
       actions={
         <>
-          <Button variant="secondary" onPress={onKeepWriting}>
-            Keep writing
+          <Button variant="secondary" onPress={onKeep}>
+            {copy.keep}
           </Button>
           <Button onPress={onDiscard}>Discard</Button>
         </>
       }
       onOpenChange={handleOpenChange}
     >
-      <p>{message}</p>
+      <p>{copy.message}</p>
     </ConfirmPopover>
   );
 }
