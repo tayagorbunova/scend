@@ -1,10 +1,10 @@
 import type { Wear, WriteWearRequest } from "@scend/contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { getApiErrorMessage } from "@/lib/api/get-api-error-message";
-import type { WearFormWrite } from "../components/wear-form/wear-form";
-import { wearQuery, isWearNotFound } from "../helpers/wear-query";
+import { isWearNotFound, wearQuery } from "../helpers/wear-query";
 import { deleteWear, postWear, putWear } from "../helpers/wears-api";
 import { wearsQuery } from "../helpers/wears-query";
+import type { WearFormWrite } from "../types/wear-form-write";
 
 type WearWrite =
   | { kind: "post"; request: WriteWearRequest }
@@ -46,8 +46,12 @@ export function useWearWrite() {
   const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: writeWear,
-    onSuccess: async (_, write) => {
-      if (write.kind !== "post") {
+    onSuccess: async (wear, write) => {
+      if (write.kind === "save" && wear) {
+        queryClient.setQueryData(wearQuery(write.id).queryKey, wear);
+      }
+
+      if (write.kind === "delete") {
         await queryClient.invalidateQueries({
           queryKey: wearQuery(write.id).queryKey,
           refetchType: "none",
@@ -59,7 +63,7 @@ export function useWearWrite() {
   });
   let formWrite: WearFormWrite = { status: "idle" };
 
-  if (mutation.isPending) {
+  if (mutation.isPending || mutation.isSuccess) {
     formWrite = {
       status: "pending",
       kind: mutation.variables.kind === "delete" ? "delete" : "save",
@@ -78,5 +82,5 @@ export function useWearWrite() {
     };
   }
 
-  return { write: formWrite, mutate: mutation.mutate };
+  return { write: formWrite, mutate: mutation.mutate, reset: mutation.reset };
 }

@@ -7,6 +7,7 @@ export function useRecentWears() {
   const pages = wears.data?.pages ?? [];
 
   return {
+    isPending: wears.isPending,
     recentStampIds: getRecentStampIds(pages),
     isFirstWear: wears.isSuccess && pages.every((page) => page.items.length === 0),
   };

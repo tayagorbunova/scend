@@ -53,6 +53,17 @@ export const States: Story = {
   ),
 };
 
+export const ClearPressed: Story = {
+  tags: TEST_ONLY,
+  args: { value: "rouge" },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.pointer({
+      keys: "[MouseLeft>]",
+      target: canvas.getByRole("button", { name: "Clear search" }),
+    });
+  },
+};
+
 export const FocusVisible: Story = {
   tags: TEST_ONLY,
   play: async ({ userEvent }) => {

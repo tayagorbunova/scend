@@ -50,6 +50,7 @@ export function FragrancePicker({
   const recentStamps = recentStampIds.flatMap((id) => stampsById.get(id) ?? []);
   const doneButton = <Button onPress={onDone}>Done</Button>;
   let content;
+  let announcement = "";
 
   function renderTiles(tiles: Stamp[]) {
     return (
@@ -100,9 +101,9 @@ export function FragrancePicker({
       );
     }
 
+    announcement = describeResults(results.length);
     content = (
       <section className={styles.section} aria-label="Search results">
-        <VisuallyHidden role="status">{describeResults(results.length)}</VisuallyHidden>
         {found}
       </section>
     );
@@ -131,6 +132,7 @@ export function FragrancePicker({
         </div>
         {doneButton}
       </div>
+      <VisuallyHidden role="status">{announcement}</VisuallyHidden>
       {isFull && <p className={styles.limit}>You can layer up to {WEAR_STAMPS_MAX} fragrances.</p>}
       {content}
     </div>

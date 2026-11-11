@@ -15,6 +15,7 @@ import { ANSWER_EMOJI } from "../../constants/answer-emoji";
 import { ANSWER_TINTS } from "../../constants/answer-tints";
 import { QUESTIONS } from "../../constants/questions";
 import { formatAnswer } from "../../helpers/format-answer";
+import type { WearFormWrite } from "../../types/wear-form-write";
 import { FillableTicket } from "../fillable-ticket/fillable-ticket";
 import { FragrancePicker } from "../fragrance-picker/fragrance-picker";
 import { WearPanelHeader } from "../wear-panel-header/wear-panel-header";
@@ -22,11 +23,6 @@ import { useWearDraft } from "./use-wear-draft";
 import styles from "./wear-form.module.css";
 
 const WIDE_SCREEN_QUERY = "(width >= 40rem)";
-
-export type WearFormWrite =
-  | { status: "idle" }
-  | { status: "pending"; kind: "save" | "delete" }
-  | { status: "error"; kind: "save" | "delete"; message: string };
 
 type WearFormMode = { kind: "new" } | { kind: "edit"; onDelete: () => void };
 
@@ -78,6 +74,7 @@ export function WearForm({
   const [pressed, setPressed] = useState({ slot: false, stub: false });
   const [leavePrompt, setLeavePrompt] = useState<LeavePrompt>(null);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+  const [hasTriedDelete, setHasTriedDelete] = useState(false);
   const slotRef = useRef<HTMLButtonElement>(null);
   const stubRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -88,7 +85,8 @@ export function WearForm({
   const stampsById = new Map(stamps.map((stamp) => [stamp.id, stamp]));
   const pickedStamps = draft.stampIds.flatMap((id) => stampsById.get(id) ?? []);
   const saveError = write.status === "error" && write.kind === "save" ? write.message : null;
-  const deleteError = write.status === "error" && write.kind === "delete" ? write.message : null;
+  const deleteError =
+    hasTriedDelete && write.status === "error" && write.kind === "delete" ? write.message : null;
   let leaveTriggerRef: RefObject<Element | null> = cancelRef;
   let leavePlacement: PopoverPlacement = "top";
   let below;
@@ -156,6 +154,16 @@ export function WearForm({
     onLeave(href);
   }
 
+  function openDeleteConfirm() {
+    setHasTriedDelete(false);
+    setIsConfirmingDelete(true);
+  }
+
+  function confirmDelete(onDelete: () => void) {
+    setHasTriedDelete(true);
+    onDelete();
+  }
+
   function closeDeleteConfirm(isOpen: boolean) {
     if (!isOpen && !isPending) {
       setIsConfirmingDelete(false);
@@ -189,13 +197,7 @@ export function WearForm({
               tint: ANSWER_TINTS[answer],
             }))}
             selectedIds={draft[question.id]}
-            onToggle={(id) => {
-              const answer = question.options.find((option) => option === id);
-
-              if (answer) {
-                toggleAnswer(question.id, answer);
-              }
-            }}
+            onToggle={(answer) => toggleAnswer(question.id, answer)}
           />
         ))}
       </div>
@@ -239,7 +241,7 @@ export function WearForm({
               ref={deleteRef}
               variant="text"
               isDisabled={isPending}
-              onPress={() => setIsConfirmingDelete(true)}
+              onPress={openDeleteConfirm}
             >
               Delete
             </Button>
@@ -274,7 +276,7 @@ export function WearForm({
       {mode.kind === "edit" && (
         <ConfirmPopover
           triggerRef={deleteRef}
-          isOpen={isConfirmingDelete}
+          isOpen={isConfirmingDelete || (isPending && write.kind === "delete")}
           title="Delete this wear?"
           placement="top start"
           actions={
@@ -286,7 +288,10 @@ export function WearForm({
               >
                 Cancel
               </Button>
-              <Button isPending={isPending && write.kind === "delete"} onPress={mode.onDelete}>
+              <Button
+                isPending={isPending && write.kind === "delete"}
+                onPress={() => confirmDelete(mode.onDelete)}
+              >
                 Delete
               </Button>
             </>

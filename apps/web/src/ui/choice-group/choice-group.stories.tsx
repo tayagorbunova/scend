@@ -3,7 +3,7 @@ import { useState } from "react";
 import { fn } from "storybook/test";
 import { ChoiceGroup, type ChoiceOption } from "./choice-group";
 
-const WEATHER: ChoiceOption[] = [
+const WEATHER: ChoiceOption<string>[] = [
   { id: "sunny", label: "Sunny", emoji: "☀️", tint: "oklch(0.8906 0.1333 88.53)" },
   { id: "cloudy", label: "Cloudy", emoji: "☁️", tint: "oklch(0.9220 0.0132 251.56)" },
   { id: "rainy", label: "Rainy", emoji: "🌧️", tint: "oklch(0.8341 0.0625 247.85)" },
@@ -30,7 +30,7 @@ const meta = {
   render: function Render(args) {
     const [selectedIds, setSelectedIds] = useState(args.selectedIds);
 
-    function toggle(id: ChoiceOption["id"]) {
+    function toggle(id: string) {
       setSelectedIds((ids) =>
         ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id],
       );
@@ -70,6 +70,23 @@ export const States: Story = {
       />
     </div>
   ),
+};
+
+export const Hovered: Story = {
+  tags: TEST_ONLY,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.hover(canvas.getByRole("button", { name: /Sunny/ }));
+  },
+};
+
+export const Pressed: Story = {
+  tags: TEST_ONLY,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.pointer({
+      keys: "[MouseLeft>]",
+      target: canvas.getByRole("button", { name: /Sunny/ }),
+    });
+  },
 };
 
 export const FocusVisible: Story = {

@@ -1,8 +1,10 @@
 import type { Stamp, WriteWearRequest } from "@scend/contracts";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, waitFor } from "storybook/test";
+import { useState } from "react";
+import { expect, fn, waitFor, within } from "storybook/test";
 import { LeaveGuardProvider } from "@/lib/leave-guard/leave-guard";
 import { createStoryStamp, STORY_STAMPS } from "../../helpers/story-wears";
+import type { WearFormWrite } from "../../types/wear-form-write";
 import { WearForm } from "./wear-form";
 
 const MORE_STAMPS = Array.from({ length: 16 }, (_, index) =>
@@ -173,25 +175,59 @@ export const DeleteConfirm: Story = {
   },
 };
 
+function DeleteFails({ outcome }: { outcome: WearFormWrite }) {
+  const [write, setWrite] = useState<WearFormWrite>({ status: "idle" });
+
+  return (
+    <WearForm
+      {...meta.args}
+      mode={{ kind: "edit", onDelete: () => setWrite(outcome) }}
+      initialDraft={FILLED_DRAFT}
+      write={write}
+    />
+  );
+}
+
+const confirmDelete: Story["play"] = async ({ canvas, canvasElement, userEvent }) => {
+  await userEvent.click(canvas.getByRole("button", { name: "Delete" }));
+
+  const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog");
+
+  await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+};
+
 export const Deleting: Story = {
   args: {
     mode: EDIT_MODE,
     initialDraft: FILLED_DRAFT,
     write: { status: "pending", kind: "delete" },
   },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Delete" }));
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement.ownerDocument.body).findByRole("dialog", {
+        name: "Delete this wear?",
+      }),
+    ).toBeVisible();
   },
 };
 
 export const DeleteFailed: Story = {
-  args: {
-    mode: EDIT_MODE,
-    initialDraft: FILLED_DRAFT,
-    write: { status: "error", kind: "delete", message: "Couldn't delete this wear. Try again." },
-  },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Delete" }));
+  render: () => (
+    <DeleteFails
+      outcome={{
+        status: "error",
+        kind: "delete",
+        message: "Couldn't delete this wear. Try again.",
+      }}
+    />
+  ),
+  play: async (context) => {
+    await confirmDelete(context);
+    await expect(
+      within(context.canvasElement.ownerDocument.body).getByText(
+        "Couldn't delete this wear. Try again.",
+      ),
+    ).toBeVisible();
   },
 };
 

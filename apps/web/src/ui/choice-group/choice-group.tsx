@@ -5,19 +5,25 @@ import { ToggleButton, ToggleButtonGroup, type Key } from "react-aria-components
 import type { ListBoxOption } from "../list-box";
 import styles from "./choice-group.module.css";
 
-export type ChoiceOption = Pick<ListBoxOption, "id" | "label"> & {
+export type ChoiceOption<Id extends string> = Pick<ListBoxOption, "label"> & {
+  id: Id;
   emoji: string;
   tint: string;
 };
 
-type ChoiceGroupProps = {
+type ChoiceGroupProps<Id extends string> = {
   label: string;
-  options: ChoiceOption[];
-  selectedIds: ChoiceOption["id"][];
-  onToggle: (id: ChoiceOption["id"]) => void;
+  options: ChoiceOption<Id>[];
+  selectedIds: Id[];
+  onToggle: (id: Id) => void;
 };
 
-export function ChoiceGroup({ label, options, selectedIds, onToggle }: ChoiceGroupProps) {
+export function ChoiceGroup<Id extends string>({
+  label,
+  options,
+  selectedIds,
+  onToggle,
+}: ChoiceGroupProps<Id>) {
   const labelId = useId();
 
   function handleSelectionChange(keys: Set<Key>) {

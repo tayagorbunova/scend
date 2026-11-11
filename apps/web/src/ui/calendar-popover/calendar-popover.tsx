@@ -168,7 +168,6 @@ export function CalendarPopover({
       placement={placement}
       offset={OVERLAY_OFFSET}
       className={`${surfaceStyles.surface} ${styles.popover}`}
-      shouldCloseOnInteractOutside={(element) => !triggerRef.current?.contains(element)}
       onOpenChange={onOpenChange}
     >
       <Dialog aria-label="Choose a date" className={styles.dialog}>

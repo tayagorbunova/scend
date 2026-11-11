@@ -75,6 +75,11 @@
   color: var(--color-text);
 }
 
+.clear[data-pressed] {
+  background: var(--color-action-tertiary-pressed);
+  color: var(--color-text);
+}
+
 .clear[data-focus-visible] {
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
 }

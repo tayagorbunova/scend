@@ -84,6 +84,13 @@ export const Hovered: Story = {
   },
 };
 
+export const Pressed: Story = {
+  tags: TEST_ONLY,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.pointer({ keys: "[MouseLeft>]", target: canvas.getByRole("button") });
+  },
+};
+
 export const FocusVisible: Story = {
   tags: TEST_ONLY,
   play: async ({ userEvent }) => {

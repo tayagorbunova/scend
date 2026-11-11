@@ -47,6 +47,10 @@
   }
 }
 
+.choice[data-pressed]:not([data-selected]) {
+  background: var(--color-action-tertiary-pressed);
+}
+
 .choice[data-focus-visible] {
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: var(--focus-ring-offset);
@@ -71,6 +75,14 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .choice {
+    transition: scale var(--duration-fast) var(--easing-standard);
+  }
+
+  .choice[data-pressed] {
+    scale: 0.97;
+  }
+
   .choice[data-selected] .emoji {
     animation: pop 420ms var(--easing-out);
   }

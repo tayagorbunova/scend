@@ -20,10 +20,12 @@ type EditWearPanelProps = {
   stamps: Stamp[];
 };
 
-function toDraft(wear: Wear): WriteWearRequest {
+function toDraft(wear: Wear, stamps: Stamp[]): WriteWearRequest {
+  const savedIds = new Set(stamps.map((stamp) => stamp.id));
+
   return {
     wornOn: wear.wornOn,
-    stampIds: wear.stampIds,
+    stampIds: wear.stampIds.filter((id) => savedIds.has(id)),
     occasions: wear.occasions,
     moods: wear.moods,
     weather: wear.weather,
@@ -48,13 +50,12 @@ export function EditWearPanel({ wearId, stamps }: EditWearPanelProps) {
   if (wear.isSuccess) {
     return (
       <WearForm
-        key={wear.dataUpdatedAt}
         mode={{
           kind: "edit",
           onDelete: () =>
             mutate({ kind: "delete", id: wearId }, { onSuccess: () => leave(HISTORY_ROUTE) }),
         }}
-        initialDraft={toDraft(wear.data)}
+        initialDraft={toDraft(wear.data, stamps)}
         stamps={stamps}
         recentStampIds={recentStampIds}
         hasHints={false}
