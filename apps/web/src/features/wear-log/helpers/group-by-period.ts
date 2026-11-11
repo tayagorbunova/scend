@@ -20,6 +20,10 @@ function startOfWeek(now: Date) {
 function findPeriod(wornOn: Wear["wornOn"], now: Date): Omit<WearPeriod, "wears"> {
   const date = parseWornOn(wornOn);
 
+  if (date > now) {
+    return { key: "upcoming", title: "Upcoming" };
+  }
+
   if (date >= startOfWeek(now)) {
     return { key: "this-week", title: "This week" };
   }

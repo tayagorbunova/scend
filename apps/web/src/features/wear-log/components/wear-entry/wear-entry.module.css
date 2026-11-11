@@ -84,7 +84,8 @@
   text-transform: uppercase;
 }
 
-.dateLabel {
+.dateLabel,
+.dateYear {
   font-size: var(--font-size-xs);
   letter-spacing: 0.15em;
 }
@@ -92,6 +93,10 @@
 .dateDay {
   margin-block: var(--space-1);
   font-size: var(--font-size-xl);
+}
+
+.dateYear {
+  margin-top: var(--space-1);
 }
 
 /* Focus redraws the ticket's own outline, so the link keeps a transparent one for forced colours. */
