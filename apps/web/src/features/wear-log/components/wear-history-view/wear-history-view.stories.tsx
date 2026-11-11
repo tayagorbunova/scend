@@ -28,6 +28,7 @@ function periods(wears: Wear[]) {
 }
 
 const WEARS = [
+  createStoryWear(6, "2026-11-14", [BACCARAT], { occasions: ["special-occasion"] }),
   createStoryWear(0, "2026-11-12", [COCO], { timesOfDay: ["evening"], occasions: ["date"] }),
   createStoryWear(1, "2026-11-12", [BLEU, WOOD], {
     timesOfDay: ["morning"],
@@ -45,6 +46,7 @@ const WEARS = [
 ];
 
 const STRESS_WEARS = [
+  createStoryWear(15, "2031-06-01", [SANTAL]),
   createStoryWear(10, "2026-11-12", [...STORY_STAMPS, LONG_NAME, OTHER_SCRIPT], {
     timesOfDay: ["morning", "afternoon", "evening", "night"],
     occasions: ["travel", "special-occasion", "night-out"],
@@ -96,7 +98,7 @@ export const Empty: Story = {
 };
 
 export const OneWear: Story = {
-  render: () => <WearHistoryView {...LOADED} periods={periods(WEARS.slice(0, 1))} more="done" />,
+  render: () => <WearHistoryView {...LOADED} periods={periods(WEARS.slice(1, 2))} more="done" />,
 };
 
 export const LoadingMore: Story = {

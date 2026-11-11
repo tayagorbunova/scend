@@ -1,0 +1,96 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.choice {
+  --choice-group-height: 2.125rem;
+  --choice-group-pop: 1.2;
+  --choice-group-hover: color-mix(in oklch, var(--choice-group-tint) 35%, var(--color-surface));
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--choice-group-height);
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border: var(--border-width-thin) solid var(--color-border-divider);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.choice[data-selected] {
+  border-color: transparent;
+  background: var(--choice-group-tint);
+  font-weight: var(--font-weight-medium);
+}
+
+@media (hover: hover) {
+  .choice[data-hovered]:not([data-selected]) {
+    background: var(--choice-group-hover);
+  }
+}
+
+.choice[data-pressed]:not([data-selected]) {
+  background: var(--color-action-tertiary-pressed);
+}
+
+.choice[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.emoji {
+  display: block;
+  font-size: var(--font-size-md);
+  line-height: 1;
+}
+
+@keyframes pop {
+  40% {
+    scale: var(--choice-group-pop);
+    rotate: calc((var(--choice-group-pop) - 1) * -24deg);
+  }
+
+  70% {
+    scale: calc(1 - (var(--choice-group-pop) - 1) * 0.2);
+    rotate: calc((var(--choice-group-pop) - 1) * 10deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .choice {
+    transition: scale var(--duration-fast) var(--easing-standard);
+  }
+
+  .choice[data-pressed] {
+    scale: 0.97;
+  }
+
+  .choice[data-selected] .emoji {
+    animation: pop 420ms var(--easing-out);
+  }
+}
+
+@media (forced-colors: active) {
+  .choice[data-selected] {
+    outline: var(--border-width-medium) solid CanvasText;
+    outline-offset: calc(-1 * var(--border-width-medium));
+  }
+}

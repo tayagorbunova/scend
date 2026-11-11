@@ -22,12 +22,14 @@ type WearEntryProps = {
 
 function StubDate({ wornOn }: Pick<Wear, "wornOn">) {
   const date = parseWornOn(wornOn);
+  const isThisYear = date.getFullYear() === new Date().getFullYear();
 
   return (
     <span className={styles.date} aria-hidden="true">
       <span className={styles.dateLabel}>{WEEKDAY.format(date)}</span>
       <span className={styles.dateDay}>{date.getDate()}</span>
       <span className={styles.dateLabel}>{MONTH.format(date)}</span>
+      {!isThisYear && <span className={styles.dateYear}>{date.getFullYear()}</span>}
     </span>
   );
 }

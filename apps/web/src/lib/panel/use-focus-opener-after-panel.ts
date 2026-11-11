@@ -3,6 +3,8 @@ import { useEffect, useRef } from "react";
 
 export type FindPanelOpener = (panelPath: string) => HTMLElement | null;
 
+type Input = "keyboard" | "pointer";
+
 function isFocusLost() {
   return document.activeElement === null || document.activeElement === document.body;
 }
@@ -10,6 +12,25 @@ function isFocusLost() {
 export function useFocusOpenerAfterPanel(isPanelOpen: boolean, findOpener: FindPanelOpener) {
   const pathname = usePathname();
   const panelPathRef = useRef<string | null>(null);
+  const lastInputRef = useRef<Input>("pointer");
+
+  useEffect(() => {
+    function noteKeyboard() {
+      lastInputRef.current = "keyboard";
+    }
+
+    function notePointer() {
+      lastInputRef.current = "pointer";
+    }
+
+    document.addEventListener("keydown", noteKeyboard, true);
+    document.addEventListener("pointerdown", notePointer, true);
+
+    return () => {
+      document.removeEventListener("keydown", noteKeyboard, true);
+      document.removeEventListener("pointerdown", notePointer, true);
+    };
+  }, []);
 
   useEffect(() => {
     if (isPanelOpen) {
@@ -21,7 +42,7 @@ export function useFocusOpenerAfterPanel(isPanelOpen: boolean, findOpener: FindP
 
     panelPathRef.current = null;
 
-    if (!panelPath || !isFocusLost()) {
+    if (!panelPath || !isFocusLost() || lastInputRef.current !== "keyboard") {
       return;
     }
 

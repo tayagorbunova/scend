@@ -1,0 +1,98 @@
+.callout {
+  --callout-tail: 0.7em;
+  --callout-tail-inset: 1.25em;
+
+  display: grid;
+  grid-template-rows: 1fr;
+  font-size: var(--font-size-xs);
+  pointer-events: none;
+}
+
+.closed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .callout {
+    transition:
+      grid-template-rows var(--duration-medium) var(--easing-standard),
+      opacity var(--duration-fast) var(--easing-out);
+  }
+}
+
+.clip {
+  display: flex;
+  min-height: 0;
+  overflow-x: visible;
+  overflow-y: clip;
+}
+
+.end .clip {
+  justify-content: flex-end;
+}
+
+.bubble {
+  position: relative;
+  max-width: 100%;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.start .bubble {
+  translate: calc(var(--callout-tail-inset) * -1) 0;
+}
+
+.end .bubble {
+  translate: var(--callout-tail-inset) 0;
+}
+
+.top .bubble {
+  margin-bottom: calc(var(--callout-tail) + var(--space-2));
+}
+
+.bottom .bubble {
+  margin-top: calc(var(--callout-tail) + var(--space-2));
+}
+
+.bubble::before {
+  content: "";
+  position: absolute;
+  width: var(--callout-tail);
+  height: var(--callout-tail);
+  background: var(--color-surface-sunken);
+}
+
+.top .bubble::before {
+  top: calc(100% - var(--border-width-thin));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.bottom .bubble::before {
+  bottom: calc(100% - var(--border-width-thin));
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.start .bubble::before {
+  left: calc(var(--callout-tail-inset) - var(--callout-tail) / 2);
+}
+
+.end .bubble::before {
+  right: calc(var(--callout-tail-inset) - var(--callout-tail) / 2);
+}
+
+@media (forced-colors: active) {
+  .bubble {
+    border: var(--border-width-thin) solid CanvasText;
+  }
+
+  .bubble::before {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}

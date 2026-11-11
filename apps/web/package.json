@@ -13,6 +13,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@internationalized/date": "^3.12.4",
     "@scend/contracts": "workspace:*",
     "@tanstack/react-query": "^5.104.4",
     "better-auth": "^1.7.10",

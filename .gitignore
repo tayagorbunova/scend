@@ -10,3 +10,5 @@ next-env.d.ts
 !.env.example
 docs/
 .claude/launch.json
+.claude/worktrees/
+.superpowers/

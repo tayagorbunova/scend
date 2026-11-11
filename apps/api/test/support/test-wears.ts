@@ -50,6 +50,10 @@ export function deleteWear(user: TestUser, wearId: string) {
   return user.agent.delete(`/wears/${wearId}`).set("Origin", WEB_ORIGIN);
 }
 
+export function getWear(user: TestUser, wearId: string) {
+  return user.agent.get(`/wears/${wearId}`);
+}
+
 export function getWearPage(user: TestUser, cursor?: string) {
   return user.agent.get("/wears").query(cursor ? { cursor } : {});
 }

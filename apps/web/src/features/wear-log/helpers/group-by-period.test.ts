@@ -30,6 +30,22 @@ function summarise(pages: WearPage[], now: Date) {
 }
 
 describe("groupByPeriod", () => {
+  it("puts tomorrow's wear under Upcoming, above This week", () => {
+    const friday = new Date(2026, 10, 13, 12);
+    const pages = [
+      page(
+        wear("next-year", "2027-03-01"),
+        wear("tomorrow", "2026-11-14"),
+        wear("today", "2026-11-13"),
+      ),
+    ];
+
+    expect(summarise(pages, friday)).toEqual([
+      ["Upcoming", ["next-year", "tomorrow"]],
+      ["This week", ["today"]],
+    ]);
+  });
+
   it("puts Monday's wears under This week on a Sunday", () => {
     const sunday = new Date(2026, 10, 15, 12);
     const pages = [

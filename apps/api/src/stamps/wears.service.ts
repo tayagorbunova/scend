@@ -36,27 +36,6 @@ const INVALID_CURSOR_ERROR: ApiErrorDetails = [
   "cursor: Invalid",
 ];
 
-const FUTURE_DATE_ERROR: ApiErrorDetails = [
-  HttpStatus.BAD_REQUEST,
-  "INVALID_REQUEST",
-  "wornOn: Can't be in the future",
-];
-
-// The API doesn't know the reader's time zone, so it allows one day past its own UTC date.
-function latestWornOn(now: Date) {
-  const latest = new Date(now);
-
-  latest.setUTCDate(latest.getUTCDate() + 1);
-
-  return latest.toISOString().slice(0, 10);
-}
-
-function ensureNotFuture(wornOn: WriteWearRequest["wornOn"]) {
-  if (wornOn > latestWornOn(new Date())) {
-    throw new ApiException(...FUTURE_DATE_ERROR);
-  }
-}
-
 function toWearValues(request: WriteWearRequest) {
   return {
     wornOn: request.wornOn,
@@ -201,9 +180,25 @@ export class WearsService {
     );
   }
 
-  createWear(userId: SessionUser["id"], request: WriteWearRequest) {
-    ensureNotFuture(request.wornOn);
+  getWear(userId: SessionUser["id"], wearId: WearRow["id"]) {
+    return this.database.db.transaction(
+      async (tx) => {
+        const [row] = await tx
+          .select()
+          .from(wears)
+          .where(and(eq(wears.id, wearId), eq(wears.userId, userId)));
 
+        if (!row) {
+          throw new ApiException(...WEAR_NOT_FOUND_ERROR);
+        }
+
+        return this.toWear(tx, row);
+      },
+      { isolationLevel: "repeatable read", accessMode: "read only" },
+    );
+  }
+
+  createWear(userId: SessionUser["id"], request: WriteWearRequest) {
     return this.database.db.transaction(async (tx) => {
       await this.lockUsableStamps(tx, userId, request.stampIds);
 
@@ -223,8 +218,6 @@ export class WearsService {
   }
 
   updateWear(userId: SessionUser["id"], wearId: WearRow["id"], request: WriteWearRequest) {
-    ensureNotFuture(request.wornOn);
-
     return this.database.db.transaction(async (tx) => {
       await this.lockWear(tx, userId, wearId);
       await this.lockUsableStamps(tx, userId, request.stampIds);

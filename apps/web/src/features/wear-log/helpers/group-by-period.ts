@@ -1,4 +1,5 @@
 import type { Wear, WearPage } from "@scend/contracts";
+import { isUpcoming } from "./is-upcoming";
 import { parseWornOn } from "./parse-worn-on";
 
 export type WearPeriod = {
@@ -19,6 +20,10 @@ function startOfWeek(now: Date) {
 // Keys become view transition names, which can't contain spaces.
 function findPeriod(wornOn: Wear["wornOn"], now: Date): Omit<WearPeriod, "wears"> {
   const date = parseWornOn(wornOn);
+
+  if (isUpcoming(wornOn, now)) {
+    return { key: "upcoming", title: "Upcoming" };
+  }
 
   if (date >= startOfWeek(now)) {
     return { key: "this-week", title: "This week" };

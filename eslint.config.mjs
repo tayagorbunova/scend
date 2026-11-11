@@ -44,7 +44,15 @@ const JSX_ID_LITERAL =
   "JSXAttribute[name.name='id'] > Literal, JSXAttribute[name.name='id'] > JSXExpressionContainer > Literal";
 
 export default defineConfig(
-  globalIgnores(["**/dist/", "**/.next/", "**/coverage/", "**/next-env.d.ts", "prototype/"]),
+  globalIgnores([
+    "**/dist/",
+    "**/.next/",
+    "**/coverage/",
+    "**/next-env.d.ts",
+    "prototype/",
+    ".claude/worktrees/",
+    ".superpowers/",
+  ]),
 
   {
     files: ["apps/web/**/*.{js,mjs,ts,tsx}"],

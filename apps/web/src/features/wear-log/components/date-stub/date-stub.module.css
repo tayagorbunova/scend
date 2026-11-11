@@ -1,0 +1,176 @@
+.stub {
+  --date-stub-ring: var(--focus-ring-width);
+  --date-stub-peek: 0.3;
+  --date-stub-shift: 0.2em;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-accent);
+  font-family: var(--font-family-mono);
+  line-height: 1;
+  text-transform: uppercase;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.stub:focus-visible {
+  outline: var(--focus-ring-width) solid transparent;
+}
+
+.stub::before,
+.stub::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stub::before {
+  inset: 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--color-focus-ring);
+  mask:
+    radial-gradient(circle var(--ticket-notch) at 0 0, #0000 98%, #000),
+    radial-gradient(circle var(--ticket-notch) at 0 100%, #0000 98%, #000);
+  mask-composite: intersect;
+}
+
+.stub::after {
+  --date-stub-wide-notch: calc(var(--ticket-notch) + var(--date-stub-ring));
+
+  inset: var(--date-stub-ring);
+  border-radius: 0 calc(var(--radius-sm) - var(--date-stub-ring))
+    calc(var(--radius-sm) - var(--date-stub-ring)) 0;
+  background: var(--ticket-paper);
+  mask:
+    radial-gradient(
+      circle var(--date-stub-wide-notch) at calc(var(--date-stub-ring) * -1)
+        calc(var(--date-stub-ring) * -1),
+      #0000 98%,
+      #000
+    ),
+    radial-gradient(
+      circle var(--date-stub-wide-notch) at calc(var(--date-stub-ring) * -1)
+        calc(100% + var(--date-stub-ring)),
+      #0000 98%,
+      #000
+    );
+  mask-composite: intersect;
+}
+
+.stub:focus-visible::before,
+.stub:focus-visible::after {
+  opacity: 1;
+}
+
+.date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.label,
+.year {
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.15em;
+}
+
+.year {
+  margin-top: var(--space-1);
+}
+
+.roll {
+  position: relative;
+  display: block;
+  margin-block: var(--space-1);
+  font-size: var(--font-size-xl);
+}
+
+.before,
+.after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  font-size: var(--font-size-sm);
+  text-align: center;
+  opacity: 0;
+}
+
+.before {
+  bottom: 100%;
+}
+
+.after {
+  top: 100%;
+}
+
+.stub:focus-visible :is(.label, .year) {
+  opacity: 0;
+}
+
+.stub:focus-visible .roll {
+  translate: 0 calc(var(--date-stub-shift) * -1);
+}
+
+.stub:focus-visible :is(.before, .after) {
+  opacity: var(--date-stub-peek);
+}
+
+@media (hover: hover) {
+  .stub:hover :is(.label, .year) {
+    opacity: 0;
+  }
+
+  .stub:hover .roll {
+    translate: 0 calc(var(--date-stub-shift) * -1);
+  }
+
+  .stub:hover :is(.before, .after) {
+    opacity: var(--date-stub-peek);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .roll,
+  .label,
+  .year {
+    transition:
+      translate var(--duration-medium) var(--easing-out-soft),
+      opacity var(--duration-fast) var(--easing-out);
+  }
+
+  .before,
+  .after {
+    transition: opacity var(--duration-medium) var(--easing-out);
+  }
+}
+
+@container ticket (width < 24rem) {
+  .roll {
+    font-size: var(--font-size-lg);
+  }
+}
+
+@media (forced-colors: active) {
+  .stub::before,
+  .stub::after {
+    forced-color-adjust: none;
+  }
+
+  .stub::before {
+    background: Highlight;
+  }
+
+  .stub::after {
+    background: Canvas;
+  }
+}
