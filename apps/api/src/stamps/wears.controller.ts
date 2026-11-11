@@ -33,6 +33,14 @@ export class WearsController {
     return this.wears.listWears(user.id, cursor);
   }
 
+  @Get("wears/:wearId")
+  getWear(
+    @CurrentUser() user: SessionUser,
+    @Param("wearId", { schema: wearSchema.shape.id }) wearId: Wear["id"],
+  ): Promise<Wear> {
+    return this.wears.getWear(user.id, wearId);
+  }
+
   @Post("wears")
   createWear(
     @CurrentUser() user: SessionUser,

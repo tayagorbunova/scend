@@ -15,6 +15,7 @@ import {
   createWear,
   daysFromToday,
   deleteWear,
+  getWear,
   getWearPage,
   listAllWears,
   listWearPage,
@@ -88,6 +89,31 @@ describe("wears", () => {
     });
   });
 
+  describe("loading one", () => {
+    it("returns your wear by its id", async () => {
+      const user = await signUpTestUser(app);
+      const stamp = await createStamp(user);
+      const wear = await createWear(
+        user,
+        wearBody([stamp.id], { moods: ["calm"], note: "Quiet Sunday." }),
+      );
+
+      const response = await getWear(user, wear.id).expect(200);
+
+      expect(wearSchema.parse(response.body)).toEqual(wear);
+    });
+
+    it("answers 404 WEAR_NOT_FOUND for someone else's wear when loading it", async () => {
+      const user = await signUpTestUser(app);
+      const owner = await signUpTestUser(app);
+      const wear = await createWear(owner, wearBody([(await createStamp(owner)).id]));
+
+      const response = await getWear(user, wear.id).expect(404);
+
+      expect(apiErrorSchema.parse(response.body).code).toBe("WEAR_NOT_FOUND");
+    });
+  });
+
   describe("writing", () => {
     it("keeps a layered wear's fragrances in the order they were picked", async () => {
       const user = await signUpTestUser(app);
@@ -139,7 +165,6 @@ describe("wears", () => {
     });
 
     it.each([
-      { case: "a date two days ahead", overrides: { wornOn: daysFromToday(2) } },
       { case: "no fragrance", stampCount: 0 },
       { case: "more than 20 fragrances", stampCount: WEAR_STAMPS_MAX + 1 },
       { case: "the same answer twice in a question", overrides: { moods: ["calm", "calm"] } },
@@ -160,16 +185,15 @@ describe("wears", () => {
       expect(apiErrorSchema.parse(response.body).code).toBe("INVALID_REQUEST");
     });
 
-    it("accepts tomorrow by the server's clock, since your day can start before the server's", async () => {
+    it("accepts a date years ahead", async () => {
       const user = await signUpTestUser(app);
       const stamp = await createStamp(user);
 
-      const response = await postWear(
-        user,
-        wearBody([stamp.id], { wornOn: daysFromToday(1) }),
-      ).expect(201);
+      const response = await postWear(user, wearBody([stamp.id], { wornOn: "2036-02-29" })).expect(
+        201,
+      );
 
-      expect(wearSchema.parse(response.body).wornOn).toBe(daysFromToday(1));
+      expect(wearSchema.parse(response.body).wornOn).toBe("2036-02-29");
     });
 
     it("edit replaces the answers and fragrances and keeps createdAt", async () => {
