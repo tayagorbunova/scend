@@ -1,4 +1,5 @@
 import type { Wear, WearPage } from "@scend/contracts";
+import { isUpcoming } from "./is-upcoming";
 import { parseWornOn } from "./parse-worn-on";
 
 export type WearPeriod = {
@@ -20,7 +21,7 @@ function startOfWeek(now: Date) {
 function findPeriod(wornOn: Wear["wornOn"], now: Date): Omit<WearPeriod, "wears"> {
   const date = parseWornOn(wornOn);
 
-  if (date > now) {
+  if (isUpcoming(wornOn, now)) {
     return { key: "upcoming", title: "Upcoming" };
   }
 

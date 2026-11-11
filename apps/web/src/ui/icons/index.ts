@@ -10,4 +10,5 @@ export { ImageIcon } from "./image-icon";
 export { LayersIcon } from "./layers-icon";
 export { PencilIcon } from "./pencil-icon";
 export { PlusIcon } from "./plus-icon";
+export { SearchIcon } from "./search-icon";
 export { TextIcon } from "./text-icon";
