@@ -1,6 +1,6 @@
 "use client";
 
-import type { PropsWithChildren } from "react";
+import type { PropsWithChildren, Ref } from "react";
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from "react-aria-components";
 import { AccentRing, getAccentRingState } from "../accent-ring";
 import { Spinner } from "../spinner";
@@ -10,6 +10,7 @@ const PENDING_LABEL = "Pending";
 
 type ButtonProps = PropsWithChildren<
   Pick<AriaButtonProps, "type" | "isDisabled" | "isPending" | "onPress"> & {
+    ref?: Ref<HTMLButtonElement>;
     variant?: "primary" | "secondary" | "text";
     size?: "md" | "sm";
   }

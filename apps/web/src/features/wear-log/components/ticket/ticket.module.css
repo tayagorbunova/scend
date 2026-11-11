@@ -4,6 +4,9 @@
  */
 
 .ticket {
+  --ticket-notch: 11px;
+  --ticket-paper: color-mix(in oklch, var(--color-surface) 30%, var(--color-background));
+
   container: ticket / inline-size;
   position: relative;
   isolation: isolate;
@@ -46,8 +49,6 @@
  * notches. The perforation's slits are painted on the paper.
  */
 .outline {
-  --ticket-notch: 11px;
-  --ticket-paper: color-mix(in oklch, var(--color-surface) 30%, var(--color-background));
   --ticket-line-width: var(--ticket-outline-width, 0px);
   --ticket-line-colour: var(--ticket-ink, transparent);
   --ticket-slit-colour: var(

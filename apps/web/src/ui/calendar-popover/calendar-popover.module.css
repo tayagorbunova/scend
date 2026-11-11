@@ -156,6 +156,10 @@
   color: var(--color-text-inverse);
 }
 
+.day:focus-visible {
+  outline: var(--focus-ring-width) solid transparent;
+}
+
 @media (hover: hover) {
   .shortcut[data-hovered]:not([data-selected]),
   .arrow[data-hovered],

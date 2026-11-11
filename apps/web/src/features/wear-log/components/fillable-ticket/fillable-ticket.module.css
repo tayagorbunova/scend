@@ -1,0 +1,204 @@
+.frame {
+  container: fillable-ticket / inline-size;
+  display: flex;
+  flex-direction: column;
+}
+
+.stampHint,
+.dateHint,
+.layout {
+  --fillable-ticket-stamp: 5rem;
+  --fillable-ticket-padding: var(--space-3);
+  --fillable-ticket-stub: min(6.5rem, 22cqi);
+}
+
+@container fillable-ticket (width < 24rem) {
+  .stampHint,
+  .layout {
+    --fillable-ticket-stamp: 4rem;
+  }
+
+  .layout {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+}
+
+@container fillable-ticket (width >= 36rem) {
+  .stampHint {
+    --fillable-ticket-padding: var(--space-4);
+  }
+}
+
+.stampHint {
+  padding-left: calc(var(--fillable-ticket-padding) + var(--fillable-ticket-stamp) / 2);
+}
+
+.dateHint {
+  padding-right: calc(var(--fillable-ticket-stub) / 2);
+}
+
+.layout {
+  --fillable-ticket-tilt: 3deg;
+
+  display: flex;
+  gap: var(--space-4);
+  min-height: calc(var(--fillable-ticket-stamp) / 0.7);
+}
+
+.slotFrame {
+  position: relative;
+  flex: none;
+  align-self: flex-start;
+}
+
+.slot {
+  --stamp-pile-size: var(--fillable-ticket-stamp);
+  --stamp-pile-tilt: var(--fillable-ticket-tilt);
+
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+
+.slot:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.slot:focus-visible:has(.empty) {
+  outline-color: transparent;
+}
+
+@media (hover: hover) {
+  .slot:hover {
+    --stamp-pile-tilt: 0deg;
+  }
+}
+
+.empty {
+  --fillable-ticket-dash: color-mix(in oklch, var(--color-text-accent) 45%, transparent);
+
+  display: grid;
+  place-items: center;
+  width: var(--fillable-ticket-stamp);
+  aspect-ratio: 0.7;
+  border: var(--border-width-medium) dashed var(--fillable-ticket-dash);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-accent);
+  transform-origin: 50% 60%;
+}
+
+.slot:focus-visible .empty {
+  border-width: var(--border-width-thick);
+  border-color: var(--color-border-accent);
+  rotate: -4deg;
+}
+
+@media (hover: hover) {
+  .slot:hover .empty {
+    border-color: var(--color-border-accent);
+    rotate: -4deg;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .empty {
+    transition:
+      rotate var(--duration-medium) var(--easing-out-soft),
+      border-color var(--duration-fast) var(--easing-out);
+  }
+
+  .slot:focus-visible .empty {
+    transition:
+      rotate var(--duration-wobble) var(--easing-wobble),
+      border-color var(--duration-fast) var(--easing-out);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .slot:hover .empty {
+    transition:
+      rotate var(--duration-wobble) var(--easing-wobble),
+      border-color var(--duration-fast) var(--easing-out);
+  }
+}
+
+.plus {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.more {
+  position: absolute;
+  right: calc(-1 * var(--space-2));
+  bottom: calc(-1 * var(--space-2));
+  z-index: 1;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-action-primary);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-normal);
+  pointer-events: none;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-top: var(--space-1);
+}
+
+.names {
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  --fillable-ticket-line: color-mix(in oklch, var(--color-text-accent) 30%, transparent);
+
+  width: calc(100% - var(--space-4));
+  margin-top: auto;
+  padding: 0 0 var(--space-1);
+  border: 0;
+  border-bottom: var(--border-width-thin) dashed var(--fillable-ticket-line);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-md);
+  font-style: italic;
+  resize: none;
+  field-sizing: content;
+}
+
+.note::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.note:focus-visible {
+  border-bottom-color: var(--color-focus-ring);
+  outline: var(--focus-ring-width) solid transparent;
+}
+
+@media (forced-colors: active) {
+  .empty {
+    border-color: CanvasText;
+  }
+
+  .note:focus-visible {
+    border-bottom-style: solid;
+    border-bottom-width: var(--border-width-medium);
+  }
+}

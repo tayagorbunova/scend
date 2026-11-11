@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { EmptyWearPanel } from "@/features/wear-log";
+import { getSavedStamps } from "@/features/collection";
+import { NewWearPanel } from "@/features/wear-log";
 
 export const metadata: Metadata = {
   title: "New wear",
 };
 
-export default function Page() {
-  return <EmptyWearPanel kind="new" />;
+export default async function Page() {
+  return <NewWearPanel stamps={await getSavedStamps()} />;
 }

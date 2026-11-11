@@ -1,16 +1,11 @@
 import type { Wear } from "@scend/contracts";
 import { ANSWER_EMOJI } from "../../constants/answer-emoji";
+import { formatAnswer } from "../../helpers/format-answer";
 import styles from "./wear-tags.module.css";
 
 type WearTagsProps = {
   wear: Pick<Wear, "timesOfDay" | "occasions" | "moods" | "weather" | "temperatures">;
 };
-
-function formatAnswer(answer: keyof typeof ANSWER_EMOJI) {
-  const words = answer.replaceAll("-", " ");
-
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
 
 export function WearTags({ wear }: WearTagsProps) {
   const answers = [

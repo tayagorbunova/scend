@@ -26,6 +26,7 @@ const STAMPS = [
   stamp("chloe", "Chloé Eau de Parfum", "Chloé"),
   stamp("terre", "Terre d'Hermès", "Hermès"),
   stamp("rouge", "Rouge Hermès", "Hermès"),
+  stamp("no5", "N°5", "Chanel"),
 ];
 
 function names(query: string) {
@@ -38,5 +39,10 @@ describe("searchStamps", () => {
     expect(names("CHLOE")).toEqual(["Chloé Eau de Parfum"]);
     expect(names("hermes terre")).toEqual(["Terre d'Hermès"]);
     expect(names("rouge")).toEqual(["Rouge Hermès", "Baccarat Rouge 540"]);
+  });
+
+  it("ignores punctuation, so n5 finds N°5 and dhermes finds Terre d'Hermès", () => {
+    expect(names("n5")).toEqual(["N°5"]);
+    expect(names("dhermes")).toEqual(["Terre d'Hermès"]);
   });
 });

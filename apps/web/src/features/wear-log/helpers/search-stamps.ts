@@ -3,7 +3,10 @@ import type { Stamp } from "@scend/contracts";
 const LOCALE = "en-GB";
 
 function fold(text: string) {
-  return text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase(LOCALE);
+  return text
+    .normalize("NFD")
+    .replace(/[^\p{L}\p{N}\s]/gu, "")
+    .toLocaleLowerCase(LOCALE);
 }
 
 function byBrandThenName(a: Stamp, b: Stamp) {
