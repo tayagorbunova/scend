@@ -86,7 +86,7 @@ export function DraftsEnvelope({ drafts, total, isOpen }: DraftsEnvelopeProps) {
                   style={getStampStyle(index, drafts.length)}
                 >
                   <span className={styles.tilt}>
-                    <StampThumbnail stamp={stamp} />
+                    <StampThumbnail stamp={stamp} fetchPriority="low" />
                   </span>
                 </span>
               ))}
