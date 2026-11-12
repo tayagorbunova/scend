@@ -1,10 +1,11 @@
+import { draftsFolder } from "./drafts-folder/definition.ts";
 import { wearLogCard } from "./wear-log-card/definition.ts";
 import { example } from "./example/definition.ts";
 import { scendDiary } from "./scend-diary/definition.ts";
 import { wearForm } from "./wear-form/definition.ts";
 import type { Controls, Exploration, Stage, State, Version } from "./types.ts";
 
-export const EXPLORATIONS: Exploration[] = [example, scendDiary, wearLogCard, wearForm];
+export const EXPLORATIONS: Exploration[] = [example, scendDiary, wearLogCard, wearForm, draftsFolder];
 
 export function findExploration(id: string) {
   const exploration = EXPLORATIONS.find((candidate) => candidate.id === id);

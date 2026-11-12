@@ -9,10 +9,14 @@ import {
   type StampDesign,
 } from "@scend/contracts";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { getStampLabel } from "./get-stamp-label";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import styles from "./stamp-thumbnail.module.css";
+
+const ASPECT_RATIO_STYLE = {
+  "--stamp-aspect-ratio": `${STAMP_WIDTH} / ${STAMP_HEIGHT}`,
+} as CSSProperties;
 
 // "unknown" never hides the picture: before hydration a cached image may already be painted.
 type ThumbnailStatus = "unknown" | "loading" | "loaded" | "failed";
@@ -42,7 +46,7 @@ export function StampThumbnail({ stamp, onError }: StampThumbnailProps) {
   }
 
   return (
-    <span className={styles.thumbnail} data-status={status}>
+    <span className={styles.thumbnail} data-status={status} style={ASPECT_RATIO_STYLE}>
       <svg
         className={styles.placeholder}
         viewBox={`0 0 ${STAMP_WIDTH} ${STAMP_HEIGHT}`}

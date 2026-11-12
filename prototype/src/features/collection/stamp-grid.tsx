@@ -19,14 +19,18 @@ function getTransitionNameStyle(id: Stamp["id"]) {
   return { "--collection-stamp-name": `collection-stamp-${id}` } as CSSProperties;
 }
 
+export function getSlotStyle(index: number) {
+  return { "--collection-slot-name": `collection-slot-${index}` } as CSSProperties;
+}
+
 export function StampGrid({ stamps }: StampGridProps) {
   const markNearViewport = useNearViewportMarker();
   const isHoverPaused = useHoverPausedAfterNavigation();
 
   return (
     <ul className={styles.grid} data-hover-paused={isHoverPaused}>
-      {stamps.map((stamp) => (
-        <li key={stamp.id} className={styles.item}>
+      {stamps.map((stamp, index) => (
+        <li key={stamp.id} className={styles.item} data-slot style={getSlotStyle(index)}>
           <Link
             ref={markNearViewport}
             href={`${FRAGRANCE_ROUTE}/${stamp.id}`}

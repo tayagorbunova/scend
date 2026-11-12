@@ -154,3 +154,32 @@
   font: inherit;
   resize: none;
 }
+
+/* The page scrolls clear of the flip bar, and lab chrome stays above the page during view transitions. */
+body:has(.lab-flip-bar) {
+  padding-block-end: 72px;
+}
+
+.lab-flip-bar {
+  view-transition-name: lab-flip-bar;
+}
+
+.prototype-switcher {
+  view-transition-name: lab-proto-panel;
+}
+
+::view-transition-group(lab-flip-bar),
+::view-transition-group(lab-proto-panel) {
+  z-index: 1;
+  animation: none;
+}
+
+::view-transition-old(lab-flip-bar),
+::view-transition-old(lab-proto-panel) {
+  display: none;
+}
+
+::view-transition-new(lab-flip-bar),
+::view-transition-new(lab-proto-panel) {
+  animation: none;
+}
