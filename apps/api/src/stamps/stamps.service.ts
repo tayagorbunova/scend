@@ -8,6 +8,7 @@ import type {
   FragranceSearchResult,
   Stamp,
   StampArtwork,
+  StampStatus,
   UpdateStampRequest,
 } from "@scend/contracts";
 import { and, desc, eq, inArray } from "drizzle-orm";
@@ -303,17 +304,23 @@ export class StampsService {
     }
   }
 
-  listStamps(userId: SessionUser["id"]) {
+  listStamps(userId: SessionUser["id"], status: StampStatus, limit?: number) {
+    const isListed = and(eq(stamps.userId, userId), eq(stamps.status, status));
+
     return this.database.db.transaction(
       async (tx) => {
-        const rows = await tx
+        const query = tx
           .select()
           .from(stamps)
-          .where(eq(stamps.userId, userId))
+          .where(isListed)
           .orderBy(desc(stamps.updatedAt), desc(stamps.id));
+        const [rows, total] = await Promise.all([
+          limit === undefined ? query : query.limit(limit),
+          tx.$count(stamps, isListed),
+        ]);
         const details = await this.loadDetails(tx, userId, rows);
 
-        return rows.map((row) => toStamp(row, details));
+        return { items: rows.map((row) => toStamp(row, details)), total };
       },
       { isolationLevel: "repeatable read", accessMode: "read only" },
     );

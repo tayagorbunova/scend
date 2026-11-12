@@ -4,7 +4,9 @@ import {
   fragranceSearchResultListSchema,
   STAMP_EXPORT_SCALE,
   STAMP_HEIGHT,
+  STAMP_STATUSES,
   STAMP_WIDTH,
+  stampListSchema,
   uploadedPhotoSchema,
   uploadedStampPictureSchema,
   type CreateStampRequest,
@@ -145,4 +147,17 @@ export function patchStamp(user: TestUser, id: string, body: object) {
 
 export function deleteStamp(user: TestUser, id: string) {
   return user.agent.delete(`/stamps/${id}`).set("Origin", WEB_ORIGIN);
+}
+
+// Lists every stamp the user has, saved and drafts, for checks that don't care about status.
+export async function listAllStamps(user: TestUser) {
+  const lists = await Promise.all(
+    STAMP_STATUSES.map(async (status) => {
+      const response = await user.agent.get(`/stamps?status=${status}`).expect(200);
+
+      return stampListSchema.parse(response.body).items;
+    }),
+  );
+
+  return lists.flat();
 }

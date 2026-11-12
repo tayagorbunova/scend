@@ -39,8 +39,10 @@ export {
 } from "./fragrance-search-result.ts";
 export {
   createStampSchema,
+  stampListLimitSchema,
   stampListSchema,
   stampSchema,
+  stampStatusSchema,
   updateStampSchema,
   type CreateStampRequest,
   type Stamp,

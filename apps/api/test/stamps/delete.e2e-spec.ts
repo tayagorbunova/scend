@@ -1,11 +1,5 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import {
-  apiErrorSchema,
-  DAILY_CUTOUT_LIMIT,
-  stampListSchema,
-  stampSchema,
-  type Stamp,
-} from "@scend/contracts";
+import { apiErrorSchema, DAILY_CUTOUT_LIMIT, stampSchema, type Stamp } from "@scend/contracts";
 import { eq } from "drizzle-orm";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -21,6 +15,7 @@ import {
   createStampRequest,
   deleteStamp,
   addOwnFragrance,
+  listAllStamps,
   patchStamp,
   postStamp,
 } from "../support/test-stamps.ts";
@@ -43,12 +38,6 @@ describe("deleting a stamp", () => {
 
   function pictureImageIdOf(stamp: Stamp) {
     return /\/([^/]+)-thumbnail\.webp$/.exec(stamp.thumbnailUrl)?.[1];
-  }
-
-  async function listStamps(user: TestUser) {
-    const response = await user.agent.get("/stamps").expect(200);
-
-    return stampListSchema.parse(response.body).items;
   }
 
   function countImages(user: TestUser) {
@@ -85,7 +74,7 @@ describe("deleting a stamp", () => {
     const response = await deleteStamp(user, stamp.id).expect(204);
 
     expect(response.text).toBe("");
-    expect(await listStamps(user)).toEqual([]);
+    expect(await listAllStamps(user)).toEqual([]);
     await patchStamp(user, stamp.id, { status: "draft" }).expect(404);
   });
 
@@ -143,7 +132,7 @@ describe("deleting a stamp", () => {
 
     expect(apiErrorSchema.parse(response.body).code).toBe(code);
 
-    expect(await listStamps(owner)).toEqual([othersStamp]);
+    expect(await listAllStamps(owner)).toEqual([othersStamp]);
     expect(await countImages(owner)).toBe(2);
   });
 
