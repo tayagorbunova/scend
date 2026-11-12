@@ -74,7 +74,7 @@ Database constraint errors are mapped to these codes centrally, never surfacing 
 | Auth               | Better Auth in the API, email and password, data in our database                                            |
 | Files              | Cloudflare R2 through the S3 API: private bucket, signed links, uploads through the API                     |
 | Images             | sharp in the API: upright, resized, metadata removed, stored as WebP                                        |
-| Background removal | Photoroom API, 20 cutouts per user per 24 hours, only the cutout stored                                     |
+| Background removal | Photoroom API when the user asks for it, 20 cutouts per user per 24 hours; originals aren't stored          |
 | Tests              | Vitest; Nest testing with Supertest; Storybook stories run by Vitest with the accessibility addon           |
 | CI                 | GitHub Actions: checks, tests and build on every PR and push to `main`; advisory, nothing blocks a merge    |
 

@@ -7,7 +7,7 @@ export const MAX_PHOTO_PIXELS = 64_000_000;
 const PREPARED_PHOTO_QUALITY = 90;
 // Measured: WebP at 80 is 32–44% smaller for 0.1–0.2 s; re-encoding Photoroom's PNG costs 0.7–1.4 s more.
 const CUTOUT_QUALITY = 80;
-const DIARY_PHOTO_QUALITY = 80;
+const PHOTO_QUALITY = 80;
 // A diary photo can span the 51 rem card, about 1600 device pixels on a 2× screen.
 export const DIARY_PHOTO_SIDE = 1600;
 const PHOTO_FORMATS = new Set(["jpeg", "png", "webp"]);
@@ -28,7 +28,7 @@ export type EncodedImage = {
   height: number;
 };
 
-export type DiaryPhotoProcessing = { status: "processed"; photo: EncodedImage } | PhotoRejection;
+export type PhotoProcessing = { status: "processed"; photo: EncodedImage } | PhotoRejection;
 
 async function readMetadata(file: Buffer) {
   try {
@@ -95,7 +95,7 @@ export async function encodeCutout(cutout: Buffer): Promise<EncodedImage> {
   return { data, width: info.width, height: info.height };
 }
 
-export async function processDiaryPhoto(file: Buffer): Promise<DiaryPhotoProcessing> {
+async function processPhoto(file: Buffer, maxSide: number): Promise<PhotoProcessing> {
   const check = await checkPhoto(file);
 
   if (check.status !== "accepted") {
@@ -105,12 +105,20 @@ export async function processDiaryPhoto(file: Buffer): Promise<DiaryPhotoProcess
   try {
     const { data, info } = await sharp(file, { limitInputPixels: MAX_PHOTO_PIXELS })
       .autoOrient()
-      .resize(DIARY_PHOTO_SIDE, DIARY_PHOTO_SIDE, { fit: "inside", withoutEnlargement: true })
-      .webp({ quality: DIARY_PHOTO_QUALITY })
+      .resize(maxSide, maxSide, { fit: "inside", withoutEnlargement: true })
+      .webp({ quality: PHOTO_QUALITY })
       .toBuffer({ resolveWithObject: true });
 
     return { status: "processed", photo: { data, width: info.width, height: info.height } };
   } catch {
     return { status: "unreadable" };
   }
+}
+
+export function processDiaryPhoto(file: Buffer) {
+  return processPhoto(file, DIARY_PHOTO_SIDE);
+}
+
+export function processStampPhoto(file: Buffer) {
+  return processPhoto(file, MAX_PHOTO_SIDE);
 }
