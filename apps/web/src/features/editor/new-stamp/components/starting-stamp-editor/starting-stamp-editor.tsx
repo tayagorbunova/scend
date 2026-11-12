@@ -8,10 +8,10 @@ import { STAMP_TEMPLATE } from "./stamp-template";
 
 type StartingStampEditorProps = {
   fragrance: Fragrance;
-  cutout: UploadedPhoto | null;
+  photo: UploadedPhoto | null;
 };
 
-export function StartingStampEditor({ fragrance, cutout }: StartingStampEditorProps) {
+export function StartingStampEditor({ fragrance, photo }: StartingStampEditorProps) {
   const fontStatus = useEditorFont();
 
   if (fontStatus === "loading") {
@@ -21,7 +21,7 @@ export function StartingStampEditor({ fragrance, cutout }: StartingStampEditorPr
   function createStartingState() {
     return buildStartingState({
       fragrance,
-      cutout,
+      photo,
       date: new Date(),
       brandLineCount: countTextLines(fragrance.brand.name, STAMP_TEMPLATE.texts.brand.fontSize),
     });

@@ -66,7 +66,12 @@ export {
   STAMP_THUMBNAIL_WIDTH,
   STAMP_WIDTH,
 } from "./stamp-size.ts";
-export { uploadedPhotoSchema, type UploadedPhoto } from "./uploaded-photo.ts";
+export {
+  uploadedPhotoSchema,
+  uploadPhotoSchema,
+  type UploadedPhoto,
+  type UploadPhotoRequest,
+} from "./uploaded-photo.ts";
 export { uploadedStampPictureSchema, type UploadedStampPicture } from "./uploaded-stamp-picture.ts";
 export {
   wearCursorSchema,

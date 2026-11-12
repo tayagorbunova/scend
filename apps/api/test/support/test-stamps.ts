@@ -55,6 +55,7 @@ export async function uploadPhoto(user: TestUser) {
   const response = await user.agent
     .post("/images/photos")
     .set("Origin", WEB_ORIGIN)
+    .field("removeBackground", "true")
     .attach("file", photo, "bottle.jpg")
     .expect(201);
 

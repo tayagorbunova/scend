@@ -153,6 +153,7 @@ describe("deleting a stamp", () => {
     const response = await user.agent
       .post("/images/photos")
       .set("Origin", WEB_ORIGIN)
+      .field("removeBackground", "true")
       .attach("file", photo, "bottle.jpg");
 
     expect(response.status).toBe(429);

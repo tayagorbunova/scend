@@ -26,7 +26,7 @@ const CHOOSE_FRAGRANCE_MESSAGE = "Choose a fragrance from the list, or add it yo
 
 type StartScreenProps = {
   upload: PhotoUpload;
-  isWaitingForCutout: boolean;
+  isWaitingForPhoto: boolean;
   onContinue: (fragrance: Fragrance) => void;
   onCancelWaiting: () => void;
 };
@@ -43,7 +43,7 @@ function getFragranceText(fragrance: Fragrance) {
 
 export function StartScreen({
   upload,
-  isWaitingForCutout,
+  isWaitingForPhoto,
   onContinue,
   onCancelWaiting,
 }: StartScreenProps) {
@@ -110,7 +110,7 @@ export function StartScreen({
   function changeChoice(nextChoice: FragranceChoice) {
     setChoice(nextChoice);
 
-    if (isWaitingForCutout) {
+    if (isWaitingForPhoto) {
       onCancelWaiting();
     }
   }
@@ -164,7 +164,7 @@ export function StartScreen({
   let photoSpot = <PhotoDropZone upload={upload} />;
   let nextStep = (
     <div className={styles.continue}>
-      <Button isPending={isWaitingForCutout && upload.isPending} onPress={handleContinue}>
+      <Button isPending={isWaitingForPhoto && upload.isPending} onPress={handleContinue}>
         Continue
       </Button>
     </div>

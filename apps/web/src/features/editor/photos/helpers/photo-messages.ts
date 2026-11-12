@@ -4,16 +4,16 @@ import { PhotoTooBigError } from "./upload-photo";
 
 const MAX_UPLOAD_MEGABYTES = MAX_IMAGE_UPLOAD_BYTES / (1024 * 1024);
 const TOO_BIG_MESSAGE = `This photo is too big. Please choose one under ${MAX_UPLOAD_MEGABYTES} MB.`;
-const CANNOT_CUT_OUT_MESSAGE = "This photo can't be cut out. Please try another one.";
+const CANNOT_USE_MESSAGE = "This photo can't be used. Please try another one.";
 
 const UPLOAD_ERROR_MESSAGES = {
-  UNREADABLE_IMAGE: CANNOT_CUT_OUT_MESSAGE,
-  TOO_MANY_PIXELS: CANNOT_CUT_OUT_MESSAGE,
-  CANNOT_CUT_OUT: CANNOT_CUT_OUT_MESSAGE,
+  UNREADABLE_IMAGE: CANNOT_USE_MESSAGE,
+  TOO_MANY_PIXELS: CANNOT_USE_MESSAGE,
+  CANNOT_CUT_OUT: "This photo can't be cut out. Please try another one.",
   HEIC_NOT_SUPPORTED: "HEIC photos aren't supported yet. Please use JPEG, PNG or WebP.",
   UNSUPPORTED_IMAGE_TYPE: "Only JPEG, PNG and WebP photos are supported.",
   TOO_LARGE: TOO_BIG_MESSAGE,
-  DAILY_LIMIT_REACHED: `You've reached today's limit of ${DAILY_CUTOUT_LIMIT} photos. Please try again tomorrow.`,
+  DAILY_LIMIT_REACHED: `You've reached today's limit of ${DAILY_CUTOUT_LIMIT} cutouts. Untick Remove background to use the photo as it is, or try again tomorrow.`,
   BACKGROUND_REMOVAL_UNAVAILABLE:
     "Removing the background isn't working right now. Please try again in a moment.",
   BACKGROUND_REMOVAL_TOO_SLOW: "Removing the background took too long. Please try again.",

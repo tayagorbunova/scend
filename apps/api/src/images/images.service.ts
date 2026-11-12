@@ -6,6 +6,7 @@ import {
   type StampArtwork,
   type UploadedPhoto,
   type UploadedStampPicture,
+  type UploadPhotoRequest,
 } from "@scend/contracts";
 import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import type { SessionUser } from "../auth/index.ts";
@@ -19,6 +20,8 @@ import {
   encodeCutout,
   preparePhoto,
   processDiaryPhoto,
+  processStampPhoto,
+  type EncodedImage,
   type PhotoPreparation,
 } from "./helpers/photo-processing.ts";
 import {
@@ -48,6 +51,11 @@ export type StampImagesCheck =
 
 type CutoutReservation =
   { status: "reserved"; id: CutoutUsageRow["id"] } | { status: "limit_reached" };
+
+type StampPhoto = {
+  image: EncodedImage;
+  warning: UploadedPhoto["warning"];
+};
 
 const WEBP_CONTENT_TYPE = "image/webp";
 
@@ -105,7 +113,7 @@ const REMOVAL_ERRORS: Record<RemovalFailure, ApiErrorDetails> = {
 const DAILY_LIMIT_ERROR: ApiErrorDetails = [
   HttpStatus.TOO_MANY_REQUESTS,
   "DAILY_LIMIT_REACHED",
-  `You've reached today's limit of ${DAILY_CUTOUT_LIMIT} photos. Please try again tomorrow.`,
+  `You've reached today's limit of ${DAILY_CUTOUT_LIMIT} cutouts. Please try again tomorrow.`,
 ];
 
 function toStorageKey(userId: ImageRow["userId"], imageId: ImageRow["id"]) {
@@ -300,7 +308,7 @@ export class ImagesService {
     return new Map(photos);
   }
 
-  async uploadPhoto(userId: SessionUser["id"], file: Buffer): Promise<UploadedPhoto> {
+  private async cutOut(userId: SessionUser["id"], file: Buffer): Promise<StampPhoto> {
     const preparation = await preparePhoto(file);
 
     if (preparation.status !== "prepared") {
@@ -321,7 +329,7 @@ export class ImagesService {
       throw new ApiException(...REMOVAL_ERRORS[removal.status]);
     }
 
-    const [cutout, warning] = await Promise.all([
+    const [image, warning] = await Promise.all([
       encodeCutout(removal.cutout),
       getCutoutWarning({
         photo: preparation.photo.data,
@@ -329,17 +337,39 @@ export class ImagesService {
         uncertaintyScore: removal.uncertaintyScore,
       }),
     ]);
+
+    return { image, warning };
+  }
+
+  private async keepBackground(file: Buffer): Promise<StampPhoto> {
+    const processing = await processStampPhoto(file);
+
+    if (processing.status !== "processed") {
+      throw new ApiException(...PREPARATION_ERRORS[processing.status]);
+    }
+
+    return { image: processing.photo, warning: null };
+  }
+
+  async uploadPhoto(
+    userId: SessionUser["id"],
+    file: Buffer,
+    request: UploadPhotoRequest,
+  ): Promise<UploadedPhoto> {
+    const { image, warning } = request.removeBackground
+      ? await this.cutOut(userId, file)
+      : await this.keepBackground(file);
     const id = randomUUID();
     const storageKey = toStorageKey(userId, id);
 
-    await this.storage.saveFile(storageKey, cutout.data, WEBP_CONTENT_TYPE);
+    await this.storage.saveFile(storageKey, image.data, WEBP_CONTENT_TYPE);
     await this.database.db.insert(images).values({ id, userId, kind: "photo", storageKey });
 
     return {
       id,
       url: await this.storage.createSignedReadUrl(storageKey),
-      width: cutout.width,
-      height: cutout.height,
+      width: image.width,
+      height: image.height,
       warning,
     };
   }
