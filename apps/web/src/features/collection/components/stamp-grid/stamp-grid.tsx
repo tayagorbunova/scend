@@ -15,8 +15,11 @@ type StampGridProps = {
   stamps: Stamp[];
 };
 
-function getTransitionNameStyle(id: Stamp["id"]) {
-  return { "--collection-stamp-name": `collection-stamp-${id}` } as CSSProperties;
+function getTransitionNameStyle(id: Stamp["id"], index: number) {
+  return {
+    "--collection-stamp-name": `collection-stamp-${id}`,
+    "--collection-slot-name": `collection-slot-${index}`,
+  } as CSSProperties;
 }
 
 export function StampGrid({ stamps }: StampGridProps) {
@@ -25,14 +28,14 @@ export function StampGrid({ stamps }: StampGridProps) {
 
   return (
     <ul className={styles.grid} data-hover-paused={isHoverPaused}>
-      {stamps.map((stamp) => (
+      {stamps.map((stamp, index) => (
         <li key={stamp.id} className={styles.item}>
           <Link
             ref={markNearViewport}
             href={getStampHref(stamp)}
             prefetch
             className={`${styles.link} ${tiltStyles.tilt}`}
-            style={getTransitionNameStyle(stamp.id)}
+            style={getTransitionNameStyle(stamp.id, index)}
             data-tilt={getTiltDirection(stamp.id)}
           >
             <StampThumbnail stamp={stamp} />

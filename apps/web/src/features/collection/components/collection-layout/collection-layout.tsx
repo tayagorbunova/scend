@@ -23,7 +23,7 @@ export async function CollectionLayout({ grid, children }: CollectionLayoutProps
         <h1>
           <VisuallyHidden>Your collection</VisuallyHidden>
         </h1>
-        {grid}
+        <div className={styles.folder}>{grid}</div>
       </main>
     </CollectionShell>
   );

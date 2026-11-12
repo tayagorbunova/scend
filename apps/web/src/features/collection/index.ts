@@ -1,6 +1,7 @@
 export { CollectionLayout } from "./components/collection-layout/collection-layout";
 export { DraftStampGrid } from "./components/draft-stamp-grid/draft-stamp-grid";
 export { DraftsShelf } from "./components/drafts-shelf/drafts-shelf";
+export { FolderTransition } from "./components/folder-transition/folder-transition";
 export { CreateStampLink } from "./components/create-stamp-link/create-stamp-link";
 export { FragranceCardPage } from "./components/fragrance-card-page/fragrance-card-page";
 export { SavedStampGrid } from "./components/saved-stamp-grid/saved-stamp-grid";

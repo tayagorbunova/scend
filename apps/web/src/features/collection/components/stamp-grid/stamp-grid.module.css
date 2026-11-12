@@ -24,6 +24,11 @@
   view-transition-class: collection-stamp var(--collection-direction) var(--collection-column);
 }
 
+:global(:root:active-view-transition-type(folder)) .link[data-near-viewport] {
+  view-transition-name: var(--collection-slot-name);
+  view-transition-class: collection-folder-slot var(--collection-column);
+}
+
 .grid[data-hover-paused="true"] .link:not(:focus-visible) {
   rotate: none;
   transition: none;

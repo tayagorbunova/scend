@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useId, type CSSProperties } from "react";
 import { StampThumbnail } from "@/components/stamp-thumbnail/stamp-thumbnail";
 import { COLLECTION_ROUTE, DRAFTS_ROUTE } from "@/lib/routes";
+import { FOLDER_TRANSITION } from "../folder-transition/folder-transition";
 import styles from "./drafts-envelope.module.css";
 
 const VIEW_BOX = "0 -100 240 265";
@@ -27,13 +28,15 @@ type DraftsEnvelopeProps = {
 };
 
 function getStampStyle(index: number, count: number) {
-  const step = count > 1 ? (SCATTER_RIGHT - SCATTER_LEFT) / (count - 1) : 0;
-  const left = count > 1 ? SCATTER_LEFT + index * step : (SCATTER_LEFT + SCATTER_RIGHT) / 2;
+  const spread = count > 1 ? index / (count - 1) : 0.5;
+  const left = SCATTER_LEFT + spread * (SCATTER_RIGHT - SCATTER_LEFT);
 
   return {
+    "--drafts-envelope-stamp-index": index,
     "--drafts-envelope-stamp-left": `${left}%`,
     "--drafts-envelope-stamp-top": `${SCATTER_TOP[index]}%`,
     "--drafts-envelope-stamp-rotation": `${SCATTER_ROTATION[index]}deg`,
+    "--drafts-envelope-rotation-scale": count / SCATTER_ROTATION.length,
   } as CSSProperties;
 }
 
@@ -42,13 +45,11 @@ function FrostedPaper({ path, className }: { path: string; className?: string })
 
   return (
     <span className={`${styles.frost} ${className ?? ""}`}>
-      <svg className={styles.clip} aria-hidden="true">
+      <span className={styles.paper} style={{ clipPath: `url(#${clipId})` }} />
+      <svg className={styles.drawing} viewBox={VIEW_BOX} aria-hidden="true">
         <clipPath id={clipId} clipPathUnits="objectBoundingBox">
           <path d={path} transform={CLIP_TRANSFORM} />
         </clipPath>
-      </svg>
-      <span className={styles.paper} style={{ clipPath: `url(#${clipId})` }} />
-      <svg className={styles.drawing} viewBox={VIEW_BOX} aria-hidden="true">
         <path className={styles.edge} d={path} />
       </svg>
     </span>
@@ -65,8 +66,13 @@ export function DraftsEnvelope({ drafts, total, isOpen }: DraftsEnvelopeProps) {
   }
 
   return (
-    <div className={styles.envelope} data-open={isOpen}>
-      <Link href={href} className={styles.link} aria-current={current}>
+    <div className={styles.envelope}>
+      <Link
+        href={href}
+        transitionTypes={[FOLDER_TRANSITION]}
+        className={styles.link}
+        aria-current={current}
+      >
         <span className={styles.frame}>
           <span className={styles.drawingBox}>
             <svg className={styles.drawing} viewBox={VIEW_BOX} aria-hidden="true">
@@ -79,7 +85,9 @@ export function DraftsEnvelope({ drafts, total, isOpen }: DraftsEnvelopeProps) {
                   className={styles.stamp}
                   style={getStampStyle(index, drafts.length)}
                 >
-                  <StampThumbnail stamp={stamp} />
+                  <span className={styles.tilt}>
+                    <StampThumbnail stamp={stamp} />
+                  </span>
                 </span>
               ))}
             </span>

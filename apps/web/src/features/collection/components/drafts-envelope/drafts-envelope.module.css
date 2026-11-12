@@ -1,17 +1,30 @@
 .envelope {
+  --drafts-envelope-transition-name: collection-drafts-envelope;
   --drafts-envelope-width: 9rem;
   --drafts-envelope-paper: oklch(100% 0 0 / 0.3);
   --drafts-envelope-flap-paper: oklch(100% 0 0 / 0.45);
   --drafts-envelope-edge: oklch(100% 0 0 / 0.85);
   --drafts-envelope-blur: 1px;
   --drafts-envelope-ink: var(--color-text-muted);
+  --drafts-envelope-body-top: calc(100% * 100 / 265);
+  --drafts-envelope-fold-time: 400ms;
+  --drafts-envelope-fold-easing: linear(
+    0,
+    0.03 10%,
+    0.12 20%,
+    0.28 30%,
+    0.5 45%,
+    0.74 60%,
+    0.92 72%,
+    1.015 85%,
+    1
+  );
+  --drafts-envelope-upright-time: calc(var(--drafts-envelope-fold-time) * 0.45);
+  --drafts-envelope-rise-time: 300ms;
+  --drafts-envelope-rise-stagger: 40ms;
 
   display: flex;
   padding-block-start: calc(var(--drafts-envelope-width) * 100 / 240);
-}
-
-.envelope[data-open="true"] {
-  --drafts-envelope-ink: var(--color-text);
 }
 
 .link {
@@ -21,6 +34,13 @@
   gap: var(--space-2);
   color: var(--drafts-envelope-ink);
   text-decoration: none;
+  transition: color var(--duration-fast) var(--easing-out);
+  view-transition-name: var(--drafts-envelope-transition-name);
+  view-transition-class: collection-stamp var(--collection-direction) collection-col-0;
+}
+
+.link[aria-current="page"] {
+  --drafts-envelope-ink: var(--color-text);
 }
 
 .link:focus-visible {
@@ -34,6 +54,10 @@
   }
 }
 
+:global(:root:active-view-transition-type(folder)) .link {
+  view-transition-name: none;
+}
+
 .frame {
   position: relative;
   display: block;
@@ -44,8 +68,11 @@
 .drawingBox {
   position: absolute;
   inset: calc(-100% / 165 * 100) 0 0;
-  isolation: isolate;
   pointer-events: none;
+  /* Makes this a backdrop root, so the frost blurs the same with or without a view-transition name: https://drafts.fxtf.org/filter-effects-2/#BackdropRoot */
+  filter: opacity(1);
+  perspective: calc(var(--drafts-envelope-width) * 9);
+  perspective-origin: 50% var(--drafts-envelope-body-top);
 }
 
 .drawing {
@@ -66,7 +93,7 @@
 
 .stamps {
   position: absolute;
-  inset: 37.74% 0 0;
+  inset: var(--drafts-envelope-body-top) 0 0;
 }
 
 .stamp {
@@ -74,22 +101,20 @@
   top: var(--drafts-envelope-stamp-top);
   left: var(--drafts-envelope-stamp-left);
   width: 28%;
-  rotate: var(--drafts-envelope-stamp-rotation);
 }
 
-.envelope[data-open="true"] .stamp {
+.tilt {
+  display: block;
+  rotate: calc(var(--drafts-envelope-stamp-rotation) * var(--drafts-envelope-rotation-scale));
+}
+
+.link[aria-current="page"] .stamp {
   opacity: 0;
 }
 
 .frost {
   position: absolute;
   inset: 0;
-}
-
-.clip {
-  position: absolute;
-  width: 0;
-  height: 0;
 }
 
 .paper {
@@ -105,14 +130,14 @@
 
 .flap {
   z-index: 1;
-  transform-origin: 50% 37.74%;
+  transform-origin: 50% var(--drafts-envelope-body-top);
 }
 
 .flap .paper {
   background: var(--drafts-envelope-flap-paper);
 }
 
-.envelope[data-open="true"] .flap {
+.link[aria-current="page"] .flap {
   z-index: -1;
   transform: rotateX(180deg);
 }
@@ -131,6 +156,28 @@
 .link:focus-visible :is(.outline path, .flap .edge) {
   stroke: var(--color-focus-ring);
   stroke-width: var(--focus-ring-width);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stamp {
+    transition:
+      transform var(--drafts-envelope-rise-time) var(--easing-out),
+      opacity var(--drafts-envelope-rise-time) var(--easing-out);
+  }
+
+  .link[aria-current="page"] .stamp {
+    transform: translateY(-90%);
+    transition-delay: calc(
+      var(--drafts-envelope-upright-time) + var(--drafts-envelope-stamp-index) *
+        var(--drafts-envelope-rise-stagger)
+    );
+  }
+
+  .flap {
+    transition:
+      z-index 0s linear var(--drafts-envelope-upright-time),
+      transform var(--drafts-envelope-fold-time) var(--drafts-envelope-fold-easing);
+  }
 }
 
 .label {
