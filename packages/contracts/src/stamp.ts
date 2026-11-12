@@ -3,6 +3,8 @@ import { fragranceSchema } from "./fragrance.ts";
 import { stampDesignSchema } from "./stamp-design.ts";
 import { STAMP_STATUSES } from "./stamp-status.ts";
 
+export const stampStatusSchema = z.enum(STAMP_STATUSES);
+
 const stampArtworkSchema = z
   .object({
     design: stampDesignSchema,
@@ -19,13 +21,13 @@ const stampArtworkSchema = z
 
 export const createStampSchema = z.object({
   fragranceId: z.uuid(),
-  status: z.enum(STAMP_STATUSES),
+  status: stampStatusSchema,
   artwork: stampArtworkSchema,
 });
 
 export const updateStampSchema = z
   .object({
-    status: z.enum(STAMP_STATUSES).optional(),
+    status: stampStatusSchema.optional(),
     artwork: stampArtworkSchema.optional(),
   })
   .refine((changes) => changes.status !== undefined || changes.artwork !== undefined, {
@@ -34,7 +36,7 @@ export const updateStampSchema = z
 
 export const stampSchema = z.object({
   id: z.uuid(),
-  status: z.enum(STAMP_STATUSES),
+  status: stampStatusSchema,
   design: stampDesignSchema,
   fragrance: fragranceSchema,
   thumbnailUrl: z.url(),
@@ -43,8 +45,11 @@ export const stampSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 
+export const stampListLimitSchema = z.coerce.number().int().positive();
+
 export const stampListSchema = z.object({
   items: z.array(stampSchema),
+  total: z.number().int().nonnegative(),
 });
 
 export type StampArtwork = z.infer<typeof stampArtworkSchema>;

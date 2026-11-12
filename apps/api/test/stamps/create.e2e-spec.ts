@@ -3,7 +3,6 @@ import {
   addFragranceResultSchema,
   apiErrorSchema,
   MAX_PHOTO_SCALE,
-  stampListSchema,
   stampSchema,
   type Fragrance,
 } from "@scend/contracts";
@@ -16,6 +15,7 @@ import {
   createStampRequest,
   addOwnFragrance,
   findSharedFragrance,
+  listAllStamps,
   PHOTO_PLACEMENT,
   postStamp,
   uploadPhoto,
@@ -39,12 +39,6 @@ describe("creating a stamp", () => {
       .expect(201);
 
     return addFragranceResultSchema.parse(response.body).fragrance;
-  }
-
-  async function listStamps(user: TestUser) {
-    const response = await user.agent.get("/stamps").expect(200);
-
-    return stampListSchema.parse(response.body).items;
   }
 
   beforeAll(async () => {
@@ -106,8 +100,8 @@ describe("creating a stamp", () => {
     }).expect(201);
 
     expect(stampSchema.parse(response.body).design.backgroundColor).toBe("#e0458b");
-    expect(await listStamps(user)).toHaveLength(1);
-    expect(await listStamps(otherUser)).toEqual([]);
+    expect(await listAllStamps(user)).toHaveLength(1);
+    expect(await listAllStamps(otherUser)).toEqual([]);
   });
 
   it.each([
@@ -309,7 +303,7 @@ describe("creating a stamp", () => {
       }).expect(status);
 
       expect(apiErrorSchema.parse(response.body).code).toBe(code);
-      expect(await listStamps(user)).toEqual([]);
+      expect(await listAllStamps(user)).toEqual([]);
     });
 
     it.each([
@@ -357,7 +351,7 @@ describe("creating a stamp", () => {
 
         expect(statuses).toEqual([201, ...Array<number>(SIMULTANEOUS_REQUESTS - 1).fill(400)]);
         expect(new Set(codes)).toEqual(new Set([code]));
-        expect(await listStamps(user)).toHaveLength(1);
+        expect(await listAllStamps(user)).toHaveLength(1);
       },
     );
   });
@@ -378,7 +372,7 @@ describe("creating a stamp", () => {
         ).expect(409);
 
         expect(apiErrorSchema.parse(response.body).code).toBe("FRAGRANCE_ALREADY_STAMPED");
-        expect(await listStamps(user)).toHaveLength(1);
+        expect(await listAllStamps(user)).toHaveLength(1);
       },
     );
 
@@ -408,7 +402,7 @@ describe("creating a stamp", () => {
 
       expect(statuses).toEqual([201, ...Array<number>(SIMULTANEOUS_REQUESTS - 1).fill(409)]);
       expect(new Set(codes)).toEqual(new Set(["FRAGRANCE_ALREADY_STAMPED"]));
-      expect(await listStamps(user)).toHaveLength(1);
+      expect(await listAllStamps(user)).toHaveLength(1);
     });
   });
 });

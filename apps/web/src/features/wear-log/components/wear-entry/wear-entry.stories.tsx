@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import type { ComponentProps } from "react";
 import { expect } from "storybook/test";
-import { createStoryStamp, createStoryWear, STORY_STAMPS } from "../../helpers/story-wears";
+import { createStoryStamp, STORY_STAMPS } from "@/lib/story-stamps";
+import { createStoryWear } from "../../helpers/story-wears";
 import { WearEntry } from "./wear-entry";
 
 type EntryProps = ComponentProps<typeof WearEntry>;

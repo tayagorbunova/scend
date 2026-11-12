@@ -1,15 +1,17 @@
 import { ensureSessionUser } from "@/features/auth";
 import { VisuallyHidden } from "@/ui/visually-hidden";
-import type { PropsWithChildren } from "react";
+import type { PropsWithChildren, ReactNode } from "react";
 import { CollectionShell } from "../collection-shell/collection-shell";
-import { getSavedStamps } from "../../helpers/get-saved-stamps";
-import { StampGrid } from "../stamp-grid/stamp-grid";
 import { PANEL_ATTRIBUTE } from "@/lib/panel/panel-attribute";
 import styles from "../../styles/collection-layout.module.css";
 import "./collection-transitions.css";
 
-export async function CollectionLayout({ children }: PropsWithChildren) {
-  const [, stamps] = await Promise.all([ensureSessionUser(), getSavedStamps()]);
+type CollectionLayoutProps = PropsWithChildren<{
+  grid: ReactNode;
+}>;
+
+export async function CollectionLayout({ grid, children }: CollectionLayoutProps) {
+  await ensureSessionUser();
 
   return (
     <CollectionShell>
@@ -21,7 +23,7 @@ export async function CollectionLayout({ children }: PropsWithChildren) {
         <h1>
           <VisuallyHidden>Your collection</VisuallyHidden>
         </h1>
-        <StampGrid stamps={stamps} />
+        <div className={styles.folder}>{grid}</div>
       </main>
     </CollectionShell>
   );

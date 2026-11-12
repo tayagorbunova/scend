@@ -1,5 +1,5 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { apiErrorSchema, stampListSchema, stampSchema, type Stamp } from "@scend/contracts";
+import { apiErrorSchema, stampSchema, type Stamp } from "@scend/contracts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DatabaseService } from "../../src/database/index.ts";
@@ -11,6 +11,7 @@ import {
   createDesign,
   createStampRequest,
   addOwnFragrance,
+  listAllStamps,
   patchStamp,
   postStamp,
   uploadStampPicture,
@@ -210,8 +211,7 @@ describe("updating a stamp", () => {
 
     expect(apiErrorSchema.parse(response.body).code).toBe(code);
 
-    const ownersList = await owner.agent.get("/stamps").expect(200);
-    expect(stampListSchema.parse(ownersList.body)).toEqual({ items: [othersStamp] });
+    expect(await listAllStamps(owner)).toEqual([othersStamp]);
   });
 
   it("answers 400, never 500, to creates that reuse pictures their stamps' saves are replacing at the same moment", async () => {
@@ -259,8 +259,7 @@ describe("updating a stamp", () => {
     const responses = await Promise.all(
       artworks.map((artwork) => patchStamp(user, stamp.id, { artwork })),
     );
-    const listResponse = await user.agent.get("/stamps").expect(200);
-    const { items } = stampListSchema.parse(listResponse.body);
+    const items = await listAllStamps(user);
 
     expect(responses.map((response) => response.status)).toEqual(
       Array<number>(SIMULTANEOUS_REQUESTS).fill(200),

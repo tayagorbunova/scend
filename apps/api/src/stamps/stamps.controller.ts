@@ -15,7 +15,9 @@ import {
   addFragranceSchema,
   createStampSchema,
   fragranceSearchQuerySchema,
+  stampListLimitSchema,
   stampSchema,
+  stampStatusSchema,
   updateStampSchema,
   type AddFragranceRequest,
   type AddFragranceResult,
@@ -23,6 +25,7 @@ import {
   type FragranceSearchResultList,
   type Stamp,
   type StampList,
+  type StampStatus,
   type UpdateStampRequest,
 } from "@scend/contracts";
 import type { ServerResponse } from "node:http";
@@ -34,8 +37,12 @@ export class StampsController {
   constructor(private readonly stamps: StampsService) {}
 
   @Get()
-  async listStamps(@CurrentUser() user: SessionUser): Promise<StampList> {
-    return { items: await this.stamps.listStamps(user.id) };
+  listStamps(
+    @CurrentUser() user: SessionUser,
+    @Query("status", { schema: stampStatusSchema }) status: StampStatus,
+    @Query("limit", { schema: stampListLimitSchema.optional() }) limit: number | undefined,
+  ): Promise<StampList> {
+    return this.stamps.listStamps(user.id, status, limit);
   }
 
   @Get("fragrance-search")

@@ -2,7 +2,8 @@ import type { Stamp, Wear } from "@scend/contracts";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 import { groupByPeriod } from "../../helpers/group-by-period";
-import { createStoryStamp, createStoryWear, STORY_STAMPS } from "../../helpers/story-wears";
+import { createStoryStamp, STORY_STAMPS } from "@/lib/story-stamps";
+import { createStoryWear } from "../../helpers/story-wears";
 import { WearHistoryView } from "./wear-history-view";
 
 const [COCO, BLEU, JADORE, WOOD, BACCARAT, SANTAL] = STORY_STAMPS;

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import type { CSSProperties } from "react";
-import { STORY_STAMPS } from "../../helpers/story-wears";
+import { STORY_STAMPS } from "@/lib/story-stamps";
 import { StampPile } from "./stamp-pile";
 
 const BROKEN_STAMP = { ...STORY_STAMPS[0], thumbnailUrl: "data:image/webp;base64,AAAA" };

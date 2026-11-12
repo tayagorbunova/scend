@@ -9,7 +9,7 @@ import {
   type StampDesign,
 } from "@scend/contracts";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { getStampLabel } from "./get-stamp-label";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import styles from "./stamp-thumbnail.module.css";
@@ -19,10 +19,11 @@ type ThumbnailStatus = "unknown" | "loading" | "loaded" | "failed";
 
 type StampThumbnailProps = {
   stamp: Pick<Stamp, "thumbnailUrl"> & { design: Pick<StampDesign, "backgroundColor" | "texts"> };
+  fetchPriority?: ComponentProps<typeof Image>["fetchPriority"];
   onError?: () => void;
 };
 
-export function StampThumbnail({ stamp, onError }: StampThumbnailProps) {
+export function StampThumbnail({ stamp, fetchPriority, onError }: StampThumbnailProps) {
   const [status, setStatus] = useState<ThumbnailStatus>("unknown");
   const pictureRef = useRef<HTMLImageElement>(null);
 
@@ -54,6 +55,7 @@ export function StampThumbnail({ stamp, onError }: StampThumbnailProps) {
         width={STAMP_THUMBNAIL_WIDTH}
         height={STAMP_THUMBNAIL_HEIGHT}
         unoptimized
+        fetchPriority={fetchPriority}
         onLoad={() => setStatus("loaded")}
         onError={handleError}
       />
