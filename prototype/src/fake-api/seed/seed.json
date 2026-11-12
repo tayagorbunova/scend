@@ -511,6 +511,390 @@
       "photoImageId": "c740d320-3957-445e-829f-7a92c89dbea4",
       "createdAt": "2026-10-22T13:26:26.572Z",
       "updatedAt": "2026-10-22T13:26:26.572Z"
+    },
+    {
+      "id": "f21daf22-ba5d-4ddf-8dcb-0abd6f731ae2",
+      "status": "draft",
+      "design": {
+        "backgroundColor": "#b8875a",
+        "noise": 0.25,
+        "photo": {
+          "x": 210,
+          "y": 300,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotation": 0
+        },
+        "texts": [
+          {
+            "x": 32,
+            "y": 32,
+            "fontSize": 32,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "brand",
+            "text": "Le Labo"
+          },
+          {
+            "x": 32,
+            "y": 75,
+            "fontSize": 24,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "fragrance",
+            "text": "Santal 33"
+          },
+          {
+            "x": 32,
+            "y": 548,
+            "fontSize": 20,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "date",
+            "text": "Nov 11, 2026"
+          }
+        ]
+      },
+      "fragrance": {
+        "id": "shared-le-labo-santal-33-eau_de_parfum",
+        "name": "Santal 33",
+        "concentration": "eau_de_parfum",
+        "brand": {
+          "id": "brand-le-labo",
+          "name": "Le Labo"
+        },
+        "isPrivate": false
+      },
+      "pictureImageId": "2ace9952-6e0b-40e6-b180-1908d4d02f5a",
+      "photoImageId": "db5e8248-50a7-4b5c-a14f-9498fe35b442",
+      "createdAt": "2026-11-11T15:07:10.747Z",
+      "updatedAt": "2026-11-11T15:07:10.747Z"
+    },
+    {
+      "id": "8b30d41c-fd04-41d5-8a2a-016d93a3a9b4",
+      "status": "draft",
+      "design": {
+        "backgroundColor": "#3d6f73",
+        "noise": 0.25,
+        "photo": {
+          "x": 210,
+          "y": 300,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotation": 0
+        },
+        "texts": [
+          {
+            "x": 32,
+            "y": 32,
+            "fontSize": 32,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "brand",
+            "text": "Byredo"
+          },
+          {
+            "x": 32,
+            "y": 75,
+            "fontSize": 24,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "fragrance",
+            "text": "Gypsy Water"
+          },
+          {
+            "x": 32,
+            "y": 548,
+            "fontSize": 20,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "date",
+            "text": "Nov 11, 2026"
+          }
+        ]
+      },
+      "fragrance": {
+        "id": "shared-byredo-gypsy-water-eau_de_parfum",
+        "name": "Gypsy Water",
+        "concentration": "eau_de_parfum",
+        "brand": {
+          "id": "brand-byredo",
+          "name": "Byredo"
+        },
+        "isPrivate": false
+      },
+      "pictureImageId": "37f6e348-762a-417a-8f96-7c62e53801e3",
+      "photoImageId": "3325277e-bc39-4589-b7b5-c455648c09ef",
+      "createdAt": "2026-11-11T15:07:45.503Z",
+      "updatedAt": "2026-11-11T15:07:45.503Z"
+    },
+    {
+      "id": "41b7e1ac-d52c-4280-95c2-25435740578a",
+      "status": "draft",
+      "design": {
+        "backgroundColor": "#6c8a47",
+        "noise": 0.25,
+        "photo": {
+          "x": 210,
+          "y": 300,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotation": 0
+        },
+        "texts": [
+          {
+            "x": 32,
+            "y": 32,
+            "fontSize": 32,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "brand",
+            "text": "Diptyque"
+          },
+          {
+            "x": 32,
+            "y": 75,
+            "fontSize": 24,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "fragrance",
+            "text": "Philosykos"
+          },
+          {
+            "x": 32,
+            "y": 548,
+            "fontSize": 20,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "date",
+            "text": "Nov 11, 2026"
+          }
+        ]
+      },
+      "fragrance": {
+        "id": "shared-diptyque-philosykos-eau_de_toilette",
+        "name": "Philosykos",
+        "concentration": "eau_de_toilette",
+        "brand": {
+          "id": "brand-diptyque",
+          "name": "Diptyque"
+        },
+        "isPrivate": false
+      },
+      "pictureImageId": "ff7def35-d2a4-4423-b679-1abdfb7cb031",
+      "photoImageId": "dd895293-b55b-4208-992e-5131a973eec7",
+      "createdAt": "2026-11-11T15:08:04.856Z",
+      "updatedAt": "2026-11-11T15:08:04.856Z"
+    },
+    {
+      "id": "6ac76b8c-e3b9-45a5-9088-4325de69c7ed",
+      "status": "draft",
+      "design": {
+        "backgroundColor": "#2e3d78",
+        "noise": 0.25,
+        "photo": {
+          "x": 210,
+          "y": 300,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotation": 0
+        },
+        "texts": [
+          {
+            "x": 32,
+            "y": 32,
+            "fontSize": 32,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "brand",
+            "text": "Guerlain"
+          },
+          {
+            "x": 32,
+            "y": 75,
+            "fontSize": 24,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "fragrance",
+            "text": "Shalimar"
+          },
+          {
+            "x": 32,
+            "y": 548,
+            "fontSize": 20,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "date",
+            "text": "Nov 11, 2026"
+          }
+        ]
+      },
+      "fragrance": {
+        "id": "shared-guerlain-shalimar-eau_de_parfum",
+        "name": "Shalimar",
+        "concentration": "eau_de_parfum",
+        "brand": {
+          "id": "brand-guerlain",
+          "name": "Guerlain"
+        },
+        "isPrivate": false
+      },
+      "pictureImageId": "f5ebe13f-38aa-45d8-988a-ee0a03546f83",
+      "photoImageId": "8a04c538-bedb-4590-a69e-0305036dffec",
+      "createdAt": "2026-11-11T15:08:24.103Z",
+      "updatedAt": "2026-11-11T15:08:24.103Z"
+    },
+    {
+      "id": "bf54eb6a-6721-408b-a5b5-28c2e1e3c7b3",
+      "status": "draft",
+      "design": {
+        "backgroundColor": "#c2566e",
+        "noise": 0.25,
+        "photo": {
+          "x": 210,
+          "y": 300,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotation": 0
+        },
+        "texts": [
+          {
+            "x": 32,
+            "y": 32,
+            "fontSize": 32,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "brand",
+            "text": "Viktor&Rolf"
+          },
+          {
+            "x": 32,
+            "y": 75,
+            "fontSize": 24,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "fragrance",
+            "text": "Flowerbomb"
+          },
+          {
+            "x": 32,
+            "y": 548,
+            "fontSize": 20,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "date",
+            "text": "Nov 11, 2026"
+          }
+        ]
+      },
+      "fragrance": {
+        "id": "shared-viktor-and-rolf-flowerbomb-eau_de_parfum",
+        "name": "Flowerbomb",
+        "concentration": "eau_de_parfum",
+        "brand": {
+          "id": "brand-viktor-and-rolf",
+          "name": "Viktor&Rolf"
+        },
+        "isPrivate": false
+      },
+      "pictureImageId": "cfcb45b8-5e1b-4463-ac85-1b0c47cc1c1e",
+      "photoImageId": "e8297ed1-235d-42f1-a023-5f4579cad7d6",
+      "createdAt": "2026-11-11T15:08:43.308Z",
+      "updatedAt": "2026-11-11T15:08:43.308Z"
+    },
+    {
+      "id": "65b8ab39-056e-451f-99ec-eca3633e650c",
+      "status": "draft",
+      "design": {
+        "backgroundColor": "#d9a441",
+        "noise": 0.25,
+        "photo": {
+          "x": 210,
+          "y": 300,
+          "scaleX": 1,
+          "scaleY": 1,
+          "rotation": 0
+        },
+        "texts": [
+          {
+            "x": 32,
+            "y": 32,
+            "fontSize": 32,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "brand",
+            "text": "Acqua di Parma"
+          },
+          {
+            "x": 32,
+            "y": 75,
+            "fontSize": 24,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "fragrance",
+            "text": "Fico di Amalfi"
+          },
+          {
+            "x": 32,
+            "y": 548,
+            "fontSize": 20,
+            "fill": "#ffffff",
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0,
+            "id": "date",
+            "text": "Nov 11, 2026"
+          }
+        ]
+      },
+      "fragrance": {
+        "id": "shared-acqua-di-parma-fico-di-amalfi-eau_de_toilette",
+        "name": "Fico di Amalfi",
+        "concentration": "eau_de_toilette",
+        "brand": {
+          "id": "brand-acqua-di-parma",
+          "name": "Acqua di Parma"
+        },
+        "isPrivate": false
+      },
+      "pictureImageId": "ea617bc0-be38-4e63-8a61-5aa098f4af51",
+      "photoImageId": "c7e5ecb7-de10-4fec-b446-4bf6714ffd7e",
+      "createdAt": "2026-11-11T15:51:11.037Z",
+      "updatedAt": "2026-11-11T15:51:11.037Z"
     }
   ],
   "privateFragrances": []

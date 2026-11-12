@@ -1,0 +1,272 @@
+.ge {
+  --ge-ink: var(--color-text-muted);
+  --ge-flap-time: 400ms;
+  --ge-quick-time: 250ms;
+  /* Slow lift, steady turn, slight settle; half way through the time the flap is upright. */
+  --ge-fold-easing: linear(0, 0.03 10%, 0.12 20%, 0.28 30%, 0.5 45%, 0.74 60%, 0.92 72%, 1.015 85%, 1);
+  --ge-rise-time: 300ms;
+  --ge-rise-stagger: 40ms;
+}
+
+/* Room above the envelope for the opened flap (100 of the drawing's 240 width), so it keeps the page's usual top gap. */
+.ge-shelf {
+  display: flex;
+  padding-block: calc(var(--ge-width) * 100 / 240) var(--space-8);
+}
+
+.ge-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Focus redraws the envelope's outline and top flap in the focus colour; the transparent outline shows as a ring in forced colours. */
+.ge-button:is(:focus-visible, [data-preview="focus"]) {
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Drawn above all the paper, so the outline stays as crisp as the flap edge instead of showing through the frost. */
+.ge-focus-outline {
+  z-index: 2;
+}
+
+.ge-focus-outline path {
+  fill: none;
+  stroke: transparent;
+  stroke-width: var(--focus-ring-width);
+  vector-effect: non-scaling-stroke;
+}
+
+.ge-button:is(:focus-visible, [data-preview="focus"]) :is(.ge-focus-outline path, .ge-flap .ge-sheet) {
+  stroke: var(--color-focus-ring);
+  stroke-width: var(--focus-ring-width);
+}
+
+@media (hover: hover) {
+  .ge-button:is(:hover, [data-preview="hover"]) {
+    --ge-ink: var(--color-text-accent);
+  }
+}
+
+.ge[data-open="true"] {
+  --ge-ink: var(--color-text);
+}
+
+/* The frame is the envelope's body, so focus and clicks hug it; the drawing reaches above it for the opened flap. */
+.ge-frame {
+  position: relative;
+  display: block;
+  width: var(--ge-width);
+  aspect-ratio: 240 / 165;
+}
+
+.ge-envelope {
+  position: absolute;
+  inset: calc(-100% / 165 * 100) 0 0;
+  isolation: isolate;
+  pointer-events: none;
+  perspective: calc(var(--ge-width) * 3);
+  perspective-origin: 50% 37.74%;
+}
+
+.ge-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ge-sheet {
+  fill: rgb(255 255 255 / var(--ge-alpha));
+  stroke: rgb(255 255 255 / 0.85);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The white paper edges vanish on a system background, so the envelope keeps its outline in the system text colour. */
+@media (forced-colors: active) {
+  .ge-sheet {
+    stroke: CanvasText;
+  }
+
+  .ge-button:is(:focus-visible, [data-preview="focus"]) :is(.ge-focus-outline path, .ge-flap .ge-sheet) {
+    stroke: Highlight;
+  }
+}
+
+.ge-stamps {
+  position: absolute;
+  top: 37.74%;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.ge-stamp {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: 28%;
+  rotate: var(--r);
+}
+
+.ge[data-open="true"] .ge-stamp {
+  opacity: 0;
+}
+
+/* Hinged on the body's top edge: the free edge lifts toward the viewer, then the flap lies flat above. */
+.ge-flap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform-origin: 50% 37.74%;
+}
+
+.ge[data-open="true"] .ge-flap {
+  z-index: -1;
+  transform: rotateX(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ge-stamp {
+    transition:
+      transform var(--ge-rise-time) var(--easing-out),
+      opacity var(--ge-rise-time) var(--easing-out),
+      translate var(--duration-medium) var(--easing-out),
+      rotate var(--duration-medium) var(--easing-out);
+  }
+
+  /* Once the flap is upright the stamps rise out of the envelope, one after another. */
+  .ge[data-open="true"] .ge-stamp {
+    transform: translateY(-90%);
+    transition-delay: calc(var(--ge-flap-time) * 0.45 + var(--i) * var(--ge-rise-stagger));
+  }
+
+  .ge-flap {
+    transition:
+      z-index 0s linear calc(var(--ge-flap-time) * 0.45),
+      transform var(--ge-flap-time) var(--ge-fold-easing);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ge[data-open="false"]:not([data-just-closed="true"]) .ge-button:is(:hover, [data-preview="hover"]) .ge-stamp {
+    translate: var(--hover-x) var(--hover-y);
+    rotate: calc(var(--r) + var(--hover-r));
+  }
+
+  /* Only lifting on hover is quick, so the flap answers at once; opening and closing keep the fold. */
+  .ge[data-open="false"]:not([data-just-closed="true"]) .ge-button:is(:hover, [data-preview="hover"]) .ge-flap {
+    transform: rotateX(35deg);
+    transition: transform var(--ge-quick-time) var(--easing-out);
+  }
+}
+
+.ge-frost {
+  position: absolute;
+  inset: 0;
+}
+
+.ge-clip {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.ge-frost-paper {
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / var(--ge-alpha));
+  backdrop-filter: blur(var(--ge-blur));
+}
+
+.ge-flap .ge-frost-paper {
+  background: rgb(255 255 255 / calc(var(--ge-alpha) + 0.15));
+}
+
+.ge-frost-edge {
+  fill: none;
+}
+
+.ge-label {
+  display: flex;
+  gap: var(--space-2);
+  color: var(--ge-ink);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  transition: color var(--duration-fast) var(--easing-out);
+}
+
+.ge-stress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-10);
+  padding-block: var(--space-6);
+}
+
+.ge-stress-case {
+  display: grid;
+  gap: var(--space-2);
+  width: var(--ge-stress-width, auto);
+  max-width: 100%;
+  container-type: inline-size;
+}
+
+.ge-stress-label {
+  color: var(--color-text-muted);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+}
+
+/* Folder transition: grid slots are named by position, so the view transition merges a slot that has a stamp on
+   both sides, fades out one that only had a stamp before and fades in one that only has a stamp after. */
+:root:active-view-transition-type(folder) [data-slot] {
+  view-transition-name: var(--collection-slot-name);
+  view-transition-class: folder-slot var(--collection-column);
+}
+
+:root:active-view-transition-type(folder) [data-slot] > a {
+  view-transition-name: none;
+}
+
+/* The envelope stays live, so its flap and rising stamps keep animating instead of being crossfaded as a snapshot. */
+:root:active-view-transition-type(folder) .ge-frame {
+  view-transition-name: drafts-envelope;
+}
+
+::view-transition-old(drafts-envelope) {
+  display: none;
+}
+
+::view-transition-group(drafts-envelope),
+::view-transition-new(drafts-envelope),
+:root:active-view-transition-type(folder)::view-transition-old(root),
+:root:active-view-transition-type(folder)::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(*.folder-slot) {
+  animation-duration: 300ms;
+  animation-timing-function: var(--easing-in-out);
+  animation-delay: 100ms;
+}
+
+::view-transition-group(*.folder-slot.collection-col-1) {
+  animation-delay: 120ms;
+}
+
+::view-transition-group(*.folder-slot.collection-col-2) {
+  animation-delay: 140ms;
+}
