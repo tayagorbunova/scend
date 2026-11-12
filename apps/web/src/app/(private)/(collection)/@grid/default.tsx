@@ -1,5 +1,10 @@
-import { SavedStampGrid } from "@/features/collection";
+import { DraftsShelf, getEnvelopeDrafts, SavedStampGrid } from "@/features/collection";
 
-export default function Grid() {
-  return <SavedStampGrid />;
+export default async function Grid() {
+  return (
+    <>
+      <DraftsShelf drafts={await getEnvelopeDrafts()} />
+      <SavedStampGrid />
+    </>
+  );
 }

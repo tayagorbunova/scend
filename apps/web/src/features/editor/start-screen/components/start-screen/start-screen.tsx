@@ -1,6 +1,7 @@
 import type { AddFragranceResult, Fragrance, FragranceSearchResult } from "@scend/contracts";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { getStampHref } from "@/lib/get-stamp-href";
 import { useLeaveGuard } from "@/lib/leave-guard/leave-guard";
 import { COLLECTION_ROUTE } from "@/lib/routes";
 import { Button } from "@/ui/button";
@@ -19,7 +20,6 @@ import { ExistingStampPicture } from "../existing-stamp-picture/existing-stamp-p
 import { FragranceField } from "../fragrance-field/fragrance-field";
 import { PhotoDropZone } from "../photo-drop-zone/photo-drop-zone";
 import { describeExistingMatch } from "./describe-existing-match";
-import { getExistingStampHref } from "./get-existing-stamp-href";
 import styles from "./start-screen.module.css";
 
 const CHOOSE_FRAGRANCE_MESSAGE = "Choose a fragrance from the list, or add it yourself.";
@@ -138,7 +138,7 @@ export function StartScreen({
 
   function openExistingStamp() {
     if (existingStamp) {
-      router.push(getExistingStampHref(existingStamp));
+      router.push(getStampHref(existingStamp));
     }
   }
 

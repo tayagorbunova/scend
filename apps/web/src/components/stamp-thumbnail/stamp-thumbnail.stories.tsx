@@ -97,3 +97,24 @@ export const KeepsTheStampShapeWhenThePictureFails: Story = {
     await expect(height).toBeCloseTo((width * 600) / 420, 0);
   },
 };
+
+export const KeepsTheStampShapeWhenThePictureFailsAtASmallSize: Story = {
+  tags: TEST_ONLY,
+  args: { stamp: FAILED },
+  decorators: [
+    (Story) => (
+      <div style={{ width: "2.5rem" }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const thumbnail = canvasElement.querySelector<HTMLElement>("[data-status]")!;
+
+    await waitFor(() => expect(thumbnail.dataset.status).toBe("failed"));
+
+    const { width, height } = thumbnail.getBoundingClientRect();
+
+    await expect(height).toBeCloseTo((width * 600) / 420, 0);
+  },
+};

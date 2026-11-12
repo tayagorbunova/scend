@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import { expect, fn, waitFor, within } from "storybook/test";
 import { LeaveGuardProvider } from "@/lib/leave-guard/leave-guard";
-import { createStoryStamp, STORY_STAMPS } from "../../helpers/story-wears";
+import { createStoryStamp, STORY_STAMPS } from "@/lib/story-stamps";
 import type { WearFormWrite } from "../../types/wear-form-write";
 import { WearForm } from "./wear-form";
 

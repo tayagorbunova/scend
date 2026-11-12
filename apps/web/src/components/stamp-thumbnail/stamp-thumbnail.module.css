@@ -20,6 +20,7 @@
   display: block;
   width: 100%;
   height: auto;
+  overflow: hidden;
 }
 
 .thumbnail[data-status="loading"] .picture {

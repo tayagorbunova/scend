@@ -3,7 +3,7 @@
 import type { Stamp } from "@scend/contracts";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { FRAGRANCE_ROUTE } from "@/lib/routes";
+import { getStampHref } from "@/lib/get-stamp-href";
 import { getTiltDirection } from "@/lib/get-tilt-direction";
 import { StampThumbnail } from "@/components/stamp-thumbnail/stamp-thumbnail";
 import { useHoverPausedAfterNavigation } from "./use-hover-paused-after-navigation";
@@ -29,7 +29,7 @@ export function StampGrid({ stamps }: StampGridProps) {
         <li key={stamp.id} className={styles.item}>
           <Link
             ref={markNearViewport}
-            href={`${FRAGRANCE_ROUTE}/${stamp.id}`}
+            href={getStampHref(stamp)}
             prefetch
             className={`${styles.link} ${tiltStyles.tilt}`}
             style={getTransitionNameStyle(stamp.id)}
