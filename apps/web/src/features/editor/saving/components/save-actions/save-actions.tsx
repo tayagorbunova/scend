@@ -7,7 +7,7 @@ import { CheckIcon } from "@/ui/icons";
 import { Message } from "@/ui/message";
 import type { EditedStamp } from "../../../types/edited-stamp";
 import type { EditorArtwork } from "../../../helpers/editor-artwork";
-import { getCloseHref } from "../../../helpers/edited-stamp";
+import { getSaveHref } from "../../../helpers/edited-stamp";
 import { DeleteStampButton } from "../delete-stamp-button/delete-stamp-button";
 import { getStampWriteErrorMessage } from "../../helpers/stamp-write-messages";
 import { UnsavedChangesPanel } from "../unsaved-changes-panel/unsaved-changes-panel";
@@ -88,14 +88,14 @@ export function SaveActions({
   }
 
   function handleSave() {
-    const closeHref = getCloseHref(editedStamp);
+    const saveHref = getSaveHref(editedStamp);
 
     if (isSavedStamp && !hasUnsavedChanges) {
-      router.push(closeHref);
+      router.push(saveHref);
       return;
     }
 
-    save("saved", closeHref);
+    save("saved", saveHref);
   }
 
   function handleDiscard() {
