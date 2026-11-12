@@ -10,3 +10,9 @@ export const uploadedPhotoSchema = z.object({
 });
 
 export type UploadedPhoto = z.infer<typeof uploadedPhotoSchema>;
+
+export const uploadPhotoSchema = z.object({
+  removeBackground: z.stringbool({ truthy: ["true"], falsy: ["false"] }),
+});
+
+export type UploadPhotoRequest = z.infer<typeof uploadPhotoSchema>;

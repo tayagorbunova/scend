@@ -11,6 +11,7 @@ import {
 import { eq } from "drizzle-orm";
 import { Client } from "pg";
 import sharp from "sharp";
+import type { Test } from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { BackgroundRemovalResult } from "../../src/background-removal/index.ts";
 import { DatabaseService } from "../../src/database/index.ts";
@@ -29,6 +30,10 @@ type CutoutShape = {
 };
 
 type RemovalFailure = Exclude<BackgroundRemovalResult["status"], "removed">;
+
+type UploadOptions = {
+  removeBackground: string;
+};
 
 const HOUR_MS = 60 * 60 * 1000;
 const SIMULTANEOUS_UPLOADS = 5;
@@ -130,12 +135,18 @@ describe("uploading a photo", () => {
   let user: TestUser;
   let testPhoto: Buffer;
 
-  function postPhoto(uploader: TestUser) {
-    return uploader.agent.post("/images/photos").set("Origin", WEB_ORIGIN);
+  function postPhoto(
+    uploader: TestUser,
+    { removeBackground }: UploadOptions = { removeBackground: "true" },
+  ) {
+    return uploader.agent
+      .post("/images/photos")
+      .set("Origin", WEB_ORIGIN)
+      .field("removeBackground", removeBackground);
   }
 
-  function postTestPhoto(uploader: TestUser) {
-    return postPhoto(uploader).attach("file", testPhoto, "bottle.jpg");
+  function postTestPhoto(uploader: TestUser, options?: UploadOptions) {
+    return postPhoto(uploader, options).attach("file", testPhoto, "bottle.jpg");
   }
 
   async function respondWithCutout(shape: CutoutShape, uncertaintyScore: number | null = 0) {
@@ -207,6 +218,42 @@ describe("uploading a photo", () => {
     });
     expect(await countImages(user)).toBe(1);
     expect(await countCutouts(user)).toBe(1);
+  });
+
+  it("keeps the background without calling Photoroom when removeBackground is false", async () => {
+    const sentBefore = countSentPhotos();
+
+    const response = await postTestPhoto(user, { removeBackground: "false" }).expect(201);
+    const photo = uploadedPhotoSchema.parse(response.body);
+    const file = storage.files.get(`users/${user.id}/${photo.id}.webp`);
+
+    expect(photo).toMatchObject({ width: 400, height: 600, warning: null });
+    expect(file?.contentType).toBe("image/webp");
+    expect(await sharp(file?.body).metadata()).toMatchObject({
+      format: "webp",
+      width: 400,
+      height: 600,
+      hasAlpha: false,
+    });
+    expect(countSentPhotos()).toBe(sentBefore);
+    expect(await countCutouts(user)).toBe(0);
+  });
+
+  it.each([
+    { case: "missing", send: (request: Test) => request },
+    {
+      case: "not true or false",
+      send: (request: Test) => request.field("removeBackground", "yes"),
+    },
+  ])("answers 400 when removeBackground is $case", async ({ send }) => {
+    const sentBefore = countSentPhotos();
+    const request = user.agent.post("/images/photos").set("Origin", WEB_ORIGIN);
+
+    const response = await send(request).attach("file", testPhoto, "bottle.jpg").expect(400);
+
+    expect(apiErrorSchema.parse(response.body).code).toBe("INVALID_REQUEST");
+    expect(countSentPhotos()).toBe(sentBefore);
+    expect(await countImages(user)).toBe(0);
   });
 
   it("sends Photoroom the prepared photo, upright and without hidden data, not the upload", async () => {
@@ -283,7 +330,7 @@ describe("uploading a photo", () => {
     expect(countSentPhotos()).toBe(sentBefore);
   });
 
-  it("refuses form fields next to the photo, so a request can't fill the server's memory with them", async () => {
+  it("refuses form fields other than removeBackground, so a request can't fill the server's memory with them", async () => {
     const sentBefore = countSentPhotos();
 
     const response = await postTestPhoto(user).field("note", "x").expect(400);
@@ -336,9 +383,17 @@ describe("uploading a photo", () => {
 
       expect(apiErrorSchema.parse(response.body)).toEqual({
         code: "DAILY_LIMIT_REACHED",
-        message: "You've reached today's limit of 20 photos. Please try again tomorrow.",
+        message: "You've reached today's limit of 20 cutouts. Please try again tomorrow.",
       });
       expect(countSentPhotos()).toBe(sentBefore);
+      expect(await countCutouts(user)).toBe(DAILY_CUTOUT_LIMIT);
+    });
+
+    it("doesn't count a photo with its background kept toward the daily limit", async () => {
+      await logCutouts(user, DAILY_CUTOUT_LIMIT, new Date());
+
+      await postTestPhoto(user, { removeBackground: "false" }).expect(201);
+
       expect(await countCutouts(user)).toBe(DAILY_CUTOUT_LIMIT);
     });
 

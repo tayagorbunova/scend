@@ -21,7 +21,7 @@ const MONTH_NAMES = [
 
 type StartingStamp = {
   fragrance: Pick<Fragrance, "name" | "brand">;
-  cutout: UploadedPhoto | null;
+  photo: UploadedPhoto | null;
   date: Date;
   brandLineCount: number;
 };
@@ -30,19 +30,19 @@ function formatStampDate(date: Date) {
   return `${MONTH_NAMES[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
 }
 
-function toStartingPhoto(cutout: UploadedPhoto): EditorPhoto {
+function toStartingPhoto(photo: UploadedPhoto): EditorPhoto {
   return {
-    id: cutout.id,
-    url: cutout.url,
-    warning: cutout.warning,
-    naturalSize: { width: cutout.width, height: cutout.height },
+    id: photo.id,
+    url: photo.url,
+    warning: photo.warning,
+    naturalSize: { width: photo.width, height: photo.height },
     placement: DEFAULT_PHOTO_PLACEMENT,
   };
 }
 
 export function buildStartingState({
   fragrance,
-  cutout,
+  photo,
   date,
   brandLineCount,
 }: StartingStamp): EditorState {
@@ -57,7 +57,7 @@ export function buildStartingState({
       { ...name, id: "fragrance", text: fragrance.name, y: name.y + extraBrandHeight },
       { ...dateText, id: "date", text: formatStampDate(date) },
     ],
-    photo: cutout && toStartingPhoto(cutout),
-    interaction: cutout ? { kind: "photo" } : { kind: "none" },
+    photo: photo && toStartingPhoto(photo),
+    interaction: photo ? { kind: "photo" } : { kind: "none" },
   };
 }

@@ -1,9 +1,18 @@
-import { Controller, ParseFilePipe, Post, UploadedFile, UseInterceptors } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  ParseFilePipe,
+  Post,
+  UploadedFile,
+  UseInterceptors,
+} from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import {
   MAX_IMAGE_UPLOAD_BYTES,
+  uploadPhotoSchema,
   type DiaryPhoto,
   type UploadedPhoto,
+  type UploadPhotoRequest,
   type UploadedStampPicture,
 } from "@scend/contracts";
 import { CurrentUser, type SessionUser } from "../auth/index.ts";
@@ -15,17 +24,20 @@ type IncomingFile = {
 
 const UPLOAD_OPTIONS = { limits: { fileSize: MAX_IMAGE_UPLOAD_BYTES, files: 1, fields: 0 } };
 
+const PHOTO_UPLOAD_OPTIONS = { limits: { ...UPLOAD_OPTIONS.limits, fields: 1 } };
+
 @Controller("images")
 export class ImagesController {
   constructor(private readonly images: ImagesService) {}
 
   @Post("photos")
-  @UseInterceptors(FileInterceptor("file", UPLOAD_OPTIONS))
+  @UseInterceptors(FileInterceptor("file", PHOTO_UPLOAD_OPTIONS))
   uploadPhoto(
     @CurrentUser() user: SessionUser,
     @UploadedFile(new ParseFilePipe()) file: IncomingFile,
+    @Body({ schema: uploadPhotoSchema }) request: UploadPhotoRequest,
   ): Promise<UploadedPhoto> {
-    return this.images.uploadPhoto(user.id, file.buffer);
+    return this.images.uploadPhoto(user.id, file.buffer, request);
   }
 
   @Post("diary-photos")

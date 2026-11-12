@@ -11,17 +11,17 @@ export function NewStamp() {
   const [fragrance, setFragrance] = useState<Fragrance | null>(null);
 
   if (fragrance && upload.isSuccess) {
-    return <StartingStampEditor fragrance={fragrance} cutout={upload.data} />;
+    return <StartingStampEditor fragrance={fragrance} photo={upload.data} />;
   }
 
   if (fragrance && upload.isIdle) {
-    return <StartingStampEditor fragrance={fragrance} cutout={null} />;
+    return <StartingStampEditor fragrance={fragrance} photo={null} />;
   }
 
   return (
     <StartScreen
       upload={upload}
-      isWaitingForCutout={fragrance !== null}
+      isWaitingForPhoto={fragrance !== null}
       onContinue={setFragrance}
       onCancelWaiting={() => setFragrance(null)}
     />

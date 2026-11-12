@@ -8,16 +8,16 @@ import { STAMP_TEMPLATE } from "./stamp-template";
 const OUD_WOOD = { name: "Oud Wood", brand: { id: "b1", name: "Tom Ford" } };
 const SEPTEMBER_27 = new Date(2026, 8, 27);
 
-const CUTOUT: UploadedPhoto = {
+const PHOTO: UploadedPhoto = {
   id: "9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
-  url: "https://images.example/cutout.png",
+  url: "https://images.example/photo.png",
   width: 400,
   height: 800,
   warning: null,
 };
 
 function getDateText(date: Date) {
-  const state = buildStartingState({ fragrance: OUD_WOOD, cutout: null, date, brandLineCount: 1 });
+  const state = buildStartingState({ fragrance: OUD_WOOD, photo: null, date, brandLineCount: 1 });
 
   return state.texts.find((text) => text.id === "date")?.text;
 }
@@ -26,7 +26,7 @@ describe("buildStartingState", () => {
   it("puts the brand, the name and the date in the template's places, with nothing selected", () => {
     const state = buildStartingState({
       fragrance: OUD_WOOD,
-      cutout: null,
+      photo: null,
       date: SEPTEMBER_27,
       brandLineCount: 1,
     });
@@ -47,7 +47,7 @@ describe("buildStartingState", () => {
   it("moves the name below a brand that wraps", () => {
     const state = buildStartingState({
       fragrance: OUD_WOOD,
-      cutout: null,
+      photo: null,
       date: SEPTEMBER_27,
       brandLineCount: 2,
     });
@@ -56,17 +56,17 @@ describe("buildStartingState", () => {
     expect(state.texts[1]?.y).toBe(STAMP_TEMPLATE.texts.fragrance.y + lineHeight);
   });
 
-  it("centres the cutout at the default size and selects it", () => {
+  it("centres the photo at the default size and selects it", () => {
     const state = buildStartingState({
       fragrance: OUD_WOOD,
-      cutout: CUTOUT,
+      photo: PHOTO,
       date: SEPTEMBER_27,
       brandLineCount: 1,
     });
 
     expect(state.photo).toEqual({
-      id: CUTOUT.id,
-      url: CUTOUT.url,
+      id: PHOTO.id,
+      url: PHOTO.url,
       warning: null,
       naturalSize: { width: 400, height: 800 },
       placement: DEFAULT_PHOTO_PLACEMENT,

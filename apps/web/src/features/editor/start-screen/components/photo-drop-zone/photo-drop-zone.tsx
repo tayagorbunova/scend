@@ -1,6 +1,7 @@
 import { PHOTO_TYPES, STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
 import { useEffect, useState } from "react";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
+import { Checkbox } from "@/ui/checkbox";
 import { FileDropZone } from "@/ui/file-drop-zone";
 import { ImageIcon } from "@/ui/icons";
 import { Message } from "@/ui/message";
@@ -13,7 +14,6 @@ import type { PhotoUpload } from "../../../photos/hooks/use-photo-upload";
 import styles from "./photo-drop-zone.module.css";
 
 const PHOTO_MARGIN = 40;
-const MAKING_CUTOUT_MESSAGE = "Making your cutout…";
 
 type PhotoDropZoneProps = {
   upload: PhotoUpload;
@@ -36,9 +36,13 @@ function getLabel(upload: PhotoUpload) {
   return "Replace photo";
 }
 
+function getPendingMessage(upload: PhotoUpload) {
+  return upload.variables?.removeBackground ? "Making your cutout…" : "Uploading your photo…";
+}
+
 function getStatusMessage(upload: PhotoUpload) {
   if (upload.isPending) {
-    return MAKING_CUTOUT_MESSAGE;
+    return getPendingMessage(upload);
   }
 
   if (!upload.data) {
@@ -49,7 +53,7 @@ function getStatusMessage(upload: PhotoUpload) {
     return PHOTO_WARNING_MESSAGES[upload.data.warning];
   }
 
-  return "Your cutout is ready.";
+  return upload.variables?.removeBackground ? "Your cutout is ready." : "Your photo is ready.";
 }
 
 export function PhotoDropZone({ upload }: PhotoDropZoneProps) {
@@ -78,7 +82,7 @@ export function PhotoDropZone({ upload }: PhotoDropZoneProps) {
     }
 
     setPreview({ url: URL.createObjectURL(file), isShowable: true });
-    upload.mutate(file);
+    upload.mutate({ file, removeBackground: upload.removeBackground });
   }
 
   function handlePictureError() {
@@ -123,7 +127,7 @@ export function PhotoDropZone({ upload }: PhotoDropZoneProps) {
             </svg>
             {upload.isPending && (
               <span className={styles.overlay}>
-                <Spinner label={MAKING_CUTOUT_MESSAGE} />
+                <Spinner label={getPendingMessage(upload)} />
               </span>
             )}
             {!pictureUrl && !upload.isPending && (
@@ -137,6 +141,13 @@ export function PhotoDropZone({ upload }: PhotoDropZoneProps) {
           </span>
         )}
       </FileDropZone>
+      <Checkbox
+        isSelected={upload.removeBackground}
+        isDisabled={upload.isPending}
+        onChange={upload.setRemoveBackground}
+      >
+        Remove background
+      </Checkbox>
       <Message kind="status">{getStatusMessage(upload)}</Message>
       {upload.error && <Message kind="alert">{getPhotoUploadErrorMessage(upload.error)}</Message>}
     </div>

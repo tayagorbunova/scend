@@ -1,4 +1,8 @@
-import { MAX_IMAGE_UPLOAD_BYTES, type UploadedPhoto } from "@scend/contracts";
+import {
+  MAX_IMAGE_UPLOAD_BYTES,
+  type UploadedPhoto,
+  type UploadPhotoRequest,
+} from "@scend/contracts";
 import { requestFromBrowser } from "@/lib/api/request-from-browser";
 import { shrinkPhoto } from "@/lib/photos/shrink-photo";
 
@@ -9,7 +13,7 @@ export class PhotoTooBigError extends Error {
   }
 }
 
-export async function uploadPhoto(file: File) {
+export async function uploadPhoto({ file, removeBackground }: UploadPhotoRequest & { file: File }) {
   const photo = await shrinkPhoto(file);
 
   if (photo.size > MAX_IMAGE_UPLOAD_BYTES) {
@@ -18,6 +22,7 @@ export async function uploadPhoto(file: File) {
 
   const form = new FormData();
   form.append("file", photo, photo.name);
+  form.append("removeBackground", String(removeBackground));
 
   return requestFromBrowser<UploadedPhoto>("/images/photos", { method: "POST", body: form });
 }
