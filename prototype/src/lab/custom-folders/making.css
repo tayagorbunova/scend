@@ -1,0 +1,213 @@
+/* The making tile: the dashed New folder envelope with the name field where its label was. */
+.mk-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mk-tile .cf-new-drawing {
+  opacity: 1;
+}
+
+.mk-envelope {
+  display: block;
+}
+
+/* Picked stamps drop into the envelope as they're ticked. */
+@media (prefers-reduced-motion: no-preference) {
+  .mk-envelope .ge-stamp {
+    transition:
+      transform 300ms var(--easing-out),
+      opacity 300ms var(--easing-out);
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-70%);
+    }
+  }
+}
+
+/* The label follows the name typed in the header. */
+.mk-tile .cf-label {
+  --cf-ink: var(--color-text);
+}
+
+.mk-intro {
+  display: grid;
+  gap: var(--space-4);
+  padding-block-end: var(--space-8);
+}
+
+/* The search sits on the same warm off-white as the folder colour popover. */
+.mk-intro input {
+  background: var(--blush-50);
+}
+
+/* Brightens on hover instead of greying, so it stays warm. */
+.mk-intro input[data-hovered] {
+  background: var(--color-surface);
+}
+
+.mk-hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm, 0.875rem);
+}
+
+.mk-search-label {
+  color: var(--color-text-label);
+  font-size: var(--font-size-xs);
+}
+
+.mk-search input {
+  padding: var(--space-2) 0;
+  border: 0;
+  border-bottom: var(--border-width-thin, 1px) solid var(--color-border-field);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+}
+
+.mk-search input:focus-visible {
+  border-bottom-color: var(--color-focus-ring);
+  outline: none;
+}
+
+/* Pick grid. */
+.mk-stamp {
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* Every stamp is pale until picked; picking brings back its colour. */
+.mk-stamp[aria-pressed="false"] > :first-child {
+  opacity: var(--mk-pale);
+}
+
+/* Hover or keyboard focus brings an unpicked stamp halfway back to its colour, as a preview of picking it. */
+.mk-stamp[aria-pressed="false"]:focus-visible > :first-child {
+  opacity: calc((var(--mk-pale) + 1) / 2);
+}
+
+@media (hover: hover) {
+  .mk-stamp[aria-pressed="false"]:hover > :first-child {
+    opacity: calc((var(--mk-pale) + 1) / 2);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mk-stamp {
+    transition: rotate var(--duration-medium) var(--easing-out-soft);
+  }
+
+  .mk-stamp > :first-child {
+    transition: opacity var(--duration-medium) var(--easing-out);
+  }
+}
+
+.mk-no-match {
+  padding-block: var(--space-12);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* Entering and leaving the making mode: the grid's stamps slide by slot to make room for the header and search, which
+   fade in behind them once they've moved; an open folder's header stays and turns into the name field. Envelopes and
+   the rest of the page switch at once. */
+:root:active-view-transition-type(making) [data-slot] {
+  view-transition-name: var(--collection-slot-name);
+  view-transition-class: making-slot;
+}
+
+:root:active-view-transition-type(making) :is([data-slot] > *, .ge-button, .cf-new .cf-button) {
+  view-transition-name: none;
+}
+
+/* When making a new folder, the dashed New folder envelope and the real one it turns into share a name, so one
+   crossfades into the other. Only then: while editing, both tiles are on the shelf at once. */
+:root:active-view-transition-type(making)
+  :is(.cf-shelf:not(:has(.mk-tile)) .cf-new .cf-new-frame, .mk-tile[data-new] .ge-frame) {
+  view-transition-name: making-tile;
+}
+
+/* "New folder" glides to make room for the count, which fades in beside it. */
+:root:active-view-transition-type(making)
+  :is(.cf-shelf:not(:has(.mk-tile)) .cf-new .cf-label, .mk-tile[data-new] .cf-name) {
+  view-transition-name: making-label;
+}
+
+:root:active-view-transition-type(making) .mk-tile[data-new] .mk-count {
+  view-transition-name: making-count;
+}
+
+::view-transition-group(making-tile),
+::view-transition-group(making-label) {
+  animation-duration: var(--duration-medium);
+  animation-timing-function: var(--easing-in-out);
+}
+
+::view-transition-new(making-count):only-child {
+  animation: mk-slide-in var(--duration-medium) var(--easing-out) both;
+}
+
+::view-transition-old(making-count):only-child {
+  animation: mk-fade-out var(--duration-fast) var(--easing-out) both;
+}
+
+:root:active-view-transition-type(making) .mk-intro {
+  view-transition-name: making-intro;
+}
+
+:root:active-view-transition-type(making) .fc-header {
+  view-transition-name: folder-header;
+}
+
+:root:active-view-transition-type(making)::view-transition-old(root),
+:root:active-view-transition-type(making)::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(*.making-slot) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--easing-standard);
+}
+
+::view-transition-new(making-intro):only-child {
+  animation: mk-rise-in 260ms var(--easing-out) 140ms both;
+}
+
+::view-transition-old(making-intro):only-child {
+  animation: mk-fade-out 140ms var(--easing-out) both;
+}
+
+::view-transition-new(folder-header):only-child {
+  animation: mk-rise-in 260ms var(--easing-out) 120ms both;
+}
+
+::view-transition-old(folder-header):only-child {
+  animation: mk-fade-out 140ms var(--easing-out) both;
+}
+
+@keyframes mk-rise-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-2);
+  }
+}
+
+@keyframes mk-slide-in {
+  from {
+    opacity: 0;
+    translate: var(--space-2) 0;
+  }
+}
+
+@keyframes mk-fade-out {
+  to {
+    opacity: 0;
+  }
+}

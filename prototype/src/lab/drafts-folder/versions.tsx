@@ -1,6 +1,9 @@
-import { useId, useState, type CSSProperties } from "react";
+import type { Stamp } from "@scend/contracts";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import { StampThumbnail } from "@/features/collection/stamp-thumbnail";
+import type { Values } from "../types";
 import { DraftGrid, type VersionProps } from "./parts";
+import type { Preview } from "./scenarios";
 
 // Body is 240×165; the frame reserves 100 above it for the opened flap.
 const VIEW_BOX = "0 -100 240 265";
@@ -19,10 +22,6 @@ const SCATTER_ROTATION = [-13, 9, -4, 6, -9, 12];
 const SCATTER_LEFT = 13;
 const SCATTER_RIGHT = 59;
 
-// On hover each stamp shifts its own small way, as if the envelope was nudged.
-const HOVER_X = [-3, 2, -2, 3, -1, 2];
-const HOVER_Y = [-4, -6, -3, -5, -4, -6];
-const HOVER_ROTATION = [-3, 2, 3, -2, 2, -3];
 
 function getStampStyle(index: number, count: number) {
   const step = count > 1 ? (SCATTER_RIGHT - SCATTER_LEFT) / (count - 1) : 0;
@@ -32,10 +31,8 @@ function getStampStyle(index: number, count: number) {
     "--i": index,
     "--x": `${x}%`,
     "--y": `${SCATTER_Y[index]}%`,
-    "--r": `${SCATTER_ROTATION[index]}deg`,
-    "--hover-x": `${HOVER_X[index]}px`,
-    "--hover-y": `${HOVER_Y[index]}px`,
-    "--hover-r": `${HOVER_ROTATION[index]}deg`,
+    // Fewer stamps lie straighter, as in the app.
+    "--r": `${(SCATTER_ROTATION[index]! * count) / SCATTER_ROTATION.length}deg`,
   } as CSSProperties;
 }
 
@@ -58,64 +55,89 @@ function Frosted({ path }: { path: string }) {
   );
 }
 
-export function Sealed({ drafts, values, isOpen, onToggle, savedGrid, preview = null }: VersionProps) {
-  // After a close by click the pointer is still over the envelope; skip the hover lift until it leaves, so closing keeps the fold.
-  const [isJustClosed, setJustClosed] = useState(false);
-  const stamps = drafts.slice(0, MAX_PREVIEW_STAMPS);
-  const style = {
+export type EnvelopeProps = {
+  stamps: Stamp[];
+  label: ReactNode;
+  values: Values;
+  isOpen: boolean;
+  onToggle: () => void;
+  // Unique per envelope on a shelf, so view transitions don't see duplicate names.
+  name?: string;
+  // A colour mixed into the paper; without one the paper stays white.
+  tint?: string;
+  preview?: Preview;
+};
+
+export function getEnvelopeStyle(values: Values) {
+  return {
     "--ge-flap-time": `${values.openTime}ms`,
     "--ge-alpha": values.whiteness,
     "--ge-blur": `${values.blur}px`,
-    "--ge-width": `${values.width}rem`,
+    // Left to the shelf when it sizes envelopes by its columns.
+    ...(values.width === undefined ? {} : { "--ge-width": `${values.width}rem` }),
   } as CSSProperties;
+}
 
+export function EnvelopeFrame({ stamps: allStamps }: { stamps: Stamp[] }) {
+  const stamps = allStamps.slice(0, MAX_PREVIEW_STAMPS);
+
+  return (
+    <span className="ge-frame">
+      <span className="ge-envelope">
+        <svg className="ge-layer" viewBox={VIEW_BOX} aria-hidden="true">
+          <path className="ge-sheet" d={BODY} />
+        </svg>
+        <span className="ge-stamps" aria-hidden="true">
+          {stamps.map((stamp, index) => (
+            <span key={stamp.id} className="ge-stamp" style={getStampStyle(index, stamps.length)}>
+              <StampThumbnail stamp={stamp} />
+            </span>
+          ))}
+        </span>
+        <Frosted path={WING_LEFT} />
+        <Frosted path={WING_RIGHT} />
+        <Frosted path={BOTTOM} />
+        <span className="ge-flap">
+          <Frosted path={FLAP} />
+        </span>
+        <svg className="ge-layer ge-focus-outline" viewBox={VIEW_BOX} aria-hidden="true">
+          <path d={BODY} />
+        </svg>
+      </span>
+    </span>
+  );
+}
+
+export function Envelope({ stamps: allStamps, label, values, isOpen, onToggle, name = "drafts", tint, preview = null }: EnvelopeProps) {
+  const style = { ...getEnvelopeStyle(values), "--ge-vt-name": `envelope-${name}`, "--ge-tint": tint } as CSSProperties;
+
+  return (
+    <div className="ge" data-open={isOpen} style={style}>
+      <button
+        type="button"
+        className="ge-button"
+        data-preview={preview ?? undefined}
+        aria-expanded={isOpen}
+        onClick={onToggle}
+      >
+        <EnvelopeFrame stamps={allStamps} />
+        <span className="ge-label">{label}</span>
+      </button>
+    </div>
+  );
+}
+
+export function Sealed({ drafts, values, isOpen, onToggle, savedGrid, preview = null }: VersionProps) {
   if (drafts.length === 0) {
     return savedGrid;
   }
 
   return (
-    <div className="ge" data-open={isOpen} data-just-closed={isJustClosed} style={style}>
-      <div className="ge-shelf">
-        <button
-          type="button"
-          className="ge-button"
-          data-preview={preview ?? undefined}
-          aria-expanded={isOpen}
-          onClick={() => {
-            setJustClosed(isOpen);
-            onToggle();
-          }}
-          onPointerLeave={() => setJustClosed(false)}
-        >
-          <span className="ge-frame">
-            <span className="ge-envelope">
-              <svg className="ge-layer" viewBox={VIEW_BOX} aria-hidden="true">
-                <path className="ge-sheet" d={BODY} />
-              </svg>
-              <span className="ge-stamps" aria-hidden="true">
-                {stamps.map((stamp, index) => (
-                  <span key={stamp.id} className="ge-stamp" style={getStampStyle(index, stamps.length)}>
-                    <StampThumbnail stamp={stamp} />
-                  </span>
-                ))}
-              </span>
-              <Frosted path={WING_LEFT} />
-              <Frosted path={WING_RIGHT} />
-              <Frosted path={BOTTOM} />
-              <span className="ge-flap">
-                <Frosted path={FLAP} />
-              </span>
-              <svg className="ge-layer ge-focus-outline" viewBox={VIEW_BOX} aria-hidden="true">
-                <path d={BODY} />
-              </svg>
-            </span>
-          </span>
-          <span className="ge-label">
-            Drafts {drafts.length}
-          </span>
-        </button>
+    <>
+      <div className="ge-shelf" style={getEnvelopeStyle(values)}>
+        <Envelope stamps={drafts} label={`Drafts ${drafts.length}`} values={values} isOpen={isOpen} onToggle={onToggle} preview={preview} />
       </div>
       {isOpen ? <DraftGrid drafts={drafts} /> : savedGrid}
-    </div>
+    </>
   );
 }

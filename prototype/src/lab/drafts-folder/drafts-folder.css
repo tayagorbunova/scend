@@ -1,5 +1,8 @@
 .ge {
   --ge-ink: var(--color-text-muted);
+  /* White paper, or white mixed with the folder's tint; Drafts has no tint. */
+  --ge-tint-colour: var(--ge-tint, white);
+  --ge-paper: color-mix(in oklab, var(--ge-tint-colour) var(--ge-tint-amount, 0%), white);
   --ge-flap-time: 400ms;
   --ge-quick-time: 250ms;
   /* Slow lift, steady turn, slight settle; half way through the time the flap is upright. */
@@ -28,6 +31,8 @@
 
 /* Focus redraws the envelope's outline and top flap in the focus colour; the transparent outline shows as a ring in forced colours. */
 .ge-button:is(:focus-visible, [data-preview="focus"]) {
+  --ge-ink: var(--color-text-accent);
+
   outline: var(--focus-ring-width) solid transparent;
   outline-offset: var(--focus-ring-offset);
 }
@@ -72,7 +77,9 @@
   inset: calc(-100% / 165 * 100) 0 0;
   isolation: isolate;
   pointer-events: none;
-  perspective: calc(var(--ge-width) * 3);
+  /* Makes this a backdrop root, so the frost blurs the same with or without a view-transition name, as in the app. */
+  filter: opacity(1);
+  perspective: calc(var(--ge-width) * 9);
   perspective-origin: 50% 37.74%;
 }
 
@@ -85,8 +92,14 @@
 }
 
 .ge-sheet {
-  fill: rgb(255 255 255 / var(--ge-alpha));
-  stroke: rgb(255 255 255 / 0.85);
+  fill: color-mix(in oklab, var(--ge-paper) calc(var(--ge-alpha) * 100%), transparent);
+  /* A lighter mix of the tint than the paper, so a tinted folder's edges carry its colour but still read as highlights;
+     Drafts' stay white. */
+  stroke: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--ge-tint-colour) calc(var(--ge-tint-amount, 0%) * 0.45), white) 92%,
+    transparent
+  );
   stroke-width: 1;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -119,6 +132,12 @@
   rotate: var(--r);
 }
 
+/* Glides with the grid's stamps when a card or the editor opens or closes, as in the app. */
+.ge-button {
+  view-transition-name: var(--ge-vt-name);
+  view-transition-class: collection-stamp var(--collection-direction) var(--shelf-column, collection-col-0);
+}
+
 .ge[data-open="true"] .ge-stamp {
   opacity: 0;
 }
@@ -140,9 +159,7 @@
   .ge-stamp {
     transition:
       transform var(--ge-rise-time) var(--easing-out),
-      opacity var(--ge-rise-time) var(--easing-out),
-      translate var(--duration-medium) var(--easing-out),
-      rotate var(--duration-medium) var(--easing-out);
+      opacity var(--ge-rise-time) var(--easing-out);
   }
 
   /* Once the flap is upright the stamps rise out of the envelope, one after another. */
@@ -155,19 +172,6 @@
     transition:
       z-index 0s linear calc(var(--ge-flap-time) * 0.45),
       transform var(--ge-flap-time) var(--ge-fold-easing);
-  }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .ge[data-open="false"]:not([data-just-closed="true"]) .ge-button:is(:hover, [data-preview="hover"]) .ge-stamp {
-    translate: var(--hover-x) var(--hover-y);
-    rotate: calc(var(--r) + var(--hover-r));
-  }
-
-  /* Only lifting on hover is quick, so the flap answers at once; opening and closing keep the fold. */
-  .ge[data-open="false"]:not([data-just-closed="true"]) .ge-button:is(:hover, [data-preview="hover"]) .ge-flap {
-    transform: rotateX(35deg);
-    transition: transform var(--ge-quick-time) var(--easing-out);
   }
 }
 
@@ -185,12 +189,12 @@
 .ge-frost-paper {
   position: absolute;
   inset: 0;
-  background: rgb(255 255 255 / var(--ge-alpha));
+  background: color-mix(in oklab, var(--ge-paper) calc(var(--ge-alpha) * 100%), transparent);
   backdrop-filter: blur(var(--ge-blur));
 }
 
 .ge-flap .ge-frost-paper {
-  background: rgb(255 255 255 / calc(var(--ge-alpha) + 0.15));
+  background: color-mix(in oklab, var(--ge-paper) calc((var(--ge-alpha) + 0.15) * 100%), transparent);
 }
 
 .ge-frost-edge {
@@ -231,42 +235,29 @@
 }
 
 /* Folder transition: grid slots are named by position, so the view transition merges a slot that has a stamp on
-   both sides, fades out one that only had a stamp before and fades in one that only has a stamp after. */
+   both sides, fades out one that only had a stamp before and fades in one that only has a stamp after. Timings are in
+   collection-transitions.css, as in the app. */
 :root:active-view-transition-type(folder) [data-slot] {
   view-transition-name: var(--collection-slot-name);
-  view-transition-class: folder-slot var(--collection-column);
+  view-transition-class: collection-folder-slot var(--collection-column);
 }
 
-:root:active-view-transition-type(folder) [data-slot] > a {
+:root:active-view-transition-type(folder) [data-slot] > a,
+:root:active-view-transition-type(folder) .ge-button {
   view-transition-name: none;
 }
 
 /* The envelope stays live, so its flap and rising stamps keep animating instead of being crossfaded as a snapshot. */
 :root:active-view-transition-type(folder) .ge-frame {
-  view-transition-name: drafts-envelope;
+  view-transition-name: var(--ge-vt-name);
+  view-transition-class: shelf-item;
 }
 
-::view-transition-old(drafts-envelope) {
+::view-transition-old(*.shelf-item) {
   display: none;
 }
 
-::view-transition-group(drafts-envelope),
-::view-transition-new(drafts-envelope),
-:root:active-view-transition-type(folder)::view-transition-old(root),
-:root:active-view-transition-type(folder)::view-transition-new(root) {
+::view-transition-group(*.shelf-item),
+::view-transition-new(*.shelf-item) {
   animation: none;
-}
-
-::view-transition-group(*.folder-slot) {
-  animation-duration: 300ms;
-  animation-timing-function: var(--easing-in-out);
-  animation-delay: 100ms;
-}
-
-::view-transition-group(*.folder-slot.collection-col-1) {
-  animation-delay: 120ms;
-}
-
-::view-transition-group(*.folder-slot.collection-col-2) {
-  animation-delay: 140ms;
 }

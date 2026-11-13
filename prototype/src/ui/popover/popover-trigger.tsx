@@ -19,6 +19,9 @@ type PopoverTriggerProps = PropsWithChildren<{
   triggerRef?: RefObject<Element | null>;
   title: string;
   placement?: PopoverPlacement;
+  width?: "regular" | "wide";
+  // Flat: the Create a Scend stamp's off-white, no shadow, a thin outline instead.
+  surface?: "raised" | "flat";
 }>;
 
 export function PopoverTrigger({
@@ -26,6 +29,8 @@ export function PopoverTrigger({
   triggerRef,
   title,
   placement = "top start",
+  width = "regular",
+  surface = "raised",
   children,
 }: PopoverTriggerProps) {
   return (
@@ -35,7 +40,7 @@ export function PopoverTrigger({
         triggerRef={triggerRef}
         placement={placement}
         offset={OVERLAY_OFFSET}
-        className={`${surfaceStyles.surface} ${styles.panel}`}
+        className={`${surfaceStyles.surface} ${surface === "flat" ? surfaceStyles.flat : ""} ${styles.panel} ${styles[width]}`}
       >
         <AriaDialog className={styles.dialog}>
           <Heading slot="title" className={styles.title}>

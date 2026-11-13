@@ -1,9 +1,8 @@
 import type { PropsWithChildren } from "react";
-import { DraftsFolder } from "@/lab/drafts-folder/drafts-folder";
+import { CustomFolders } from "@/lab/custom-folders/custom-folders";
 import { VisuallyHidden } from "@/ui/visually-hidden";
 import { PANEL_ATTRIBUTE } from "./collection-panel";
 import { CollectionShell } from "./collection-shell";
-import { StampGrid } from "./stamp-grid";
 import { useSavedStamps } from "./use-saved-stamps";
 import styles from "./collection-layout.module.css";
 import "./collection-transitions.css";
@@ -21,7 +20,7 @@ export function CollectionLayout({ children }: PropsWithChildren) {
         <h1>
           <VisuallyHidden>Your collection</VisuallyHidden>
         </h1>
-        <DraftsFolder savedGrid={<StampGrid stamps={stamps} />} />
+        <CustomFolders saved={stamps} />
       </main>
     </CollectionShell>
   );
