@@ -5,7 +5,15 @@ import { PopoverDrillIn } from "@/ui/popover";
 import { Slider } from "@/ui/slider";
 import { useEditorDispatch, useEditorState } from "@/features/editor/state/editor-provider";
 import type { StampBorder } from "@/features/editor/state/editor-state";
-import { BORDER_THICKNESS, CAPTION_RATIO, DEFAULT_BORDER_COLOR } from "./border-layout";
+import { useExploration } from "../use-exploration";
+import {
+  BORDER_THICKNESS,
+  CAPTION_RATIO,
+  DEFAULT_BORDER_COLOR,
+  getCaptionHeight,
+  getCaptionHeightRange,
+} from "./border-layout";
+import { getBorderState } from "./border-states";
 
 type BorderType = "none" | StampBorder["kind"];
 
@@ -19,6 +27,7 @@ const BORDER_TYPES: Choice<BorderType>[] = [
 export function BorderControls() {
   const { border } = useEditorState();
   const dispatch = useEditorDispatch();
+  const borderStates = useExploration("stamp-border");
 
   function handleTypeChange(type: BorderType) {
     if (type === "none") {
@@ -48,6 +57,7 @@ export function BorderControls() {
 
   return (
     <PopoverDrillIn
+      defaultPage={getBorderState(borderStates.current).page}
       title="Border"
       detailTitle="Color"
       detail={border && <ColorFields value={border.color} onChange={handleColorChange} />}
@@ -70,6 +80,16 @@ export function BorderControls() {
                 step={1}
                 onChange={(thickness) => dispatch({ type: "setBorderThickness", thickness })}
               />
+              {border.kind === "caption" && (
+                <Slider
+                  label="Caption height"
+                  value={Math.round(getCaptionHeight(border))}
+                  minValue={getCaptionHeightRange(border).min}
+                  maxValue={getCaptionHeightRange(border).max}
+                  step={1}
+                  onChange={(height) => dispatch({ type: "setCaptionRatio", captionRatio: height / border.thickness })}
+                />
+              )}
               <ColorButton ref={colorPage.ref} label="Color" value={border.color} onPress={colorPage.open} />
             </>
           )}

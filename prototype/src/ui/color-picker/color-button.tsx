@@ -14,8 +14,8 @@ type ColorButtonProps = {
 export function ColorButton({ ref, label, value, onPress }: ColorButtonProps) {
   return (
     <Button ref={ref} className={styles.button} onPress={onPress}>
-      <ColorSwatch className={styles.swatch} color={value} />
       {label}
+      <ColorSwatch className={styles.swatch} color={value} />
     </Button>
   );
 }

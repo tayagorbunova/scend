@@ -6,7 +6,7 @@ export const BORDER_THICKNESS = { min: 2, max: 48, default: 20 };
 
 export const CAPTION_RATIO = { min: 1.5, default: 7.5 };
 
-const MIN_WINDOW_HEIGHT = 150;
+const MIN_WINDOW_HEIGHT = STAMP_HEIGHT / 2;
 
 export const DEFAULT_BORDER_COLOR: Record<StampBorder["kind"], StampBorder["color"]> = {
   frame: "#fbf6ec",
@@ -46,6 +46,21 @@ export function getCaptionRatio(border: StampBorder, windowBottom: number) {
   const ratio = (STAMP_HEIGHT - top - STAMP_NOTCH_RADIUS) / border.thickness;
 
   return Math.max(ratio, CAPTION_RATIO.min);
+}
+
+export function getMaxCaptionRatio(border: StampBorder) {
+  return getCaptionRatio(border, 0);
+}
+
+export function getCaptionHeight(border: StampBorder) {
+  return border.thickness * Math.min(border.captionRatio, getMaxCaptionRatio(border));
+}
+
+export function getCaptionHeightRange(border: StampBorder) {
+  return {
+    min: Math.ceil(border.thickness * CAPTION_RATIO.min),
+    max: Math.floor(border.thickness * getMaxCaptionRatio(border)),
+  };
 }
 
 export function getContentTransform(border: StampBorder | null) {
