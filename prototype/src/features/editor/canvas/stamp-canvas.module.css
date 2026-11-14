@@ -20,6 +20,10 @@
   outline-offset: var(--focus-ring-offset);
 }
 
+.bordered {
+  filter: var(--stamp-outline);
+}
+
 .overlay {
   position: absolute;
   top: 0;

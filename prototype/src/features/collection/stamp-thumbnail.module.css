@@ -9,6 +9,10 @@
   aspect-ratio: var(--stamp-aspect-ratio);
 }
 
+.thumbnail[data-bordered] {
+  filter: var(--stamp-outline);
+}
+
 .placeholder {
   position: absolute;
   inset: 0;

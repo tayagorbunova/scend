@@ -8,6 +8,7 @@ import {
   type EditorState,
   type EditorTarget,
   type ElementTransform,
+  type StampBorder,
   type StampText,
 } from "./editor-state";
 
@@ -28,7 +29,13 @@ export type EditorAction =
   | { type: "measurePhoto"; id: EditorPhoto["id"]; size: PhotoSize }
   | { type: "removePhoto" }
   | { type: "setBackgroundColor"; color: EditorState["backgroundColor"] }
-  | { type: "setNoise"; noise: EditorState["noise"] };
+  | { type: "setNoise"; noise: EditorState["noise"] }
+  | { type: "addBorder"; border: StampBorder }
+  | { type: "removeBorder" }
+  | { type: "setBorderKind"; kind: StampBorder["kind"] }
+  | { type: "setBorderThickness"; thickness: StampBorder["thickness"] }
+  | { type: "setCaptionRatio"; captionRatio: StampBorder["captionRatio"] }
+  | { type: "setBorderColor"; color: StampBorder["color"] };
 
 type TransformUpdate = (transform: ElementTransform) => ElementTransform;
 
@@ -235,5 +242,23 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
 
     case "setNoise":
       return { ...state, noise: action.noise };
+
+    case "addBorder":
+      return { ...state, border: action.border };
+
+    case "removeBorder":
+      return { ...state, border: null };
+
+    case "setBorderKind":
+      return state.border ? { ...state, border: { ...state.border, kind: action.kind } } : state;
+
+    case "setBorderThickness":
+      return state.border ? { ...state, border: { ...state.border, thickness: action.thickness } } : state;
+
+    case "setCaptionRatio":
+      return state.border ? { ...state, border: { ...state.border, captionRatio: action.captionRatio } } : state;
+
+    case "setBorderColor":
+      return state.border ? { ...state, border: { ...state.border, color: action.color } } : state;
   }
 }

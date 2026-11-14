@@ -22,7 +22,7 @@ const ASPECT_RATIO_STYLE = {
 type ThumbnailStatus = "unknown" | "loading" | "loaded" | "failed";
 
 type StampThumbnailProps = {
-  stamp: Pick<Stamp, "thumbnailUrl"> & { design: Pick<StampDesign, "backgroundColor" | "texts"> };
+  stamp: Pick<Stamp, "thumbnailUrl"> & { design: Pick<StampDesign, "backgroundColor" | "texts" | "border"> };
   onError?: () => void;
 };
 
@@ -46,7 +46,12 @@ export function StampThumbnail({ stamp, onError }: StampThumbnailProps) {
   }
 
   return (
-    <span className={styles.thumbnail} data-status={status} style={ASPECT_RATIO_STYLE}>
+    <span
+      className={styles.thumbnail}
+      data-status={status}
+      data-bordered={stamp.design.border ? "" : undefined}
+      style={ASPECT_RATIO_STYLE}
+    >
       <svg
         className={styles.placeholder}
         viewBox={`0 0 ${STAMP_WIDTH} ${STAMP_HEIGHT}`}

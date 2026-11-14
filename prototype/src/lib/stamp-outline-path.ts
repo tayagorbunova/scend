@@ -1,6 +1,6 @@
 import { STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
 
-const STAMP_NOTCH_RADIUS = 10;
+export const STAMP_NOTCH_RADIUS = 10;
 const STAMP_NOTCH_SPACING = 30;
 const STAMP_CORNER_TOOTH_LENGTH = 15;
 const STAMP_CORNER_RADIUS = 6;

@@ -15,6 +15,10 @@ import {
 } from "react";
 import { Group, Layer, Stage } from "react-konva";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
+import { useExploration } from "@/lab/use-exploration";
+import { getContentTransform } from "@/lab/stamp-border/border-layout";
+import { CaptionHandle } from "@/lab/stamp-border/caption-handle";
+import { CanvasBorder } from "@/lab/stamp-border/canvas-border";
 import { VisuallyHidden } from "@/ui/visually-hidden";
 import { exportStampPicture } from "../saving/export-stamp-picture";
 import { useEditorDispatch, useEditorState } from "../state/editor-provider";
@@ -72,6 +76,9 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
   const inlineInstructionsId = useId();
   const scale = useStampScale(canvasRef);
   const fontStatus = useEditorFont();
+  const borderExploration = useExploration("stamp-border");
+  const content = getContentTransform(state.border);
+  const contentPlacement = { x: content.x, y: content.y, scaleX: content.scale, scaleY: content.scale };
 
   function handlePhotoLoad(image: HTMLImageElement, src: string) {
     if (state.photo?.url !== src) {
@@ -154,6 +161,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
             height={STAMP_HEIGHT * scale}
             scaleX={scale}
             scaleY={scale}
+            className={state.border ? styles.bordered : undefined}
             onMouseDown={handleStagePress}
             onTouchStart={handleStagePress}
           >
@@ -164,39 +172,56 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
                   noise={state.noise}
                   scale={scale}
                 />
-                {state.photo && photo?.image && (
-                  <CanvasPhoto
-                    key={state.photo.id}
-                    nodeId={getPhotoNodeId(state.photo.id)}
-                    placement={state.photo.placement}
-                    image={photo.image}
-                    noise={state.noise}
-                    scale={scale}
-                    onSelect={() => selectTarget({ kind: "photo" })}
-                    onPlace={(transform) => placeTarget({ kind: "photo" }, transform)}
-                  />
-                )}
-                {fontStatus === "ready" &&
-                  state.texts.map((text) => (
-                    <CanvasText
-                      key={text.id}
-                      nodeId={getTextNodeId(text.id)}
-                      text={text}
+                <Group {...contentPlacement}>
+                  {state.photo && photo?.image && (
+                    <CanvasPhoto
+                      key={state.photo.id}
+                      nodeId={getPhotoNodeId(state.photo.id)}
+                      placement={state.photo.placement}
+                      image={photo.image}
                       noise={state.noise}
                       scale={scale}
-                      isEditing={text.id === editingText?.id}
-                      onSelect={() => selectTarget({ kind: "text", id: text.id })}
-                      onEdit={() => dispatch({ type: "startEditing", id: text.id })}
-                      onPlace={(transform) => placeTarget({ kind: "text", id: text.id }, transform)}
+                      onSelect={() => selectTarget({ kind: "photo" })}
+                      onPlace={(transform) => placeTarget({ kind: "photo" }, transform)}
                     />
-                  ))}
+                  )}
+                </Group>
+                {state.border && (
+                  <CanvasBorder
+                    key={borderExploration.key}
+                    border={state.border}
+                    corner={Number(borderExploration.values.corner)}
+                    lineWidth={Number(borderExploration.values.lineWidth)}
+                    noise={state.noise}
+                    scale={scale}
+                  />
+                )}
+                <Group {...contentPlacement}>
+                  {fontStatus === "ready" &&
+                    state.texts.map((text) => (
+                      <CanvasText
+                        key={text.id}
+                        nodeId={getTextNodeId(text.id)}
+                        text={text}
+                        noise={state.noise}
+                        scale={scale}
+                        isEditing={text.id === editingText?.id}
+                        onSelect={() => selectTarget({ kind: "text", id: text.id })}
+                        onEdit={() => dispatch({ type: "startEditing", id: text.id })}
+                        onPlace={(transform) => placeTarget({ kind: "text", id: text.id }, transform)}
+                      />
+                    ))}
+                </Group>
               </Group>
+              {isReady && state.border?.kind === "caption" && (
+                <CaptionHandle border={state.border} scale={scale} />
+              )}
               {isReady && selectionBox && (
                 <SelectionTransformer
                   nodeId={selectionBox.nodeId}
                   baseWidth={selectionBox.baseWidth}
                   limits={selectionBox.limits}
-                  scale={scale}
+                  scale={scale * content.scale}
                 />
               )}
             </Layer>
@@ -205,7 +230,12 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
         {scale !== null && editingText && (
           <div
             className={styles.overlay}
-            style={{ width: STAMP_WIDTH, height: STAMP_HEIGHT, scale }}
+            style={{
+              width: STAMP_WIDTH,
+              height: STAMP_HEIGHT,
+              translate: `${content.x * scale}px ${content.y * scale}px`,
+              scale: scale * content.scale,
+            }}
           >
             <InlineTextEditor
               key={editingText.id}

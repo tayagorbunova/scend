@@ -1,5 +1,5 @@
 .slider {
-  --thumb-size: 1.5rem;
+  --thumb-size: 1.25rem;
   --track-thickness: 0.25rem;
 
   display: flex;
@@ -19,6 +19,7 @@
 }
 
 .label {
+  color: var(--color-text-label);
   font-weight: var(--font-weight-medium);
 }
 
@@ -59,10 +60,11 @@
   top: 50%;
   width: var(--thumb-size);
   height: var(--thumb-size);
-  border: var(--border-width-medium) solid var(--color-surface);
   border-radius: 50%;
   background: var(--color-action-brand);
   cursor: grab;
+  /* React Aria centres the thumb with an inline translate(-50%, -50%), which runs before scale. */
+  transform-origin: 0 0;
 }
 
 .thumb[data-hovered],
@@ -90,7 +92,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .thumb {
-    transition: scale var(--duration-fast) var(--easing-spring);
+    transition: scale var(--duration-fast) var(--easing-out);
   }
 }
 
@@ -103,9 +105,5 @@
   .thumb {
     forced-color-adjust: none;
     background: Highlight;
-  }
-
-  .thumb {
-    border-color: Canvas;
   }
 }

@@ -1,6 +1,8 @@
 export { AlertIcon } from "./alert-icon";
 export { ArrowLeftIcon } from "./arrow-left-icon";
 export { BinIcon } from "./bin-icon";
+export { BorderIcon } from "./border-icon";
+export { CaptionBorderIcon } from "./caption-border-icon";
 export { CheckIcon } from "./check-icon";
 export { ChevronDownIcon } from "./chevron-down-icon";
 export { CloseIcon } from "./close-icon";
@@ -8,7 +10,9 @@ export { CrackedPictureIcon } from "./cracked-picture-icon";
 export { EffectIcon } from "./effect-icon";
 export { ImageIcon } from "./image-icon";
 export { LayersIcon } from "./layers-icon";
+export { NoBorderIcon } from "./no-border-icon";
 export { PencilIcon } from "./pencil-icon";
 export { TextIcon } from "./text-icon";
 export { SearchIcon } from "./search-icon";
 export { InfoIcon } from "./info-icon";
+export { LineBorderIcon } from "./line-border-icon";

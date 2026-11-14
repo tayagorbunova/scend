@@ -1,7 +1,8 @@
 import { MAX_TEXT_BLOCKS } from "@scend/contracts";
 import { useRef } from "react";
 import { IconButton } from "@/ui/icon-button";
-import { EffectIcon, ImageIcon, LayersIcon, TextIcon } from "@/ui/icons";
+import { BorderIcon, EffectIcon, ImageIcon, LayersIcon, TextIcon } from "@/ui/icons";
+import { BorderControls } from "@/lab/stamp-border/border-controls";
 import { PopoverTrigger } from "@/ui/popover";
 import { Toolbar } from "@/ui/toolbar";
 import type { PhotoUpload } from "../photos/use-photo-upload";
@@ -46,6 +47,17 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
         }
       >
         <EffectsControls />
+      </PopoverTrigger>
+      <PopoverTrigger
+        triggerRef={toolbarRef}
+        defaultOpen
+        trigger={
+          <IconButton variant="ghost" label="Border" tooltipPlacement="top">
+            <BorderIcon />
+          </IconButton>
+        }
+      >
+        <BorderControls />
       </PopoverTrigger>
       <IconButton
         variant="ghost"
