@@ -3,20 +3,16 @@ import { Button } from "@/ui/button";
 import { ColorPicker } from "@/ui/color-picker";
 import { Slider } from "@/ui/slider";
 import { useEditorDispatch, useEditorState } from "@/features/editor/state/editor-provider";
-import { useExploration } from "../use-exploration";
-import { BORDER_THICKNESS, clampThickness, DEFAULT_BORDER_COLOR, toBorderVersion } from "./border-versions";
+import { BORDER_THICKNESS, DEFAULT_BORDER_COLOR } from "./border-layout";
 import "./border-controls.css";
 
 export function BorderControls() {
   const { border } = useEditorState();
   const dispatch = useEditorDispatch();
-  const { current } = useExploration("stamp-border");
-  const version = toBorderVersion(current);
-  const range = BORDER_THICKNESS[version];
   const rowRef = useRef<HTMLDivElement>(null);
 
   function handleAdd() {
-    dispatch({ type: "addBorder", border: { thickness: range.default, color: DEFAULT_BORDER_COLOR } });
+    dispatch({ type: "addBorder", border: { thickness: BORDER_THICKNESS.default, color: DEFAULT_BORDER_COLOR } });
   }
 
   if (!border) {
@@ -33,9 +29,9 @@ export function BorderControls() {
     <div className="border-controls">
       <Slider
         label="Thickness"
-        value={clampThickness(version, border.thickness)}
-        minValue={range.min}
-        maxValue={range.max}
+        value={border.thickness}
+        minValue={BORDER_THICKNESS.min}
+        maxValue={BORDER_THICKNESS.max}
         step={1}
         onChange={(thickness) => dispatch({ type: "setBorderThickness", thickness })}
       />
