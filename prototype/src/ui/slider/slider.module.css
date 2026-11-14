@@ -19,6 +19,7 @@
 }
 
 .label {
+  color: var(--color-text-label);
   font-weight: var(--font-weight-medium);
 }
 
