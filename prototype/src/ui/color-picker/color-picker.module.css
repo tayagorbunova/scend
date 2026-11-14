@@ -2,8 +2,12 @@
   width: 100%;
   height: 100%;
   scale: 1.4;
-  border: var(--border-width-thin) solid currentColor;
+  border: var(--border-width-thin) solid var(--stamp-outline-color);
   border-radius: 50%;
+}
+
+[data-hovered] .swatch {
+  border-color: var(--color-text-accent);
 }
 
 .labelledTrigger {
@@ -22,14 +26,9 @@
 }
 
 .labelledTrigger .swatch {
-  width: var(--size-control-sm);
-  height: var(--size-control-sm);
+  width: var(--space-6);
+  height: var(--space-6);
   scale: none;
-  color: var(--color-text-muted);
-}
-
-.labelledTrigger[data-hovered] .swatch {
-  color: var(--color-text-accent);
 }
 
 .labelledTrigger[data-focus-visible] {
