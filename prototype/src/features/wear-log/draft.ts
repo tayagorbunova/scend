@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import type { Stamp } from "@scend/contracts";
-import { daysAgo, type Wear } from "@/features/wear-log/mock-wears";
-import { MOODS, OCCASIONS, TEMPERATURES, TIMES_OF_DAY, WEATHER } from "@/features/wear-log/options";
+import { MOODS, OCCASIONS, TEMPERATURES, TIMES_OF_DAY, WEATHER } from "./options";
+import { daysAgo, type Wear, type WriteWearRequest } from "./wear";
 
 export const RECENT_COUNT = 12;
 
@@ -23,31 +23,33 @@ export type Draft = {
   note: string;
 };
 
-function emptyAnswers(): Draft["answers"] {
-  return { timesOfDay: [], occasions: [], moods: [], weather: [], temperatures: [] };
-}
-
-function single(value: string | null) {
-  return value === null ? [] : [value];
-}
-
-export function draftFromWear(wear: Wear | undefined): Draft {
-  if (!wear) {
-    return { date: daysAgo(0), stampIds: [], answers: emptyAnswers(), note: "" };
-  }
-
+export function emptyDraft(): Draft {
   return {
-    date: wear.date,
+    date: daysAgo(0),
+    stampIds: [],
+    answers: { timesOfDay: [], occasions: [], moods: [], weather: [], temperatures: [] },
+    note: "",
+  };
+}
+
+export function draftFromWear(wear: Wear): Draft {
+  return {
+    date: wear.wornOn,
     stampIds: wear.stampIds,
     answers: {
-      timesOfDay: single(wear.timeOfDay),
-      occasions: single(wear.occasion),
+      timesOfDay: wear.timesOfDay,
+      occasions: wear.occasions,
       moods: wear.moods,
       weather: wear.weather,
-      temperatures: single(wear.temperature),
+      temperatures: wear.temperatures,
     },
     note: wear.note,
   };
+}
+
+// The draft types its answers as plain strings, but they only ever hold the questions' own options.
+export function toWriteRequest(draft: Draft): WriteWearRequest {
+  return { wornOn: draft.date, stampIds: draft.stampIds, ...draft.answers, note: draft.note.trim() } as WriteWearRequest;
 }
 
 export function useDraft(initial: Draft) {
@@ -88,7 +90,7 @@ export function useRecentStampIds(wears: Wear[], collection: Stamp[]) {
     const known = new Set(collection.map((stamp) => stamp.id));
     const recent: string[] = [];
 
-    for (const wear of [...wears].sort((a, b) => (a.date < b.date ? 1 : -1))) {
+    for (const wear of [...wears].sort((a, b) => (a.wornOn < b.wornOn ? 1 : -1))) {
       for (const id of wear.stampIds) {
         if (known.has(id) && !recent.includes(id)) {
           recent.push(id);

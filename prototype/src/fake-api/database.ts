@@ -1,5 +1,8 @@
-import type { Fragrance, Stamp, StampArtwork } from "@scend/contracts";
+import type { DiaryEntry, DiaryPhoto, Fragrance, Stamp, StampArtwork } from "@scend/contracts";
 import { clear, createStore, del, get, set } from "idb-keyval";
+import type { Wear } from "@/features/wear-log/wear";
+import { STARTING_DIARY_ENTRIES } from "./starting-diary-entries";
+import { buildStartingWears } from "./starting-wears";
 
 export type StoredStamp = Pick<
   Stamp,
@@ -10,7 +13,17 @@ export type StoredStamp = Pick<
 export type FakeDatabase = {
   stamps: StoredStamp[];
   privateFragrances: Fragrance[];
+  wears: Wear[];
+  diaryEntries: StoredDiaryEntry[];
 };
+
+// URLs are found on each read: an uploaded photo's from the image store, a drawn starting photo's from its name.
+export type StoredDiaryPhoto = Omit<DiaryPhoto, "url"> & { drawing: string | null };
+
+export type StoredDiaryEntry = Omit<DiaryEntry, "photos"> & { stampId: Stamp["id"]; photos: StoredDiaryPhoto[] };
+
+// What seed.json holds: wears and diary entries are added when a browser is seeded.
+export type StartingCollection = Pick<FakeDatabase, "stamps" | "privateFragrances">;
 
 const store = createStore("scend-prototype", "data");
 const DATABASE_KEY = "database";
@@ -23,8 +36,11 @@ export async function hasDatabase() {
   return (await get(DATABASE_KEY, store)) !== undefined;
 }
 
+// Browsers seeded before wears and diary entries were stored get the starting ones.
 export async function readDatabase(): Promise<FakeDatabase> {
-  return (await get<FakeDatabase>(DATABASE_KEY, store)) ?? { stamps: [], privateFragrances: [] };
+  const stored = await get<Partial<FakeDatabase>>(DATABASE_KEY, store);
+
+  return { stamps: [], privateFragrances: [], wears: buildStartingWears(), diaryEntries: STARTING_DIARY_ENTRIES, ...stored };
 }
 
 export function writeDatabase(database: FakeDatabase) {

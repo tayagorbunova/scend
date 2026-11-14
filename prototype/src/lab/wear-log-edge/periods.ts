@@ -1,5 +1,5 @@
-import { daysAgo, type Wear } from "@/features/wear-log/mock-wears";
 import { parseDate, type Day } from "@/features/wear-log/shared";
+import { daysAgo, type Wear } from "@/features/wear-log/wear";
 
 export type Group = { key: string; title: string; wears: Wear[] };
 

@@ -1,5 +1,6 @@
-import { MOODS, OCCASIONS, TEMPERATURES, TIMES_OF_DAY, WEATHER } from "./options";
-import type { Mood, Occasion, Temperature, TimeOfDay, Weather } from "./options";
+import { MOODS, OCCASIONS, TEMPERATURES, TIMES_OF_DAY, WEATHER } from "@/features/wear-log/options";
+import type { Mood, Occasion, Temperature, TimeOfDay, Weather } from "@/features/wear-log/options";
+import { daysAgo, type Wear } from "@/features/wear-log/wear";
 
 export const STAMP = {
   coco: "8f50a1c4-684b-49ad-8aaa-066898fa3ff2",
@@ -11,31 +12,6 @@ export const STAMP = {
   lime: "6deedc2d-2c41-44a0-bd8c-8fa18fe7e546",
   baccarat: "d0b366bb-1a35-48d6-a5d0-d2ff7fa7f5e4",
 } as const;
-
-export type Wear = {
-  id: string;
-  date: string;
-  addedAt: number;
-  stampIds: string[];
-  occasion: Occasion | null;
-  moods: Mood[];
-  weather: Weather[];
-  temperature: Temperature | null;
-  timeOfDay: TimeOfDay | null;
-  note: string;
-};
-
-export function toDateKey(date: Date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
-
-export function daysAgo(days: number) {
-  const date = new Date();
-
-  date.setDate(date.getDate() - days);
-
-  return toDateKey(date);
-}
 
 type Seed = [
   days: number,
@@ -100,21 +76,32 @@ function olderSeeds(): Seed[] {
   return seeds;
 }
 
+function list<T>(value: T | null) {
+  return value === null ? [] : [value];
+}
+
 function toWear([days, stampIds, occasion, moods, weather, temperature, timeOfDay, note]: Seed, index: number): Wear {
-  const date = daysAgo(days);
+  const wornOn = daysAgo(days);
+  const createdAt = new Date(
+    new Date(`${wornOn}T00:00:00`).getTime() + (timeOfDay ? HOURS[timeOfDay] : 12) * 3_600_000 + index,
+  ).toISOString();
 
   return {
     id: `wear-${index}`,
-    date,
-    addedAt: new Date(`${date}T00:00:00`).getTime() + (timeOfDay ? HOURS[timeOfDay] : 12) * 3_600_000 + index,
+    wornOn,
     stampIds,
-    occasion,
+    occasions: list(occasion),
     moods,
     weather,
-    temperature,
-    timeOfDay,
+    temperatures: list(temperature),
+    timesOfDay: list(timeOfDay),
     note: note ?? "",
+    createdAt,
+    updatedAt: createdAt,
   };
 }
 
-export const MOCK_WEARS: Wear[] = [...SEEDS, ...olderSeeds()].map(toWear);
+// Dated from today, so the starting History always looks recent.
+export function buildStartingWears(): Wear[] {
+  return [...SEEDS, ...olderSeeds()].map(toWear);
+}

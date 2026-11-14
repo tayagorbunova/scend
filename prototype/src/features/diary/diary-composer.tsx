@@ -1,26 +1,32 @@
 import { useEffect, useRef, useState, type FocusEvent, type ChangeEvent, type Dispatch, type Ref, type SetStateAction } from "react";
+import type { DiaryPhoto } from "@scend/contracts";
+import { requestFromBrowser } from "@/lib/api/request-from-browser";
 import { Button } from "@/ui/button";
 import { IconButton } from "@/ui/icon-button";
 import { AlertIcon, ImageIcon } from "@/ui/icons";
 import { Message } from "@/ui/message";
 import { Spinner } from "@/ui/spinner";
 import { PhotoGrid } from "./photo-grid";
-import type { Draft, DraftPhoto, WriteStatus } from "./scenarios";
+import { hasContent, type Draft, type DraftPhoto, type LocalPhoto, type WriteStatus } from "./draft";
 
-const UPLOAD_MS = 900;
-
-async function readPhoto(file: File): Promise<DraftPhoto> {
+async function readPhoto(file: File): Promise<LocalPhoto> {
   const url = URL.createObjectURL(file);
   const image = new Image();
 
   image.src = url;
   await image.decode();
 
-  return { id: crypto.randomUUID(), url, ratio: image.naturalWidth / image.naturalHeight, status: "uploading" };
+  const id = crypto.randomUUID();
+
+  return { id, key: id, url, width: image.naturalWidth, height: image.naturalHeight, status: "uploading", file };
 }
 
-export function hasContent(draft: Draft) {
-  return draft.text.trim() !== "" || draft.photos.length > 0;
+function uploadPhoto(file: File) {
+  const form = new FormData();
+
+  form.append("file", file, file.name);
+
+  return requestFromBrowser<DiaryPhoto>("/images/diary-photos", { method: "POST", body: form });
 }
 
 type DiaryComposerProps = {
@@ -78,13 +84,22 @@ export function DiaryComposer({
     }
   }, [autoFocus]);
 
-  function finishUploads(ids: DraftPhoto["id"][]) {
-    setTimeout(() => {
-      setDraft((current) => ({
-        ...current,
-        photos: current.photos.map((photo) => (ids.includes(photo.id) ? { ...photo, status: "ready" } : photo)),
-      }));
-    }, UPLOAD_MS);
+  function replacePhoto(localId: DraftPhoto["id"], replace: (photo: LocalPhoto) => DraftPhoto) {
+    setDraft((current) => ({
+      ...current,
+      photos: current.photos.map((photo) => (photo.id === localId && photo.status !== "ready" ? replace(photo) : photo)),
+    }));
+  }
+
+  async function upload(photo: LocalPhoto) {
+    try {
+      const uploaded = await uploadPhoto(photo.file);
+
+      replacePhoto(photo.id, () => ({ ...uploaded, key: photo.key, status: "ready" }));
+      URL.revokeObjectURL(photo.url);
+    } catch {
+      replacePhoto(photo.id, (current) => ({ ...current, status: "failed" }));
+    }
   }
 
   async function handleFiles(event: ChangeEvent<HTMLInputElement>) {
@@ -95,17 +110,16 @@ export function DiaryComposer({
     const added = await Promise.all(files.map(readPhoto));
 
     setDraft((current) => ({ ...current, photos: [...current.photos, ...added] }));
-    finishUploads(added.map((photo) => photo.id));
+    added.forEach((photo) => void upload(photo));
   }
 
   function retryFailed() {
-    const failed = draft.photos.filter((photo) => photo.status === "failed").map((photo) => photo.id);
-
-    setDraft((current) => ({
-      ...current,
-      photos: current.photos.map((photo) => (failed.includes(photo.id) ? { ...photo, status: "uploading" } : photo)),
-    }));
-    finishUploads(failed);
+    for (const photo of draft.photos) {
+      if (photo.status === "failed") {
+        replacePhoto(photo.id, (current) => ({ ...current, status: "uploading" }));
+        void upload(photo);
+      }
+    }
   }
 
   function removePhoto(id: DraftPhoto["id"]) {
@@ -167,7 +181,7 @@ export function DiaryComposer({
   const photos = mode === "edit" ? photoGrid : draft.photos.length > 0 && (
     <ul className="diary-composer__photos" aria-label="Photos in this entry">
       {draft.photos.map((photo, index) => (
-        <li key={photo.id} className="diary-composer__thumb" data-status={photo.status}>
+        <li key={photo.key} className="diary-composer__thumb" data-status={photo.status}>
           <img src={photo.url} alt={`Photo ${index + 1}`} />
           {photo.status === "uploading" && (
             <span className="diary-composer__thumb-overlay">

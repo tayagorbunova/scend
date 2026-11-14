@@ -1,9 +1,9 @@
-import type { Wear } from "@/features/wear-log/mock-wears";
 import { parseDate } from "@/features/wear-log/shared";
+import type { Wear } from "@/features/wear-log/wear";
 import "./ticket.css";
 
 export function TicketEdge({ wear }: { wear: Wear }) {
-  const date = parseDate(wear.date);
+  const date = parseDate(wear.wornOn);
 
   return (
     <span className="tk-edge" aria-hidden="true">

@@ -1,6 +1,6 @@
 import { Button } from "@/ui/button";
 import { VisuallyHidden } from "@/ui/visually-hidden";
-import { PanelHeader } from "./ticket-version";
+import { PanelHeader } from "./ticket-panel";
 
 type PanelStateProps = {
   onLeave: () => void;

@@ -3,9 +3,6 @@ import { Dialog, Popover } from "react-aria-components";
 import type { Stamp } from "@scend/contracts";
 import { useRouter } from "next/navigation";
 import { StampThumbnail } from "@/features/collection/stamp-thumbnail";
-import { EMOJI, capitalise } from "@/features/wear-log/options";
-import { parseDate } from "@/features/wear-log/shared";
-import type { Values } from "@/lab/types";
 import { useLeaveGuard } from "@/lib/leave-guard/leave-guard";
 import { Button } from "@/ui/button";
 import { IconButton } from "@/ui/icon-button";
@@ -16,11 +13,12 @@ import { VisuallyHidden } from "@/ui/visually-hidden";
 import { OVERLAY_OFFSET } from "@/ui/popover/overlay-offset";
 import surfaceStyles from "@/ui/popover/overlay-surface.module.css";
 import { Calendar } from "./date-field";
-import { QUESTIONS, type Draft, type DraftState } from "./draft";
+import { QUESTIONS, useDraft, type Draft } from "./draft";
 import { TicketHints } from "./hints";
 import { FragrancePicker } from "./picker";
+import { EMOJI, capitalise } from "./options";
 import { QuestionGroup } from "./questions";
-import type { DeleteStatus, SaveStatus, Scenario } from "./scenarios";
+import { parseDate } from "./shared";
 
 const NAME_LIST = new Intl.ListFormat("en-GB", { type: "conjunction" });
 const PILE_SPREAD = 0.18;
@@ -46,8 +44,8 @@ const ROLL = { peek: 0.3, shift: 0.2 };
 // Settled in earlier rounds: space under each question's label, chip height and the pop when picked.
 const CHIPS = { labelGap: 0.5, chipHeight: 2.125, pop: 1.2 };
 
-// The prototype has no API: writes pretend to take this long, then the panel closes.
-const FAKE_WRITE_MS = 800;
+// The picker's fade and rise as it takes the answers' place.
+const PICKER = { duration: 300, rise: 12 };
 
 function shiftDay(date: Date, days: number) {
   const shifted = new Date(date);
@@ -57,7 +55,11 @@ function shiftDay(date: Date, days: number) {
   return shifted.getDate();
 }
 
-type Open = Scenario["open"];
+type Open = "none" | "picker" | "date";
+
+type SaveStatus = "idle" | "pending" | "error";
+
+type DeleteStatus = "idle" | "confirming" | "pending" | "error";
 
 type HintPhase = "shown" | "leaving" | "gone";
 
@@ -108,26 +110,26 @@ export function PanelHeader({ title, closeRef, isCloseDisabled = false, onClose 
 }
 
 type TicketPanelProps = {
-  scenario: Scenario;
+  isEditing: boolean;
   initialDraft: Draft;
-  state: DraftState;
   collection: Stamp[];
   byId: Map<string, Stamp>;
   recentIds: string[];
-  values: Values;
+  onSave: (draft: Draft) => Promise<void>;
+  onDelete?: () => Promise<void>;
   onLeave: () => void;
 };
 
 type LeavePrompt = { from: "close" | "cancel"; href: string | null } | null;
 
 // You fill in the History ticket itself: the stamp slot picks fragrances, the stub picks the day, chips land on the ticket.
-export function TicketPanel({ scenario, initialDraft, state, collection, byId, recentIds, values, onLeave }: TicketPanelProps) {
-  const { isEditing } = scenario;
+export function TicketPanel({ isEditing, initialDraft, collection, byId, recentIds, onSave, onDelete, onLeave }: TicketPanelProps) {
   const router = useRouter();
-  const [open, setOpen] = useState<Open>(scenario.open);
-  const [save, setSave] = useState<SaveStatus>(scenario.save);
-  const [deleting, setDeleting] = useState<DeleteStatus>(scenario.delete);
-  const [leavePrompt, setLeavePrompt] = useState<LeavePrompt>(scenario.isLeavePromptOpen ? { from: "cancel", href: null } : null);
+  const state = useDraft(initialDraft);
+  const [open, setOpen] = useState<Open>("none");
+  const [save, setSave] = useState<SaveStatus>("idle");
+  const [deleting, setDeleting] = useState<DeleteStatus>("idle");
+  const [leavePrompt, setLeavePrompt] = useState<LeavePrompt>(null);
   const stubRef = useRef<HTMLButtonElement>(null);
   const slotRef = useRef<HTMLButtonElement>(null);
   // Opening the picker from the slot moves focus to its search; Done brings it back to the slot.
@@ -136,8 +138,8 @@ export function TicketPanel({ scenario, initialDraft, state, collection, byId, r
   const cancelRef = useRef<HTMLSpanElement>(null);
   const deleteRef = useRef<HTMLSpanElement>(null);
   // Each hint goes for good the first time its part is pressed; an edited wear has none.
-  const stampHint = useHint(!isEditing && scenario.open !== "picker" && initialDraft.stampIds.length === 0);
-  const dateHint = useHint(!isEditing && scenario.open !== "date");
+  const stampHint = useHint(!isEditing && initialDraft.stampIds.length === 0);
+  const dateHint = useHint(!isEditing);
   const { draft } = state;
   const date = parseDate(draft.date);
   const names = draft.stampIds.map((id) => byId.get(id)?.fragrance.name ?? "");
@@ -153,8 +155,8 @@ export function TicketPanel({ scenario, initialDraft, state, collection, byId, r
     "--wf-pop": CHIPS.pop,
     "--wf-stub-peek": ROLL.peek,
     "--wf-stub-shift": `${ROLL.shift}em`,
-    "--wf-motion": `${values.duration}ms`,
-    "--wf-rise": `${values.rise}px`,
+    "--wf-motion": `${PICKER.duration}ms`,
+    "--wf-rise": `${PICKER.rise}px`,
   } as CSSProperties;
 
   // Leaving with unsaved changes asks first, from a link elsewhere on the page too.
@@ -210,14 +212,25 @@ export function TicketPanel({ scenario, initialDraft, state, collection, byId, r
     onLeave();
   }
 
-  function handleSave() {
+  // On success the panel's route changes and it closes, so only a failure needs handling here.
+  async function handleSave() {
     setSave("pending");
-    window.setTimeout(onLeave, FAKE_WRITE_MS);
+
+    try {
+      await onSave(draft);
+    } catch {
+      setSave("error");
+    }
   }
 
-  function handleConfirmDelete() {
+  async function handleConfirmDelete() {
     setDeleting("pending");
-    window.setTimeout(onLeave, FAKE_WRITE_MS);
+
+    try {
+      await onDelete?.();
+    } catch {
+      setDeleting("error");
+    }
   }
 
   function renderPile() {
@@ -361,7 +374,6 @@ export function TicketPanel({ scenario, initialDraft, state, collection, byId, r
               collection={collection}
               recentIds={recentIds}
               state={state}
-              initialQuery={scenario.query}
               isSearchFocused={isPickerOpenedHere}
               showPile={false}
               searchAction={<Button onPress={closePicker}>Done</Button>}

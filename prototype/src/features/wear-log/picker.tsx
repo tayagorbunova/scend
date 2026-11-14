@@ -107,16 +107,15 @@ type FragrancePickerProps = {
   collection: Stamp[];
   recentIds: string[];
   state: DraftState;
-  initialQuery?: string;
   isSearchFocused?: boolean;
   showPile?: boolean;
   searchAction?: ReactNode;
 };
 
 // Recently worn covers most logs and search finds the rest, so the whole collection isn't listed.
-export function FragrancePicker({ collection, recentIds, state, initialQuery = "", isSearchFocused = false, showPile = true, searchAction }: FragrancePickerProps) {
+export function FragrancePicker({ collection, recentIds, state, isSearchFocused = false, showPile = true, searchAction }: FragrancePickerProps) {
   const searchId = useId();
-  const [query, setQuery] = useState(initialQuery);
+  const [query, setQuery] = useState("");
   const byId = useMemo(() => new Map(collection.map((stamp) => [stamp.id, stamp])), [collection]);
   const sorted = useMemo(() => [...collection].sort(byBrand), [collection]);
   const results = query.trim() ? sorted.filter((stamp) => matches(stamp, query)) : [];

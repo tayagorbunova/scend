@@ -1,7 +1,11 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
-import type { DiaryPhoto } from "./mock-entries";
+import type { DiaryPhoto } from "@scend/contracts";
 
 const ROW_SIZE = 3;
+
+function ratio(photo: DiaryPhoto) {
+  return photo.width / photo.height;
+}
 
 function getRowSizes(count: number) {
   if (count <= ROW_SIZE) {
@@ -25,28 +29,35 @@ function getRowSizes(count: number) {
 
 const MIN_SHARE_OF_ROW = 0.15;
 
-function splitIntoRows<Photo extends DiaryPhoto>(photos: Photo[]) {
+// Draft photos carry a key that outlives their upload; saved photos are keyed by id.
+type GridPhoto = DiaryPhoto & { key?: string };
+
+function getKey(photo: GridPhoto) {
+  return photo.key ?? photo.id;
+}
+
+function splitIntoRows<Photo extends GridPhoto>(photos: Photo[]) {
   const sizes = getRowSizes(photos.length);
   let start = 0;
 
   return sizes.flatMap((size) => {
     const row = photos.slice(start, start + size);
-    const ratioSum = row.reduce((sum, photo) => sum + photo.ratio, 0);
+    const ratioSum = row.reduce((sum, photo) => sum + ratio(photo), 0);
 
     start += size;
 
     /* A photo squeezed below this share of the row becomes a sliver, so the row stacks instead. */
-    return row.some((photo) => photo.ratio / ratioSum < MIN_SHARE_OF_ROW) ? row.map((photo) => [photo]) : [row];
+    return row.some((photo) => ratio(photo) / ratioSum < MIN_SHARE_OF_ROW) ? row.map((photo) => [photo]) : [row];
   });
 }
 
-type PhotoGridProps<Photo extends DiaryPhoto> = {
+type PhotoGridProps<Photo extends GridPhoto> = {
   photos: Photo[];
   renderOverlay?: (photo: Photo, index: number) => ReactNode;
 };
 
 /* Each row shares one height, so every photo keeps its own proportions without cropping. */
-export function PhotoGrid<Photo extends DiaryPhoto>({ photos, renderOverlay }: PhotoGridProps<Photo>) {
+export function PhotoGrid<Photo extends GridPhoto>({ photos, renderOverlay }: PhotoGridProps<Photo>) {
   if (photos.length === 0) {
     return null;
   }
@@ -54,13 +65,13 @@ export function PhotoGrid<Photo extends DiaryPhoto>({ photos, renderOverlay }: P
   return (
     <div className="diary-photos">
       {splitIntoRows(photos).map((row) => {
-        const ratioSum = row.reduce((sum, photo) => sum + photo.ratio, 0);
+        const ratioSum = row.reduce((sum, photo) => sum + ratio(photo), 0);
         const rowStyle = { "--diary-row-ratio": ratioSum, "--diary-row-count": row.length } as CSSProperties;
 
         return (
-          <div key={row[0]!.id} className="diary-photo-row" style={rowStyle}>
+          <div key={getKey(row[0]!)} className="diary-photo-row" style={rowStyle}>
             {row.map((photo) => (
-              <span key={photo.id} className="diary-photo-frame" style={{ flex: `${photo.ratio * 100} 1 0` }}>
+              <span key={getKey(photo)} className="diary-photo-frame" style={{ flex: `${ratio(photo) * 100} 1 0` }}>
                 <DiaryPhotoImage photo={photo} label={`Photo ${photos.indexOf(photo) + 1} of ${photos.length}`} />
                 {renderOverlay?.(photo, photos.indexOf(photo))}
               </span>
@@ -82,7 +93,7 @@ function DiaryPhotoImage({ photo, label }: DiaryPhotoImageProps) {
 
   if (hasFailed) {
     return (
-      <span className="diary-photo diary-photo--failed" style={{ aspectRatio: photo.ratio }}>
+      <span className="diary-photo diary-photo--failed" style={{ aspectRatio: ratio(photo) }}>
         Photo didn&apos;t load
       </span>
     );
@@ -93,7 +104,7 @@ function DiaryPhotoImage({ photo, label }: DiaryPhotoImageProps) {
       className="diary-photo"
       src={photo.url}
       alt={label}
-      style={{ aspectRatio: photo.ratio }}
+      style={{ aspectRatio: ratio(photo) }}
       onError={() => setHasFailed(true)}
     />
   );

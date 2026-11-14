@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { daysAgo, toDateKey } from "@/features/wear-log/mock-wears";
-import { parseDate } from "@/features/wear-log/shared";
+import { parseDate } from "./shared";
+import { daysAgo, toDateKey } from "./wear";
 
 const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 const YEARS_BACK = 20;

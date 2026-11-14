@@ -1,45 +1,32 @@
-import { useRef, useState, type CSSProperties, type SetStateAction } from "react";
+import { useRef, useState, type SetStateAction } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { DiaryEntry, DiaryEntryList, Stamp } from "@scend/contracts";
 import { useRouter } from "next/navigation";
 import { useUnsavedChangesWarning } from "@/features/editor/saving/use-unsaved-changes-warning";
+import { requestFromBrowser } from "@/lib/api/request-from-browser";
 import { useLeaveGuard } from "@/lib/leave-guard/leave-guard";
 import { COLLECTION_ROUTE } from "@/lib/routes";
 import { Button } from "@/ui/button";
 import { Message } from "@/ui/message";
 import { ConfirmPopover } from "@/ui/popover";
-import { useExploration } from "../use-exploration";
-import { DiaryComposer, hasContent } from "./diary-composer";
+import { DiaryComposer } from "./diary-composer";
 import { DiaryEntryTop, DiaryEntryView, formatEntryDate } from "./diary-entry";
-import type { DiaryEntry } from "./mock-entries";
-import { EMPTY_DRAFT, SCENARIOS, draftFromEntry, type Draft, type Scenario } from "./scenarios";
-import { StressColumn } from "./stress-column";
+import {
+  EMPTY_DRAFT,
+  draftFromEntry,
+  hasContent,
+  toWriteRequest,
+  type DeleteStatus,
+  type Draft,
+  type WriteStatus,
+} from "./draft";
 import "./scend-diary.css";
 import "./reply-composer.css";
 import "./edit-composer.css";
 
-const WRITE_MS = 400;
 const CLOSE_MS = 300;
-const LOAD_MS = 600;
 
-const UNITS: Record<string, string> = {
-  entryGap: "rem",
-  photoHeight: "rem",
-  photoGap: "px",
-  photoRadius: "px",
-};
-
-function wait(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function today() {
-  const now = new Date();
-
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-}
-
-function toKebab(name: string) {
-  return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
-}
+const HEADING_ID = "scend-diary-title";
 
 function isSameDraft(draft: Draft, entry: DiaryEntry) {
   return (
@@ -49,55 +36,24 @@ function isSameDraft(draft: Draft, entry: DiaryEntry) {
   );
 }
 
+type Editing = { id: DiaryEntry["id"]; draft: Draft; status: WriteStatus };
+
 type ScendDiaryProps = {
-  fragranceName: string;
+  stamp: Pick<Stamp, "id" | "fragrance">;
 };
 
-export function ScendDiary({ fragranceName }: ScendDiaryProps) {
-  const { current, values, key } = useExploration("scend-diary");
-  const style = Object.fromEntries(
-    Object.entries(values)
-      .filter(([name]) => name in UNITS)
-      .map(([name, value]) => [`--diary-${toKebab(name)}`, `${value}${UNITS[name]}`]),
-  ) as CSSProperties;
-  const attributes = { style, "data-date-style": values.dateStyle };
-
-  if (current === "stress") {
-    return <StressColumn key={key} attributes={attributes} fragranceName={fragranceName} />;
-  }
-
-  return (
-    <Diary
-      key={key}
-      attributes={attributes}
-      scenario={SCENARIOS[current] ?? SCENARIOS.default!}
-      fragranceName={fragranceName}
-    />
-  );
-}
-
-export type DiaryAttributes = {
-  style: CSSProperties;
-  "data-date-style": string | number | undefined;
-};
-
-type DiaryProps = {
-  attributes: DiaryAttributes;
-  scenario: Scenario;
-  fragranceName: string;
-  headingId?: string;
-};
-
-export function Diary({ attributes, scenario, fragranceName, headingId = "scend-diary-title" }: DiaryProps) {
+export function ScendDiary({ stamp }: ScendDiaryProps) {
   const router = useRouter();
-
-  const [load, setLoad] = useState(scenario.load);
-  const [entries, setEntries] = useState(scenario.entries);
-  const [draft, setDraft] = useState(scenario.draft);
-  const [postStatus, setPostStatus] = useState(scenario.postStatus);
-  const [editing, setEditing] = useState(scenario.editing);
-  const [deleting, setDeleting] = useState(scenario.deleting);
-  const [leaveHref, setLeaveHref] = useState<string | null>(scenario.isLeavePromptOpen ? COLLECTION_ROUTE : null);
+  const queryClient = useQueryClient();
+  const entriesPath = `/stamps/${encodeURIComponent(stamp.id)}/diary-entries` as const;
+  const queryKey = ["diary-entries", stamp.id];
+  const query = useQuery({ queryKey, queryFn: () => requestFromBrowser<DiaryEntryList>(entriesPath) });
+  const entries = query.data?.items ?? [];
+  const [draft, setDraft] = useState(EMPTY_DRAFT);
+  const [postStatus, setPostStatus] = useState<WriteStatus>("idle");
+  const [editing, setEditing] = useState<Editing | null>(null);
+  const [deleting, setDeleting] = useState<{ id: DiaryEntry["id"]; status: DeleteStatus } | null>(null);
+  const [leaveHref, setLeaveHref] = useState<string | null>(null);
   const [switchTarget, setSwitchTarget] = useState<DiaryEntry | null>(null);
   const [closingId, setClosingId] = useState<DiaryEntry["id"] | null>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -129,16 +85,16 @@ export function Diary({ attributes, scenario, fragranceName, headingId = "scend-
 
   async function handlePost() {
     setPostStatus("pending");
-    await wait(WRITE_MS);
 
-    const entry: DiaryEntry = {
-      id: crypto.randomUUID(),
-      addedAt: today(),
-      text: draft.text.trim(),
-      photos: draft.photos.map(({ id, url, ratio }) => ({ id, url, ratio })),
-    };
+    try {
+      await requestFromBrowser(entriesPath, { method: "POST", json: toWriteRequest(draft) });
+      await queryClient.invalidateQueries({ queryKey });
+    } catch {
+      setPostStatus("error");
 
-    setEntries((current) => [entry, ...current]);
+      return;
+    }
+
     setDraft(EMPTY_DRAFT);
     setPostStatus("idle");
     setAnnouncement("Entry posted");
@@ -213,18 +169,19 @@ export function Diary({ attributes, scenario, fragranceName, headingId = "scend-
     const saved = editing;
 
     setEditing({ ...saved, status: "pending" });
-    await wait(WRITE_MS);
-    setEntries((current) =>
-      current.map((entry) =>
-        entry.id === saved.id
-          ? {
-              ...entry,
-              text: saved.draft.text.trim(),
-              photos: saved.draft.photos.map(({ id, url, ratio }) => ({ id, url, ratio })),
-            }
-          : entry,
-      ),
-    );
+
+    try {
+      await requestFromBrowser(`${entriesPath}/${encodeURIComponent(saved.id)}`, {
+        method: "PUT",
+        json: toWriteRequest(saved.draft),
+      });
+      await queryClient.invalidateQueries({ queryKey });
+    } catch {
+      setEditing({ ...saved, status: "error" });
+
+      return;
+    }
+
     setAnnouncement("Changes saved");
     stopEditing(saved.id);
   }
@@ -237,17 +194,19 @@ export function Diary({ attributes, scenario, fragranceName, headingId = "scend-
     const { id } = deleting;
 
     setDeleting({ id, status: "pending" });
-    await wait(WRITE_MS);
-    setEntries((current) => current.filter((entry) => entry.id !== id));
+
+    try {
+      await requestFromBrowser(`${entriesPath}/${encodeURIComponent(id)}`, { method: "DELETE" });
+      await queryClient.invalidateQueries({ queryKey });
+    } catch {
+      setDeleting({ id, status: "error" });
+
+      return;
+    }
+
     setDeleting(null);
     setAnnouncement("Entry deleted");
     focusLater(() => headingRef.current);
-  }
-
-  async function retryLoad() {
-    setLoad("loading");
-    await wait(LOAD_MS);
-    setLoad("ready");
   }
 
   function discardAndLeave() {
@@ -265,7 +224,7 @@ export function Diary({ attributes, scenario, fragranceName, headingId = "scend-
   }
 
   function renderEntries() {
-    if (load === "loading") {
+    if (query.status === "pending") {
       return (
         <>
           <p role="status" className="diary-hidden">
@@ -284,11 +243,11 @@ export function Diary({ attributes, scenario, fragranceName, headingId = "scend-
       );
     }
 
-    if (load === "error") {
+    if (query.status === "error") {
       return (
         <div className="diary__problem">
           <Message kind="alert">Couldn&apos;t load your diary.</Message>
-          <Button variant="text" onPress={retryLoad}>
+          <Button variant="text" onPress={() => void query.refetch()}>
             Try again
           </Button>
         </div>
@@ -313,7 +272,7 @@ export function Diary({ attributes, scenario, fragranceName, headingId = "scend-
                 <DiaryComposer
                   ref={editComposerRef}
                   mode="edit"
-                  label={`Edit entry from ${formatEntryDate(entry.addedAt)}`}
+                  label={`Edit entry from ${formatEntryDate(entry.createdAt)}`}
                   placeholder="Write something, or keep a photo"
                   draft={editing.draft}
                   status={editing.status}
@@ -350,8 +309,8 @@ export function Diary({ attributes, scenario, fragranceName, headingId = "scend-
   }
 
   return (
-    <section className="diary" {...attributes} aria-labelledby={headingId}>
-      <h2 ref={headingRef} id={headingId} className="diary__title" tabIndex={-1}>
+    <section className="diary" aria-labelledby={HEADING_ID}>
+      <h2 ref={headingRef} id={HEADING_ID} className="diary__title" tabIndex={-1}>
         Scend diary
       </h2>
       <div className="diary-reply">
@@ -359,7 +318,7 @@ export function Diary({ attributes, scenario, fragranceName, headingId = "scend-
           ref={newComposerRef}
           mode="new"
           label="New diary entry"
-          placeholder={`Write about ${fragranceName}…`}
+          placeholder={`Write about ${stamp.fragrance.name}…`}
           draft={draft}
           status={postStatus}
           isLocked={isWritePending && postStatus !== "pending"}

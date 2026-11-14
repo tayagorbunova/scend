@@ -1,6 +1,17 @@
 export { apiErrorSchema, type ApiErrorBody } from "./api-error.ts";
 export { sessionSchema, type Session } from "./auth.ts";
 export { CONCENTRATIONS, type Concentration } from "./concentration.ts";
+export {
+  diaryEntryListSchema,
+  diaryEntrySchema,
+  diaryPhotoSchema,
+  writeDiaryEntrySchema,
+  type DiaryEntry,
+  type DiaryEntryList,
+  type DiaryPhoto,
+  type WriteDiaryEntryRequest,
+} from "./diary-entry.ts";
+export { DIARY_PHOTOS_MAX, DIARY_TEXT_MAX_LENGTH } from "./diary-limits.ts";
 export { NAME_MAX_LENGTH } from "./name-length.ts";
 export { PASSWORD_LENGTH } from "./password-length.ts";
 export {

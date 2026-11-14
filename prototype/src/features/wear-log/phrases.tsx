@@ -1,12 +1,10 @@
 import type { CSSProperties } from "react";
 import { CHOICE_TINTS } from "@/lab/wear-log-pickers/choice-tints";
-import type { Wear } from "./mock-wears";
 import { EMOJI, capitalise } from "./options";
+import type { Wear } from "./wear";
 
 export function EmojiTags({ wear }: { wear: Wear }) {
-  const options = [wear.timeOfDay, wear.occasion, ...wear.moods, ...wear.weather, wear.temperature].filter(
-    (value): value is NonNullable<typeof value> => value !== null,
-  );
+  const options = [...wear.timesOfDay, ...wear.occasions, ...wear.moods, ...wear.weather, ...wear.temperatures];
 
   return (
     <ul className="wl-emoji-tags">

@@ -1,4 +1,9 @@
 .diary {
+  --diary-entry-gap: 2rem;
+  --diary-photo-height: 12rem;
+  --diary-photo-gap: 6px;
+  --diary-photo-radius: 6px;
+
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -82,20 +87,6 @@
 .diary-entry__date {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
-}
-
-.diary[data-date-style="Mono"] .diary-entry__date {
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-xs);
-  text-transform: uppercase;
-}
-
-.diary[data-date-style="Small caps"] .diary-entry__date {
-  color: var(--color-text);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .diary-entry__body {

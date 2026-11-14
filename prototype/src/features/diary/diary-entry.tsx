@@ -3,26 +3,18 @@ import { Button } from "@/ui/button";
 import { BinIcon, PencilIcon } from "@/ui/icons";
 import { Message } from "@/ui/message";
 import { ConfirmPopover } from "@/ui/popover";
-import type { DiaryEntry } from "./mock-entries";
+import type { DiaryEntry } from "@scend/contracts";
+import type { DeleteStatus } from "./draft";
 import { PhotoGrid } from "./photo-grid";
-import type { Scenario } from "./scenarios";
 
 const longDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" });
 const longDateWithYear = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-function parseDay(day: string) {
-  const [year, month, date] = day.split("-").map(Number);
-
-  return new Date(year!, month! - 1, date);
-}
-
-export function formatEntryDate(day: string) {
-  const date = parseDay(day);
+export function formatEntryDate(dateTime: DiaryEntry["createdAt"]) {
+  const date = new Date(dateTime);
 
   return date.getFullYear() === new Date().getFullYear() ? longDate.format(date) : longDateWithYear.format(date);
 }
-
-export type DeleteStatus = NonNullable<Scenario["deleting"]>["status"];
 
 type DiaryEntryDateProps = {
   entry: DiaryEntry;
@@ -32,8 +24,8 @@ type DiaryEntryDateProps = {
 export function DiaryEntryTop({ entry, children }: DiaryEntryDateProps) {
   return (
     <div className="diary-entry__top">
-      <time className="diary-entry__date" dateTime={entry.addedAt}>
-        {formatEntryDate(entry.addedAt)}
+      <time className="diary-entry__date" dateTime={entry.createdAt}>
+        {formatEntryDate(entry.createdAt)}
       </time>
       {children}
     </div>
@@ -63,7 +55,7 @@ export function DiaryEntryView({
 }: DiaryEntryViewProps) {
   const deleteButtonRef = useRef<HTMLButtonElement>(null);
   const isDeleting = deleteStatus === "pending";
-  const dateLabel = formatEntryDate(entry.addedAt);
+  const dateLabel = formatEntryDate(entry.createdAt);
 
   function handleOpenChange(isOpen: boolean) {
     if (!isOpen && !isDeleting) {

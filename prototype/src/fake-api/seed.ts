@@ -1,6 +1,8 @@
-import { clearDatabase, hasDatabase, saveImage, writeDatabase, type FakeDatabase } from "./database";
+import { clearDatabase, hasDatabase, saveImage, writeDatabase, type StartingCollection } from "./database";
 import { forgetAllImageUrls } from "./image-urls";
 import seed from "./seed/seed.json";
+import { STARTING_DIARY_ENTRIES } from "./starting-diary-entries";
+import { buildStartingWears } from "./starting-wears";
 
 const SEED_IMAGE_URLS = import.meta.glob<string>("./seed/images/*.{webp,png,jpg}", {
   eager: true,
@@ -27,7 +29,11 @@ async function seedIfEmpty() {
     await saveImage(getImageId(path), await response.blob());
   }
 
-  await writeDatabase(seed as FakeDatabase);
+  await writeDatabase({
+    ...(seed as StartingCollection),
+    wears: buildStartingWears(),
+    diaryEntries: STARTING_DIARY_ENTRIES,
+  });
 }
 
 export function ensureSeeded() {

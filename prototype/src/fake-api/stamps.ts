@@ -10,9 +10,10 @@ import type {
   UpdateStampRequest,
 } from "@scend/contracts";
 import { ApiError } from "@/lib/api/api-error";
-import { deleteImage, readDatabase, readImage, writeDatabase, type StoredStamp } from "./database";
+import { readDatabase, readImage, writeDatabase, type StoredStamp } from "./database";
 import { addFragrance, findFragrance, searchFragrances } from "./fragrances";
-import { forgetImageUrl, getImageUrl } from "./image-urls";
+import { getImageUrl } from "./image-urls";
+import { deleteImages, getUploadedPhotoIds } from "./images";
 
 function getImageIds(stamp: Pick<StoredStamp, "pictureImageId" | "photoImageId">) {
   return [stamp.pictureImageId, stamp.photoImageId].filter((id): id is string => id !== null);
@@ -63,14 +64,7 @@ function assertImagesUnused(
   }
 }
 
-async function deleteImages(ids: string[]) {
-  for (const id of ids) {
-    forgetImageUrl(id);
-    await deleteImage(id);
-  }
-}
-
-async function findStoredStamp(id: Stamp["id"]) {
+export async function findStoredStamp(id: Stamp["id"]) {
   const database = await readDatabase();
   const stamp = database.stamps.find((candidate) => candidate.id === id);
 
@@ -205,14 +199,17 @@ export async function updateStamp(id: Stamp["id"], changes: UpdateStampRequest) 
   return toStamp(updated);
 }
 
+// The stamp's diary entries go with it, as the real API does.
 export async function deleteStamp(id: Stamp["id"]) {
   const { database, stamp } = await findStoredStamp(id);
+  const entries = database.diaryEntries.filter((entry) => entry.stampId === id);
 
   await writeDatabase({
     ...database,
     stamps: database.stamps.filter((candidate) => candidate.id !== id),
+    diaryEntries: database.diaryEntries.filter((entry) => entry.stampId !== id),
   });
-  await deleteImages(getImageIds(stamp));
+  await deleteImages([...getImageIds(stamp), ...getUploadedPhotoIds(entries.flatMap((entry) => entry.photos))]);
 
   return undefined;
 }
