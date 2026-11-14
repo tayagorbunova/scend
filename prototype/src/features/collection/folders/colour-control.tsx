@@ -45,7 +45,6 @@ export function FolderColour({ value, onChange }: FolderColourProps) {
     <PopoverTrigger
       title="Folder colour"
       placement="end"
-      width="wide"
       surface="flat"
       trigger={
         <Button className="cc-trigger" aria-label="Folder colour" style={{ background: toPastel(value) }} />
