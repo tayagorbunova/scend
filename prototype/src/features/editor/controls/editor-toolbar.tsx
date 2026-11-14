@@ -51,6 +51,7 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
       <PopoverTrigger
         triggerRef={toolbarRef}
         title="Border"
+        width="wide"
         trigger={
           <IconButton variant="ghost" label="Border" tooltipPlacement="top">
             <BorderIcon />
