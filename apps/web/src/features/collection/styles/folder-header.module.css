@@ -49,3 +49,9 @@
 :global(:root:active-view-transition-type(folder, making)) .header {
   view-transition-class: none;
 }
+
+@media (forced-colors: active) {
+  h2.title {
+    border-bottom-color: Canvas;
+  }
+}
