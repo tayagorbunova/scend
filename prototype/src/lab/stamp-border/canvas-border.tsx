@@ -9,7 +9,7 @@ import type { EditorState, StampBorder } from "@/features/editor/state/editor-st
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import { getBorderWindow, type BorderWindow } from "./border-layout";
 
-// The stamp clips to its outline, so only the inner half of the stroke shows.
+// In screen pixels; the stamp clips to its outline, so only the inner half of the stroke shows.
 const OUTLINE_WIDTH = 0.5;
 
 type CanvasBorderProps = Pick<EditorState, "noise"> & {
@@ -60,6 +60,7 @@ export function CanvasBorder({ border, corner, noise, scale }: CanvasBorderProps
         data={STAMP_OUTLINE_PATH}
         stroke="black"
         strokeWidth={OUTLINE_WIDTH * 2}
+        strokeScaleEnabled={false}
         listening={false}
       />
     </>
