@@ -67,7 +67,7 @@
 
 .thumb[data-hovered],
 .thumb[data-dragging] {
-  scale: 1.15;
+  background: var(--color-action-brand-pressed);
 }
 
 .thumb[data-dragging] {
@@ -84,13 +84,9 @@
   cursor: not-allowed;
 }
 
-.thumb[data-disabled] {
-  scale: none;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .thumb {
-    transition: scale var(--duration-fast) var(--easing-spring);
+    transition: background-color var(--duration-fast) var(--easing-out);
   }
 }
 
