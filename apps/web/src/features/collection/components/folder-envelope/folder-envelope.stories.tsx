@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, waitFor } from "storybook/test";
 import { createStoryStamp, STORY_STAMPS } from "@/lib/story-stamps";
 import { toPastel } from "../../helpers/to-pastel";
-import { FolderEnvelope } from "./folder-envelope";
+import { FolderEnvelope, MakingEnvelope } from "./folder-envelope";
 
 const DRAFTS: Stamp[] = STORY_STAMPS.map((stamp) => ({ ...stamp, status: "draft" }));
 
@@ -95,6 +95,22 @@ export const States: Story = {
           />
         </section>
       ))}
+    </div>
+  ),
+};
+
+export const Making: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 9rem)", gap: "2rem" }}>
+      <MakingEnvelope name="New folder" total={0} stamps={[]} isNew />
+      <MakingEnvelope
+        name="Date night"
+        total={3}
+        stamps={DRAFTS.slice(0, 3)}
+        tint={toPastel("#e0458b")}
+        isNew={false}
+      />
     </div>
   ),
 };

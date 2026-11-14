@@ -9,9 +9,9 @@ import styles from "./button.module.css";
 const PENDING_LABEL = "Pending";
 
 type ButtonProps = PropsWithChildren<
-  Pick<AriaButtonProps, "type" | "isDisabled" | "isPending" | "onPress"> & {
+  Pick<AriaButtonProps, "type" | "isDisabled" | "isPending" | "onPress" | "aria-describedby"> & {
     ref?: Ref<HTMLButtonElement>;
-    variant?: "primary" | "secondary" | "text" | "quiet" | "quiet-danger";
+    variant?: "primary" | "secondary" | "text" | "quiet" | "quiet-accent" | "quiet-danger";
     size?: "md" | "sm";
   }
 >;

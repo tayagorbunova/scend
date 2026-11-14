@@ -13,6 +13,7 @@
   --neutral-0: oklch(100% 0 0);
   --neutral-100: oklch(96.12% 0 0);
   --neutral-200: oklch(92.19% 0 0);
+  --neutral-500: oklch(61% 0 0);
   --neutral-600: oklch(47.48% 0 0);
   --neutral-800: oklch(34.07% 0 0);
   --neutral-1000: oklch(0% 0 0);
@@ -43,6 +44,7 @@
   --color-text-inverse: var(--neutral-0);
   --color-text-label: var(--neutral-800);
   --color-text-muted: var(--neutral-600);
+  --color-text-placeholder: var(--neutral-500);
   --color-text-accent: var(--pink-600);
   --color-text-accent-strong: var(--pink-700);
   --color-text-warning: var(--amber-700);

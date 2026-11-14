@@ -1,6 +1,11 @@
-import type { ReactNode } from "react";
-import { countStamps } from "./count-stamps";
-import styles from "./folder-header.module.css";
+"use client";
+
+import { useRef, type ReactNode } from "react";
+import { useFocusWhenRequested } from "@/lib/focus-after-navigation";
+import { countStamps } from "../../helpers/count-stamps";
+import styles from "../../styles/folder-header.module.css";
+
+export const FOLDER_TITLE_FOCUS = "folder-title";
 
 type FolderHeaderProps = {
   title: string;
@@ -10,6 +15,7 @@ type FolderHeaderProps = {
 };
 
 export function FolderHeader({ title, total, question, actions }: FolderHeaderProps) {
+  const titleRef = useRef<HTMLHeadingElement>(null);
   let noteClass = styles.count;
   let note = countStamps(total);
 
@@ -18,9 +24,13 @@ export function FolderHeader({ title, total, question, actions }: FolderHeaderPr
     note = question;
   }
 
+  useFocusWhenRequested(FOLDER_TITLE_FOCUS, titleRef);
+
   return (
     <div className={styles.header}>
-      <h2 className={styles.title}>{title}</h2>
+      <h2 ref={titleRef} className={styles.title} tabIndex={-1}>
+        {title}
+      </h2>
       <div className={styles.row}>
         <p className={noteClass} role="status">
           {note}

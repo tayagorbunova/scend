@@ -1,0 +1,15 @@
+.intro {
+  --folder-form-intro-transition-name: collection-making-intro;
+
+  display: grid;
+  gap: var(--space-4);
+}
+
+:global(:root:active-view-transition-type(making)) .intro {
+  view-transition-name: var(--folder-form-intro-transition-name);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}

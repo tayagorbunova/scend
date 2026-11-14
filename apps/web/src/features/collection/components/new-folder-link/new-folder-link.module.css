@@ -1,5 +1,7 @@
 .tile {
   --new-folder-transition-name: collection-new-folder;
+  --new-folder-frame-transition-name: collection-making-tile;
+  --new-folder-label-transition-name: collection-making-label;
   --new-folder-ink: var(--color-text-muted);
   --new-folder-line: var(--color-text-muted);
 
@@ -36,7 +38,7 @@
   }
 }
 
-:global(:root:active-view-transition-type(folder)) .link {
+:global(:root:active-view-transition-type(folder, making)) .link {
   view-transition-name: none;
 }
 
@@ -77,6 +79,14 @@
   letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+:global(:root:active-view-transition-type(making)) .frame {
+  view-transition-name: var(--new-folder-frame-transition-name);
+}
+
+:global(:root:active-view-transition-type(making)) .label {
+  view-transition-name: var(--new-folder-label-transition-name);
 }
 
 @media (forced-colors: active) {

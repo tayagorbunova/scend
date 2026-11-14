@@ -1,13 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { FocusAfterNavigationProvider } from "@/lib/focus-after-navigation";
 import { NewFolderLink } from "./new-folder-link";
 
 const meta = {
   component: NewFolderLink,
   decorators: [
     (Story) => (
-      <div style={{ width: "9rem" }}>
-        <Story />
-      </div>
+      <FocusAfterNavigationProvider>
+        <div style={{ width: "9rem" }}>
+          <Story />
+        </div>
+      </FocusAfterNavigationProvider>
     ),
   ],
 } satisfies Meta<typeof NewFolderLink>;

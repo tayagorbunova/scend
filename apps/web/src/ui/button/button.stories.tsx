@@ -14,7 +14,7 @@ const meta = {
     children: { control: "text" },
     variant: {
       control: "inline-radio",
-      options: ["primary", "secondary", "text", "quiet", "quiet-danger"],
+      options: ["primary", "secondary", "text", "quiet", "quiet-accent", "quiet-danger"],
     },
     size: { control: "inline-radio", options: ["md", "sm"] },
     isDisabled: { control: "boolean" },
@@ -51,6 +51,11 @@ const TEXT_ARGS = {
 const QUIET_ARGS = {
   variant: "quiet",
   children: "Edit",
+} satisfies Story["args"];
+
+const QUIET_ACCENT_ARGS = {
+  variant: "quiet-accent",
+  children: "Create",
 } satisfies Story["args"];
 
 const QUIET_DANGER_ARGS = {
@@ -119,6 +124,13 @@ export const States: Story = {
       </Button>
       <Button variant="quiet" isPending>
         Edit
+      </Button>
+      <Button variant="quiet-accent">Create</Button>
+      <Button variant="quiet-accent" isDisabled>
+        Create
+      </Button>
+      <Button variant="quiet-accent" isPending>
+        Create
       </Button>
       <Button variant="quiet-danger">Delete</Button>
       <Button variant="quiet-danger" isDisabled>
@@ -233,5 +245,23 @@ export const QuietDangerPressed: Story = {
 export const QuietDangerFocusVisible: Story = {
   tags: TEST_ONLY,
   args: QUIET_DANGER_ARGS,
+  play: focusWithKeyboard,
+};
+
+export const QuietAccentHovered: Story = {
+  tags: TEST_ONLY,
+  args: QUIET_ACCENT_ARGS,
+  play: hover,
+};
+
+export const QuietAccentPressed: Story = {
+  tags: TEST_ONLY,
+  args: QUIET_ACCENT_ARGS,
+  play: press,
+};
+
+export const QuietAccentFocusVisible: Story = {
+  tags: TEST_ONLY,
+  args: QUIET_ACCENT_ARGS,
   play: focusWithKeyboard,
 };

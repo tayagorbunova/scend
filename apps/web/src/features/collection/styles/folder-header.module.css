@@ -17,6 +17,10 @@
   overflow-wrap: anywhere;
 }
 
+.title:focus-visible {
+  outline: var(--focus-ring-width) solid transparent;
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -42,6 +46,6 @@
   gap: var(--space-4);
 }
 
-:global(:root:active-view-transition-type(folder)) .header {
+:global(:root:active-view-transition-type(folder, making)) .header {
   view-transition-class: none;
 }

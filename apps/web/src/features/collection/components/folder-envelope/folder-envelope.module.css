@@ -31,7 +31,7 @@
   padding-block-start: calc(100% * 100 / 240);
 }
 
-.link {
+.body {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -44,11 +44,11 @@
     var(--collection-shelf-column, collection-col-0);
 }
 
-.link[aria-current="page"] {
+.body[aria-current="page"] {
   --folder-envelope-ink: var(--color-text);
 }
 
-.link:focus-visible {
+.body:focus-visible {
   --folder-envelope-ink: var(--color-text-accent);
 
   outline: var(--focus-ring-width) solid transparent;
@@ -56,12 +56,12 @@
 }
 
 @media (hover: hover) {
-  .link:hover {
+  .body:hover {
     --folder-envelope-ink: var(--color-text-accent);
   }
 }
 
-:global(:root:active-view-transition-type(folder)) .link {
+:global(:root:active-view-transition-type(folder, making)) .body {
   view-transition-name: none;
 }
 
@@ -116,7 +116,7 @@
   rotate: calc(var(--folder-envelope-stamp-rotation) * var(--folder-envelope-rotation-scale));
 }
 
-.link[aria-current="page"] .stamp {
+.body[aria-current="page"] .stamp {
   opacity: 0;
 }
 
@@ -145,7 +145,7 @@
   background: var(--folder-envelope-flap-paper);
 }
 
-.link[aria-current="page"] .flap {
+.body[aria-current="page"] .flap {
   z-index: -1;
   transform: rotateX(180deg);
 }
@@ -161,7 +161,7 @@
   vector-effect: non-scaling-stroke;
 }
 
-.link:focus-visible :is(.outline path, .flap .edge) {
+.body:focus-visible :is(.outline path, .flap .edge) {
   stroke: var(--color-focus-ring);
   stroke-width: var(--focus-ring-width);
 }
@@ -173,7 +173,7 @@
       opacity var(--folder-envelope-rise-time) var(--easing-out);
   }
 
-  .link[aria-current="page"] .stamp {
+  .body[aria-current="page"] .stamp {
     transform: translateY(-90%);
     transition-delay: calc(
       var(--folder-envelope-upright-time) + var(--folder-envelope-stamp-index) *
@@ -205,12 +205,43 @@
   white-space: nowrap;
 }
 
+.making {
+  --folder-envelope-ink: var(--color-text);
+}
+
+.making[data-new] {
+  --folder-envelope-frame-transition-name: collection-making-tile;
+  --folder-envelope-name-transition-name: collection-making-label;
+  --folder-envelope-count-transition-name: collection-making-count;
+}
+
+:global(:root:active-view-transition-type(making)) .making[data-new] .frame {
+  view-transition-name: var(--folder-envelope-frame-transition-name);
+}
+
+:global(:root:active-view-transition-type(making)) .making[data-new] .name {
+  view-transition-name: var(--folder-envelope-name-transition-name);
+}
+
+:global(:root:active-view-transition-type(making)) .making[data-new] .count {
+  view-transition-name: var(--folder-envelope-count-transition-name);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .making .stamp {
+      opacity: 0;
+      transform: translateY(-70%);
+    }
+  }
+}
+
 @media (forced-colors: active) {
   .edge {
     stroke: CanvasText;
   }
 
-  .link:focus-visible :is(.outline path, .flap .edge) {
+  .body:focus-visible :is(.outline path, .flap .edge) {
     stroke: Highlight;
   }
 }

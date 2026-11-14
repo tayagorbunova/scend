@@ -10,7 +10,7 @@ import { Button } from "@/ui/button";
 import { ButtonLink } from "@/ui/button-link";
 import { deleteFolder } from "../../helpers/folders-api";
 import { getEditFolderHref } from "../../helpers/get-folder-href";
-import { FOLDER_TRANSITION } from "../folder-transition/folder-transition";
+import { FOLDER_TRANSITION, MAKING_TRANSITION } from "../folder-transition/folder-transition";
 import { FolderHeader } from "../folder-header/folder-header";
 import { SHELF_ATTRIBUTE } from "../shelf/shelf";
 
@@ -64,7 +64,12 @@ export function OpenFolderHeader({ id, name, total }: OpenFolderHeaderProps) {
     </>
   ) : (
     <>
-      <ButtonLink key="first" variant="quiet" href={getEditFolderHref(id)}>
+      <ButtonLink
+        key="first"
+        variant="quiet"
+        href={getEditFolderHref(id)}
+        transitionTypes={[MAKING_TRANSITION]}
+      >
         Edit
       </ButtonLink>
       <Button key="second" variant="quiet" onPress={() => setAskingToDelete(true)}>

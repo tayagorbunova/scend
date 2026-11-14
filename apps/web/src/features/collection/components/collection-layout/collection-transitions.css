@@ -19,6 +19,28 @@
   --collection-folder-header-rise: var(--space-2);
 }
 
+:root:active-view-transition-type(making)::view-transition {
+  --collection-folder-slot-duration: 220ms;
+  --collection-folder-slot-delay: 0ms;
+  --collection-folder-column-delay: 15ms;
+  --collection-folder-header-in-duration: 180ms;
+  --collection-folder-header-in-delay: 100ms;
+  --collection-folder-header-out-duration: 100ms;
+}
+
+::view-transition-group(*.collection-folder-grid) {
+  animation: none;
+}
+
+::view-transition-old(*.collection-folder-grid) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(*.collection-folder-grid) {
+  animation: none;
+}
+
 ::view-transition-old(collection-folder-header),
 ::view-transition-new(collection-folder-header) {
   height: 100%;
@@ -26,8 +48,8 @@
   object-position: left top;
 }
 
-:root:active-view-transition-type(folder)::view-transition-old(root),
-:root:active-view-transition-type(folder)::view-transition-new(root) {
+:root:active-view-transition-type(folder, making)::view-transition-old(root),
+:root:active-view-transition-type(folder, making)::view-transition-new(root) {
   animation: none;
 }
 
@@ -98,9 +120,26 @@
       both;
   }
 
-  ::view-transition-group(collection-folder-header) {
+  ::view-transition-group(collection-folder-header),
+  ::view-transition-group(collection-making-tile),
+  ::view-transition-group(collection-making-label) {
     animation-duration: var(--collection-folder-slot-duration);
     animation-timing-function: var(--easing-in-out);
+  }
+
+  ::view-transition-new(collection-making-intro):only-child {
+    animation: collection-rise-in var(--collection-folder-header-in-duration) var(--easing-out)
+      var(--collection-folder-header-in-delay) both;
+  }
+
+  ::view-transition-old(collection-making-intro):only-child,
+  ::view-transition-old(collection-making-count):only-child {
+    animation: collection-fade-out var(--collection-folder-header-out-duration) var(--easing-out)
+      both;
+  }
+
+  ::view-transition-new(collection-making-count):only-child {
+    animation: collection-slide-in var(--collection-folder-slot-duration) var(--easing-out) both;
   }
 }
 
@@ -180,6 +219,13 @@
   from {
     opacity: 0;
     translate: 0 var(--collection-folder-header-rise);
+  }
+}
+
+@keyframes collection-slide-in {
+  from {
+    opacity: 0;
+    translate: var(--collection-folder-header-rise) 0;
   }
 }
 

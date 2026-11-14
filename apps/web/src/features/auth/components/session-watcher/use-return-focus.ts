@@ -1,8 +1,5 @@
 import { useEffect, useRef } from "react";
-
-function isFocusLost() {
-  return document.activeElement === null || document.activeElement === document.body;
-}
+import { isFocusLost } from "@/lib/is-focus-lost";
 
 export function useReturnFocus(isShown: boolean) {
   const returnTargetRef = useRef<HTMLElement | null>(null);

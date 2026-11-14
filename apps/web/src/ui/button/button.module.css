@@ -58,6 +58,7 @@
 }
 
 .quiet,
+.quiet-accent,
 .quiet-danger {
   min-height: var(--size-target-min);
   padding: 0;
@@ -79,6 +80,15 @@
   color: var(--color-text-accent-strong);
 }
 
+.quiet-accent {
+  color: var(--color-text-accent);
+}
+
+.quiet-accent[data-hovered],
+.quiet-accent[data-pressed] {
+  color: var(--color-text-accent-strong);
+}
+
 .quiet-danger {
   color: var(--color-action-danger);
 }
@@ -95,6 +105,7 @@
 
 .text[data-focus-visible],
 .quiet[data-focus-visible],
+.quiet-accent[data-focus-visible],
 .quiet-danger[data-focus-visible] {
   outline-color: var(--color-focus-ring);
 }
@@ -114,6 +125,7 @@
 }
 
 .quiet[data-pending],
+.quiet-accent[data-pending],
 .quiet-danger[data-pending] {
   padding-inline: 0;
 }

@@ -2,6 +2,7 @@
 
 import { useSelectedLayoutSegments } from "next/navigation";
 import type { PropsWithChildren } from "react";
+import { FocusAfterNavigationProvider } from "@/lib/focus-after-navigation";
 import { useGuardedLinkClicks } from "@/lib/leave-guard/leave-guard";
 import { PanelReturnProvider } from "@/lib/panel/panel-return";
 import { useClosePanelOnOutsideClick } from "@/lib/panel/use-close-panel-on-outside-click";
@@ -32,15 +33,17 @@ export function CollectionShell({ children }: PropsWithChildren) {
 
   return (
     <PanelReturnProvider href={folderHref}>
-      <div
-        className={styles.page}
-        data-mode={mode}
-        data-previous-mode={previousMode}
-        onClickCapture={handleClickCapture}
-        {...outsideClickHandlers}
-      >
-        {children}
-      </div>
+      <FocusAfterNavigationProvider>
+        <div
+          className={styles.page}
+          data-mode={mode}
+          data-previous-mode={previousMode}
+          onClickCapture={handleClickCapture}
+          {...outsideClickHandlers}
+        >
+          {children}
+        </div>
+      </FocusAfterNavigationProvider>
     </PanelReturnProvider>
   );
 }

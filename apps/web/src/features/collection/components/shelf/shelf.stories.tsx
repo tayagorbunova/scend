@@ -1,6 +1,7 @@
 import type { FolderSummary, Stamp, StampList } from "@scend/contracts";
 import { useSelectedLayoutSegments } from "@storybook/nextjs-vite/navigation.mock";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { FocusAfterNavigationProvider } from "@/lib/focus-after-navigation";
 import { expect } from "storybook/test";
 import { createStoryStamp, STORY_STAMPS, storyId } from "@/lib/story-stamps";
 import { Shelf } from "./shelf";
@@ -53,9 +54,11 @@ const meta = {
   args: { drafts: DRAFTS, folders: FOLDERS },
   decorators: [
     (Story) => (
-      <div style={{ containerType: "inline-size", width: "32rem", maxWidth: "100%" }}>
-        <Story />
-      </div>
+      <FocusAfterNavigationProvider>
+        <div style={{ containerType: "inline-size", width: "32rem", maxWidth: "100%" }}>
+          <Story />
+        </div>
+      </FocusAfterNavigationProvider>
     ),
   ],
   beforeEach: () => {

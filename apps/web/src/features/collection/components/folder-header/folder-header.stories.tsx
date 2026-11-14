@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { FocusAfterNavigationProvider } from "@/lib/focus-after-navigation";
 import { Button } from "@/ui/button";
 import { ButtonLink } from "@/ui/button-link";
 import { FolderHeader } from "./folder-header";
@@ -24,9 +25,11 @@ const meta = {
   args: { title: "Date night", total: 12, actions: ACTIONS },
   decorators: [
     (Story) => (
-      <div style={{ width: "32rem", maxWidth: "100%" }}>
-        <Story />
-      </div>
+      <FocusAfterNavigationProvider>
+        <div style={{ width: "32rem", maxWidth: "100%" }}>
+          <Story />
+        </div>
+      </FocusAfterNavigationProvider>
     ),
   ],
 } satisfies Meta<typeof FolderHeader>;

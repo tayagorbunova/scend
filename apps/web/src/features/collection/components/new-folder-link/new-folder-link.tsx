@@ -1,5 +1,10 @@
+"use client";
+
 import Link from "next/link";
+import { useRef } from "react";
+import { useFocusWhenRequested } from "@/lib/focus-after-navigation";
 import { NEW_FOLDER_ROUTE } from "@/lib/routes";
+import { MAKING_TRANSITION } from "../folder-transition/folder-transition";
 import styles from "./new-folder-link.module.css";
 
 const DASH_LENGTH = 0.9;
@@ -17,10 +22,21 @@ const FLAPS = [
   { d: "M108.1 70 L88.4 34.8", dashes: 6 },
 ];
 
+export const NEW_FOLDER_FOCUS = "new-folder";
+
 export function NewFolderLink() {
+  const linkRef = useRef<HTMLAnchorElement>(null);
+
+  useFocusWhenRequested(NEW_FOLDER_FOCUS, linkRef);
+
   return (
     <div className={styles.tile}>
-      <Link href={NEW_FOLDER_ROUTE} className={styles.link}>
+      <Link
+        ref={linkRef}
+        href={NEW_FOLDER_ROUTE}
+        transitionTypes={[MAKING_TRANSITION]}
+        className={styles.link}
+      >
         <span className={styles.frame}>
           <svg className={styles.drawing} viewBox="0 0 112 77" aria-hidden="true">
             {OUTLINE_SIDES.map((side) => (

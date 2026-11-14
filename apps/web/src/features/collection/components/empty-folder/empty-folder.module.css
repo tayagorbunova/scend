@@ -12,6 +12,6 @@
   view-transition-class: collection-stamp collection-col-0;
 }
 
-:global(:root:active-view-transition-type(folder)) .empty {
+:global(:root:active-view-transition-type(folder, making)) .empty {
   view-transition-class: none;
 }

@@ -1,0 +1,58 @@
+.empty {
+  padding-block: var(--space-12);
+  color: var(--color-text-muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.stamp {
+  --pick-grid-pale: 0.65;
+
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.stamp:disabled {
+  cursor: progress;
+}
+
+.stamp:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.stamp[aria-pressed="false"] > * {
+  opacity: var(--pick-grid-pale);
+}
+
+.stamp[aria-pressed="false"]:focus-visible > * {
+  opacity: calc((var(--pick-grid-pale) + 1) / 2);
+}
+
+@media (hover: hover) {
+  .stamp[aria-pressed="false"]:hover > * {
+    opacity: calc((var(--pick-grid-pale) + 1) / 2);
+  }
+}
+
+:global(:root:active-view-transition-type(folder, making)) .stamp[data-near-viewport] {
+  view-transition-name: var(--collection-slot-name);
+  view-transition-class: collection-folder-slot var(--collection-column);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stamp > * {
+    transition: opacity var(--duration-medium) var(--easing-out);
+  }
+}
+
+@media (forced-colors: active) {
+  .stamp[aria-pressed="true"] {
+    outline: var(--border-width-medium) solid Highlight;
+    outline-offset: var(--focus-ring-offset);
+  }
+}

@@ -44,7 +44,12 @@ function getStampStyle(index: number, count: number) {
   } as CSSProperties;
 }
 
-function FrostedPaper({ path, className }: { path: string; className?: string }) {
+type FrostedPaperProps = {
+  path: string;
+  className?: string;
+};
+
+function FrostedPaper({ path, className }: FrostedPaperProps) {
   const clipId = useId();
 
   return (
@@ -56,6 +61,44 @@ function FrostedPaper({ path, className }: { path: string; className?: string })
         </clipPath>
         <path className={styles.edge} d={path} />
       </svg>
+    </span>
+  );
+}
+
+type EnvelopeFrameProps = Pick<FolderEnvelopeProps, "stamps">;
+
+function EnvelopeFrame({ stamps }: EnvelopeFrameProps) {
+  return (
+    <span className={styles.frame}>
+      <span className={styles.drawingBox}>
+        <svg className={styles.drawing} viewBox={VIEW_BOX} aria-hidden="true">
+          <path className={styles.edge} d={BODY} />
+        </svg>
+        <span className={styles.stamps} aria-hidden="true">
+          {stamps.map((stamp, index) => (
+            <span
+              key={stamp.id}
+              className={styles.stamp}
+              style={getStampStyle(index, stamps.length)}
+            >
+              <span className={styles.tilt}>
+                <StampThumbnail stamp={stamp} fetchPriority="low" />
+              </span>
+            </span>
+          ))}
+        </span>
+        <FrostedPaper path={WING_LEFT} />
+        <FrostedPaper path={WING_RIGHT} />
+        <FrostedPaper path={BOTTOM} />
+        <FrostedPaper path={FLAP} className={styles.flap} />
+        <svg
+          className={`${styles.drawing} ${styles.outline}`}
+          viewBox={VIEW_BOX}
+          aria-hidden="true"
+        >
+          <path d={BODY} />
+        </svg>
+      </span>
     </span>
   );
 }
@@ -86,44 +129,38 @@ export function FolderEnvelope({
       <Link
         href={linkHref}
         transitionTypes={[FOLDER_TRANSITION]}
-        className={styles.link}
+        className={styles.body}
         aria-current={current}
       >
-        <span className={styles.frame}>
-          <span className={styles.drawingBox}>
-            <svg className={styles.drawing} viewBox={VIEW_BOX} aria-hidden="true">
-              <path className={styles.edge} d={BODY} />
-            </svg>
-            <span className={styles.stamps} aria-hidden="true">
-              {stamps.map((stamp, index) => (
-                <span
-                  key={stamp.id}
-                  className={styles.stamp}
-                  style={getStampStyle(index, stamps.length)}
-                >
-                  <span className={styles.tilt}>
-                    <StampThumbnail stamp={stamp} fetchPriority="low" />
-                  </span>
-                </span>
-              ))}
-            </span>
-            <FrostedPaper path={WING_LEFT} />
-            <FrostedPaper path={WING_RIGHT} />
-            <FrostedPaper path={BOTTOM} />
-            <FrostedPaper path={FLAP} className={styles.flap} />
-            <svg
-              className={`${styles.drawing} ${styles.outline}`}
-              viewBox={VIEW_BOX}
-              aria-hidden="true"
-            >
-              <path d={BODY} />
-            </svg>
-          </span>
-        </span>
+        <EnvelopeFrame stamps={stamps} />
         <span className={styles.label}>
           <span className={styles.name}>{name}</span> {total}
         </span>
       </Link>
+    </div>
+  );
+}
+
+type MakingEnvelopeProps = Pick<FolderEnvelopeProps, "name" | "total" | "stamps" | "tint"> & {
+  isNew: boolean;
+};
+
+export function MakingEnvelope({ name, total, stamps, tint, isNew }: MakingEnvelopeProps) {
+  const style = { "--folder-envelope-tint": tint } as CSSProperties;
+
+  return (
+    <div
+      className={`${styles.envelope} ${styles.making}`}
+      style={style}
+      data-new={isNew || undefined}
+    >
+      <div className={styles.body}>
+        <EnvelopeFrame stamps={stamps} />
+        <span className={styles.label}>
+          <span className={styles.name}>{name}</span>
+          <span className={styles.count}>{total}</span>
+        </span>
+      </div>
     </div>
   );
 }
