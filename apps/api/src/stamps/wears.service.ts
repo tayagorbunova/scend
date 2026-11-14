@@ -10,8 +10,8 @@ import { and, asc, desc, eq, inArray, notExists, sql } from "drizzle-orm";
 import type { SessionUser } from "../auth/index.ts";
 import { DatabaseService, type DatabaseTransaction } from "../database/index.ts";
 import { ApiException } from "../errors/index.ts";
+import { lockSavedStamps } from "./helpers/lock-saved-stamps.ts";
 import { decodeWearCursor, encodeWearCursor } from "./helpers/wear-cursor.ts";
-import { stamps } from "./stamps.schema.ts";
 import { wears, wearStamps } from "./wears.schema.ts";
 
 type WearRow = typeof wears.$inferSelect;
@@ -51,24 +51,6 @@ function toWearValues(request: WriteWearRequest) {
 @Injectable()
 export class WearsService {
   constructor(private readonly database: DatabaseService) {}
-
-  private async lockUsableStamps(
-    tx: DatabaseTransaction,
-    userId: SessionUser["id"],
-    stampIds: WriteWearRequest["stampIds"],
-  ) {
-    const rows = await tx
-      .select({ id: stamps.id })
-      .from(stamps)
-      .where(
-        and(inArray(stamps.id, stampIds), eq(stamps.userId, userId), eq(stamps.status, "saved")),
-      )
-      .for("share");
-
-    if (rows.length !== stampIds.length) {
-      throw new ApiException(...STAMP_UNAVAILABLE_ERROR);
-    }
-  }
 
   private async lockWear(
     tx: DatabaseTransaction,
@@ -200,7 +182,7 @@ export class WearsService {
 
   createWear(userId: SessionUser["id"], request: WriteWearRequest) {
     return this.database.db.transaction(async (tx) => {
-      await this.lockUsableStamps(tx, userId, request.stampIds);
+      await lockSavedStamps(tx, userId, request.stampIds, STAMP_UNAVAILABLE_ERROR);
 
       const [row] = await tx
         .insert(wears)
@@ -220,7 +202,7 @@ export class WearsService {
   updateWear(userId: SessionUser["id"], wearId: WearRow["id"], request: WriteWearRequest) {
     return this.database.db.transaction(async (tx) => {
       await this.lockWear(tx, userId, wearId);
-      await this.lockUsableStamps(tx, userId, request.stampIds);
+      await lockSavedStamps(tx, userId, request.stampIds, STAMP_UNAVAILABLE_ERROR);
       await tx.delete(wearStamps).where(eq(wearStamps.wearId, wearId));
 
       const [row] = await tx

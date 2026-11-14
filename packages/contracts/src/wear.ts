@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { uniqueList } from "./unique-list.ts";
 import {
   MOODS,
   OCCASIONS,
@@ -9,23 +10,19 @@ import {
   WEATHER,
 } from "./wear-options.ts";
 
-function uniqueList<T extends z.ZodType>(item: T) {
-  return z.array(item).refine((values) => new Set(values).size === values.length, {
-    error: "Each answer can appear once",
-  });
-}
+const ONCE = "Each answer can appear once";
 
 const answers = {
-  occasions: uniqueList(z.enum(OCCASIONS)),
-  moods: uniqueList(z.enum(MOODS)),
-  weather: uniqueList(z.enum(WEATHER)),
-  temperatures: uniqueList(z.enum(TEMPERATURES)),
-  timesOfDay: uniqueList(z.enum(TIMES_OF_DAY)),
+  occasions: uniqueList(z.enum(OCCASIONS), ONCE),
+  moods: uniqueList(z.enum(MOODS), ONCE),
+  weather: uniqueList(z.enum(WEATHER), ONCE),
+  temperatures: uniqueList(z.enum(TEMPERATURES), ONCE),
+  timesOfDay: uniqueList(z.enum(TIMES_OF_DAY), ONCE),
 };
 
 export const writeWearSchema = z.object({
   wornOn: z.iso.date(),
-  stampIds: uniqueList(z.uuid()).min(1).max(WEAR_STAMPS_MAX),
+  stampIds: uniqueList(z.uuid(), ONCE).min(1).max(WEAR_STAMPS_MAX),
   ...answers,
   note: z.string().trim().max(WEAR_NOTE_MAX_LENGTH),
 });
