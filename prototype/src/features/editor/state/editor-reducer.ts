@@ -34,6 +34,7 @@ export type EditorAction =
   | { type: "removeBorder" }
   | { type: "setBorderKind"; kind: StampBorder["kind"] }
   | { type: "setBorderThickness"; thickness: StampBorder["thickness"] }
+  | { type: "setCaptionRatio"; captionRatio: StampBorder["captionRatio"] }
   | { type: "setBorderColor"; color: StampBorder["color"] };
 
 type TransformUpdate = (transform: ElementTransform) => ElementTransform;
@@ -253,6 +254,9 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
 
     case "setBorderThickness":
       return state.border ? { ...state, border: { ...state.border, thickness: action.thickness } } : state;
+
+    case "setCaptionRatio":
+      return state.border ? { ...state, border: { ...state.border, captionRatio: action.captionRatio } } : state;
 
     case "setBorderColor":
       return state.border ? { ...state, border: { ...state.border, color: action.color } } : state;

@@ -5,7 +5,7 @@ import { BorderIcon, CaptionBorderIcon, NoBorderIcon } from "@/ui/icons";
 import { Slider } from "@/ui/slider";
 import { useEditorDispatch, useEditorState } from "@/features/editor/state/editor-provider";
 import type { StampBorder } from "@/features/editor/state/editor-state";
-import { BORDER_THICKNESS, DEFAULT_BORDER_COLOR } from "./border-layout";
+import { BORDER_THICKNESS, CAPTION_RATIO, DEFAULT_BORDER_COLOR } from "./border-layout";
 import "./border-controls.css";
 
 type BorderType = "none" | StampBorder["kind"];
@@ -32,7 +32,12 @@ export function BorderControls() {
     } else {
       dispatch({
         type: "addBorder",
-        border: { kind: type, thickness: BORDER_THICKNESS.default, color: DEFAULT_BORDER_COLOR },
+        border: {
+          kind: type,
+          thickness: BORDER_THICKNESS.default,
+          captionRatio: CAPTION_RATIO.default,
+          color: DEFAULT_BORDER_COLOR,
+        },
       });
     }
   }

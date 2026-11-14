@@ -46,6 +46,7 @@ const STAMP_BORDER_KINDS = ["frame", "caption"] as const;
 const stampBorderSchema = z.object({
   kind: z.enum(STAMP_BORDER_KINDS),
   thickness: z.number().positive(),
+  captionRatio: z.number().positive(),
   color: hexColorSchema,
 });
 

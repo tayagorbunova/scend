@@ -11,7 +11,6 @@ import { getBorderWindow, type BorderWindow } from "./border-layout";
 type CanvasBorderProps = Pick<EditorState, "noise"> & {
   border: StampBorder;
   corner: number;
-  bottomFactor: number;
   scale: number;
 };
 
@@ -22,9 +21,9 @@ function drawBand(context: Context, shape: Konva.Shape, window: BorderWindow, co
   context.fillStrokeShape(shape);
 }
 
-export function CanvasBorder({ border, corner, bottomFactor, noise, scale }: CanvasBorderProps) {
+export function CanvasBorder({ border, corner, noise, scale }: CanvasBorderProps) {
   const bandRef = useRef<Konva.Shape>(null);
-  const window = getBorderWindow(border, bottomFactor);
+  const window = getBorderWindow(border);
 
   useEffect(() => {
     const node = bandRef.current;

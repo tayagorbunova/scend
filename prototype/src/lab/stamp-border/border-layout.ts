@@ -4,23 +4,52 @@ import { STAMP_NOTCH_RADIUS } from "@/lib/stamp-outline-path";
 
 export const BORDER_THICKNESS = { min: 2, max: 48, default: 20 };
 
+export const CAPTION_RATIO = { min: 1.5, default: 7.5 };
+
+const MIN_WINDOW_HEIGHT = 150;
+
 export const DEFAULT_BORDER_COLOR: StampBorder["color"] = "#fbf6ec";
 
 export type BorderWindow = { x: number; y: number; width: number; height: number };
 
-export function getBorderWindow(border: StampBorder, bottomFactor: number): BorderWindow {
-  const side = STAMP_NOTCH_RADIUS + border.thickness;
-  const bottom = border.kind === "caption" ? STAMP_NOTCH_RADIUS + border.thickness * bottomFactor : side;
-
-  return { x: side, y: side, width: STAMP_WIDTH - 2 * side, height: STAMP_HEIGHT - side - bottom };
+function getSide(border: StampBorder) {
+  return STAMP_NOTCH_RADIUS + border.thickness;
 }
 
-export function getContentTransform(border: StampBorder | null, bottomFactor: number) {
+function getBottom(border: StampBorder) {
+  if (border.kind === "frame") {
+    return getSide(border);
+  }
+
+  const caption = STAMP_NOTCH_RADIUS + border.thickness * border.captionRatio;
+
+  return Math.min(caption, STAMP_HEIGHT - getSide(border) - MIN_WINDOW_HEIGHT);
+}
+
+export function getBorderWindow(border: StampBorder): BorderWindow {
+  const side = getSide(border);
+
+  return {
+    x: side,
+    y: side,
+    width: STAMP_WIDTH - 2 * side,
+    height: STAMP_HEIGHT - side - getBottom(border),
+  };
+}
+
+export function getCaptionRatio(border: StampBorder, windowBottom: number) {
+  const top = Math.max(windowBottom, getSide(border) + MIN_WINDOW_HEIGHT);
+  const ratio = (STAMP_HEIGHT - top - STAMP_NOTCH_RADIUS) / border.thickness;
+
+  return Math.max(ratio, CAPTION_RATIO.min);
+}
+
+export function getContentTransform(border: StampBorder | null) {
   if (!border) {
     return { x: 0, y: 0, scale: 1 };
   }
 
-  const window = getBorderWindow(border, bottomFactor);
+  const window = getBorderWindow(border);
   const scale = Math.min(window.width / STAMP_WIDTH, window.height / STAMP_HEIGHT);
 
   return {
