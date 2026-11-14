@@ -8,6 +8,8 @@ import { NOISE_FILTERS } from "@/features/editor/canvas/noise-filters";
 import type { EditorState, StampBorder } from "@/features/editor/state/editor-state";
 import { getBorderWindow, type BorderWindow } from "./border-layout";
 
+export const BORDER_SHADOW = "drop-shadow(0 0.5px 1.5px rgb(0 0 0 / 0.16))";
+
 type CanvasBorderProps = Pick<EditorState, "noise"> & {
   border: StampBorder;
   corner: number;

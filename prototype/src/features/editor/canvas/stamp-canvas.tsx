@@ -18,7 +18,7 @@ import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import { useExploration } from "@/lab/use-exploration";
 import { getContentTransform } from "@/lab/stamp-border/border-layout";
 import { CaptionHandle } from "@/lab/stamp-border/caption-handle";
-import { CanvasBorder } from "@/lab/stamp-border/canvas-border";
+import { BORDER_SHADOW, CanvasBorder } from "@/lab/stamp-border/canvas-border";
 import { VisuallyHidden } from "@/ui/visually-hidden";
 import { exportStampPicture } from "../saving/export-stamp-picture";
 import { useEditorDispatch, useEditorState } from "../state/editor-provider";
@@ -161,6 +161,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
             height={STAMP_HEIGHT * scale}
             scaleX={scale}
             scaleY={scale}
+            style={state.border ? { filter: BORDER_SHADOW } : undefined}
             onMouseDown={handleStagePress}
             onTouchStart={handleStagePress}
           >
