@@ -17,12 +17,20 @@ export type PopoverPlacement = NonNullable<AriaPopoverProps["placement"]>;
 type PopoverTriggerProps = PropsWithChildren<{
   trigger: ReactNode;
   triggerRef?: RefObject<Element | null>;
-  title: string;
+  title?: string;
   placement?: PopoverPlacement;
   // Flat: the Create a Scend stamp's off-white, no shadow, a thin outline instead.
   surface?: "raised" | "flat";
   defaultOpen?: boolean;
 }>;
+
+export function PopoverTitle({ children }: PropsWithChildren) {
+  return (
+    <Heading slot="title" className={styles.title}>
+      {children}
+    </Heading>
+  );
+}
 
 export function PopoverTrigger({
   trigger,
@@ -43,9 +51,7 @@ export function PopoverTrigger({
         className={`${surfaceStyles.surface} ${surface === "flat" ? surfaceStyles.flat : ""} ${styles.panel}`}
       >
         <AriaDialog className={styles.dialog}>
-          <Heading slot="title" className={styles.title}>
-            {title}
-          </Heading>
+          {title && <PopoverTitle>{title}</PopoverTitle>}
           {children}
         </AriaDialog>
       </AriaPopover>

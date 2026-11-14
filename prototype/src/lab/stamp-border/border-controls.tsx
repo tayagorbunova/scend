@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, ToggleButton, ToggleButtonGroup, type Key } from "react-aria-components";
 import { ColorButton, ColorFields } from "@/ui/color-picker";
-import { ArrowLeftIcon, BorderIcon, CaptionBorderIcon, LineBorderIcon, NoBorderIcon } from "@/ui/icons";
+import { BorderIcon, CaptionBorderIcon, LineBorderIcon, NoBorderIcon } from "@/ui/icons";
+import { PopoverTitle } from "@/ui/popover";
 import { Slider } from "@/ui/slider";
 import { useEditorDispatch, useEditorState } from "@/features/editor/state/editor-provider";
 import type { StampBorder } from "@/features/editor/state/editor-state";
@@ -25,12 +26,12 @@ export function BorderControls() {
   const [view, setView] = useState<BorderView>("main");
   const hasSwitchedView = useRef(false);
   const colorButtonRef = useRef<HTMLButtonElement>(null);
-  const backButtonRef = useRef<HTMLButtonElement>(null);
+  const parentCrumbRef = useRef<HTMLButtonElement>(null);
   const selectedType: BorderType = border?.kind ?? "none";
 
   useEffect(() => {
     if (hasSwitchedView.current) {
-      (view === "color" ? backButtonRef : colorButtonRef).current?.focus();
+      (view === "color" ? parentCrumbRef : colorButtonRef).current?.focus();
     }
   }, [view]);
 
@@ -64,53 +65,64 @@ export function BorderControls() {
   }
 
   return (
-    <div className="border-controls">
-      <div className="border-controls__view" data-hidden={view === "main" ? undefined : ""}>
-        <ToggleButtonGroup
-          aria-label="Border type"
-          className="border-controls__types"
-          selectionMode="single"
-          disallowEmptySelection
-          selectedKeys={[selectedType]}
-          onSelectionChange={handleTypeChange}
-        >
-          {BORDER_TYPES.map((type) => (
-            <ToggleButton key={type.id} id={type.id} className="border-controls__type">
-              <span className="border-controls__icon">{type.icon}</span>
-              {type.label}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-        {border && (
+    <>
+      <PopoverTitle>
+        {view === "main" ? (
+          "Border"
+        ) : (
           <>
-            <Slider
-              label={border.kind === "line" ? "Inset" : "Thickness"}
-              value={border.thickness}
-              minValue={BORDER_THICKNESS.min}
-              maxValue={BORDER_THICKNESS.max}
-              step={1}
-              onChange={(thickness) => dispatch({ type: "setBorderThickness", thickness })}
-            />
-            <ColorButton
-              ref={colorButtonRef}
-              label="Color"
-              value={border.color}
-              onPress={() => showView("color")}
-            />
-          </>
-        )}
-      </div>
-      {border && (
-        <div className="border-controls__view" data-hidden={view === "color" ? undefined : ""}>
-          <Button ref={backButtonRef} className="border-controls__back" onPress={() => showView("main")}>
-            <span className="border-controls__back-icon">
-              <ArrowLeftIcon />
+            <Button ref={parentCrumbRef} className="border-controls__crumb" onPress={() => showView("main")}>
+              Border
+            </Button>
+            <span className="border-controls__crumb-separator" aria-hidden="true">
+              /
             </span>
             Color
-          </Button>
-          <ColorFields value={border.color} onChange={(color) => dispatch({ type: "setBorderColor", color })} />
+          </>
+        )}
+      </PopoverTitle>
+      <div className="border-controls">
+        <div className="border-controls__view" data-hidden={view === "main" ? undefined : ""}>
+          <ToggleButtonGroup
+            aria-label="Border type"
+            className="border-controls__types"
+            selectionMode="single"
+            disallowEmptySelection
+            selectedKeys={[selectedType]}
+            onSelectionChange={handleTypeChange}
+          >
+            {BORDER_TYPES.map((type) => (
+              <ToggleButton key={type.id} id={type.id} className="border-controls__type">
+                <span className="border-controls__icon">{type.icon}</span>
+                {type.label}
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+          {border && (
+            <>
+              <Slider
+                label={border.kind === "line" ? "Inset" : "Thickness"}
+                value={border.thickness}
+                minValue={BORDER_THICKNESS.min}
+                maxValue={BORDER_THICKNESS.max}
+                step={1}
+                onChange={(thickness) => dispatch({ type: "setBorderThickness", thickness })}
+              />
+              <ColorButton
+                ref={colorButtonRef}
+                label="Color"
+                value={border.color}
+                onPress={() => showView("color")}
+              />
+            </>
+          )}
         </div>
-      )}
-    </div>
+        {border && (
+          <div className="border-controls__view border-controls__colour" data-hidden={view === "color" ? undefined : ""}>
+            <ColorFields value={border.color} onChange={(color) => dispatch({ type: "setBorderColor", color })} />
+          </div>
+        )}
+      </div>
+    </>
   );
 }
