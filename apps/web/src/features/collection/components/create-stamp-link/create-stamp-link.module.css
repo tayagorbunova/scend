@@ -1,5 +1,5 @@
 .createStampLink {
-  --create-stamp-paper: var(--blush-50);
+  --create-stamp-paper: var(--color-surface-paper);
   --create-stamp-paper-pressed: var(--blush-75);
   --create-stamp-edge: var(--blush-300);
   --create-stamp-accent: var(--pink-500);

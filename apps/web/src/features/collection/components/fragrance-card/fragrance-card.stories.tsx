@@ -2,6 +2,8 @@ import { STAMP_HEIGHT, STAMP_WIDTH, type Stamp, type StampDesign } from "@scend/
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import type { ComponentProps } from "react";
 import { expect } from "storybook/test";
+import { PanelReturnProvider } from "@/lib/panel/panel-return";
+import { COLLECTION_ROUTE } from "@/lib/routes";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import { FragranceCard } from "./fragrance-card";
 
@@ -102,9 +104,11 @@ const meta = {
   args: { stamp: COCO },
   decorators: [
     (Story) => (
-      <div style={{ maxWidth: "51rem", background: "var(--color-surface)" }}>
-        <Story />
-      </div>
+      <PanelReturnProvider href={COLLECTION_ROUTE}>
+        <div style={{ maxWidth: "51rem", background: "var(--color-surface)" }}>
+          <Story />
+        </div>
+      </PanelReturnProvider>
     ),
   ],
 } satisfies Meta<typeof FragranceCard>;

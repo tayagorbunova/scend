@@ -9,6 +9,8 @@ const DRAFT = {
 
 describe("getCloseHref", () => {
   it("closes a draft's editor to the drafts folder, not its fragrance card", () => {
-    expect(getCloseHref({ kind: "existing", stamp: DRAFT })).toBe("/collection/drafts");
+    expect(getCloseHref({ kind: "existing", stamp: DRAFT }, "/collection")).toBe(
+      "/collection/drafts",
+    );
   });
 });

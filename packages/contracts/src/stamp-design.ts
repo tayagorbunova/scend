@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hexColorSchema } from "./hex-color.ts";
 import {
   MAX_FONT_SIZE,
   MAX_PHOTO_SCALE,
@@ -8,11 +9,6 @@ import {
 } from "./stamp-design-limits.ts";
 
 const MAX_TEXT_ID_LENGTH = 100;
-
-const hexColorSchema = z
-  .string()
-  .regex(/^#[0-9a-f]{6}$/i, "Expected a hex color like #e0458b")
-  .toLowerCase();
 
 const stampTransformSchema = z.object({
   x: z.number(),

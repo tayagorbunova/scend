@@ -12,7 +12,10 @@ const meta = {
   },
   argTypes: {
     children: { control: "text" },
-    variant: { control: "inline-radio", options: ["primary", "secondary", "text"] },
+    variant: {
+      control: "inline-radio",
+      options: ["primary", "secondary", "text", "quiet", "quiet-accent", "quiet-danger"],
+    },
     size: { control: "inline-radio", options: ["md", "sm"] },
     isDisabled: { control: "boolean" },
     isPending: { control: "boolean" },
@@ -43,6 +46,21 @@ const SECONDARY_ARGS = {
 const TEXT_ARGS = {
   variant: "text",
   children: "Search again",
+} satisfies Story["args"];
+
+const QUIET_ARGS = {
+  variant: "quiet",
+  children: "Edit",
+} satisfies Story["args"];
+
+const QUIET_ACCENT_ARGS = {
+  variant: "quiet-accent",
+  children: "Create",
+} satisfies Story["args"];
+
+const QUIET_DANGER_ARGS = {
+  variant: "quiet-danger",
+  children: "Delete",
 } satisfies Story["args"];
 
 const SMALL_ARGS = {
@@ -99,6 +117,27 @@ export const States: Story = {
       </Button>
       <Button variant="secondary" size="sm" isPending>
         Cancel
+      </Button>
+      <Button variant="quiet">Edit</Button>
+      <Button variant="quiet" isDisabled>
+        Edit
+      </Button>
+      <Button variant="quiet" isPending>
+        Edit
+      </Button>
+      <Button variant="quiet-accent">Create</Button>
+      <Button variant="quiet-accent" isDisabled>
+        Create
+      </Button>
+      <Button variant="quiet-accent" isPending>
+        Create
+      </Button>
+      <Button variant="quiet-danger">Delete</Button>
+      <Button variant="quiet-danger" isDisabled>
+        Delete
+      </Button>
+      <Button variant="quiet-danger" isPending>
+        Delete
       </Button>
     </div>
   ),
@@ -170,5 +209,59 @@ export const SmallPressed: Story = {
 export const SmallFocusVisible: Story = {
   tags: TEST_ONLY,
   args: SMALL_ARGS,
+  play: focusWithKeyboard,
+};
+
+export const QuietHovered: Story = {
+  tags: TEST_ONLY,
+  args: QUIET_ARGS,
+  play: hover,
+};
+
+export const QuietPressed: Story = {
+  tags: TEST_ONLY,
+  args: QUIET_ARGS,
+  play: press,
+};
+
+export const QuietFocusVisible: Story = {
+  tags: TEST_ONLY,
+  args: QUIET_ARGS,
+  play: focusWithKeyboard,
+};
+
+export const QuietDangerHovered: Story = {
+  tags: TEST_ONLY,
+  args: QUIET_DANGER_ARGS,
+  play: hover,
+};
+
+export const QuietDangerPressed: Story = {
+  tags: TEST_ONLY,
+  args: QUIET_DANGER_ARGS,
+  play: press,
+};
+
+export const QuietDangerFocusVisible: Story = {
+  tags: TEST_ONLY,
+  args: QUIET_DANGER_ARGS,
+  play: focusWithKeyboard,
+};
+
+export const QuietAccentHovered: Story = {
+  tags: TEST_ONLY,
+  args: QUIET_ACCENT_ARGS,
+  play: hover,
+};
+
+export const QuietAccentPressed: Story = {
+  tags: TEST_ONLY,
+  args: QUIET_ACCENT_ARGS,
+  play: press,
+};
+
+export const QuietAccentFocusVisible: Story = {
+  tags: TEST_ONLY,
+  args: QUIET_ACCENT_ARGS,
   play: focusWithKeyboard,
 };

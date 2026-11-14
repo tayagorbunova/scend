@@ -1,0 +1,17 @@
+.empty {
+  --empty-folder-transition-name: collection-folder-empty;
+
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-16);
+  color: var(--color-text-muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+  view-transition-name: var(--empty-folder-transition-name);
+  view-transition-class: collection-stamp collection-col-0;
+}
+
+:global(:root:active-view-transition-type(folder, making)) .empty {
+  view-transition-class: none;
+}

@@ -10,7 +10,7 @@ import { ButtonLink } from "@/ui/button-link";
 import { SearchField } from "@/ui/search-field";
 import { SelectableTile } from "@/ui/selectable-tile";
 import { VisuallyHidden } from "@/ui/visually-hidden";
-import { searchStamps } from "../../helpers/search-stamps";
+import { searchStamps } from "@/lib/search-stamps";
 import styles from "./fragrance-picker.module.css";
 
 type FragrancePickerProps = {

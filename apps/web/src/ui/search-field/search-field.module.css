@@ -22,7 +22,7 @@
   padding: var(--space-2) var(--space-10);
   border: var(--border-width-medium) solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--color-surface-raised);
+  background: var(--color-surface-paper);
   color: var(--color-text);
   font: inherit;
   font-size: var(--font-size-md);
@@ -43,7 +43,7 @@
 }
 
 .input[data-hovered] {
-  background: var(--color-action-tertiary-pressed);
+  background: var(--color-surface);
 }
 
 .input[data-focused] {

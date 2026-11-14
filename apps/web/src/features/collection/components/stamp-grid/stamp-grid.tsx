@@ -8,6 +8,7 @@ import { getTiltDirection } from "@/lib/get-tilt-direction";
 import { StampThumbnail } from "@/components/stamp-thumbnail/stamp-thumbnail";
 import { useHoverPausedAfterNavigation } from "./use-hover-paused-after-navigation";
 import { useNearViewportMarker } from "@/lib/use-near-viewport-marker";
+import columnStyles from "../../styles/stamp-columns.module.css";
 import styles from "./stamp-grid.module.css";
 import tiltStyles from "../../styles/stamp-tilt.module.css";
 
@@ -27,9 +28,9 @@ export function StampGrid({ stamps }: StampGridProps) {
   const isHoverPaused = useHoverPausedAfterNavigation();
 
   return (
-    <ul className={styles.grid} data-hover-paused={isHoverPaused}>
+    <ul className={`${columnStyles.grid} ${styles.grid}`} data-hover-paused={isHoverPaused}>
       {stamps.map((stamp, index) => (
-        <li key={stamp.id} className={styles.item}>
+        <li key={stamp.id} className={columnStyles.item}>
           <Link
             ref={markNearViewport}
             href={getStampHref(stamp)}

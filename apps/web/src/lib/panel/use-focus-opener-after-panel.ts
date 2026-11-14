@@ -1,13 +1,10 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { isFocusLost } from "../is-focus-lost";
 
 export type FindPanelOpener = (panelPath: string) => HTMLElement | null;
 
 type Input = "keyboard" | "pointer";
-
-function isFocusLost() {
-  return document.activeElement === null || document.activeElement === document.body;
-}
 
 export function useFocusOpenerAfterPanel(isPanelOpen: boolean, findOpener: FindPanelOpener) {
   const pathname = usePathname();

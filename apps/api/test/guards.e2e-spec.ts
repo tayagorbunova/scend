@@ -35,6 +35,11 @@ const ENDPOINTS = [
   { method: "post", path: "/wears" },
   { method: "put", path: "/wears/00000000-0000-4000-8000-000000000001" },
   { method: "delete", path: "/wears/00000000-0000-4000-8000-000000000001" },
+  { method: "get", path: "/folders" },
+  { method: "get", path: "/folders/00000000-0000-4000-8000-000000000002" },
+  { method: "post", path: "/folders" },
+  { method: "put", path: "/folders/00000000-0000-4000-8000-000000000002" },
+  { method: "delete", path: "/folders/00000000-0000-4000-8000-000000000002" },
 ] as const;
 
 const WRITE_ENDPOINTS = ENDPOINTS.filter((endpoint) => endpoint.method !== "get");

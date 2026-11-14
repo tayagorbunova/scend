@@ -5,7 +5,7 @@ import { PopoverTrigger } from "./popover-trigger";
 
 const meta = {
   component: PopoverTrigger,
-  parameters: { controls: { exclude: ["trigger", "children", "placement"] } },
+  parameters: { controls: { exclude: ["trigger", "children", "placement", "triggerRef"] } },
   args: {
     title: "Effects",
     trigger: (

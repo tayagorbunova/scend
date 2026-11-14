@@ -174,6 +174,16 @@ export class StampsService {
     return { fragrancesById, urlsByImageId };
   }
 
+  async describeStamps(
+    tx: DatabaseTransaction,
+    userId: SessionUser["id"],
+    rows: StampRow[],
+  ): Promise<Stamp[]> {
+    const details = await this.loadDetails(tx, userId, rows);
+
+    return rows.map((row) => toStamp(row, details));
+  }
+
   private findStampsByFragranceId(userId: SessionUser["id"], fragranceIds: Fragrance["id"][]) {
     return this.database.db.transaction(
       async (tx) => {
@@ -318,9 +328,7 @@ export class StampsService {
           limit === undefined ? query : query.limit(limit),
           tx.$count(stamps, isListed),
         ]);
-        const details = await this.loadDetails(tx, userId, rows);
-
-        return { items: rows.map((row) => toStamp(row, details)), total };
+        return { items: await this.describeStamps(tx, userId, rows), total };
       },
       { isolationLevel: "repeatable read", accessMode: "read only" },
     );

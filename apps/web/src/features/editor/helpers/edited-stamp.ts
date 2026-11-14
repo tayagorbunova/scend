@@ -17,8 +17,12 @@ export function getSaveHref(editedStamp: EditedStamp) {
   return `${FRAGRANCE_ROUTE}/${editedStamp.stamp.id}`;
 }
 
-export function getCloseHref(editedStamp: EditedStamp) {
-  if (editedStamp.kind === "existing" && editedStamp.stamp.status === "draft") {
+export function getCloseHref(editedStamp: EditedStamp, returnHref: string) {
+  if (editedStamp.kind === "new") {
+    return returnHref;
+  }
+
+  if (editedStamp.stamp.status === "draft") {
     return DRAFTS_ROUTE;
   }
 

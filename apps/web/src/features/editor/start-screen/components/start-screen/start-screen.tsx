@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { getStampHref } from "@/lib/get-stamp-href";
 import { useLeaveGuard } from "@/lib/leave-guard/leave-guard";
-import { COLLECTION_ROUTE } from "@/lib/routes";
+import { usePanelReturnHref } from "@/lib/panel/panel-return";
 import { Button } from "@/ui/button";
 import { IconButtonLink } from "@/ui/icon-button-link";
 import { CloseIcon } from "@/ui/icons";
@@ -59,6 +59,7 @@ export function StartScreen({
   const closeRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const router = useRouter();
+  const returnHref = usePanelReturnHref();
   const hasPickedSomething = choice.chosen !== null || !upload.isIdle;
   const existingStamp = choice.chosen?.stamp ?? null;
   let fragranceError;
@@ -192,7 +193,7 @@ export function StartScreen({
         Create a Scend
       </h1>
       <div ref={closeRef} className={styles.close}>
-        <IconButtonLink href={COLLECTION_ROUTE} label="Close">
+        <IconButtonLink href={returnHref} label="Close">
           <CloseIcon />
         </IconButtonLink>
       </div>

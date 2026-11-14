@@ -1,1 +1,1 @@
-export { renderNextLink } from "./render-next-link";
+export { renderNextLink, renderNextLinkWith } from "./render-next-link";
