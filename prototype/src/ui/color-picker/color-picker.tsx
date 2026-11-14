@@ -2,6 +2,7 @@
 
 import type { RefObject } from "react";
 import {
+  Button,
   ColorArea,
   ColorField,
   ColorPicker as AriaColorPicker,
@@ -22,6 +23,7 @@ import styles from "./color-picker.module.css";
 
 type ColorPickerProps = {
   label: string;
+  labelVisibility?: "hidden" | "visible";
   value: string;
   triggerRef?: RefObject<Element | null>;
   placement?: PopoverPlacement;
@@ -31,6 +33,7 @@ type ColorPickerProps = {
 
 export function ColorPicker({
   label,
+  labelVisibility = "hidden",
   value,
   triggerRef,
   placement,
@@ -48,9 +51,16 @@ export function ColorPicker({
         placement={placement}
         title={label}
         trigger={
-          <IconButton variant="ghost" label={label} tooltipPlacement={tooltipPlacement}>
-            <ColorSwatch className={styles.swatch} />
-          </IconButton>
+          labelVisibility === "visible" ? (
+            <Button className={styles.labelledTrigger}>
+              <ColorSwatch className={styles.swatch} />
+              {label}
+            </Button>
+          ) : (
+            <IconButton variant="ghost" label={label} tooltipPlacement={tooltipPlacement}>
+              <ColorSwatch className={styles.swatch} />
+            </IconButton>
+          )
         }
       >
         <div className={styles.picker}>

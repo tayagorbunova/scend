@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ToggleButton, ToggleButtonGroup, type Key } from "react-aria-components";
 import { ColorPicker } from "@/ui/color-picker";
 import { BorderIcon, CaptionBorderIcon, LineBorderIcon, NoBorderIcon } from "@/ui/icons";
@@ -20,7 +20,6 @@ const BORDER_TYPES: { id: BorderType; label: string; icon: ReactNode }[] = [
 export function BorderControls() {
   const { border } = useEditorState();
   const dispatch = useEditorDispatch();
-  const rowRef = useRef<HTMLDivElement>(null);
   const selectedType: BorderType = border?.kind ?? "none";
 
   function handleTypeChange(keys: Set<Key>) {
@@ -74,15 +73,12 @@ export function BorderControls() {
             step={1}
             onChange={(thickness) => dispatch({ type: "setBorderThickness", thickness })}
           />
-          <div ref={rowRef} className="border-controls__row">
-            <ColorPicker
-              triggerRef={rowRef}
-              label="Border color"
-              value={border.color}
-              onChange={(color) => dispatch({ type: "setBorderColor", color })}
-            />
-            <span>Color</span>
-          </div>
+          <ColorPicker
+            label="Color"
+            labelVisibility="visible"
+            value={border.color}
+            onChange={(color) => dispatch({ type: "setBorderColor", color })}
+          />
         </>
       )}
     </div>
