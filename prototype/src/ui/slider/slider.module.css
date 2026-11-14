@@ -63,11 +63,13 @@
   border-radius: 50%;
   background: var(--color-action-brand);
   cursor: grab;
+  /* React Aria centres the thumb with an inline translate(-50%, -50%), which runs before scale. */
+  transform-origin: 0 0;
 }
 
 .thumb[data-hovered],
 .thumb[data-dragging] {
-  background: var(--color-action-brand-pressed);
+  scale: 1.15;
 }
 
 .thumb[data-dragging] {
@@ -84,9 +86,13 @@
   cursor: not-allowed;
 }
 
+.thumb[data-disabled] {
+  scale: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .thumb {
-    transition: background-color var(--duration-fast) var(--easing-out);
+    transition: scale var(--duration-fast) var(--easing-out);
   }
 }
 
