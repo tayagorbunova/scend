@@ -8,7 +8,11 @@ export const CAPTION_RATIO = { min: 1.5, default: 7.5 };
 
 const MIN_WINDOW_HEIGHT = 150;
 
-export const DEFAULT_BORDER_COLOR: StampBorder["color"] = "#fbf6ec";
+export const DEFAULT_BORDER_COLOR: Record<StampBorder["kind"], StampBorder["color"]> = {
+  frame: "#fbf6ec",
+  caption: "#fbf6ec",
+  line: "#c98b5a",
+};
 
 export type BorderWindow = { x: number; y: number; width: number; height: number };
 
@@ -17,7 +21,7 @@ function getSide(border: StampBorder) {
 }
 
 function getBottom(border: StampBorder) {
-  if (border.kind === "frame") {
+  if (border.kind !== "caption") {
     return getSide(border);
   }
 
@@ -45,7 +49,7 @@ export function getCaptionRatio(border: StampBorder, windowBottom: number) {
 }
 
 export function getContentTransform(border: StampBorder | null) {
-  if (!border) {
+  if (!border || border.kind === "line") {
     return { x: 0, y: 0, scale: 1 };
   }
 

@@ -41,7 +41,7 @@ const stampPhotoSchema = stampTransformSchema.extend({
   scaleY: z.number().positive().max(MAX_PHOTO_SCALE),
 });
 
-const STAMP_BORDER_KINDS = ["frame", "caption"] as const;
+const STAMP_BORDER_KINDS = ["frame", "caption", "line"] as const;
 
 const stampBorderSchema = z.object({
   kind: z.enum(STAMP_BORDER_KINDS),

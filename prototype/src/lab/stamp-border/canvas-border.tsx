@@ -11,17 +11,28 @@ import { getBorderWindow, type BorderWindow } from "./border-layout";
 type CanvasBorderProps = Pick<EditorState, "noise"> & {
   border: StampBorder;
   corner: number;
+  lineWidth: number;
   scale: number;
 };
 
-function drawBand(context: Context, shape: Konva.Shape, window: BorderWindow, corner: number) {
+function drawBorder(
+  context: Context,
+  shape: Konva.Shape,
+  kind: StampBorder["kind"],
+  window: BorderWindow,
+  corner: number,
+) {
   context.beginPath();
-  context.rect(0, 0, STAMP_WIDTH, STAMP_HEIGHT);
+
+  if (kind !== "line") {
+    context.rect(0, 0, STAMP_WIDTH, STAMP_HEIGHT);
+  }
+
   context.roundRect(window.x, window.y, window.width, window.height, corner);
   context.fillStrokeShape(shape);
 }
 
-export function CanvasBorder({ border, corner, noise, scale }: CanvasBorderProps) {
+export function CanvasBorder({ border, corner, lineWidth, noise, scale }: CanvasBorderProps) {
   const bandRef = useRef<Konva.Shape>(null);
   const window = getBorderWindow(border);
 
@@ -37,16 +48,18 @@ export function CanvasBorder({ border, corner, noise, scale }: CanvasBorderProps
     return () => {
       node.clearCache();
     };
-  }, [border.color, window.x, window.width, window.height, corner, scale]);
+  }, [border.kind, border.color, window.x, window.width, window.height, corner, lineWidth, scale]);
 
   return (
     <Shape
       ref={bandRef}
       width={STAMP_WIDTH}
       height={STAMP_HEIGHT}
-      fill={border.color}
+      fill={border.kind === "line" ? undefined : border.color}
       fillRule="evenodd"
-      sceneFunc={(context, shape) => drawBand(context, shape, window, corner)}
+      stroke={border.kind === "line" ? border.color : undefined}
+      strokeWidth={lineWidth}
+      sceneFunc={(context, shape) => drawBorder(context, shape, border.kind, window, corner)}
       filters={NOISE_FILTERS}
       noise={noise}
       listening={false}

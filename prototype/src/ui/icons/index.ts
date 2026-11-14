@@ -15,3 +15,4 @@ export { PencilIcon } from "./pencil-icon";
 export { TextIcon } from "./text-icon";
 export { SearchIcon } from "./search-icon";
 export { InfoIcon } from "./info-icon";
+export { LineBorderIcon } from "./line-border-icon";

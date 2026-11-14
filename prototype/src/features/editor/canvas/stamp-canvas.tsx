@@ -191,6 +191,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
                     key={borderExploration.key}
                     border={state.border}
                     corner={Number(borderExploration.values.corner)}
+                    lineWidth={Number(borderExploration.values.lineWidth)}
                     noise={state.noise}
                     scale={scale}
                   />

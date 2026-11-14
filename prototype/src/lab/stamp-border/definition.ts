@@ -12,6 +12,7 @@ export const stampBorder: Exploration = {
         name: "Paper",
         controls: {
           corner: { kind: "range", label: "Window corner", min: 0, max: 24, step: 1, unit: "px", default: 8 },
+          lineWidth: { kind: "range", label: "Line width", min: 1, max: 8, step: 0.5, unit: "px", default: 3 },
         },
       },
     ],

@@ -1,7 +1,7 @@
 import { useRef, type ReactNode } from "react";
 import { ToggleButton, ToggleButtonGroup, type Key } from "react-aria-components";
 import { ColorPicker } from "@/ui/color-picker";
-import { BorderIcon, CaptionBorderIcon, NoBorderIcon } from "@/ui/icons";
+import { BorderIcon, CaptionBorderIcon, LineBorderIcon, NoBorderIcon } from "@/ui/icons";
 import { Slider } from "@/ui/slider";
 import { useEditorDispatch, useEditorState } from "@/features/editor/state/editor-provider";
 import type { StampBorder } from "@/features/editor/state/editor-state";
@@ -14,6 +14,7 @@ const BORDER_TYPES: { id: BorderType; label: string; icon: ReactNode }[] = [
   { id: "none", label: "None", icon: <NoBorderIcon /> },
   { id: "frame", label: "Frame", icon: <BorderIcon /> },
   { id: "caption", label: "Caption", icon: <CaptionBorderIcon /> },
+  { id: "line", label: "Line", icon: <LineBorderIcon /> },
 ];
 
 export function BorderControls() {
@@ -29,6 +30,10 @@ export function BorderControls() {
       dispatch({ type: "removeBorder" });
     } else if (border) {
       dispatch({ type: "setBorderKind", kind: type });
+
+      if (border.color === DEFAULT_BORDER_COLOR[border.kind]) {
+        dispatch({ type: "setBorderColor", color: DEFAULT_BORDER_COLOR[type] });
+      }
     } else {
       dispatch({
         type: "addBorder",
@@ -36,7 +41,7 @@ export function BorderControls() {
           kind: type,
           thickness: BORDER_THICKNESS.default,
           captionRatio: CAPTION_RATIO.default,
-          color: DEFAULT_BORDER_COLOR,
+          color: DEFAULT_BORDER_COLOR[type],
         },
       });
     }
@@ -62,7 +67,7 @@ export function BorderControls() {
       {border && (
         <>
           <Slider
-            label="Thickness"
+            label={border.kind === "line" ? "Inset" : "Thickness"}
             value={border.thickness}
             minValue={BORDER_THICKNESS.min}
             maxValue={BORDER_THICKNESS.max}
