@@ -9,6 +9,7 @@ export { CrackedPictureIcon } from "./cracked-picture-icon";
 export { EffectIcon } from "./effect-icon";
 export { ImageIcon } from "./image-icon";
 export { LayersIcon } from "./layers-icon";
+export { NoBorderIcon } from "./no-border-icon";
 export { PencilIcon } from "./pencil-icon";
 export { TextIcon } from "./text-icon";
 export { SearchIcon } from "./search-icon";

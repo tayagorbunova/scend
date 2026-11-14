@@ -1,54 +1,71 @@
-import { useRef } from "react";
-import { Button } from "@/ui/button";
+import { useRef, type ReactNode } from "react";
+import { ToggleButton, ToggleButtonGroup, type Key } from "react-aria-components";
 import { ColorPicker } from "@/ui/color-picker";
+import { BorderIcon, NoBorderIcon } from "@/ui/icons";
 import { Slider } from "@/ui/slider";
 import { useEditorDispatch, useEditorState } from "@/features/editor/state/editor-provider";
 import { BORDER_THICKNESS, DEFAULT_BORDER_COLOR } from "./border-layout";
 import "./border-controls.css";
 
+type BorderType = "none" | "frame";
+
+const BORDER_TYPES: { id: BorderType; label: string; icon: ReactNode }[] = [
+  { id: "none", label: "None", icon: <NoBorderIcon /> },
+  { id: "frame", label: "Frame", icon: <BorderIcon /> },
+];
+
 export function BorderControls() {
   const { border } = useEditorState();
   const dispatch = useEditorDispatch();
   const rowRef = useRef<HTMLDivElement>(null);
+  const selectedType: BorderType = border ? "frame" : "none";
 
-  function handleAdd() {
-    dispatch({ type: "addBorder", border: { thickness: BORDER_THICKNESS.default, color: DEFAULT_BORDER_COLOR } });
-  }
-
-  if (!border) {
-    return (
-      <div className="border-controls">
-        <Button variant="secondary" onPress={handleAdd}>
-          Add border
-        </Button>
-      </div>
-    );
+  function handleTypeChange(keys: Set<Key>) {
+    if (keys.has("frame")) {
+      dispatch({ type: "addBorder", border: { thickness: BORDER_THICKNESS.default, color: DEFAULT_BORDER_COLOR } });
+    } else {
+      dispatch({ type: "removeBorder" });
+    }
   }
 
   return (
     <div className="border-controls">
-      <Slider
-        label="Thickness"
-        value={border.thickness}
-        minValue={BORDER_THICKNESS.min}
-        maxValue={BORDER_THICKNESS.max}
-        step={1}
-        onChange={(thickness) => dispatch({ type: "setBorderThickness", thickness })}
-      />
-      <div ref={rowRef} className="border-controls__row">
-        <ColorPicker
-          triggerRef={rowRef}
-          label="Border color"
-          value={border.color}
-          onChange={(color) => dispatch({ type: "setBorderColor", color })}
-        />
-        <span>Color</span>
-      </div>
-      <div className="border-controls__remove">
-        <Button variant="secondary" onPress={() => dispatch({ type: "removeBorder" })}>
-          Remove border
-        </Button>
-      </div>
+      <ToggleButtonGroup
+        aria-label="Border type"
+        className="border-controls__types"
+        selectionMode="single"
+        disallowEmptySelection
+        selectedKeys={[selectedType]}
+        onSelectionChange={handleTypeChange}
+      >
+        {BORDER_TYPES.map((type) => (
+          <ToggleButton key={type.id} id={type.id} className="border-controls__type">
+            <span className="border-controls__icon">{type.icon}</span>
+            {type.label}
+          </ToggleButton>
+        ))}
+      </ToggleButtonGroup>
+      {border && (
+        <>
+          <Slider
+            label="Thickness"
+            value={border.thickness}
+            minValue={BORDER_THICKNESS.min}
+            maxValue={BORDER_THICKNESS.max}
+            step={1}
+            onChange={(thickness) => dispatch({ type: "setBorderThickness", thickness })}
+          />
+          <div ref={rowRef} className="border-controls__row">
+            <ColorPicker
+              triggerRef={rowRef}
+              label="Border color"
+              value={border.color}
+              onChange={(color) => dispatch({ type: "setBorderColor", color })}
+            />
+            <span>Color</span>
+          </div>
+        </>
+      )}
     </div>
   );
 }
