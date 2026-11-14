@@ -32,11 +32,14 @@
   color: var(--color-text-accent);
 }
 
-/* The label comes first so the button's name starts with it; the swatch is still drawn on the left. */
 .button .swatch {
   order: -1;
   width: var(--space-6);
   height: var(--space-6);
+}
+
+.button[data-pressed] {
+  color: var(--color-text-accent-strong);
 }
 
 .button[data-focus-visible] {

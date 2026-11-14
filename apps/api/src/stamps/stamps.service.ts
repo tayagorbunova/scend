@@ -127,7 +127,11 @@ function toExistingStamp(
     id: row.id,
     status: row.status,
     thumbnailUrl,
-    design: { backgroundColor: row.design.backgroundColor, texts: row.design.texts },
+    design: {
+      backgroundColor: row.design.backgroundColor,
+      border: row.design.border,
+      texts: row.design.texts,
+    },
   };
 }
 

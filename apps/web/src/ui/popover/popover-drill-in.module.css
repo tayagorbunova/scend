@@ -1,4 +1,3 @@
-/* Both pages share one cell, so the popover keeps the wider one's width when switching. */
 .pages {
   display: grid;
   padding: 0 var(--space-2);
@@ -18,24 +17,15 @@
   overflow: hidden;
 }
 
-.main {
-  --page-enter-from: calc(-1 * var(--space-3));
-}
-
-.detail {
-  --page-enter-from: var(--space-3);
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .pages[data-reached-by="switching"] .page[data-current] {
-    animation: page-enter var(--duration-fast) var(--easing-out);
+    animation: page-fade-in var(--duration-fast) var(--easing-out);
   }
 }
 
-@keyframes page-enter {
+@keyframes page-fade-in {
   from {
     opacity: 0;
-    translate: var(--page-enter-from) 0;
   }
 }
 
@@ -55,6 +45,10 @@
 
 .crumb[data-hovered] {
   color: var(--color-text-accent);
+}
+
+.crumb[data-pressed] {
+  color: var(--color-text-accent-strong);
 }
 
 .crumb[data-focus-visible] {

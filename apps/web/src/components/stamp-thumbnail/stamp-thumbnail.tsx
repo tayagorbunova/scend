@@ -10,6 +10,7 @@ import {
 } from "@scend/contracts";
 import Image from "next/image";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { StampEdge } from "../stamp-edge/stamp-edge";
 import { getStampLabel } from "./get-stamp-label";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import styles from "./stamp-thumbnail.module.css";
@@ -18,7 +19,9 @@ import styles from "./stamp-thumbnail.module.css";
 type ThumbnailStatus = "unknown" | "loading" | "loaded" | "failed";
 
 type StampThumbnailProps = {
-  stamp: Pick<Stamp, "thumbnailUrl"> & { design: Pick<StampDesign, "backgroundColor" | "texts"> };
+  stamp: Pick<Stamp, "thumbnailUrl"> & {
+    design: Pick<StampDesign, "backgroundColor" | "border" | "texts">;
+  };
   fetchPriority?: ComponentProps<typeof Image>["fetchPriority"];
   onError?: () => void;
 };
@@ -59,6 +62,11 @@ export function StampThumbnail({ stamp, fetchPriority, onError }: StampThumbnail
         onLoad={() => setStatus("loaded")}
         onError={handleError}
       />
+      {stamp.design.border && (
+        <span className={styles.edge}>
+          <StampEdge />
+        </span>
+      )}
     </span>
   );
 }

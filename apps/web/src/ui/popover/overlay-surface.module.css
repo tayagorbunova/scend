@@ -1,46 +1,28 @@
 .surface {
-  --overlay-from: 0 calc(-1 * var(--space-1));
-
   border: var(--border-width-thin) solid var(--color-surface-muted);
   border-radius: var(--radius-sm);
   background: var(--color-surface-paper);
-  transform-origin: var(--trigger-anchor-point);
-}
-
-.surface[data-placement="right"] {
-  --overlay-from: calc(-1 * var(--space-2)) 0;
-}
-
-.surface[data-placement="left"] {
-  --overlay-from: var(--space-2) 0;
-}
-
-.surface[data-placement="top"] {
-  --overlay-from: 0 var(--space-1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .surface[data-entering] {
-    animation: overlay-grow var(--duration-medium) var(--easing-out);
+    animation: overlay-fade-in var(--duration-medium) var(--easing-out);
   }
 
   .surface[data-exiting] {
-    animation: overlay-fade var(--duration-fast) var(--easing-standard);
+    animation: overlay-fade-out var(--duration-fast) var(--easing-standard);
   }
 }
 
-@keyframes overlay-grow {
+@keyframes overlay-fade-in {
   from {
     opacity: 0;
-    translate: var(--overlay-from);
-    scale: 0.96;
   }
 }
 
-@keyframes overlay-fade {
+@keyframes overlay-fade-out {
   to {
     opacity: 0;
-    scale: 0.98;
   }
 }
 

@@ -6,7 +6,7 @@ import { stampSchema } from "./stamp.ts";
 const existingStampSchema = stampSchema
   .pick({ id: true, status: true, thumbnailUrl: true })
   .extend({
-    design: stampDesignSchema.pick({ backgroundColor: true, texts: true }),
+    design: stampDesignSchema.pick({ backgroundColor: true, border: true, texts: true }),
   });
 
 const fragranceSearchResultSchema = z.object({

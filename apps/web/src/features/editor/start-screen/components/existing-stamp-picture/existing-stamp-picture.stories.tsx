@@ -35,7 +35,7 @@ function createStamp(
       scaleY: 1,
     },
   ];
-  const design = { backgroundColor, texts };
+  const design = { backgroundColor, border: null, texts };
 
   return {
     id: "8f50a1c4-684b-49ad-8aaa-066898fa3ff2",

@@ -1,7 +1,6 @@
 .createStampLink {
   --create-stamp-paper: var(--color-surface-paper);
   --create-stamp-paper-pressed: var(--blush-75);
-  --create-stamp-edge: var(--blush-300);
   --create-stamp-accent: var(--pink-500);
   --create-stamp-frame-inset: var(--space-3);
 
@@ -37,10 +36,10 @@
 }
 
 .edge {
-  fill: none;
-  stroke: var(--create-stamp-edge);
-  stroke-width: var(--border-width-thin);
-  vector-effect: non-scaling-stroke;
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
 }
 
 .outline {
@@ -55,7 +54,7 @@
   position: absolute;
   z-index: -1;
   inset: var(--create-stamp-frame-inset);
-  border: var(--border-width-thin) solid var(--create-stamp-edge);
+  border: var(--border-width-thin) solid var(--color-border-divider);
 }
 
 .plus {

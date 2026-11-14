@@ -14,21 +14,14 @@ type DetailTrigger = {
 };
 
 type PopoverDrillInProps = {
-  defaultPage?: Page["name"];
   title: string;
   detailTitle: string;
   detail: ReactNode;
   children: (detailTrigger: DetailTrigger) => ReactNode;
 };
 
-export function PopoverDrillIn({
-  defaultPage = "main",
-  title,
-  detailTitle,
-  detail,
-  children,
-}: PopoverDrillInProps) {
-  const [page, setPage] = useState<Page>({ name: defaultPage, reachedBy: "opening" });
+export function PopoverDrillIn({ title, detailTitle, detail, children }: PopoverDrillInProps) {
+  const [page, setPage] = useState<Page>({ name: "main", reachedBy: "opening" });
   const detailTriggerRef = useRef<HTMLButtonElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
 
@@ -65,17 +58,11 @@ export function PopoverDrillIn({
     <>
       <PopoverTitle>{heading}</PopoverTitle>
       <div className={styles.pages} data-reached-by={page.reachedBy}>
-        <div
-          className={`${styles.page} ${styles.main}`}
-          data-current={page.name === "main" || undefined}
-        >
+        <div className={styles.page} data-current={page.name === "main" || undefined}>
           {children({ ref: detailTriggerRef, open: () => showPage("detail") })}
         </div>
         {detail && (
-          <div
-            className={`${styles.page} ${styles.detail}`}
-            data-current={page.name === "detail" || undefined}
-          >
+          <div className={styles.page} data-current={page.name === "detail" || undefined}>
             {detail}
           </div>
         )}

@@ -7,7 +7,7 @@ import { PopoverTrigger } from "./popover-trigger";
 
 const meta = {
   component: PopoverDrillIn,
-  parameters: { controls: { exclude: ["children", "detail", "defaultPage"] } },
+  parameters: { controls: { exclude: ["children", "detail"] } },
   args: {
     title: "Border",
     detailTitle: "Color",
@@ -50,9 +50,9 @@ export const Main: Story = {
 
 export const Detail: Story = {
   tags: TEST_ONLY,
-  args: { defaultPage: "detail" },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Border" }));
+    await userEvent.click(screen.getByRole("button", { name: "Color" }));
 
     await expect(screen.getByRole("dialog", { name: "Border Color" })).toBeInTheDocument();
   },

@@ -15,14 +15,18 @@ import {
 } from "react";
 import { Group, Layer, Stage } from "react-konva";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
+import { StampEdge } from "@/components/stamp-edge/stamp-edge";
 import { VisuallyHidden } from "@/ui/visually-hidden";
 import { exportStampPicture } from "../../../saving/helpers/export-stamp-picture";
 import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
 import { selectIsEditingText, selectSelectedText } from "../../../state/editor-selectors";
 import type { StampText } from "../../../types/editor-state";
+import { getContentTransform } from "../../../helpers/border-layout";
 import { CanvasBackground } from "../canvas-background/canvas-background";
+import { CanvasBorder } from "../canvas-border/canvas-border";
 import { CanvasPhoto } from "../canvas-photo/canvas-photo";
 import { CanvasText } from "../canvas-text/canvas-text";
+import { CaptionHandle } from "../caption-handle/caption-handle";
 import { getKeyboardCommand } from "./get-keyboard-command";
 import { getPhotoNodeId, getSelectionBox, getTextNodeId } from "./get-selection-box";
 import { InlineTextEditor, type EditFinish } from "../inline-text-editor/inline-text-editor";
@@ -73,6 +77,13 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
   const inlineInstructionsId = useId();
   const scale = useStampScale(canvasRef);
   const fontStatus = useEditorFont();
+  const content = getContentTransform(state.border);
+  const contentPlacement = {
+    x: content.x,
+    y: content.y,
+    scaleX: content.scale,
+    scaleY: content.scale,
+  };
 
   function handlePhotoLoad(image: HTMLImageElement, src: string) {
     if (state.photo?.url !== src) {
@@ -152,51 +163,71 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
                   noise={state.noise}
                   scale={scale}
                 />
-                {state.photo?.naturalSize && photo?.image && (
-                  <CanvasPhoto
-                    key={state.photo.id}
-                    nodeId={getPhotoNodeId(state.photo.id)}
-                    placement={state.photo.placement}
-                    naturalSize={state.photo.naturalSize}
-                    image={photo.image}
-                    noise={state.noise}
-                    scale={scale}
-                    onSelect={() => actions.select({ kind: "photo" })}
-                    onPlace={(transform) => actions.placeElement({ kind: "photo" }, transform)}
-                  />
-                )}
-                {fontStatus === "ready" &&
-                  state.texts.map((text) => (
-                    <CanvasText
-                      key={text.id}
-                      nodeId={getTextNodeId(text.id)}
-                      text={text}
+                <Group {...contentPlacement}>
+                  {state.photo?.naturalSize && photo?.image && (
+                    <CanvasPhoto
+                      key={state.photo.id}
+                      nodeId={getPhotoNodeId(state.photo.id)}
+                      placement={state.photo.placement}
+                      naturalSize={state.photo.naturalSize}
+                      image={photo.image}
                       noise={state.noise}
                       scale={scale}
-                      isEditing={text.id === editingText?.id}
-                      onSelect={() => actions.select({ kind: "text", id: text.id })}
-                      onEdit={() => actions.startEditing(text.id)}
-                      onPlace={(transform) =>
-                        actions.placeElement({ kind: "text", id: text.id }, transform)
-                      }
+                      onSelect={() => actions.select({ kind: "photo" })}
+                      onPlace={(transform) => actions.placeElement({ kind: "photo" }, transform)}
                     />
-                  ))}
+                  )}
+                </Group>
+                {state.border && (
+                  <CanvasBorder border={state.border} noise={state.noise} scale={scale} />
+                )}
+                <Group {...contentPlacement}>
+                  {fontStatus === "ready" &&
+                    state.texts.map((text) => (
+                      <CanvasText
+                        key={text.id}
+                        nodeId={getTextNodeId(text.id)}
+                        text={text}
+                        noise={state.noise}
+                        scale={scale}
+                        isEditing={text.id === editingText?.id}
+                        onSelect={() => actions.select({ kind: "text", id: text.id })}
+                        onEdit={() => actions.startEditing(text.id)}
+                        onPlace={(transform) =>
+                          actions.placeElement({ kind: "text", id: text.id }, transform)
+                        }
+                      />
+                    ))}
+                </Group>
               </Group>
+              {isReady && state.border?.kind === "caption" && (
+                <CaptionHandle border={state.border} scale={scale} />
+              )}
               {isReady && selectionBox && (
                 <SelectionTransformer
                   nodeId={selectionBox.nodeId}
                   baseWidth={selectionBox.baseWidth}
                   limits={selectionBox.limits}
-                  scale={scale}
+                  scale={scale * content.scale}
                 />
               )}
             </Layer>
           </Stage>
         )}
+        {scale !== null && state.border && (
+          <span className={styles.edge}>
+            <StampEdge />
+          </span>
+        )}
         {scale !== null && editingText && (
           <div
             className={styles.overlay}
-            style={{ width: STAMP_WIDTH, height: STAMP_HEIGHT, scale }}
+            style={{
+              width: STAMP_WIDTH,
+              height: STAMP_HEIGHT,
+              translate: `${content.x * scale}px ${content.y * scale}px`,
+              scale: scale * content.scale,
+            }}
           >
             <InlineTextEditor
               key={editingText.id}

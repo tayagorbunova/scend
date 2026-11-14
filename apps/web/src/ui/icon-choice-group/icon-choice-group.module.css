@@ -24,6 +24,10 @@
   color: var(--color-text-accent);
 }
 
+.option[data-pressed] {
+  color: var(--color-text-accent-strong);
+}
+
 .option[data-focus-visible] {
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: var(--focus-ring-offset);

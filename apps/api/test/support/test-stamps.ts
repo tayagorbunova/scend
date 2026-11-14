@@ -97,7 +97,7 @@ export async function findSharedFragrance(app: NestExpressApplication, user: Tes
 }
 
 export function createDesign(photoPlacement: StampDesign["photoPlacement"] = null): StampDesign {
-  return { backgroundColor: "#e0458b", noise: 0, photoPlacement, texts: [] };
+  return { backgroundColor: "#e0458b", noise: 0, border: null, photoPlacement, texts: [] };
 }
 
 export async function createArtwork(
@@ -134,7 +134,11 @@ export function toExistingStamp(stamp: Stamp) {
     id: stamp.id,
     status: stamp.status,
     thumbnailUrl: stamp.thumbnailUrl,
-    design: { backgroundColor: stamp.design.backgroundColor, texts: stamp.design.texts },
+    design: {
+      backgroundColor: stamp.design.backgroundColor,
+      border: stamp.design.border,
+      texts: stamp.design.texts,
+    },
   };
 }
 

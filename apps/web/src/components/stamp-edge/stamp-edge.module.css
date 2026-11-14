@@ -1,0 +1,14 @@
+.edge {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-border-divider);
+  stroke-width: var(--border-width-thin);
+  pointer-events: none;
+}
+
+.edge path {
+  vector-effect: non-scaling-stroke;
+}

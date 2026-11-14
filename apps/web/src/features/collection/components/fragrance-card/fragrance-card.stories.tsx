@@ -30,6 +30,7 @@ function createStamp(
   const design: StampDesign = {
     backgroundColor,
     noise: 0,
+    border: null,
     photoPlacement: null,
     texts: [
       {
