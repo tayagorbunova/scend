@@ -7,6 +7,7 @@ export { CloseIcon } from "./close-icon";
 export { CrackedPictureIcon } from "./cracked-picture-icon";
 export { EffectIcon } from "./effect-icon";
 export { ImageIcon } from "./image-icon";
+export { InfoIcon } from "./info-icon";
 export { LayersIcon } from "./layers-icon";
 export { PencilIcon } from "./pencil-icon";
 export { PlusIcon } from "./plus-icon";

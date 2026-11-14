@@ -70,3 +70,10 @@ export const FocusVisible: Story = {
     await userEvent.tab();
   },
 };
+
+export const Hovered: Story = {
+  tags: TEST_ONLY,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.hover(canvas.getByRole("searchbox"));
+  },
+};

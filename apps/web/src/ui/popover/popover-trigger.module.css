@@ -1,6 +1,7 @@
 .panel {
-  width: 14.5rem;
-  max-width: calc(100vw - 2 * var(--space-4));
+  width: max-content;
+  min-width: min(14.5rem, 100vw - 2 * var(--space-4));
+  max-width: min(24rem, 100vw - 2 * var(--space-4));
 }
 
 .dialog {

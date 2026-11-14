@@ -3,18 +3,6 @@
   overflow-y: auto;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .popover[data-entering] {
-    animation: fade-in var(--duration-fast) var(--easing-out);
-  }
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
 .dialog {
   outline: var(--focus-ring-width) solid transparent;
 }

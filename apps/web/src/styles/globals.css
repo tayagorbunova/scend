@@ -38,6 +38,7 @@
   --color-surface-muted: var(--neutral-200);
   --color-surface-warning: var(--amber-100);
   --color-surface-sunken: var(--blush-200);
+  --color-surface-paper: var(--blush-50);
   --color-text: var(--neutral-1000);
   --color-text-inverse: var(--neutral-0);
   --color-text-label: var(--neutral-800);
