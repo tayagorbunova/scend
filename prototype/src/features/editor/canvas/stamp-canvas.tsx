@@ -77,6 +77,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
   const fontStatus = useEditorFont();
   const borderExploration = useExploration("stamp-border");
   const content = getContentTransform(state.border, Number(borderExploration.values.bottom));
+  const contentPlacement = { x: content.x, y: content.y, scaleX: content.scale, scaleY: content.scale };
 
   function handlePhotoLoad(image: HTMLImageElement, src: string) {
     if (state.photo?.url !== src) {
@@ -169,12 +170,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
                   noise={state.noise}
                   scale={scale}
                 />
-                <Group
-                  x={content.x}
-                  y={content.y}
-                  scaleX={content.scale}
-                  scaleY={content.scale}
-                >
+                <Group {...contentPlacement}>
                   {state.photo && photo?.image && (
                     <CanvasPhoto
                       key={state.photo.id}
@@ -187,6 +183,18 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
                       onPlace={(transform) => placeTarget({ kind: "photo" }, transform)}
                     />
                   )}
+                </Group>
+                {state.border && (
+                  <CanvasBorder
+                    key={borderExploration.key}
+                    border={state.border}
+                    corner={Number(borderExploration.values.corner)}
+                    bottomFactor={Number(borderExploration.values.bottom)}
+                    noise={state.noise}
+                    scale={scale}
+                  />
+                )}
+                <Group {...contentPlacement}>
                   {fontStatus === "ready" &&
                     state.texts.map((text) => (
                       <CanvasText
@@ -202,16 +210,6 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
                       />
                     ))}
                 </Group>
-                {state.border && (
-                  <CanvasBorder
-                    key={borderExploration.key}
-                    border={state.border}
-                    corner={Number(borderExploration.values.corner)}
-                    bottomFactor={Number(borderExploration.values.bottom)}
-                    noise={state.noise}
-                    scale={scale}
-                  />
-                )}
               </Group>
               {isReady && selectionBox && (
                 <SelectionTransformer
