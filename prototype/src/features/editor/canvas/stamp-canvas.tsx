@@ -161,7 +161,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
             height={STAMP_HEIGHT * scale}
             scaleX={scale}
             scaleY={scale}
-            className={styles.stage}
+            className={state.border ? styles.bordered : undefined}
             onMouseDown={handleStagePress}
             onTouchStart={handleStagePress}
           >

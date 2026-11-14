@@ -20,8 +20,8 @@
   outline-offset: var(--focus-ring-offset);
 }
 
-.stage {
-  filter: var(--stamp-shadow);
+.bordered {
+  filter: var(--stamp-outline);
 }
 
 .overlay {
