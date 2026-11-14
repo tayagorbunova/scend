@@ -32,7 +32,7 @@ export function ColorPicker({
       title={label}
       trigger={
         <IconButton variant="ghost" label={label} tooltipPlacement={tooltipPlacement}>
-          <ColorSwatch className={styles.swatch} color={value} />
+          <ColorSwatch className={`${styles.swatch} ${styles.iconSwatch}`} color={value} />
         </IconButton>
       }
     >

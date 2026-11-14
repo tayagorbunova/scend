@@ -1,12 +1,15 @@
 .swatch {
-  width: 100%;
-  height: 100%;
-  scale: 1.4;
   border: var(--border-width-thin) solid var(--stamp-outline-color);
   border-radius: 50%;
 }
 
-[data-hovered] .swatch {
+.iconSwatch {
+  width: 100%;
+  height: 100%;
+  scale: 1.4;
+}
+
+[data-hovered] .iconSwatch {
   border-color: var(--color-text-accent);
 }
 
@@ -25,10 +28,23 @@
   cursor: pointer;
 }
 
+.button[data-hovered] {
+  color: var(--color-text-accent);
+}
+
 .button .swatch {
   width: var(--space-6);
   height: var(--space-6);
-  scale: none;
+}
+
+.button[data-hovered] .swatch {
+  scale: 1.15;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button .swatch {
+    transition: scale var(--duration-fast) var(--easing-out);
+  }
 }
 
 .button[data-focus-visible] {
