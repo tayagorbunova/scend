@@ -21,6 +21,17 @@ export {
   PHOTO_TYPES,
   type PhotoWarning,
 } from "./photo.ts";
+export {
+  folderSchema,
+  folderSummaryListSchema,
+  folderSummarySchema,
+  writeFolderSchema,
+  type Folder,
+  type FolderSummary,
+  type FolderSummaryList,
+  type WriteFolderRequest,
+} from "./folder.ts";
+export { FOLDER_NAME_MAX_LENGTH, FOLDER_STAMPS_MAX } from "./folder-limits.ts";
 export { FRAGRANCE_TEXT_MAX_LENGTH, SEARCH_QUERY_LENGTH } from "./fragrance-limits.ts";
 export {
   addFragranceSchema,

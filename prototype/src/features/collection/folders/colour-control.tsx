@@ -10,7 +10,7 @@ import {
   type Color,
 } from "react-aria-components";
 import { PopoverTrigger } from "@/ui/popover";
-import { toPastel, type Pastel } from "./folder-tints";
+import { toPastel } from "./folder-tints";
 import "./colour-control.css";
 
 const WHITE = "#ffffff";
@@ -21,15 +21,12 @@ const NEUTRAL_SATURATION = 10;
 
 type FolderColourProps = {
   value: string;
-  pastel: Pastel;
-  // Opens with the popover showing, for the lab's colour state.
-  defaultOpen?: boolean;
   onChange: (hex: string) => void;
 };
 
 // Like the editor's colour picker: a swatch that opens a popover, here with white, grey and a hue strip, because the
 // pastel filter keeps only a colour's hue, or whether it's white or grey.
-export function FolderColour({ value, pastel, defaultOpen, onChange }: FolderColourProps) {
+export function FolderColour({ value, onChange }: FolderColourProps) {
   const colour = parseColor(value).toFormat("hsb");
   const isNeutral = colour.getChannelValue("saturation") < NEUTRAL_SATURATION;
   // The strip keeps its own position: both ends are the same red, and reading the hue back from the saved hex would
@@ -50,9 +47,8 @@ export function FolderColour({ value, pastel, defaultOpen, onChange }: FolderCol
       placement="end"
       width="wide"
       surface="flat"
-      defaultOpen={defaultOpen}
       trigger={
-        <Button className="cc-trigger" aria-label="Folder colour" style={{ background: toPastel(value, pastel) }} />
+        <Button className="cc-trigger" aria-label="Folder colour" style={{ background: toPastel(value) }} />
       }
     >
       <div className="cc-picker">
@@ -63,8 +59,8 @@ export function FolderColour({ value, pastel, defaultOpen, onChange }: FolderCol
           value={isNeutral ? value : null}
           onChange={onChange}
         >
-          <Radio value={WHITE} aria-label="White" className="cc-dot" style={{ background: toPastel(WHITE, pastel) }} />
-          <Radio value={GREY} aria-label="Grey" className="cc-dot" style={{ background: toPastel(GREY, pastel) }} />
+          <Radio value={WHITE} aria-label="White" className="cc-dot" style={{ background: toPastel(WHITE) }} />
+          <Radio value={GREY} aria-label="Grey" className="cc-dot" style={{ background: toPastel(GREY) }} />
         </RadioGroup>
         <ColorSlider
           className="cc-slider"
@@ -78,7 +74,7 @@ export function FolderColour({ value, pastel, defaultOpen, onChange }: FolderCol
             <ColorThumb
               className="cc-thumb"
               data-muted={isNeutral || undefined}
-              style={({ defaultStyle }) => ({ ...defaultStyle, backgroundColor: toPastel(value, pastel) })}
+              style={({ defaultStyle }) => ({ ...defaultStyle, backgroundColor: toPastel(value) })}
             />
           </SliderTrack>
         </ColorSlider>

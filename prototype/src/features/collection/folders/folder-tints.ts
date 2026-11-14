@@ -1,7 +1,5 @@
-export type Pastel = {
-  lightness: number;
-  chroma: number;
-};
+// How light and how strong every folder colour gets.
+const PASTEL = { lightness: 0.88, chroma: 0.08 };
 
 function toLinear(channel: number) {
   const value = channel / 255;
@@ -56,8 +54,8 @@ function oklchToHex(lightness: number, chroma: number, hue: number) {
 // Any picked colour as a pastel of the same hue: lifted to at least the pastel lightness and held to its strength.
 // At 0.84 lightness every hue fits in sRGB up to about 0.078 strength; more than that gets clipped and looks like a
 // faded rainbow instead of a pastel.
-export function toPastel(hex: string, pastel: Pastel) {
+export function toPastel(hex: string) {
   const colour = toOklch(hex);
 
-  return oklchToHex(Math.max(colour.lightness, pastel.lightness), Math.min(colour.chroma, pastel.chroma), colour.hue);
+  return oklchToHex(Math.max(colour.lightness, PASTEL.lightness), Math.min(colour.chroma, PASTEL.chroma), colour.hue);
 }

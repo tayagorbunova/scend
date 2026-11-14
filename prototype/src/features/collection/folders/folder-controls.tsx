@@ -1,10 +1,8 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import type { Values } from "../types";
+import { FOLDER_NAME_MAX_LENGTH, type Folder } from "@scend/contracts";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { InfoIcon } from "@/ui/icons";
 import { FolderColour } from "./colour-control";
-import type { Pastel } from "./folder-tints";
-import { NAME_MAX_LENGTH, type Making } from "./making";
-import type { Folder } from "./mock-folders";
+import type { Making } from "./making";
 import "./folder-controls.css";
 
 type ActionsProps = {
@@ -18,10 +16,6 @@ type ActionsProps = {
 
 function countLabel(count: number) {
   return count === 1 ? "1 stamp" : `${count} stamps`;
-}
-
-function getTitleStyle(values: Values) {
-  return { "--fc-title-size": `${values.titleSize}rem` } as CSSProperties;
 }
 
 function Actions({ isConfirming, onEdit, onAskDelete, onDelete, onKeep }: Omit<ActionsProps, "folder">) {
@@ -59,9 +53,9 @@ function ConfirmText({ folder }: { folder: Folder }) {
 }
 
 // The folder's name as a title above the grid, with its count and actions.
-export function FolderHeader({ values, ...props }: ActionsProps & { values: Values }) {
+export function FolderHeader(props: ActionsProps) {
   return (
-    <div className="fc-header" style={getTitleStyle(values)}>
+    <div className="fc-header">
       <h2 className="fc-title">{props.folder.name}</h2>
       <div className="fc-header-row">
         {props.isConfirming ? <ConfirmText folder={props.folder} /> : <span className="fc-count">{countLabel(props.folder.stamps.length)}</span>}
@@ -72,9 +66,9 @@ export function FolderHeader({ values, ...props }: ActionsProps & { values: Valu
 }
 
 // Drafts gets the same title and count as your folders, without Edit or Delete.
-export function DraftsHeader({ count, values }: { count: number; values: Values }) {
+export function DraftsHeader({ count }: { count: number }) {
   return (
-    <div className="fc-header" style={getTitleStyle(values)}>
+    <div className="fc-header">
       <h2 className="fc-title">Drafts</h2>
       <div className="fc-header-row">
         <span className="fc-count">{countLabel(count)}</span>
@@ -85,11 +79,6 @@ export function DraftsHeader({ count, values }: { count: number; values: Values 
 
 type MakingHeaderProps = {
   making: Making;
-  values: Values;
-  pastel: Pastel;
-  // Seeds for the lab's states.
-  isColourOpen?: boolean;
-  isEmptyErrorShown?: boolean;
   // The other folders' names, for the same-name hint.
   otherNames: string[];
   // Set when the person tried to leave with unsaved changes.
@@ -110,10 +99,6 @@ function sameName(a: string, b: string) {
 // Create and Save always work: an empty name shows an error, and a name already used shows a hint but is allowed.
 export function MakingHeader({
   making,
-  values,
-  pastel,
-  isColourOpen = false,
-  isEmptyErrorShown = false,
   otherNames,
   leaveQuestion,
   onDiscard,
@@ -123,7 +108,7 @@ export function MakingHeader({
   onCancel,
   onFinish,
 }: MakingHeaderProps) {
-  const [isEmptyShown, setEmptyShown] = useState(isEmptyErrorShown);
+  const [isEmptyShown, setEmptyShown] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const keepRef = useRef<HTMLButtonElement>(null);
   const isAsking = leaveQuestion !== null;
@@ -165,7 +150,7 @@ export function MakingHeader({
   }
 
   return (
-    <div className="fc-header" style={getTitleStyle(values)}>
+    <div className="fc-header">
       <input
         ref={inputRef}
         className="fc-title fc-title-input"
@@ -174,7 +159,7 @@ export function MakingHeader({
         aria-describedby={isEmptyError || usedName ? noteId : undefined}
         placeholder="Name"
         value={making.name}
-        maxLength={NAME_MAX_LENGTH}
+        maxLength={FOLDER_NAME_MAX_LENGTH}
         autoFocus
         onChange={(event) => onName(event.target.value)}
         onKeyDown={handleKeyDown}
@@ -208,7 +193,7 @@ export function MakingHeader({
       ) : (
         <div className="fc-header-row">
           <span className="fc-meta">
-            <FolderColour value={making.colour} pastel={pastel} defaultOpen={isColourOpen} onChange={onColour} />
+            <FolderColour value={making.colour} onChange={onColour} />
             <span className="fc-count">{countLabel(making.picked.length)}</span>
           </span>
           <span className="fc-actions">

@@ -85,17 +85,17 @@
 
 /* Every stamp is pale until picked; picking brings back its colour. */
 .mk-stamp[aria-pressed="false"] > :first-child {
-  opacity: var(--mk-pale);
+  opacity: 0.65;
 }
 
 /* Hover or keyboard focus brings an unpicked stamp halfway back to its colour, as a preview of picking it. */
 .mk-stamp[aria-pressed="false"]:focus-visible > :first-child {
-  opacity: calc((var(--mk-pale) + 1) / 2);
+  opacity: 0.825;
 }
 
 @media (hover: hover) {
   .mk-stamp[aria-pressed="false"]:hover > :first-child {
-    opacity: calc((var(--mk-pale) + 1) / 2);
+    opacity: 0.825;
   }
 }
 

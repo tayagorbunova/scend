@@ -6,8 +6,7 @@ import { StampThumbnail } from "@/features/collection/stamp-thumbnail";
 import gridStyles from "@/features/collection/stamp-grid.module.css";
 import tiltStyles from "@/features/collection/stamp-tilt.module.css";
 import { SearchField } from "@/ui/search-field";
-import { EnvelopeFrame } from "../drafts-folder/versions";
-import type { Values } from "../types";
+import { EnvelopeFrame } from "./envelope";
 import "./making.css";
 
 export const NEW_FOLDER_COLOUR = "#ffffff";
@@ -20,9 +19,6 @@ export type Making = {
   picked: Stamp["id"][];
   query: string;
 };
-
-// Only a guard against pasted essays: high enough that nobody meets it, since labels shorten long names anyway.
-export const NAME_MAX_LENGTH = 100;
 
 const LOCALE = "en-GB";
 
@@ -39,12 +35,6 @@ export function matchesQuery(stamp: Stamp, query: string) {
   const text = fold(`${stamp.fragrance.brand.name} ${stamp.fragrance.name}`);
 
   return words.every((word) => text.includes(word));
-}
-
-export function getMakingStyle(values: Values) {
-  return {
-    "--mk-pale": values.pale,
-  } as CSSProperties;
 }
 
 type MakingTileProps = {

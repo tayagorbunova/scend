@@ -1,23 +1,11 @@
 import type { Stamp } from "@scend/contracts";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { getTiltDirection } from "@/features/collection/get-tilt-direction";
 import { getSlotStyle } from "@/features/collection/stamp-grid";
 import { StampThumbnail } from "@/features/collection/stamp-thumbnail";
 import gridStyles from "@/features/collection/stamp-grid.module.css";
 import tiltStyles from "@/features/collection/stamp-tilt.module.css";
 import { EDITOR_ROUTE } from "@/lib/routes";
-import type { Values } from "../types";
-import type { Preview } from "./scenarios";
-
-export type VersionProps = {
-  drafts: Stamp[];
-  savedGrid: ReactNode;
-  values: Values;
-  isOpen: boolean;
-  onToggle: () => void;
-  preview?: Preview;
-};
 
 function DraftLink({ stamp }: { stamp: Stamp }) {
   return (

@@ -1,5 +1,10 @@
 /* Four envelopes to a row on the collection's full width, three when it's narrower; each envelope fills its column.
    Room above for the opened Drafts flap, as on the drafts shelf. */
+/* Folders tint their paper fully. */
+.cf-root {
+  --ge-tint-amount: 100%;
+}
+
 .cf-shelf {
   --cf-ink: var(--color-text-muted);
   --cf-columns: 3;
@@ -28,7 +33,12 @@
 }
 
 @container (width >= 30rem) {
-  .cf-shelf {
+  /* Folders tint their paper fully. */
+.cf-root {
+  --ge-tint-amount: 100%;
+}
+
+.cf-shelf {
     --cf-columns: 4;
   }
 

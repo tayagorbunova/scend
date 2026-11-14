@@ -2,6 +2,7 @@ import { clearDatabase, hasDatabase, saveImage, writeDatabase, type StartingColl
 import { forgetAllImageUrls } from "./image-urls";
 import seed from "./seed/seed.json";
 import { STARTING_DIARY_ENTRIES } from "./starting-diary-entries";
+import { STARTING_FOLDERS } from "./starting-folders";
 import { buildStartingWears } from "./starting-wears";
 
 const SEED_IMAGE_URLS = import.meta.glob<string>("./seed/images/*.{webp,png,jpg}", {
@@ -33,6 +34,7 @@ async function seedIfEmpty() {
     ...(seed as StartingCollection),
     wears: buildStartingWears(),
     diaryEntries: STARTING_DIARY_ENTRIES,
+    folders: STARTING_FOLDERS,
   });
 }
 

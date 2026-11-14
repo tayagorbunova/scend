@@ -1,9 +1,7 @@
 import type { Stamp } from "@scend/contracts";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { StampThumbnail } from "@/features/collection/stamp-thumbnail";
-import type { Values } from "../types";
-import { DraftGrid, type VersionProps } from "./parts";
-import type { Preview } from "./scenarios";
+import "./envelope.css";
 
 // Body is 240×165; the frame reserves 100 above it for the opened flap.
 const VIEW_BOX = "0 -100 240 265";
@@ -58,25 +56,16 @@ function Frosted({ path }: { path: string }) {
 export type EnvelopeProps = {
   stamps: Stamp[];
   label: ReactNode;
-  values: Values;
   isOpen: boolean;
   onToggle: () => void;
   // Unique per envelope on a shelf, so view transitions don't see duplicate names.
   name?: string;
   // A colour mixed into the paper; without one the paper stays white.
   tint?: string;
-  preview?: Preview;
 };
 
-export function getEnvelopeStyle(values: Values) {
-  return {
-    "--ge-flap-time": `${values.openTime}ms`,
-    "--ge-alpha": values.whiteness,
-    "--ge-blur": `${values.blur}px`,
-    // Left to the shelf when it sizes envelopes by its columns.
-    ...(values.width === undefined ? {} : { "--ge-width": `${values.width}rem` }),
-  } as CSSProperties;
-}
+// The glassine's whiteness and blur, and how long the flap takes to open.
+export const ENVELOPE_STYLE = { "--ge-flap-time": "400ms", "--ge-alpha": 0.3, "--ge-blur": "1px" } as CSSProperties;
 
 export function EnvelopeFrame({ stamps: allStamps }: { stamps: Stamp[] }) {
   const stamps = allStamps.slice(0, MAX_PREVIEW_STAMPS);
@@ -108,15 +97,14 @@ export function EnvelopeFrame({ stamps: allStamps }: { stamps: Stamp[] }) {
   );
 }
 
-export function Envelope({ stamps: allStamps, label, values, isOpen, onToggle, name = "drafts", tint, preview = null }: EnvelopeProps) {
-  const style = { ...getEnvelopeStyle(values), "--ge-vt-name": `envelope-${name}`, "--ge-tint": tint } as CSSProperties;
+export function Envelope({ stamps: allStamps, label, isOpen, onToggle, name = "drafts", tint }: EnvelopeProps) {
+  const style = { ...ENVELOPE_STYLE, "--ge-vt-name": `envelope-${name}`, "--ge-tint": tint } as CSSProperties;
 
   return (
     <div className="ge" data-open={isOpen} style={style}>
       <button
         type="button"
         className="ge-button"
-        data-preview={preview ?? undefined}
         aria-expanded={isOpen}
         onClick={onToggle}
       >
@@ -124,20 +112,5 @@ export function Envelope({ stamps: allStamps, label, values, isOpen, onToggle, n
         <span className="ge-label">{label}</span>
       </button>
     </div>
-  );
-}
-
-export function Sealed({ drafts, values, isOpen, onToggle, savedGrid, preview = null }: VersionProps) {
-  if (drafts.length === 0) {
-    return savedGrid;
-  }
-
-  return (
-    <>
-      <div className="ge-shelf" style={getEnvelopeStyle(values)}>
-        <Envelope stamps={drafts} label={`Drafts ${drafts.length}`} values={values} isOpen={isOpen} onToggle={onToggle} preview={preview} />
-      </div>
-      {isOpen ? <DraftGrid drafts={drafts} /> : savedGrid}
-    </>
   );
 }

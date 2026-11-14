@@ -30,7 +30,7 @@
 }
 
 /* Focus redraws the envelope's outline and top flap in the focus colour; the transparent outline shows as a ring in forced colours. */
-.ge-button:is(:focus-visible, [data-preview="focus"]) {
+.ge-button:focus-visible {
   --ge-ink: var(--color-text-accent);
 
   outline: var(--focus-ring-width) solid transparent;
@@ -49,13 +49,13 @@
   vector-effect: non-scaling-stroke;
 }
 
-.ge-button:is(:focus-visible, [data-preview="focus"]) :is(.ge-focus-outline path, .ge-flap .ge-sheet) {
+.ge-button:focus-visible :is(.ge-focus-outline path, .ge-flap .ge-sheet) {
   stroke: var(--color-focus-ring);
   stroke-width: var(--focus-ring-width);
 }
 
 @media (hover: hover) {
-  .ge-button:is(:hover, [data-preview="hover"]) {
+  .ge-button:hover {
     --ge-ink: var(--color-text-accent);
   }
 }
@@ -111,7 +111,7 @@
     stroke: CanvasText;
   }
 
-  .ge-button:is(:focus-visible, [data-preview="focus"]) :is(.ge-focus-outline path, .ge-flap .ge-sheet) {
+  .ge-button:focus-visible :is(.ge-focus-outline path, .ge-flap .ge-sheet) {
     stroke: Highlight;
   }
 }

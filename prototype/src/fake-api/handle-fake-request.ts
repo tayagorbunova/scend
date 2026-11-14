@@ -3,9 +3,11 @@ import type {
   CreateStampRequest,
   UpdateStampRequest,
   WriteDiaryEntryRequest,
+  WriteFolderRequest,
 } from "@scend/contracts";
 import type { WriteWearRequest } from "@/features/wear-log/wear";
 import { ApiError } from "@/lib/api/api-error";
+import { createFolder, deleteFolder, getFolder, listFolders, updateFolder } from "./folders";
 import { createDiaryEntry, deleteDiaryEntry, listDiaryEntries, updateDiaryEntry } from "./diary";
 import { readUploadedFile, storeDiaryPhoto, storePhoto, storeStampPicture } from "./images";
 import { ensureSeeded } from "./seed";
@@ -50,6 +52,21 @@ const UPLOAD_DELAY_MS = 900;
 const INSUFFICIENT_STORAGE = 507;
 
 const ROUTES: FakeRoute[] = [
+  { method: "GET", path: /^\/folders$/, delayMs: READ_DELAY_MS, handle: () => listFolders() },
+  { method: "GET", path: /^\/folders\/([^/]+)$/, delayMs: READ_DELAY_MS, handle: ({ id }) => getFolder(id) },
+  {
+    method: "POST",
+    path: /^\/folders$/,
+    delayMs: WRITE_DELAY_MS,
+    handle: ({ json }) => createFolder(json as WriteFolderRequest),
+  },
+  {
+    method: "PUT",
+    path: /^\/folders\/([^/]+)$/,
+    delayMs: WRITE_DELAY_MS,
+    handle: ({ id, json }) => updateFolder(id, json as WriteFolderRequest),
+  },
+  { method: "DELETE", path: /^\/folders\/([^/]+)$/, delayMs: WRITE_DELAY_MS, handle: ({ id }) => deleteFolder(id) },
   {
     method: "GET",
     path: /^\/wears$/,

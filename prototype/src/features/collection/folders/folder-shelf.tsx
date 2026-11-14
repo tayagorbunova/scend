@@ -1,35 +1,22 @@
-import type { Stamp, StampList } from "@scend/contracts";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { useState, type CSSProperties } from "react";
+import type { Folder, FolderSummary, FolderSummaryList, Stamp, StampList, WriteFolderRequest } from "@scend/contracts";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { flushSync } from "react-dom";
 import { StampGrid } from "@/features/collection/stamp-grid";
 import { requestFromBrowser } from "@/lib/api/request-from-browser";
 import { Button } from "@/ui/button";
-import { DraftGrid } from "../drafts-folder/parts";
-import { Envelope, getEnvelopeStyle } from "../drafts-folder/versions";
-import { useExploration } from "../use-exploration";
-import type { Values } from "../types";
+import { DraftGrid } from "./draft-grid";
+import { ENVELOPE_STYLE, Envelope } from "./envelope";
 import { DraftsHeader, FolderHeader, MakingHeader } from "./folder-controls";
 import { toPastel } from "./folder-tints";
-import {
-  MakingSearch,
-  MakingTile,
-  NEW_FOLDER_COLOUR,
-  PickGrid,
-  getMakingStyle,
-  matchesQuery,
-  type Making,
-} from "./making";
-import type { Folder } from "./mock-folders";
-import { DRAFTS_ID, getScenario, type Scenario } from "./scenarios";
+import { MakingSearch, MakingTile, NEW_FOLDER_COLOUR, PickGrid, matchesQuery, type Making } from "./making";
 import { NewFolder } from "./shelf-items";
-import { StressColumn } from "./stress";
-import "../drafts-folder/drafts-folder.css";
-import "./custom-folders.css";
+import "./folder-shelf.css";
 
 const FOLDER_TRANSITION = "folder";
 const MAKING_TRANSITION = "making";
-const DRAFTS_ENVELOPE = { whiteness: 0.3, blur: 1, openTime: 400 };
+const DRAFTS_ID = "drafts";
+const FOLDERS_QUERY_KEY = ["folders"];
 
 type TransitionType = typeof FOLDER_TRANSITION | typeof MAKING_TRANSITION;
 
@@ -41,6 +28,26 @@ function useStamps() {
   });
 
   return data.items;
+}
+
+function useFolders() {
+  const { data } = useSuspenseQuery({
+    queryKey: FOLDERS_QUERY_KEY,
+    queryFn: ({ signal }) => requestFromBrowser<FolderSummaryList>("/folders", { signal }),
+  });
+
+  return data.items;
+}
+
+// The open folder's stamps come from its own route, like its page in the app.
+function useOpenFolder(id: string | null) {
+  const { data } = useQuery({
+    queryKey: [...FOLDERS_QUERY_KEY, id],
+    queryFn: ({ signal }) => requestFromBrowser<Folder>(`/folders/${encodeURIComponent(id ?? "")}`, { signal }),
+    enabled: id !== null && id !== DRAFTS_ID,
+  });
+
+  return data;
 }
 
 function withTransition(type: TransitionType, update: () => void) {
@@ -74,28 +81,26 @@ function EmptyFolder({ name, onAddStamps }: { name: string; onAddStamps: () => v
   );
 }
 
-type ShelfProps = {
-  values: Values;
-  scenario: Scenario;
-  saved: Stamp[];
-};
+function toWriteRequest(making: Making): WriteFolderRequest {
+  return { name: making.name.trim(), color: making.colour, stampIds: making.picked };
+}
 
-function Shelf({ values, scenario, saved }: ShelfProps) {
+// The collection shelf: Drafts and your folders as envelopes, each opening its stamps in place, and making or editing
+// a folder in its header.
+export function FolderShelf({ saved }: { saved: Stamp[] }) {
+  const queryClient = useQueryClient();
   const stamps = useStamps();
+  const folders = useFolders();
   const drafts = stamps
     .filter((stamp) => stamp.status === "draft")
     .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  const [folders, setFolders] = useState(scenario.folders);
-  const [openId, setOpenId] = useState(scenario.openId);
-  const [making, setMaking] = useState(scenario.making);
-  const [confirmingId, setConfirmingId] = useState(scenario.isDeleteAsked ? scenario.openId : null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [making, setMaking] = useState<Making | null>(null);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [isWriting, setIsWriting] = useState(false);
   // Where the person tried to go while making or editing a folder with unsaved changes.
-  const [leaving, setLeaving] = useState<{ kind: "open"; id: string } | { kind: "new" } | null>(
-    scenario.isLeaveAsked ? { kind: "new" } : null,
-  );
-  const openFolder = folders.find((folder) => folder.id === openId);
-  const envelopeValues = DRAFTS_ENVELOPE;
-  const pastel = { lightness: Number(values.lightness), chroma: Number(values.chroma) };
+  const [leaving, setLeaving] = useState<{ kind: "open"; id: string } | { kind: "new" } | null>(null);
+  const openFolder = useOpenFolder(openId);
 
   // A name typed, a stamp picked or a colour chosen; for an edit, anything different from the saved folder.
   function hasChanges(current: Making) {
@@ -103,14 +108,12 @@ function Shelf({ values, scenario, saved }: ShelfProps) {
       return current.name.trim() !== "" || current.picked.length > 0 || current.colour !== NEW_FOLDER_COLOUR;
     }
 
-    const saved = folders.find((folder) => folder.id === current.editing);
-
     return (
-      !saved ||
-      current.name !== saved.name ||
-      current.colour !== saved.colour ||
-      current.picked.length !== saved.stamps.length ||
-      current.picked.some((id) => !saved.stamps.some((stamp) => stamp.id === id))
+      !openFolder ||
+      current.name !== openFolder.name ||
+      current.colour !== openFolder.color ||
+      current.picked.length !== openFolder.stamps.length ||
+      current.picked.some((id) => !openFolder.stamps.some((stamp) => stamp.id === id))
     );
   }
 
@@ -167,7 +170,7 @@ function Shelf({ values, scenario, saved }: ShelfProps) {
       setMaking({
         editing: folder.id,
         name: folder.name,
-        colour: folder.colour,
+        colour: folder.color,
         picked: folder.stamps.map((stamp) => stamp.id),
         query: "",
       });
@@ -181,34 +184,54 @@ function Shelf({ values, scenario, saved }: ShelfProps) {
     });
   }
 
+  // A write ignores repeat presses while it runs; a failure leaves the header as it was, so nothing typed is lost.
+  async function write(run: () => Promise<void>) {
+    if (isWriting) {
+      return;
+    }
+
+    setIsWriting(true);
+
+    try {
+      await run();
+    } finally {
+      setIsWriting(false);
+    }
+  }
+
   function finishMaking() {
     if (!making) {
       return;
     }
 
-    const changed = {
-      id: making.editing ?? `new-${Date.now()}`,
-      name: making.name.trim(),
-      stamps: saved.filter((stamp) => making.picked.includes(stamp.id)),
-      colour: making.colour,
-    };
+    const { editing } = making;
 
-    withTransition(making.editing ? MAKING_TRANSITION : FOLDER_TRANSITION, () => {
-      setFolders((current) =>
-        making.editing
-          ? current.map((folder) => (folder.id === changed.id ? changed : folder))
-          : [...current, changed],
-      );
-      setMaking(null);
-      setOpenId(changed.id);
+    void write(async () => {
+      const folder = editing
+        ? await requestFromBrowser<Folder>(`/folders/${encodeURIComponent(editing)}`, {
+            method: "PUT",
+            json: toWriteRequest(making),
+          })
+        : await requestFromBrowser<Folder>("/folders", { method: "POST", json: toWriteRequest(making) });
+
+      await queryClient.invalidateQueries({ queryKey: FOLDERS_QUERY_KEY });
+      withTransition(editing ? MAKING_TRANSITION : FOLDER_TRANSITION, () => {
+        setMaking(null);
+        setOpenId(folder.id);
+      });
     });
   }
 
   function deleteFolder(id: string) {
-    withTransition(FOLDER_TRANSITION, () => {
-      setFolders((current) => current.filter((folder) => folder.id !== id));
-      setConfirmingId(null);
-      setOpenId(null);
+    void write(async () => {
+      await requestFromBrowser(`/folders/${encodeURIComponent(id)}`, { method: "DELETE" });
+      // Only the shelf refreshes: refetching the deleted folder would fail before it closes.
+      await queryClient.invalidateQueries({ queryKey: FOLDERS_QUERY_KEY, exact: true });
+      withTransition(FOLDER_TRANSITION, () => {
+        setConfirmingId(null);
+        setOpenId(null);
+      });
+      queryClient.removeQueries({ queryKey: [...FOLDERS_QUERY_KEY, id] });
     });
   }
 
@@ -230,13 +253,13 @@ function Shelf({ values, scenario, saved }: ShelfProps) {
       <MakingTile
         making={making}
         pickedStamps={saved.filter((stamp) => making.picked.includes(stamp.id)).toReversed()}
-        envelopeStyle={getEnvelopeStyle(envelopeValues)}
-        tint={toPastel(making.colour, pastel)}
+        envelopeStyle={ENVELOPE_STYLE}
+        tint={toPastel(making.colour)}
       />
     );
   }
 
-  function renderFolder(folder: Folder) {
+  function renderFolder(folder: FolderSummary) {
     if (making?.editing === folder.id) {
       return <div key={folder.id}>{renderTile()}</div>;
     }
@@ -244,45 +267,38 @@ function Shelf({ values, scenario, saved }: ShelfProps) {
     return (
       <Envelope
         key={folder.id}
-        stamps={folder.stamps}
-        label={<Label name={folder.name} count={folder.stamps.length} />}
-        values={envelopeValues}
+        stamps={folder.latestStamps}
+        label={<Label name={folder.name} count={folder.total} />}
         name={folder.id}
-        tint={toPastel(folder.colour, pastel)}
-        preview={scenario.preview?.id === folder.id ? scenario.preview.kind : null}
+        tint={toPastel(folder.color)}
         isOpen={openId === folder.id}
         onToggle={() => toggle(folder.id)}
       />
     );
   }
 
-  function renderHeader(folder: Folder | undefined) {
-    if (making) {
-      return null;
-    }
-
+  function renderHeader() {
     if (openId === DRAFTS_ID) {
-      return <DraftsHeader count={drafts.length} values={values} />;
+      return <DraftsHeader count={drafts.length} />;
     }
 
-    if (!folder) {
+    if (!openFolder) {
       return null;
     }
 
     return (
       <FolderHeader
-        folder={folder}
-        values={values}
-        isConfirming={confirmingId === folder.id}
-        onEdit={() => startEditing(folder)}
-        onAskDelete={() => setConfirmingId(folder.id)}
-        onDelete={() => deleteFolder(folder.id)}
+        folder={openFolder}
+        isConfirming={confirmingId === openFolder.id}
+        onEdit={() => startEditing(openFolder)}
+        onAskDelete={() => setConfirmingId(openFolder.id)}
+        onDelete={() => deleteFolder(openFolder.id)}
         onKeep={() => setConfirmingId(null)}
       />
     );
   }
 
-  function renderGrid(folder: Folder | undefined) {
+  function renderGrid() {
     if (making) {
       return (
         <PickGrid
@@ -298,32 +314,36 @@ function Shelf({ values, scenario, saved }: ShelfProps) {
       return <DraftGrid drafts={drafts} />;
     }
 
-    if (!folder) {
+    if (openId === null) {
       return <StampGrid stamps={saved} />;
     }
 
-    return folder.stamps.length === 0 ? (
-      <EmptyFolder name={folder.name} onAddStamps={() => startEditing(folder)} />
+    if (!openFolder) {
+      return null;
+    }
+
+    return openFolder.stamps.length === 0 ? (
+      <EmptyFolder name={openFolder.name} onAddStamps={() => startEditing(openFolder)} />
     ) : (
-      <StampGrid stamps={folder.stamps} />
+      <StampGrid stamps={openFolder.stamps} />
     );
   }
 
+  function getLeaveQuestion() {
+    if (!making || !leaving) {
+      return null;
+    }
+
+    return making.editing ? `Discard your changes to “${openFolder?.name}”?` : "Discard this new folder?";
+  }
+
   return (
-    <div
-      style={
-        {
-          ...getMakingStyle(values),
-          "--ge-tint-amount": "100%",
-        } as CSSProperties
-      }
-    >
+    <div className="cf-root">
       <div className="cf-shelf">
         {drafts.length > 0 ? (
           <Envelope
             stamps={drafts}
             label={<Label name="Drafts" count={drafts.length} />}
-            values={envelopeValues}
             isOpen={openId === DRAFTS_ID}
             onToggle={() => toggle(DRAFTS_ID)}
           />
@@ -335,18 +355,8 @@ function Shelf({ values, scenario, saved }: ShelfProps) {
         <>
           <MakingHeader
             making={making}
-            values={values}
-            pastel={pastel}
-            isColourOpen={scenario.isColourOpen}
-            isEmptyErrorShown={scenario.isEmptyErrorShown}
             otherNames={folders.filter((folder) => folder.id !== making.editing).map((folder) => folder.name)}
-            leaveQuestion={
-              leaving
-                ? making.editing
-                  ? `Discard your changes to “${folders.find((folder) => folder.id === making.editing)?.name}”?`
-                  : "Discard this new folder?"
-                : null
-            }
+            leaveQuestion={getLeaveQuestion()}
             onDiscard={discardAndLeave}
             onKeep={() => setLeaving(null)}
             onName={(name) => setMaking({ ...making, name })}
@@ -357,25 +367,9 @@ function Shelf({ values, scenario, saved }: ShelfProps) {
           <MakingSearch query={making.query} onQuery={(query) => setMaking({ ...making, query })} />
         </>
       ) : (
-        renderHeader(openFolder)
+        renderHeader()
       )}
-      {renderGrid(openFolder)}
+      {renderGrid()}
     </div>
   );
-}
-
-export function CustomFolders({ saved }: { saved: Stamp[] }) {
-  const { current, values, key } = useExploration("custom-folders");
-
-  if (current === "stress") {
-    return (
-      <StressColumn
-        key={key}
-        saved={saved}
-        renderShelf={(scenario) => <Shelf values={values} scenario={scenario} saved={saved} />}
-      />
-    );
-  }
-
-  return <Shelf key={key} values={values} scenario={getScenario(current, saved)} saved={saved} />;
 }
