@@ -31,10 +31,6 @@
 }
 
 .border-controls__type[data-selected] {
-  color: var(--color-text-label);
-}
-
-.border-controls__type[data-selected] .border-controls__icon {
   color: var(--color-text-accent);
 }
 
