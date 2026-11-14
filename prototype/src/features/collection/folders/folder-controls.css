@@ -1,0 +1,134 @@
+.fc-actions {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.fc-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--easing-out);
+}
+
+.fc-button[data-primary] {
+  color: var(--color-text-accent);
+}
+
+.fc-button[data-danger] {
+  color: var(--color-feedback-error);
+}
+
+.fc-button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (hover: hover) {
+  .fc-button:hover {
+    color: var(--color-text-accent);
+  }
+}
+
+.fc-confirm {
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  text-transform: none;
+  letter-spacing: normal;
+  font-family: var(--font-family-sans);
+}
+
+.fc-header {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-end: var(--space-8);
+}
+
+/* The same gap and invisible edge as the name field, so the title doesn't shift when it turns into the field. */
+.fc-title {
+  padding-block-end: var(--space-2);
+  border-bottom: var(--border-width-thin) solid transparent;
+  font-family: "Fraunces", serif;
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.fc-title-input {
+  width: 100%;
+  padding: 0 0 var(--space-2);
+  border: 0;
+  border-bottom: var(--border-width-thin) solid transparent;
+  background: none;
+  color: var(--color-text);
+}
+
+.fc-title-input::placeholder {
+  color: color-mix(in oklab, var(--color-text-muted), transparent 55%);
+}
+
+.fc-title-input:focus-visible {
+  border-bottom-color: var(--color-focus-ring);
+  outline: none;
+}
+
+.fc-title-input[aria-invalid="true"] {
+  border-bottom-color: var(--color-feedback-error);
+}
+
+/* Under the name: an error for an empty name, or a quiet hint when the name is already used. Empty takes no space. */
+.fc-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.fc-note-icon {
+  display: flex;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.fc-note:empty {
+  display: none;
+}
+
+.fc-note[data-kind="error"] {
+  color: var(--color-feedback-error);
+}
+
+.fc-note[data-kind="hint"] {
+  color: var(--color-text-muted);
+}
+
+.fc-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+}
+
+.fc-meta {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.fc-count {
+  color: var(--color-text-muted);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+}

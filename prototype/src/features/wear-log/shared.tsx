@@ -3,19 +3,15 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { useLocation } from "react-router";
 import { requestFromBrowser } from "@/lib/api/request-from-browser";
 import { useRouter } from "next/navigation";
-import { WEAR_LOG_PATH } from "@/lab/app-nav/app-nav";
+import { WEAR_LOG_PATH } from "@/components/site-header/app-nav";
 import type { Stamp } from "@scend/contracts";
 import { StampThumbnail } from "@/features/collection/stamp-thumbnail";
 import { useSavedStamps } from "@/features/collection/use-saved-stamps";
 import { Button } from "@/ui/button";
-import { CheckIcon } from "@/ui/icons";
 import { Message } from "@/ui/message";
 import { VisuallyHidden } from "@/ui/visually-hidden";
-import { ChoiceButton } from "@/lab/wear-log-pickers/pickers";
-import { daysAgo, type Wear } from "./mock-wears";
+import { daysAgo, type Wear, type WearPage } from "./wear";
 import { EMOJI, capitalise } from "./options";
-
-
 export type SavedStamp = Stamp;
 
 export function useStampsById() {
@@ -24,27 +20,12 @@ export function useStampsById() {
   return { stamps, byId: new Map(stamps.map((stamp) => [stamp.id, stamp])) };
 }
 
-export type Draft = Omit<Wear, "id" | "addedAt">;
-
-export function emptyDraft(stampIds: string[] = []): Draft {
-  return {
-    date: daysAgo(0),
-    stampIds,
-    occasion: null,
-    moods: [],
-    weather: [],
-    temperature: null,
-    timeOfDay: null,
-    note: "",
-  };
-}
-
 export const NEW_WEAR_PATH = `${WEAR_LOG_PATH}/new`;
 const EDIT_WEAR_PATH = `${WEAR_LOG_PATH}/`;
 
 type Drafting = { kind: "closed" } | { kind: "new" } | { kind: "edit"; id: string };
 
-type WearPage = { items: Wear[]; nextCursor: string | null };
+export const WEARS_QUERY_KEY = ["wears"];
 
 // The open panel is a route, like the editor on the collection, so opening and closing it runs a view transition.
 function draftingFromPath(pathname: string): Drafting {
@@ -63,7 +44,7 @@ export function useWearLog() {
   const { pathname } = useLocation();
   const router = useRouter();
   const query = useInfiniteQuery({
-    queryKey: ["wears"],
+    queryKey: WEARS_QUERY_KEY,
     queryFn: ({ pageParam }) =>
       requestFromBrowser<WearPage>(pageParam === null ? "/wears" : `/wears?cursor=${encodeURIComponent(pageParam)}`),
     initialPageParam: null as string | null,
@@ -106,16 +87,22 @@ export type WearLog = ReturnType<typeof useWearLog>;
 export type Day = { date: string; wears: Wear[] };
 
 export function groupByDay(wears: Wear[]): Day[] {
-  const sorted = [...wears].sort((a, b) => (a.date === b.date ? b.addedAt - a.addedAt : a.date < b.date ? 1 : -1));
+  const sorted = [...wears].sort((a, b) => {
+    if (a.wornOn !== b.wornOn) {
+      return a.wornOn < b.wornOn ? 1 : -1;
+    }
+
+    return a.createdAt < b.createdAt ? 1 : -1;
+  });
   const days: Day[] = [];
 
   for (const wear of sorted) {
     const last = days.at(-1);
 
-    if (last?.date === wear.date) {
+    if (last?.date === wear.wornOn) {
       last.wears.push(wear);
     } else {
-      days.push({ date: wear.date, wears: [wear] });
+      days.push({ date: wear.wornOn, wears: [wear] });
     }
   }
 
@@ -146,108 +133,18 @@ export function formatDay(date: string) {
   });
 }
 
-export function answerParts(wear: Pick<Wear, "timeOfDay" | "occasion" | "moods" | "weather" | "temperature">, withEmoji = false) {
+export function answerParts(wear: Pick<Wear, "timesOfDay" | "occasions" | "moods" | "weather" | "temperatures">, withEmoji = false) {
   const word = (value: string) => (withEmoji ? `${EMOJI[value]} ${value}` : value);
-  const weather = [...wear.weather, ...(wear.temperature ? [wear.temperature] : [])];
+  const weather = [...wear.weather, ...wear.temperatures];
 
   return [
-    wear.timeOfDay && word(wear.timeOfDay),
-    wear.occasion && word(wear.occasion),
+    wear.timesOfDay.length > 0 && wear.timesOfDay.map(word).join(", "),
+    wear.occasions.length > 0 && wear.occasions.map(word).join(", "),
     wear.moods.length > 0 && wear.moods.map(word).join(", "),
     weather.length > 0 && weather.map(word).join(", "),
   ]
     .filter((part): part is string => Boolean(part))
     .map(capitalise);
-}
-
-type ChipGroupProps<T extends string> = {
-  label: string;
-  options: readonly T[];
-  selected: T[];
-  isMultiple: boolean;
-  onChange: (selected: T[]) => void;
-};
-
-export function ChipGroup<T extends string>({ label, options, selected, isMultiple, onChange }: ChipGroupProps<T>) {
-  function toggle(option: T) {
-    if (selected.includes(option)) {
-      onChange(selected.filter((value) => value !== option));
-    } else {
-      onChange(isMultiple ? [...selected, option] : [option]);
-    }
-  }
-
-  return (
-    <fieldset className="wl-question">
-      <legend className="wl-question__label">
-        <span className="wl-question__text">{label}</span>
-        {isMultiple && <span className="wl-question__hint"> · pick any</span>}
-      </legend>
-      <div className="wl-chips">
-        {options.map((option) => (
-          <ChoiceButton
-            key={option}
-            option={option}
-            isSelected={selected.includes(option)}
-            onPress={() => toggle(option)}
-          />
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-export function single<T>(value: T | null): T[] {
-  return value === null ? [] : [value];
-}
-
-type StampPickerProps = {
-  stamps: SavedStamp[];
-  selected: string[];
-  onChange: (selected: string[]) => void;
-};
-
-export function StampPicker({ stamps, selected, onChange }: StampPickerProps) {
-  function toggle(id: string) {
-    onChange(selected.includes(id) ? selected.filter((value) => value !== id) : [...selected, id]);
-  }
-
-  return (
-    <div className="wl-picker">
-      {stamps.map((stamp) => (
-        <button
-          key={stamp.id}
-          type="button"
-          className="wl-picker__stamp"
-          aria-pressed={selected.includes(stamp.id)}
-          onClick={() => toggle(stamp.id)}
-        >
-          <span className="wl-picker__thumb">
-            <StampThumbnail stamp={stamp} />
-            {selected.includes(stamp.id) && (
-              <span className="wl-picker__check" aria-hidden="true">
-                <CheckIcon />
-              </span>
-            )}
-          </span>
-          <span className="wl-picker__name">{stamp.fragrance.name}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export function LayeringNote({ stampIds, byId }: { stampIds: string[]; byId: Map<string, SavedStamp> }) {
-  if (stampIds.length < 2) {
-    return null;
-  }
-
-  return (
-    <p className="wl-layering">
-      <span className="wl-layering__tag">Layering</span>{" "}
-      {stampIds.map((id) => byId.get(id)?.fragrance.name).join(" + ")}
-    </p>
-  );
 }
 
 type StampStackProps = {

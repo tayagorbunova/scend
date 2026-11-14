@@ -2,24 +2,12 @@ import { Suspense, type CSSProperties } from "react";
 import { Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import type { Stamp } from "@scend/contracts";
 import { ButtonLink } from "@/ui/button-link";
-import { Diary, type DiaryAttributes } from "../scend-diary/scend-diary";
-import { SCENARIOS } from "../scend-diary/scenarios";
+import { ScendDiary } from "@/features/diary/scend-diary";
 import { useExploration } from "../use-exploration";
-import { MOCK_WEARS } from "@/features/wear-log/mock-wears";
 import { DayGroup, WearItem } from "@/features/wear-log/parts";
-import { NEW_WEAR_PATH, groupByDay, useStampsById } from "@/features/wear-log/shared";
+import { LoadMore, NEW_WEAR_PATH, groupByDay, useStampsById, useWearLog } from "@/features/wear-log/shared";
 import "@/features/wear-log/wear-log.css";
 import "./card-tabs.css";
-
-const DIARY_ATTRIBUTES: DiaryAttributes = {
-  style: {
-    "--diary-entry-gap": "2rem",
-    "--diary-photo-height": "12rem",
-    "--diary-photo-gap": "6px",
-    "--diary-photo-radius": "6px",
-  } as CSSProperties,
-  "data-date-style": "Muted",
-};
 
 type CardTabsProps = {
   stamp: Pick<Stamp, "id" | "fragrance">;
@@ -27,7 +15,8 @@ type CardTabsProps = {
 
 function WearLogTab({ stamp }: CardTabsProps) {
   const { byId } = useStampsById();
-  const days = groupByDay(MOCK_WEARS.filter((wear) => wear.stampIds.includes(stamp.id)));
+  const log = useWearLog();
+  const days = groupByDay(log.wears.filter((wear) => wear.stampIds.includes(stamp.id)));
 
   return (
     <div className="card-wears">
@@ -41,6 +30,8 @@ function WearLogTab({ stamp }: CardTabsProps) {
           ))}
         </DayGroup>
       ))}
+      {/* The wears API has no per-stamp filter, so older pages load as you scroll, as on History. */}
+      <LoadMore hasMore={log.hasMore} status={log.more} onLoadMore={log.loadMore} onRetry={log.retryMore} />
     </div>
   );
 }
@@ -72,7 +63,7 @@ export function CardTabs({ stamp }: CardTabsProps) {
         </Suspense>
       </TabPanel>
       <TabPanel id="diary" className="card-tabs__panel">
-        <Diary attributes={DIARY_ATTRIBUTES} scenario={SCENARIOS.default!} fragranceName={stamp.fragrance.name} />
+        <ScendDiary stamp={stamp} />
       </TabPanel>
     </Tabs>
   );

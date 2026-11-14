@@ -1,6 +1,15 @@
-import type { AddFragranceRequest, CreateStampRequest, UpdateStampRequest } from "@scend/contracts";
+import type {
+  AddFragranceRequest,
+  CreateStampRequest,
+  UpdateStampRequest,
+  WriteDiaryEntryRequest,
+  WriteFolderRequest,
+} from "@scend/contracts";
+import type { WriteWearRequest } from "@/features/wear-log/wear";
 import { ApiError } from "@/lib/api/api-error";
-import { readUploadedFile, storePhoto, storeStampPicture } from "./images";
+import { createFolder, deleteFolder, getFolder, listFolders, updateFolder } from "./folders";
+import { createDiaryEntry, deleteDiaryEntry, listDiaryEntries, updateDiaryEntry } from "./diary";
+import { readUploadedFile, storeDiaryPhoto, storePhoto, storeStampPicture } from "./images";
 import { ensureSeeded } from "./seed";
 import {
   addFragranceForStamp,
@@ -11,7 +20,7 @@ import {
   searchFragrancesForStamp,
   updateStamp,
 } from "./stamps";
-import { listWears } from "./wears";
+import { createWear, deleteWear, getWear, listWears, updateWear } from "./wears";
 
 export type FakeRequestInit = {
   method?: string;
@@ -25,6 +34,8 @@ type FakeRequest = {
   json: unknown;
   body: FormData | undefined;
   id: string;
+  // A second captured segment, such as a diary entry under its stamp.
+  childId: string;
 };
 
 type FakeRoute = {
@@ -41,11 +52,64 @@ const UPLOAD_DELAY_MS = 900;
 const INSUFFICIENT_STORAGE = 507;
 
 const ROUTES: FakeRoute[] = [
+  { method: "GET", path: /^\/folders$/, delayMs: READ_DELAY_MS, handle: () => listFolders() },
+  { method: "GET", path: /^\/folders\/([^/]+)$/, delayMs: READ_DELAY_MS, handle: ({ id }) => getFolder(id) },
+  {
+    method: "POST",
+    path: /^\/folders$/,
+    delayMs: WRITE_DELAY_MS,
+    handle: ({ json }) => createFolder(json as WriteFolderRequest),
+  },
+  {
+    method: "PUT",
+    path: /^\/folders\/([^/]+)$/,
+    delayMs: WRITE_DELAY_MS,
+    handle: ({ id, json }) => updateFolder(id, json as WriteFolderRequest),
+  },
+  { method: "DELETE", path: /^\/folders\/([^/]+)$/, delayMs: WRITE_DELAY_MS, handle: ({ id }) => deleteFolder(id) },
   {
     method: "GET",
     path: /^\/wears$/,
     delayMs: SEARCH_DELAY_MS,
     handle: ({ url }) => listWears(url.searchParams.get("cursor")),
+  },
+  { method: "GET", path: /^\/wears\/([^/]+)$/, delayMs: READ_DELAY_MS, handle: ({ id }) => getWear(id) },
+  {
+    method: "POST",
+    path: /^\/wears$/,
+    delayMs: WRITE_DELAY_MS,
+    handle: ({ json }) => createWear(json as WriteWearRequest),
+  },
+  {
+    method: "PUT",
+    path: /^\/wears\/([^/]+)$/,
+    delayMs: WRITE_DELAY_MS,
+    handle: ({ id, json }) => updateWear(id, json as WriteWearRequest),
+  },
+  { method: "DELETE", path: /^\/wears\/([^/]+)$/, delayMs: WRITE_DELAY_MS, handle: ({ id }) => deleteWear(id) },
+  {
+    method: "GET",
+    path: /^\/stamps\/([^/]+)\/diary-entries$/,
+    delayMs: SEARCH_DELAY_MS,
+    handle: ({ id }) => listDiaryEntries(id),
+  },
+  {
+    method: "POST",
+    path: /^\/stamps\/([^/]+)\/diary-entries$/,
+    delayMs: WRITE_DELAY_MS,
+    handle: ({ id, json }) => createDiaryEntry(id, json as WriteDiaryEntryRequest),
+  },
+  {
+    method: "PUT",
+    path: /^\/stamps\/([^/]+)\/diary-entries\/([^/]+)$/,
+    delayMs: WRITE_DELAY_MS,
+    handle: ({ id, childId, json }) => updateDiaryEntry(id, childId, json as WriteDiaryEntryRequest),
+  },
+  {
+    method: "DELETE",
+    path: /^\/stamps\/([^/]+)\/diary-entries\/([^/]+)$/,
+    delayMs: WRITE_DELAY_MS,
+    handle: ({ id, childId }) => deleteDiaryEntry(id, childId),
   },
   { method: "GET", path: /^\/stamps$/, delayMs: READ_DELAY_MS, handle: () => listStamps() },
   {
@@ -89,6 +153,12 @@ const ROUTES: FakeRoute[] = [
     path: /^\/images\/photos$/,
     delayMs: UPLOAD_DELAY_MS,
     handle: ({ body }) => storePhoto(readUploadedFile(body)),
+  },
+  {
+    method: "POST",
+    path: /^\/images\/diary-photos$/,
+    delayMs: UPLOAD_DELAY_MS,
+    handle: ({ body }) => storeDiaryPhoto(readUploadedFile(body)),
   },
   {
     method: "POST",
@@ -139,6 +209,7 @@ export async function handleFakeRequest(path: string, init: FakeRequestInit = {}
         json: init.json,
         body: init.body,
         id: decodeURIComponent(match[1] ?? ""),
+        childId: decodeURIComponent(match[2] ?? ""),
       });
     } catch (error) {
       if (isStorageFull(error)) {

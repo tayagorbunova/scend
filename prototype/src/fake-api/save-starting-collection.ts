@@ -1,4 +1,4 @@
-import { readDatabase, readImage } from "./database";
+import { readDatabase, readImage, type StartingCollection } from "./database";
 
 const CHUNK_SIZE = 0x8000;
 
@@ -14,7 +14,8 @@ async function toBase64(image: Blob) {
 }
 
 export async function saveStartingCollection() {
-  const database = await readDatabase();
+  const { stamps, privateFragrances } = await readDatabase();
+  const database: StartingCollection = { stamps, privateFragrances };
   const ids = database.stamps.flatMap((stamp) =>
     [stamp.pictureImageId, stamp.photoImageId].filter((id): id is string => id !== null),
   );

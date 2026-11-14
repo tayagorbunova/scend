@@ -4,11 +4,11 @@ import { StampThumbnail } from "@/features/collection/stamp-thumbnail";
 import { Button } from "@/ui/button";
 import { Message } from "@/ui/message";
 import { VisuallyHidden } from "@/ui/visually-hidden";
-import { groupByPeriod } from "@/lab/wear-log-edge/periods";
-import { TicketEdge } from "@/lab/wear-log-edge/ticket";
-import type { Wear } from "./mock-wears";
+import { groupByPeriod } from "./periods";
+import { TicketEdge } from "./ticket";
 import { EmojiTags } from "./phrases";
 import { LoadMore, formatDay, type SavedStamp, type WearLog } from "./shared";
+import type { Wear } from "./wear";
 
 const SKELETON_ROWS = 3;
 const MAX_NAMES = 3;
@@ -79,7 +79,7 @@ function PostmarkedWear({ wear, byId, spread, onEdit }: PostmarkedWearProps) {
       <button
         type="button"
         className="wl-wear__open"
-        aria-label={`Edit wear of ${NAME_LIST.format(names)}, ${formatDay(wear.date)}`}
+        aria-label={`Edit wear of ${NAME_LIST.format(names)}, ${formatDay(wear.wornOn)}`}
         onClick={onEdit}
       />
     </li>
