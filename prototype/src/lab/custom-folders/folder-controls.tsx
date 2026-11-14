@@ -86,8 +86,10 @@ export function DraftsHeader({ count, values }: { count: number; values: Values 
 type MakingHeaderProps = {
   making: Making;
   values: Values;
-  // Set when folders have colours to pick.
-  colour: { pastel: Pastel } | null;
+  pastel: Pastel;
+  // Seeds for the lab's states.
+  isColourOpen?: boolean;
+  isEmptyErrorShown?: boolean;
   // The other folders' names, for the same-name hint.
   otherNames: string[];
   // Set when the person tried to leave with unsaved changes.
@@ -109,7 +111,9 @@ function sameName(a: string, b: string) {
 export function MakingHeader({
   making,
   values,
-  colour,
+  pastel,
+  isColourOpen = false,
+  isEmptyErrorShown = false,
   otherNames,
   leaveQuestion,
   onDiscard,
@@ -119,7 +123,7 @@ export function MakingHeader({
   onCancel,
   onFinish,
 }: MakingHeaderProps) {
-  const [isEmptyShown, setEmptyShown] = useState(false);
+  const [isEmptyShown, setEmptyShown] = useState(isEmptyErrorShown);
   const inputRef = useRef<HTMLInputElement>(null);
   const keepRef = useRef<HTMLButtonElement>(null);
   const isAsking = leaveQuestion !== null;
@@ -204,9 +208,7 @@ export function MakingHeader({
       ) : (
         <div className="fc-header-row">
           <span className="fc-meta">
-            {colour ? (
-              <FolderColour value={making.colour} pastel={colour.pastel} onChange={onColour} />
-            ) : null}
+            <FolderColour value={making.colour} pastel={pastel} defaultOpen={isColourOpen} onChange={onColour} />
             <span className="fc-count">{countLabel(making.picked.length)}</span>
           </span>
           <span className="fc-actions">

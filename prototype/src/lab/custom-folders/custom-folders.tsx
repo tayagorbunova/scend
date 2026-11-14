@@ -10,18 +10,26 @@ import { Envelope, getEnvelopeStyle } from "../drafts-folder/versions";
 import { useExploration } from "../use-exploration";
 import type { Values } from "../types";
 import { DraftsHeader, FolderHeader, MakingHeader } from "./folder-controls";
-import { MakingSearch, MakingTile, PickGrid, getMakingStyle, matchesQuery, type Making } from "./making";
-import { getFolderTint, toPastel, type TintVersion } from "./folder-tints";
-import { getMockFolders, type Folder } from "./mock-folders";
+import { toPastel } from "./folder-tints";
+import {
+  MakingSearch,
+  MakingTile,
+  NEW_FOLDER_COLOUR,
+  PickGrid,
+  getMakingStyle,
+  matchesQuery,
+  type Making,
+} from "./making";
+import type { Folder } from "./mock-folders";
+import { DRAFTS_ID, getScenario, type Scenario } from "./scenarios";
 import { NewFolder } from "./shelf-items";
+import { StressColumn } from "./stress";
 import "../drafts-folder/drafts-folder.css";
 import "./custom-folders.css";
 
 const FOLDER_TRANSITION = "folder";
 const MAKING_TRANSITION = "making";
-const DRAFTS_ID = "drafts";
 const DRAFTS_ENVELOPE = { whiteness: 0.3, blur: 1, openTime: 400 };
-const NEW_FOLDER_COLOUR = "#ffffff";
 
 type TransitionType = typeof FOLDER_TRANSITION | typeof MAKING_TRANSITION;
 
@@ -68,27 +76,26 @@ function EmptyFolder({ name, onAddStamps }: { name: string; onAddStamps: () => v
 
 type ShelfProps = {
   values: Values;
-  makingValues: Values;
-  controlsValues: Values;
-  tintVersion: TintVersion;
-  tintValues: Values;
+  scenario: Scenario;
   saved: Stamp[];
 };
 
-function Shelf({ values, makingValues, controlsValues, tintVersion, tintValues, saved }: ShelfProps) {
+function Shelf({ values, scenario, saved }: ShelfProps) {
   const stamps = useStamps();
   const drafts = stamps
     .filter((stamp) => stamp.status === "draft")
     .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  const [folders, setFolders] = useState(() => getMockFolders(saved, Number(values.folders)));
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [making, setMaking] = useState<Making | null>(null);
-  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [folders, setFolders] = useState(scenario.folders);
+  const [openId, setOpenId] = useState(scenario.openId);
+  const [making, setMaking] = useState(scenario.making);
+  const [confirmingId, setConfirmingId] = useState(scenario.isDeleteAsked ? scenario.openId : null);
   // Where the person tried to go while making or editing a folder with unsaved changes.
-  const [leaving, setLeaving] = useState<{ kind: "open"; id: string } | { kind: "new" } | null>(null);
+  const [leaving, setLeaving] = useState<{ kind: "open"; id: string } | { kind: "new" } | null>(
+    scenario.isLeaveAsked ? { kind: "new" } : null,
+  );
   const openFolder = folders.find((folder) => folder.id === openId);
-  const envelopeValues = { ...DRAFTS_ENVELOPE, ...values };
-  const pastel = { lightness: Number(tintValues.lightness), chroma: Number(tintValues.chroma) };
+  const envelopeValues = DRAFTS_ENVELOPE;
+  const pastel = { lightness: Number(values.lightness), chroma: Number(values.chroma) };
 
   // A name typed, a stamp picked or a colour chosen; for an edit, anything different from the saved folder.
   function hasChanges(current: Making) {
@@ -224,12 +231,12 @@ function Shelf({ values, makingValues, controlsValues, tintVersion, tintValues, 
         making={making}
         pickedStamps={saved.filter((stamp) => making.picked.includes(stamp.id)).toReversed()}
         envelopeStyle={getEnvelopeStyle(envelopeValues)}
-        tint={tintVersion === "picked" ? toPastel(making.colour, pastel) : undefined}
+        tint={toPastel(making.colour, pastel)}
       />
     );
   }
 
-  function renderFolder(folder: Folder, index: number) {
+  function renderFolder(folder: Folder) {
     if (making?.editing === folder.id) {
       return <div key={folder.id}>{renderTile()}</div>;
     }
@@ -241,7 +248,8 @@ function Shelf({ values, makingValues, controlsValues, tintVersion, tintValues, 
         label={<Label name={folder.name} count={folder.stamps.length} />}
         values={envelopeValues}
         name={folder.id}
-        tint={getFolderTint(tintVersion, folder, index, pastel)}
+        tint={toPastel(folder.colour, pastel)}
+        preview={scenario.preview?.id === folder.id ? scenario.preview.kind : null}
         isOpen={openId === folder.id}
         onToggle={() => toggle(folder.id)}
       />
@@ -254,7 +262,7 @@ function Shelf({ values, makingValues, controlsValues, tintVersion, tintValues, 
     }
 
     if (openId === DRAFTS_ID) {
-      return <DraftsHeader count={drafts.length} values={controlsValues} />;
+      return <DraftsHeader count={drafts.length} values={values} />;
     }
 
     if (!folder) {
@@ -264,7 +272,7 @@ function Shelf({ values, makingValues, controlsValues, tintVersion, tintValues, 
     return (
       <FolderHeader
         folder={folder}
-        values={controlsValues}
+        values={values}
         isConfirming={confirmingId === folder.id}
         onEdit={() => startEditing(folder)}
         onAskDelete={() => setConfirmingId(folder.id)}
@@ -305,12 +313,12 @@ function Shelf({ values, makingValues, controlsValues, tintVersion, tintValues, 
     <div
       style={
         {
-          ...getMakingStyle(makingValues),
-          "--ge-tint-amount": `${tintValues.amount ?? 0}%`,
+          ...getMakingStyle(values),
+          "--ge-tint-amount": "100%",
         } as CSSProperties
       }
     >
-      <div className="cf-shelf" data-row={values.row}>
+      <div className="cf-shelf">
         {drafts.length > 0 ? (
           <Envelope
             stamps={drafts}
@@ -327,8 +335,10 @@ function Shelf({ values, makingValues, controlsValues, tintVersion, tintValues, 
         <>
           <MakingHeader
             making={making}
-            values={controlsValues}
-            colour={tintVersion === "picked" ? { pastel } : null}
+            values={values}
+            pastel={pastel}
+            isColourOpen={scenario.isColourOpen}
+            isEmptyErrorShown={scenario.isEmptyErrorShown}
             otherNames={folders.filter((folder) => folder.id !== making.editing).map((folder) => folder.name)}
             leaveQuestion={
               leaving
@@ -355,20 +365,17 @@ function Shelf({ values, makingValues, controlsValues, tintVersion, tintValues, 
 }
 
 export function CustomFolders({ saved }: { saved: Stamp[] }) {
-  const shelf = useExploration("custom-folders");
-  const making = useExploration("make-folder");
-  const controls = useExploration("folder-controls");
-  const colours = useExploration("folder-colours");
+  const { current, values, key } = useExploration("custom-folders");
 
-  return (
-    <Shelf
-      key={`${shelf.key}/${shelf.values.folders}/${making.key}/${controls.key}`}
-      values={shelf.values}
-      makingValues={making.values}
-      controlsValues={controls.values}
-      tintVersion={colours.current as TintVersion}
-      tintValues={colours.values}
-      saved={saved}
-    />
-  );
+  if (current === "stress") {
+    return (
+      <StressColumn
+        key={key}
+        saved={saved}
+        renderShelf={(scenario) => <Shelf values={values} scenario={scenario} saved={saved} />}
+      />
+    );
+  }
+
+  return <Shelf key={key} values={values} scenario={getScenario(current, saved)} saved={saved} />;
 }

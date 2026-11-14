@@ -54,19 +54,6 @@
   view-transition-name: none;
 }
 
-.cf-shelf[data-row="scroll"] {
-  grid-template-columns: none;
-  grid-auto-flow: column;
-  grid-auto-columns: var(--ge-width);
-  overflow-x: auto;
-  scrollbar-width: thin;
-  scroll-snap-type: x proximity;
-}
-
-.cf-shelf[data-row="scroll"] > * {
-  scroll-snap-align: start;
-}
-
 .cf-shelf .ge-label,
 .cf-label {
   max-width: var(--ge-width);
@@ -211,4 +198,27 @@
 ::view-transition-group(folder-header) {
   animation-duration: 300ms;
   animation-timing-function: var(--easing-in-out);
+}
+
+.cf-stress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+  padding-block: var(--space-6);
+}
+
+/* Each case is its own container, so the shelf and grid size to the case's frame. */
+.cf-stress-case {
+  display: grid;
+  gap: var(--space-2);
+  width: var(--cf-stress-width, auto);
+  max-width: 100%;
+  container-type: inline-size;
+}
+
+.cf-stress-label {
+  color: var(--color-text-muted);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  font-weight: 400;
 }

@@ -85,3 +85,17 @@
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: var(--focus-ring-offset);
 }
+
+/* The swatch and dots are the colour itself, so they keep it in forced colours, with an edge in the system text colour. */
+@media (forced-colors: active) {
+  .cc-trigger,
+  .cc-dot {
+    border-color: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .cc-dot[data-selected] {
+    outline: var(--border-width-medium) solid Highlight;
+    outline-offset: 2px;
+  }
+}

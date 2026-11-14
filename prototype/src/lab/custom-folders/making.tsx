@@ -10,6 +10,8 @@ import { EnvelopeFrame } from "../drafts-folder/versions";
 import type { Values } from "../types";
 import "./making.css";
 
+export const NEW_FOLDER_COLOUR = "#ffffff";
+
 export type Making = {
   // The folder being edited, or null when making a new one.
   editing: string | null;

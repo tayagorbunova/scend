@@ -22,6 +22,7 @@ type PopoverTriggerProps = PropsWithChildren<{
   width?: "regular" | "wide";
   // Flat: the Create a Scend stamp's off-white, no shadow, a thin outline instead.
   surface?: "raised" | "flat";
+  defaultOpen?: boolean;
 }>;
 
 export function PopoverTrigger({
@@ -31,10 +32,11 @@ export function PopoverTrigger({
   placement = "top start",
   width = "regular",
   surface = "raised",
+  defaultOpen,
   children,
 }: PopoverTriggerProps) {
   return (
-    <DialogTrigger>
+    <DialogTrigger defaultOpen={defaultOpen}>
       {trigger}
       <AriaPopover
         triggerRef={triggerRef}

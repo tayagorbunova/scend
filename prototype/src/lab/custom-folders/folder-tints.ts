@@ -1,11 +1,3 @@
-import type { Folder } from "./mock-folders";
-
-export type TintVersion = "plain" | "pastel" | "stamps" | "deep" | "picked";
-
-// One colour per folder, in shelf order, repeating.
-const PASTEL = ["#f2a7bd", "#a9d4b5", "#a9c8ec", "#f4d78a", "#cdb4ec", "#f6bd99"];
-const DEEP = ["#c2185b", "#2e7d5b", "#1e5aa8", "#c98a00", "#6a3fa0", "#c4561a"];
-
 export type Pastel = {
   lightness: number;
   chroma: number;
@@ -68,25 +60,4 @@ export function toPastel(hex: string, pastel: Pastel) {
   const colour = toOklch(hex);
 
   return oklchToHex(Math.max(colour.lightness, pastel.lightness), Math.min(colour.chroma, pastel.chroma), colour.hue);
-}
-
-export function getFolderTint(version: TintVersion, folder: Folder, index: number, pastel: Pastel) {
-  if (version === "pastel") {
-    return PASTEL[index % PASTEL.length];
-  }
-
-  if (version === "deep") {
-    return DEEP[index % DEEP.length];
-  }
-
-  if (version === "picked") {
-    return toPastel(folder.colour, pastel);
-  }
-
-  // The first stamp's background colour; an empty folder stays white.
-  if (version === "stamps") {
-    return folder.stamps[0]?.design.backgroundColor;
-  }
-
-  return undefined;
 }
