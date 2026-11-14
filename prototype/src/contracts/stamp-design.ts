@@ -41,9 +41,15 @@ const stampPhotoSchema = stampTransformSchema.extend({
   scaleY: z.number().positive().max(MAX_PHOTO_SCALE),
 });
 
+const stampBorderSchema = z.object({
+  thickness: z.number().positive(),
+  color: hexColorSchema,
+});
+
 export const stampDesignSchema = z.object({
   backgroundColor: hexColorSchema,
   noise: z.number().min(0).max(1),
+  border: stampBorderSchema.nullable().optional(),
   photo: stampPhotoSchema.nullable(),
   texts: z
     .array(stampTextBlockSchema)

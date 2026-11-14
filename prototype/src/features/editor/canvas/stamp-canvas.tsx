@@ -15,6 +15,9 @@ import {
 } from "react";
 import { Group, Layer, Stage } from "react-konva";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
+import { useExploration } from "@/lab/use-exploration";
+import { toBorderVersion } from "@/lab/stamp-border/border-versions";
+import { CanvasBorder } from "@/lab/stamp-border/canvas-border";
 import { VisuallyHidden } from "@/ui/visually-hidden";
 import { exportStampPicture } from "../saving/export-stamp-picture";
 import { useEditorDispatch, useEditorState } from "../state/editor-provider";
@@ -72,6 +75,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
   const inlineInstructionsId = useId();
   const scale = useStampScale(canvasRef);
   const fontStatus = useEditorFont();
+  const borderExploration = useExploration("stamp-border");
 
   function handlePhotoLoad(image: HTMLImageElement, src: string) {
     if (state.photo?.url !== src) {
@@ -190,6 +194,16 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
                       onPlace={(transform) => placeTarget({ kind: "text", id: text.id }, transform)}
                     />
                   ))}
+                {state.border && (
+                  <CanvasBorder
+                    key={borderExploration.key}
+                    border={state.border}
+                    version={toBorderVersion(borderExploration.current)}
+                    values={borderExploration.values}
+                    noise={state.noise}
+                    scale={scale}
+                  />
+                )}
               </Group>
               {isReady && selectionBox && (
                 <SelectionTransformer

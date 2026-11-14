@@ -29,7 +29,10 @@ export type EditorTarget = { kind: "photo" } | { kind: "text"; id: StampText["id
 type Interaction =
   { kind: "none" } | { kind: "photo" } | { kind: "text"; id: StampText["id"]; isEditing: boolean };
 
+export type StampBorder = NonNullable<StampDesign["border"]>;
+
 export type EditorState = Pick<StampDesign, "backgroundColor" | "noise" | "texts"> & {
+  border: StampBorder | null;
   photo: EditorPhoto | null;
   interaction: Interaction;
 };
@@ -54,6 +57,7 @@ export function createEditorState(stamp: Pick<Stamp, "design" | "photo">): Edito
   return {
     backgroundColor: stamp.design.backgroundColor,
     noise: stamp.design.noise,
+    border: stamp.design.border ?? null,
     texts: stamp.design.texts,
     photo,
     interaction: photo ? { kind: "photo" } : { kind: "none" },
@@ -67,6 +71,7 @@ export function getArtworkFields(state: EditorState): EditorArtwork {
     design: {
       backgroundColor: state.backgroundColor,
       noise: state.noise,
+      border: state.border,
       photo: state.photo?.placement ?? null,
       texts: state.texts,
     },
