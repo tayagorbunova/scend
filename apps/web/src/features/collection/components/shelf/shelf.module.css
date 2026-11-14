@@ -1,0 +1,41 @@
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--space-4);
+  list-style: none;
+}
+
+.item {
+  min-width: 0;
+}
+
+.item:nth-child(3n + 1) {
+  --collection-shelf-column: collection-col-0;
+}
+
+.item:nth-child(3n + 2) {
+  --collection-shelf-column: collection-col-1;
+}
+
+.item:nth-child(3n) {
+  --collection-shelf-column: collection-col-2;
+}
+
+@container (width >= 30rem) {
+  .shelf {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .item:nth-child(4n + 1) {
+    --collection-shelf-column: collection-col-0;
+  }
+
+  .item:is(:nth-child(4n + 2), :nth-child(4n + 3)) {
+    --collection-shelf-column: collection-col-1;
+  }
+
+  .item:nth-child(4n) {
+    --collection-shelf-column: collection-col-2;
+  }
+}

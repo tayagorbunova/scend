@@ -1,0 +1,47 @@
+.header {
+  --folder-header-transition-name: collection-folder-header;
+
+  display: grid;
+  gap: var(--space-2);
+  view-transition-name: var(--folder-header-transition-name);
+  view-transition-class: collection-stamp collection-col-0;
+}
+
+.title {
+  padding-block-end: var(--space-2);
+  border-bottom: var(--border-width-thin) solid transparent;
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+}
+
+.question {
+  font-size: var(--font-size-sm);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-4);
+}
+
+:global(:root:active-view-transition-type(folder)) .header {
+  view-transition-class: none;
+}

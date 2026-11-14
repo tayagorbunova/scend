@@ -9,7 +9,7 @@ import styles from "./button-link.module.css";
 
 type ButtonLinkProps = PropsWithChildren<{
   href: string;
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "quiet";
 }>;
 
 export function ButtonLink({ href, variant = "primary", children }: ButtonLinkProps) {
@@ -22,7 +22,9 @@ export function ButtonLink({ href, variant = "primary", children }: ButtonLinkPr
       {({ isHovered, isFocusVisible }) => (
         <>
           {children}
-          <AccentRing state={getAccentRingState({ isHovered, isFocusVisible })} />
+          {variant !== "quiet" && (
+            <AccentRing state={getAccentRingState({ isHovered, isFocusVisible })} />
+          )}
         </>
       )}
     </Link>

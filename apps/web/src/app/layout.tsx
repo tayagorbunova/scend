@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { QueryProvider } from "@/lib/query/query-provider";
-import { geistMono, googleSansFlex } from "@/styles/fonts";
+import { fraunces, geistMono, googleSansFlex } from "@/styles/fonts";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
@@ -9,7 +9,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${googleSansFlex.variable} ${geistMono.variable}`}>
+    <html
+      lang="en"
+      className={`${googleSansFlex.variable} ${geistMono.variable} ${fraunces.variable}`}
+    >
       <body>
         <QueryProvider>{children}</QueryProvider>
       </body>

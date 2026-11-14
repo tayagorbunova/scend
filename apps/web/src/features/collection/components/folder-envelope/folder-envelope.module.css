@@ -1,14 +1,17 @@
 .envelope {
-  --drafts-envelope-transition-name: collection-drafts-envelope;
-  --drafts-envelope-width: 9rem;
-  --drafts-envelope-paper: oklch(100% 0 0 / 0.3);
-  --drafts-envelope-flap-paper: oklch(100% 0 0 / 0.45);
-  --drafts-envelope-edge: oklch(100% 0 0 / 0.85);
-  --drafts-envelope-blur: 1px;
-  --drafts-envelope-ink: var(--color-text-muted);
-  --drafts-envelope-body-top: calc(100% * 100 / 265);
-  --drafts-envelope-fold-time: 400ms;
-  --drafts-envelope-fold-easing: linear(
+  --folder-envelope-tint: white;
+  --folder-envelope-paper: color-mix(in oklab, var(--folder-envelope-tint) 30%, transparent);
+  --folder-envelope-flap-paper: color-mix(in oklab, var(--folder-envelope-tint) 45%, transparent);
+  --folder-envelope-edge: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--folder-envelope-tint) 45%, white) 85%,
+    transparent
+  );
+  --folder-envelope-blur: 1px;
+  --folder-envelope-ink: var(--color-text-muted);
+  --folder-envelope-body-top: calc(100% * 100 / 265);
+  --folder-envelope-fold-time: 400ms;
+  --folder-envelope-fold-easing: linear(
     0,
     0.03 10%,
     0.12 20%,
@@ -19,12 +22,13 @@
     1.015 85%,
     1
   );
-  --drafts-envelope-upright-time: calc(var(--drafts-envelope-fold-time) * 0.45);
-  --drafts-envelope-rise-time: 300ms;
-  --drafts-envelope-rise-stagger: 40ms;
+  --folder-envelope-upright-time: calc(var(--folder-envelope-fold-time) * 0.45);
+  --folder-envelope-rise-time: 300ms;
+  --folder-envelope-rise-stagger: 40ms;
 
   display: flex;
-  padding-block-start: calc(var(--drafts-envelope-width) * 100 / 240);
+  flex-direction: column;
+  padding-block-start: calc(100% * 100 / 240);
 }
 
 .link {
@@ -32,25 +36,28 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-2);
-  color: var(--drafts-envelope-ink);
+  color: var(--folder-envelope-ink);
   text-decoration: none;
   transition: color var(--duration-fast) var(--easing-out);
-  view-transition-name: var(--drafts-envelope-transition-name);
-  view-transition-class: collection-stamp var(--collection-direction) collection-col-0;
+  view-transition-name: var(--folder-envelope-transition-name);
+  view-transition-class: collection-stamp var(--collection-direction)
+    var(--collection-shelf-column, collection-col-0);
 }
 
 .link[aria-current="page"] {
-  --drafts-envelope-ink: var(--color-text);
+  --folder-envelope-ink: var(--color-text);
 }
 
 .link:focus-visible {
+  --folder-envelope-ink: var(--color-text-accent);
+
   outline: var(--focus-ring-width) solid transparent;
   outline-offset: var(--focus-ring-offset);
 }
 
 @media (hover: hover) {
   .link:hover {
-    --drafts-envelope-ink: var(--color-text-accent);
+    --folder-envelope-ink: var(--color-text-accent);
   }
 }
 
@@ -61,8 +68,9 @@
 .frame {
   position: relative;
   display: block;
-  width: var(--drafts-envelope-width);
+  width: 100%;
   aspect-ratio: 240 / 165;
+  container-type: inline-size;
 }
 
 .drawingBox {
@@ -71,8 +79,8 @@
   pointer-events: none;
   /* Makes this a backdrop root, so the frost blurs the same with or without a view-transition name: https://drafts.fxtf.org/filter-effects-2/#BackdropRoot */
   filter: opacity(1);
-  perspective: calc(var(--drafts-envelope-width) * 9);
-  perspective-origin: 50% var(--drafts-envelope-body-top);
+  perspective: calc(100cqi * 9);
+  perspective-origin: 50% var(--folder-envelope-body-top);
 }
 
 .drawing {
@@ -84,8 +92,8 @@
 }
 
 .edge {
-  fill: var(--drafts-envelope-paper);
-  stroke: var(--drafts-envelope-edge);
+  fill: var(--folder-envelope-paper);
+  stroke: var(--folder-envelope-edge);
   stroke-width: var(--border-width-thin);
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -93,19 +101,19 @@
 
 .stamps {
   position: absolute;
-  inset: var(--drafts-envelope-body-top) 0 0;
+  inset: var(--folder-envelope-body-top) 0 0;
 }
 
 .stamp {
   position: absolute;
-  top: var(--drafts-envelope-stamp-top);
-  left: var(--drafts-envelope-stamp-left);
+  top: var(--folder-envelope-stamp-top);
+  left: var(--folder-envelope-stamp-left);
   width: 28%;
 }
 
 .tilt {
   display: block;
-  rotate: calc(var(--drafts-envelope-stamp-rotation) * var(--drafts-envelope-rotation-scale));
+  rotate: calc(var(--folder-envelope-stamp-rotation) * var(--folder-envelope-rotation-scale));
 }
 
 .link[aria-current="page"] .stamp {
@@ -120,8 +128,8 @@
 .paper {
   position: absolute;
   inset: 0;
-  background: var(--drafts-envelope-paper);
-  backdrop-filter: blur(var(--drafts-envelope-blur));
+  background: var(--folder-envelope-paper);
+  backdrop-filter: blur(var(--folder-envelope-blur));
 }
 
 .frost .edge {
@@ -130,11 +138,11 @@
 
 .flap {
   z-index: 1;
-  transform-origin: 50% var(--drafts-envelope-body-top);
+  transform-origin: 50% var(--folder-envelope-body-top);
 }
 
 .flap .paper {
-  background: var(--drafts-envelope-flap-paper);
+  background: var(--folder-envelope-flap-paper);
 }
 
 .link[aria-current="page"] .flap {
@@ -161,30 +169,40 @@
 @media (prefers-reduced-motion: no-preference) {
   .stamp {
     transition:
-      transform var(--drafts-envelope-rise-time) var(--easing-out),
-      opacity var(--drafts-envelope-rise-time) var(--easing-out);
+      transform var(--folder-envelope-rise-time) var(--easing-out),
+      opacity var(--folder-envelope-rise-time) var(--easing-out);
   }
 
   .link[aria-current="page"] .stamp {
     transform: translateY(-90%);
     transition-delay: calc(
-      var(--drafts-envelope-upright-time) + var(--drafts-envelope-stamp-index) *
-        var(--drafts-envelope-rise-stagger)
+      var(--folder-envelope-upright-time) + var(--folder-envelope-stamp-index) *
+        var(--folder-envelope-rise-stagger)
     );
   }
 
   .flap {
     transition:
-      z-index 0s linear var(--drafts-envelope-upright-time),
-      transform var(--drafts-envelope-fold-time) var(--drafts-envelope-fold-easing);
+      z-index 0s linear var(--folder-envelope-upright-time),
+      transform var(--folder-envelope-fold-time) var(--folder-envelope-fold-easing);
   }
 }
 
 .label {
+  display: flex;
+  gap: var(--space-2);
+  max-width: 100%;
   font-family: var(--font-family-mono);
   font-size: var(--font-size-xs);
   letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 @media (forced-colors: active) {

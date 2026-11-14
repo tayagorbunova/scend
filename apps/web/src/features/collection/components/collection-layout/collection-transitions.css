@@ -13,6 +13,17 @@
   --collection-folder-slot-duration: 300ms;
   --collection-folder-slot-delay: 100ms;
   --collection-folder-column-delay: 20ms;
+  --collection-folder-header-in-duration: 260ms;
+  --collection-folder-header-in-delay: 220ms;
+  --collection-folder-header-out-duration: 140ms;
+  --collection-folder-header-rise: var(--space-2);
+}
+
+::view-transition-old(collection-folder-header),
+::view-transition-new(collection-folder-header) {
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
 }
 
 :root:active-view-transition-type(folder)::view-transition-old(root),
@@ -71,6 +82,25 @@
     animation-delay: calc(
       var(--collection-folder-slot-delay) + 2 * var(--collection-folder-column-delay)
     );
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-new(collection-folder-header):only-child,
+  ::view-transition-new(collection-folder-empty):only-child {
+    animation: collection-rise-in var(--collection-folder-header-in-duration) var(--easing-out)
+      var(--collection-folder-header-in-delay) both;
+  }
+
+  ::view-transition-old(collection-folder-header):only-child,
+  ::view-transition-old(collection-folder-empty):only-child {
+    animation: collection-fade-out var(--collection-folder-header-out-duration) var(--easing-out)
+      both;
+  }
+
+  ::view-transition-group(collection-folder-header) {
+    animation-duration: var(--collection-folder-slot-duration);
+    animation-timing-function: var(--easing-in-out);
   }
 }
 
@@ -143,6 +173,19 @@
   from {
     opacity: 0;
     scale: 0.9;
+  }
+}
+
+@keyframes collection-rise-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--collection-folder-header-rise);
+  }
+}
+
+@keyframes collection-fade-out {
+  to {
+    opacity: 0;
   }
 }
 

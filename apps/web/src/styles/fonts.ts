@@ -15,4 +15,5 @@ export const geistMono = localFont({
 export const fraunces = localFont({
   src: "./font-files/fraunces-latin.woff2",
   weight: "100 900",
+  variable: "--font-fraunces",
 });

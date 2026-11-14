@@ -11,12 +11,14 @@ const PENDING_LABEL = "Pending";
 type ButtonProps = PropsWithChildren<
   Pick<AriaButtonProps, "type" | "isDisabled" | "isPending" | "onPress"> & {
     ref?: Ref<HTMLButtonElement>;
-    variant?: "primary" | "secondary" | "text";
+    variant?: "primary" | "secondary" | "text" | "quiet" | "quiet-danger";
     size?: "md" | "sm";
   }
 >;
 
 export function Button({ variant = "primary", size = "md", children, ...props }: ButtonProps) {
+  const hasRing = variant === "primary" || variant === "secondary";
+
   return (
     <AriaButton
       {...props}
@@ -26,9 +28,7 @@ export function Button({ variant = "primary", size = "md", children, ...props }:
         <>
           {isPending && <Spinner label={PENDING_LABEL} />}
           {children}
-          {variant !== "text" && (
-            <AccentRing state={getAccentRingState({ isHovered, isFocusVisible })} />
-          )}
+          {hasRing && <AccentRing state={getAccentRingState({ isHovered, isFocusVisible })} />}
         </>
       )}
     </AriaButton>
