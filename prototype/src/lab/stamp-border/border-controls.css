@@ -19,7 +19,7 @@
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--color-text-label);
+  color: var(--color-text-muted);
   font: inherit;
   font-size: var(--font-size-sm);
   cursor: pointer;
