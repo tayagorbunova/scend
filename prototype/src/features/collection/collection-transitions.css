@@ -10,6 +10,14 @@
   --collection-drop-distance: 40px;
   --collection-pop-duration: 360ms;
   --collection-pop-delay: 150ms;
+  --collection-folder-slot-duration: 300ms;
+  --collection-folder-slot-delay: 100ms;
+  --collection-folder-column-delay: 20ms;
+}
+
+:root:active-view-transition-type(folder)::view-transition-old(root),
+:root:active-view-transition-type(folder)::view-transition-new(root) {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -46,6 +54,24 @@
   ::view-transition-group(*.collection-closing.collection-col-0) {
     animation-delay: calc(var(--collection-closing-delay) + 2 * var(--collection-column-delay));
   }
+
+  ::view-transition-group(*.collection-folder-slot) {
+    animation-duration: var(--collection-folder-slot-duration);
+    animation-timing-function: var(--easing-in-out);
+    animation-delay: var(--collection-folder-slot-delay);
+  }
+
+  ::view-transition-group(*.collection-folder-slot.collection-col-1) {
+    animation-delay: calc(
+      var(--collection-folder-slot-delay) + var(--collection-folder-column-delay)
+    );
+  }
+
+  ::view-transition-group(*.collection-folder-slot.collection-col-2) {
+    animation-delay: calc(
+      var(--collection-folder-slot-delay) + 2 * var(--collection-folder-column-delay)
+    );
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) and (width >= 75rem) {
@@ -69,37 +95,37 @@
     animation: collection-pop-in var(--collection-pop-duration) var(--easing-out) both;
   }
 
-  ::view-transition-old(*.collection-col-0):only-child {
+  ::view-transition-old(*.collection-stamp.collection-col-0):only-child {
     --collection-drop-tilt: calc(-1 * var(--collection-tilt));
 
     animation-delay: var(--collection-column-delay);
   }
 
-  ::view-transition-old(*.collection-col-1):only-child {
+  ::view-transition-old(*.collection-stamp.collection-col-1):only-child {
     --collection-drop-tilt: var(--collection-tilt);
 
     animation-delay: calc(2 * var(--collection-column-delay));
   }
 
-  ::view-transition-old(*.collection-col-2):only-child {
+  ::view-transition-old(*.collection-stamp.collection-col-2):only-child {
     --collection-drop-tilt: calc(-1 * var(--collection-tilt));
 
     animation-delay: calc(3 * var(--collection-column-delay));
   }
 
-  ::view-transition-new(*.collection-col-0):only-child {
+  ::view-transition-new(*.collection-stamp.collection-col-0):only-child {
     --collection-drop-tilt: calc(-1 * var(--collection-tilt));
 
     animation-delay: var(--collection-pop-delay);
   }
 
-  ::view-transition-new(*.collection-col-1):only-child {
+  ::view-transition-new(*.collection-stamp.collection-col-1):only-child {
     --collection-drop-tilt: var(--collection-tilt);
 
     animation-delay: calc(var(--collection-pop-delay) + var(--collection-column-delay));
   }
 
-  ::view-transition-new(*.collection-col-2):only-child {
+  ::view-transition-new(*.collection-stamp.collection-col-2):only-child {
     --collection-drop-tilt: calc(-1 * var(--collection-tilt));
 
     animation-delay: calc(var(--collection-pop-delay) + 2 * var(--collection-column-delay));

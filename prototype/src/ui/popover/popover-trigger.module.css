@@ -1,6 +1,14 @@
 .panel {
-  width: 14.5rem;
   max-width: calc(100vw - 2 * var(--space-4));
+}
+
+.regular {
+  width: 14.5rem;
+}
+
+/* Leaves room for a trigger near the left edge when opening beside it on a phone. */
+.wide {
+  width: min(24rem, 100vw - 5rem);
 }
 
 .dialog {
