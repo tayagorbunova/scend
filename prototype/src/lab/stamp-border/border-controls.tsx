@@ -11,7 +11,7 @@ import "./border-controls.css";
 
 type BorderType = "none" | StampBorder["kind"];
 
-type BorderView = "main" | "color";
+type BorderView = { name: "main" | "color"; reachedBy: "opening" | "switching" };
 
 const BORDER_TYPES: { id: BorderType; label: string; icon: ReactNode }[] = [
   { id: "none", label: "None", icon: <NoBorderIcon /> },
@@ -23,21 +23,19 @@ const BORDER_TYPES: { id: BorderType; label: string; icon: ReactNode }[] = [
 export function BorderControls() {
   const { border } = useEditorState();
   const dispatch = useEditorDispatch();
-  const [view, setView] = useState<BorderView>("main");
-  const hasSwitchedView = useRef(false);
+  const [view, setView] = useState<BorderView>({ name: "main", reachedBy: "opening" });
   const colorButtonRef = useRef<HTMLButtonElement>(null);
   const parentCrumbRef = useRef<HTMLButtonElement>(null);
   const selectedType: BorderType = border?.kind ?? "none";
 
   useEffect(() => {
-    if (hasSwitchedView.current) {
-      (view === "color" ? parentCrumbRef : colorButtonRef).current?.focus();
+    if (view.reachedBy === "switching") {
+      (view.name === "color" ? parentCrumbRef : colorButtonRef).current?.focus();
     }
   }, [view]);
 
-  function showView(next: BorderView) {
-    hasSwitchedView.current = true;
-    setView(next);
+  function showView(name: BorderView["name"]) {
+    setView({ name, reachedBy: "switching" });
   }
 
   function handleTypeChange(keys: Set<Key>) {
@@ -67,7 +65,7 @@ export function BorderControls() {
   return (
     <>
       <PopoverTitle>
-        {view === "main" ? (
+        {view.name === "main" ? (
           "Border"
         ) : (
           <>
@@ -84,8 +82,8 @@ export function BorderControls() {
           </>
         )}
       </PopoverTitle>
-      <div className="border-controls">
-        <div className="border-controls__view" data-hidden={view === "main" ? undefined : ""}>
+      <div className="border-controls" data-switched={view.reachedBy === "switching" ? "" : undefined}>
+        <div className="border-controls__view border-controls__main" data-hidden={view.name === "main" ? undefined : ""}>
           <ToggleButtonGroup
             aria-label="Border type"
             className="border-controls__types"
@@ -121,7 +119,7 @@ export function BorderControls() {
           )}
         </div>
         {border && (
-          <div className="border-controls__view border-controls__colour" data-hidden={view === "color" ? undefined : ""}>
+          <div className="border-controls__view border-controls__colour" data-hidden={view.name === "color" ? undefined : ""}>
             <ColorFields value={border.color} onChange={(color) => dispatch({ type: "setBorderColor", color })} />
           </div>
         )}
