@@ -1,8 +1,51 @@
 .border-controls {
+  display: grid;
+  padding: 0 var(--space-2);
+}
+
+/* Both views share one cell, so the panel keeps the wider one's width when switching. */
+.border-controls__view {
+  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: 0 var(--space-2);
+}
+
+.border-controls__view[data-hidden] {
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+}
+
+.border-controls__back {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  padding: var(--space-2) 0 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-label);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.border-controls__back[data-hovered] {
+  color: var(--color-text-accent);
+}
+
+.border-controls__back[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.border-controls__back-icon {
+  display: flex;
+  width: 1rem;
+  height: 1rem;
 }
 
 .border-controls__types {

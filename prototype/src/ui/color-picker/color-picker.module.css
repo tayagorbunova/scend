@@ -10,7 +10,7 @@
   border-color: var(--color-text-accent);
 }
 
-.labelledTrigger {
+.button {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -25,22 +25,25 @@
   cursor: pointer;
 }
 
-.labelledTrigger .swatch {
+.button .swatch {
   width: var(--space-6);
   height: var(--space-6);
   scale: none;
 }
 
-.labelledTrigger[data-focus-visible] {
+.button[data-focus-visible] {
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: var(--focus-ring-offset);
 }
 
-.picker {
+.popoverBody {
+  padding: 0 var(--space-2) var(--space-2);
+}
+
+.fields {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: 0 var(--space-2) var(--space-2);
 }
 
 .area {
