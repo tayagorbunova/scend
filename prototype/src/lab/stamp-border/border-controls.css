@@ -22,6 +22,10 @@
 }
 
 .border-controls__crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  vertical-align: top;
   padding: 0;
   border: none;
   border-radius: var(--radius-sm);
@@ -38,6 +42,12 @@
 .border-controls__crumb[data-focus-visible] {
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: var(--focus-ring-offset);
+}
+
+.border-controls__crumb-arrow {
+  display: flex;
+  width: 1em;
+  height: 1em;
 }
 
 .border-controls__crumb-separator {

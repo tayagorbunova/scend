@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, ToggleButton, ToggleButtonGroup, type Key } from "react-aria-components";
 import { ColorButton, ColorFields } from "@/ui/color-picker";
-import { BorderIcon, CaptionBorderIcon, LineBorderIcon, NoBorderIcon } from "@/ui/icons";
+import { ArrowLeftIcon, BorderIcon, CaptionBorderIcon, LineBorderIcon, NoBorderIcon } from "@/ui/icons";
 import { PopoverTitle } from "@/ui/popover";
 import { Slider } from "@/ui/slider";
 import { useEditorDispatch, useEditorState } from "@/features/editor/state/editor-provider";
@@ -72,6 +72,9 @@ export function BorderControls() {
         ) : (
           <>
             <Button ref={parentCrumbRef} className="border-controls__crumb" onPress={() => showView("main")}>
+              <span className="border-controls__crumb-arrow">
+                <ArrowLeftIcon />
+              </span>
               Border
             </Button>
             <span className="border-controls__crumb-separator" aria-hidden="true">
