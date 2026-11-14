@@ -1,30 +1,39 @@
 import { useRef, type ReactNode } from "react";
 import { ToggleButton, ToggleButtonGroup, type Key } from "react-aria-components";
 import { ColorPicker } from "@/ui/color-picker";
-import { BorderIcon, NoBorderIcon } from "@/ui/icons";
+import { BorderIcon, CaptionBorderIcon, NoBorderIcon } from "@/ui/icons";
 import { Slider } from "@/ui/slider";
 import { useEditorDispatch, useEditorState } from "@/features/editor/state/editor-provider";
+import type { StampBorder } from "@/features/editor/state/editor-state";
 import { BORDER_THICKNESS, DEFAULT_BORDER_COLOR } from "./border-layout";
 import "./border-controls.css";
 
-type BorderType = "none" | "frame";
+type BorderType = "none" | StampBorder["kind"];
 
 const BORDER_TYPES: { id: BorderType; label: string; icon: ReactNode }[] = [
   { id: "none", label: "None", icon: <NoBorderIcon /> },
   { id: "frame", label: "Frame", icon: <BorderIcon /> },
+  { id: "caption", label: "Caption", icon: <CaptionBorderIcon /> },
 ];
 
 export function BorderControls() {
   const { border } = useEditorState();
   const dispatch = useEditorDispatch();
   const rowRef = useRef<HTMLDivElement>(null);
-  const selectedType: BorderType = border ? "frame" : "none";
+  const selectedType: BorderType = border?.kind ?? "none";
 
   function handleTypeChange(keys: Set<Key>) {
-    if (keys.has("frame")) {
-      dispatch({ type: "addBorder", border: { thickness: BORDER_THICKNESS.default, color: DEFAULT_BORDER_COLOR } });
-    } else {
+    const [type] = keys as Set<BorderType>;
+
+    if (type === undefined || type === "none") {
       dispatch({ type: "removeBorder" });
+    } else if (border) {
+      dispatch({ type: "setBorderKind", kind: type });
+    } else {
+      dispatch({
+        type: "addBorder",
+        border: { kind: type, thickness: BORDER_THICKNESS.default, color: DEFAULT_BORDER_COLOR },
+      });
     }
   }
 

@@ -32,6 +32,7 @@ export type EditorAction =
   | { type: "setNoise"; noise: EditorState["noise"] }
   | { type: "addBorder"; border: StampBorder }
   | { type: "removeBorder" }
+  | { type: "setBorderKind"; kind: StampBorder["kind"] }
   | { type: "setBorderThickness"; thickness: StampBorder["thickness"] }
   | { type: "setBorderColor"; color: StampBorder["color"] };
 
@@ -246,6 +247,9 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
 
     case "removeBorder":
       return { ...state, border: null };
+
+    case "setBorderKind":
+      return state.border ? { ...state, border: { ...state.border, kind: action.kind } } : state;
 
     case "setBorderThickness":
       return state.border ? { ...state, border: { ...state.border, thickness: action.thickness } } : state;

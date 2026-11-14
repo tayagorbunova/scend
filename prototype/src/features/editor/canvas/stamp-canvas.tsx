@@ -76,7 +76,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
   const scale = useStampScale(canvasRef);
   const fontStatus = useEditorFont();
   const borderExploration = useExploration("stamp-border");
-  const content = getContentTransform(state.border);
+  const content = getContentTransform(state.border, Number(borderExploration.values.bottom));
 
   function handlePhotoLoad(image: HTMLImageElement, src: string) {
     if (state.photo?.url !== src) {
@@ -207,6 +207,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
                     key={borderExploration.key}
                     border={state.border}
                     corner={Number(borderExploration.values.corner)}
+                    bottomFactor={Number(borderExploration.values.bottom)}
                     noise={state.noise}
                     scale={scale}
                   />

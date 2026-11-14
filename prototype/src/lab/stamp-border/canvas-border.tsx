@@ -6,24 +6,25 @@ import { Shape } from "react-konva";
 import { cacheNode } from "@/features/editor/canvas/cache-node";
 import { NOISE_FILTERS } from "@/features/editor/canvas/noise-filters";
 import type { EditorState, StampBorder } from "@/features/editor/state/editor-state";
-import { getWindowInset } from "./border-layout";
+import { getBorderWindow, type BorderWindow } from "./border-layout";
 
 type CanvasBorderProps = Pick<EditorState, "noise"> & {
   border: StampBorder;
   corner: number;
+  bottomFactor: number;
   scale: number;
 };
 
-function drawBand(context: Context, shape: Konva.Shape, inset: number, corner: number) {
+function drawBand(context: Context, shape: Konva.Shape, window: BorderWindow, corner: number) {
   context.beginPath();
   context.rect(0, 0, STAMP_WIDTH, STAMP_HEIGHT);
-  context.roundRect(inset, inset, STAMP_WIDTH - 2 * inset, STAMP_HEIGHT - 2 * inset, corner);
+  context.roundRect(window.x, window.y, window.width, window.height, corner);
   context.fillStrokeShape(shape);
 }
 
-export function CanvasBorder({ border, corner, noise, scale }: CanvasBorderProps) {
+export function CanvasBorder({ border, corner, bottomFactor, noise, scale }: CanvasBorderProps) {
   const bandRef = useRef<Konva.Shape>(null);
-  const inset = getWindowInset(border);
+  const window = getBorderWindow(border, bottomFactor);
 
   useEffect(() => {
     const node = bandRef.current;
@@ -37,7 +38,7 @@ export function CanvasBorder({ border, corner, noise, scale }: CanvasBorderProps
     return () => {
       node.clearCache();
     };
-  }, [border.color, inset, corner, scale]);
+  }, [border.color, window.x, window.width, window.height, corner, scale]);
 
   return (
     <Shape
@@ -46,7 +47,7 @@ export function CanvasBorder({ border, corner, noise, scale }: CanvasBorderProps
       height={STAMP_HEIGHT}
       fill={border.color}
       fillRule="evenodd"
-      sceneFunc={(context, shape) => drawBand(context, shape, inset, corner)}
+      sceneFunc={(context, shape) => drawBand(context, shape, window, corner)}
       filters={NOISE_FILTERS}
       noise={noise}
       listening={false}
