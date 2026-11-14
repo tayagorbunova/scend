@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from "react-router";
 import { SessionWatcher, useSessionUser } from "@/features/auth";
-import { AppRail } from "@/lab/app-nav/app-rail";
+import { AppRail } from "@/components/site-header/app-rail";
 import { LeaveGuardProvider } from "@/lib/leave-guard/leave-guard";
 import { LOGIN_ROUTE } from "@/lib/routes";
 

@@ -6,7 +6,7 @@ import { PanelLoading, PanelNotFound } from "./panel-states";
 import { WEARS_QUERY_KEY, useStampsById, type WearLog } from "./shared";
 import { TicketPanel } from "./ticket-panel";
 import type { Wear } from "./wear";
-import "@/lab/wear-log-pickers/pickers.css";
+import "./pickers.css";
 import "./wear-form.css";
 
 const NOT_FOUND = 404;

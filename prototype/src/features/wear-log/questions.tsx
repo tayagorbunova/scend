@@ -1,4 +1,4 @@
-import { ChoiceButton } from "@/lab/wear-log-pickers/pickers";
+import { ChoiceButton } from "./pickers";
 import { QUESTIONS, type DraftState, type QuestionId } from "./draft";
 
 type QuestionGroupProps = {

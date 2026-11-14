@@ -1,5 +1,5 @@
-import { parseDate } from "@/features/wear-log/shared";
-import type { Wear } from "@/features/wear-log/wear";
+import { parseDate } from "./shared";
+import type { Wear } from "./wear";
 import "./ticket.css";
 
 export function TicketEdge({ wear }: { wear: Wear }) {

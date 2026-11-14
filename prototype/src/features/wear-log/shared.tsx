@@ -3,7 +3,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { useLocation } from "react-router";
 import { requestFromBrowser } from "@/lib/api/request-from-browser";
 import { useRouter } from "next/navigation";
-import { WEAR_LOG_PATH } from "@/lab/app-nav/app-nav";
+import { WEAR_LOG_PATH } from "@/components/site-header/app-nav";
 import type { Stamp } from "@scend/contracts";
 import { StampThumbnail } from "@/features/collection/stamp-thumbnail";
 import { useSavedStamps } from "@/features/collection/use-saved-stamps";
