@@ -37,16 +37,6 @@
   height: var(--space-6);
 }
 
-.button[data-hovered] .swatch {
-  scale: 1.15;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .button .swatch {
-    transition: scale var(--duration-fast) var(--easing-out);
-  }
-}
-
 .button[data-focus-visible] {
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: var(--focus-ring-offset);
