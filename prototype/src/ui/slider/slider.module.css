@@ -60,7 +60,6 @@
   top: 50%;
   width: var(--thumb-size);
   height: var(--thumb-size);
-  border: var(--border-width-thin) solid var(--color-text-muted);
   border-radius: 50%;
   background: var(--color-action-brand);
   cursor: grab;
@@ -104,9 +103,5 @@
   .thumb {
     forced-color-adjust: none;
     background: Highlight;
-  }
-
-  .thumb {
-    border-color: Canvas;
   }
 }
