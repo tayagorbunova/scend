@@ -1,10 +1,13 @@
 import { z } from "zod";
 import { hexColorSchema } from "./hex-color.ts";
 import {
+  MAX_BORDER_THICKNESS,
   MAX_FONT_SIZE,
   MAX_PHOTO_SCALE,
   MAX_TEXT_BLOCKS,
   MAX_TEXT_LENGTH,
+  MIN_BORDER_THICKNESS,
+  MIN_CAPTION_RATIO,
   MIN_TEXT_SCALE,
 } from "./stamp-design-limits.ts";
 
@@ -37,9 +40,19 @@ const stampPhotoPlacementSchema = stampTransformSchema.extend({
   scaleY: z.number().positive().max(MAX_PHOTO_SCALE),
 });
 
+const STAMP_BORDER_KINDS = ["frame", "caption", "line"] as const;
+
+const stampBorderSchema = z.object({
+  kind: z.enum(STAMP_BORDER_KINDS),
+  thickness: z.number().min(MIN_BORDER_THICKNESS).max(MAX_BORDER_THICKNESS),
+  captionRatio: z.number().min(MIN_CAPTION_RATIO),
+  color: hexColorSchema,
+});
+
 export const stampDesignSchema = z.object({
   backgroundColor: hexColorSchema,
   noise: z.number().min(0).max(1),
+  border: stampBorderSchema.nullable(),
   photoPlacement: stampPhotoPlacementSchema.nullable(),
   texts: z
     .array(stampTextBlockSchema)

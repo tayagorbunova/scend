@@ -18,6 +18,7 @@ function createStamp(photo: StampPhoto): Pick<Stamp, "design" | "photo"> {
     design: {
       backgroundColor: "#e0458b",
       noise: 0.25,
+      border: null,
       photoPlacement: hasPhoto ? PLACEMENT : null,
       texts: [TEXT],
     },

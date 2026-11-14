@@ -19,6 +19,7 @@ const ARTWORK: EditorArtwork = {
   design: {
     backgroundColor: "#e0458b",
     noise: 0.25,
+    border: null,
     photoPlacement: { x: 210, y: 300, rotation: 0, scaleX: 1, scaleY: 1 },
     texts: [BRAND],
   },
@@ -41,6 +42,7 @@ describe("isSameArtwork", () => {
         texts: ARTWORK.design.texts.map(({ id, fill, ...rest }) => ({ fill, ...rest, id })),
         photoPlacement: ARTWORK.design.photoPlacement,
         noise: ARTWORK.design.noise,
+        border: ARTWORK.design.border,
         backgroundColor: ARTWORK.design.backgroundColor,
       },
     };

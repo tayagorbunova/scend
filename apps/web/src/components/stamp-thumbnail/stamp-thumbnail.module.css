@@ -8,6 +8,12 @@
   display: block;
 }
 
+.edge {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 .placeholder {
   position: absolute;
   inset: 0;

@@ -21,6 +21,7 @@ export function createEditorState(stamp: Pick<Stamp, "design" | "photo">): Edito
   return {
     backgroundColor: stamp.design.backgroundColor,
     noise: stamp.design.noise,
+    border: stamp.design.border,
     texts: stamp.design.texts,
     photo,
     interaction: photo ? { kind: "photo" } : { kind: "none" },
@@ -34,6 +35,7 @@ export function getArtworkFields(state: EditorState): EditorArtwork {
     design: {
       backgroundColor: state.backgroundColor,
       noise: state.noise,
+      border: state.border,
       photoPlacement: state.photo?.placement ?? null,
       texts: state.texts,
     },

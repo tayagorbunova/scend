@@ -3,6 +3,8 @@ import type { PhotoSize } from "./photo-size";
 
 export type StampText = StampDesign["texts"][number];
 
+export type StampBorder = NonNullable<StampDesign["border"]>;
+
 type PhotoPlacement = NonNullable<StampDesign["photoPlacement"]>;
 
 export type EditorPhoto = Pick<UploadedPhoto, "id" | "url"> & {
@@ -16,7 +18,7 @@ export type EditorTarget = { kind: "photo" } | { kind: "text"; id: StampText["id
 type Interaction =
   { kind: "none" } | { kind: "photo" } | { kind: "text"; id: StampText["id"]; isEditing: boolean };
 
-export type EditorState = Pick<StampDesign, "backgroundColor" | "noise" | "texts"> & {
+export type EditorState = Pick<StampDesign, "backgroundColor" | "noise" | "border" | "texts"> & {
   photo: EditorPhoto | null;
   interaction: Interaction;
 };

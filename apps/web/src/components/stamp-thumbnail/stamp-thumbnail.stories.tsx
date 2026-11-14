@@ -6,8 +6,9 @@ import { StampThumbnail } from "./stamp-thumbnail";
 
 const BROKEN_PICTURE_URL = "/missing-stamp-picture.webp";
 
-const DESIGN: Pick<StampDesign, "backgroundColor" | "texts"> = {
+const DESIGN: Pick<StampDesign, "backgroundColor" | "border" | "texts"> = {
   backgroundColor: "#e0458b",
+  border: null,
   texts: [
     {
       id: "brand",
@@ -35,13 +36,20 @@ const DESIGN: Pick<StampDesign, "backgroundColor" | "texts"> = {
 };
 
 function drawStampPicture(design: typeof DESIGN) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${STAMP_WIDTH} ${STAMP_HEIGHT}"><path d="${STAMP_OUTLINE_PATH}" fill="${design.backgroundColor}"/></svg>`;
+  const band = design.border?.color ?? design.backgroundColor;
+  const window = `<rect x="30" y="30" width="${STAMP_WIDTH - 60}" height="${STAMP_HEIGHT - 60}" fill="${design.backgroundColor}"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${STAMP_WIDTH} ${STAMP_HEIGHT}"><path d="${STAMP_OUTLINE_PATH}" fill="${band}"/>${window}</svg>`;
 
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
 const LOADED = { thumbnailUrl: drawStampPicture(DESIGN), design: DESIGN };
 const FAILED = { thumbnailUrl: BROKEN_PICTURE_URL, design: DESIGN };
+const BORDERED_DESIGN = {
+  ...DESIGN,
+  border: { kind: "frame", thickness: 20, captionRatio: 7.5, color: "#ffffff" },
+} as const;
+const BORDERED = { thumbnailUrl: drawStampPicture(BORDERED_DESIGN), design: BORDERED_DESIGN };
 
 const meta = {
   component: StampThumbnail,
@@ -74,11 +82,14 @@ export const States: Story = {
   ],
   render: () => (
     <>
-      <section aria-label="Loaded" style={{ width: "10rem" }}>
+      <section aria-label="Loaded" style={{ flex: "none", width: "10rem" }}>
         <StampThumbnail stamp={LOADED} />
       </section>
-      <section aria-label="Picture failed" style={{ width: "10rem" }}>
+      <section aria-label="Picture failed" style={{ flex: "none", width: "10rem" }}>
         <StampThumbnail stamp={FAILED} />
+      </section>
+      <section aria-label="Bordered" style={{ flex: "none", width: "10rem" }}>
+        <StampThumbnail stamp={BORDERED} />
       </section>
     </>
   ),

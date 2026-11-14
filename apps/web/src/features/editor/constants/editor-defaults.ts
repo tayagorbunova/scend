@@ -1,5 +1,5 @@
 import { STAMP_HEIGHT, STAMP_WIDTH, type StampDesign } from "@scend/contracts";
-import type { StampText } from "../types/editor-state";
+import type { StampBorder, StampText } from "../types/editor-state";
 
 export const DEFAULT_TEXT_COLOR = "#ffffff";
 
@@ -12,6 +12,12 @@ export const NEW_TEXT: Omit<StampText, "id"> = {
   scaleX: 1,
   scaleY: 1,
   rotation: 0,
+};
+
+export const NEW_BORDER: Omit<StampBorder, "kind"> = {
+  thickness: 20,
+  captionRatio: 7.5,
+  color: "#ffffff",
 };
 
 export const DEFAULT_PHOTO_PLACEMENT: NonNullable<StampDesign["photoPlacement"]> = {

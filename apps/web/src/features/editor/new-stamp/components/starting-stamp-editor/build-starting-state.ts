@@ -52,6 +52,7 @@ export function buildStartingState({
   return {
     backgroundColor: STAMP_TEMPLATE.backgroundColor,
     noise: STAMP_TEMPLATE.noise,
+    border: null,
     texts: [
       { ...brand, id: "brand", text: fragrance.brand.name },
       { ...name, id: "fragrance", text: fragrance.name, y: name.y + extraBrandHeight },

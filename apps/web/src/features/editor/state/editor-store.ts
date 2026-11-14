@@ -2,9 +2,15 @@ import { MAX_TEXT_BLOCKS, type UploadedPhoto } from "@scend/contracts";
 import { immer } from "zustand/middleware/immer";
 import { createStore } from "zustand/vanilla";
 import { clampScale, getPhotoScaleLimits, getTextScaleLimits } from "../helpers/scale-limits";
-import { DEFAULT_PHOTO_PLACEMENT, NEW_TEXT } from "../constants/editor-defaults";
+import { DEFAULT_PHOTO_PLACEMENT, NEW_BORDER, NEW_TEXT } from "../constants/editor-defaults";
 import { getFittedPhotoSize } from "../helpers/fit-photo";
-import type { EditorPhoto, EditorState, EditorTarget, StampText } from "../types/editor-state";
+import type {
+  EditorPhoto,
+  EditorState,
+  EditorTarget,
+  StampBorder,
+  StampText,
+} from "../types/editor-state";
 import type { ElementTransform } from "../types/element-transform";
 import type { PhotoSize } from "../types/photo-size";
 import { getSelectedTarget, selectIsEditingText } from "./editor-selectors";
@@ -27,6 +33,11 @@ export type EditorActions = {
   removePhoto: () => void;
   setBackgroundColor: (color: EditorState["backgroundColor"]) => void;
   setNoise: (noise: EditorState["noise"]) => void;
+  setBorderKind: (kind: StampBorder["kind"]) => void;
+  removeBorder: () => void;
+  setBorderThickness: (thickness: StampBorder["thickness"]) => void;
+  setCaptionRatio: (captionRatio: StampBorder["captionRatio"]) => void;
+  setBorderColor: (color: StampBorder["color"]) => void;
 };
 
 export type EditorStore = EditorState & {
@@ -241,6 +252,41 @@ export function createEditorStore(initialState: EditorState) {
         setNoise: (noise) =>
           set((state) => {
             state.noise = noise;
+          }),
+
+        setBorderKind: (kind) =>
+          set((state) => {
+            if (state.border) {
+              state.border.kind = kind;
+            } else {
+              state.border = { ...NEW_BORDER, kind };
+            }
+          }),
+
+        removeBorder: () =>
+          set((state) => {
+            state.border = null;
+          }),
+
+        setBorderThickness: (thickness) =>
+          set((state) => {
+            if (state.border) {
+              state.border.thickness = thickness;
+            }
+          }),
+
+        setCaptionRatio: (captionRatio) =>
+          set((state) => {
+            if (state.border) {
+              state.border.captionRatio = captionRatio;
+            }
+          }),
+
+        setBorderColor: (color) =>
+          set((state) => {
+            if (state.border) {
+              state.border.color = color;
+            }
           }),
       },
     })),

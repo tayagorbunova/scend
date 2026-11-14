@@ -25,6 +25,12 @@ import { signUpTestUser, type TestUser } from "../support/test-users.ts";
 
 const SIMULTANEOUS_REQUESTS = 10;
 const MISSING_ID = "00000000-0000-4000-8000-000000000000";
+const CAPTION_BORDER = {
+  kind: "caption",
+  thickness: 20,
+  captionRatio: 7.5,
+  color: "#ffffff",
+} as const;
 
 describe("creating a stamp", () => {
   let app: NestExpressApplication;
@@ -227,6 +233,38 @@ describe("creating a stamp", () => {
     }).expect(400);
 
     expect(apiErrorSchema.parse(response.body).message).toContain("artwork.design.photoPlacement");
+  });
+
+  it("saves and returns a stamp's border", async () => {
+    const user = await signUpTestUser(app);
+    const request = await createStampRequest(user, sharedFragrance);
+    const design = { ...request.artwork.design, border: CAPTION_BORDER };
+
+    const created = await postStamp(user, {
+      ...request,
+      artwork: { ...request.artwork, design },
+    }).expect(201);
+    const stamp = stampSchema.parse(created.body);
+    const read = await user.agent.get(`/stamps/${stamp.id}`).expect(200);
+
+    expect(stampSchema.parse(read.body).design.border).toEqual(CAPTION_BORDER);
+  });
+
+  it.each([
+    { case: "thinner than 2", border: { ...CAPTION_BORDER, thickness: 1 } },
+    { case: "thicker than 48", border: { ...CAPTION_BORDER, thickness: 49 } },
+    { case: "with a caption ratio below 1.5", border: { ...CAPTION_BORDER, captionRatio: 1.4 } },
+  ])("answers 400 naming artwork.design.border for a border $case", async ({ border }) => {
+    const user = await signUpTestUser(app);
+    const request = await createStampRequest(user, sharedFragrance);
+    const design = { ...request.artwork.design, border };
+
+    const response = await postStamp(user, {
+      ...request,
+      artwork: { ...request.artwork, design },
+    }).expect(400);
+
+    expect(apiErrorSchema.parse(response.body).message).toContain("artwork.design.border");
   });
 
   describe("fragrances", () => {

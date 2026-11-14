@@ -1,0 +1,68 @@
+.pages {
+  display: grid;
+  padding: 0 var(--space-2);
+}
+
+.page {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+}
+
+.page:not([data-current]) {
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pages[data-reached-by="switching"] .page[data-current] {
+    animation: page-fade-in var(--duration-fast) var(--easing-out);
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  vertical-align: top;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.crumb[data-hovered] {
+  color: var(--color-text-accent);
+}
+
+.crumb[data-pressed] {
+  color: var(--color-text-accent-strong);
+}
+
+.crumb[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.arrow {
+  display: flex;
+  width: 1em;
+  height: 1em;
+}
+
+.separator {
+  margin-inline: var(--space-1);
+  color: var(--color-text-muted);
+}
