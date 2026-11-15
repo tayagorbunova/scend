@@ -85,10 +85,14 @@
       width var(--duration-medium) var(--easing-out);
   }
 
+  /* A tab losing the sheet fades with it; hover still answers quickly. */
+
   .card-tabs__tab {
-    transition:
-      color var(--duration-fast) var(--easing-out),
-      background-color var(--duration-fast) var(--easing-out);
+    transition: color var(--duration-medium) var(--easing-out);
+  }
+
+  .card-tabs__tab[data-hovered]:not([data-selected]) {
+    transition-duration: var(--duration-fast);
   }
 }
 
