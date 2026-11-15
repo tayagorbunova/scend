@@ -126,13 +126,15 @@
 .card-wears__prompt {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
 }
 
 .card-wears__track {
   color: var(--color-text-accent);
   font-weight: var(--font-weight-medium);
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
   outline: none;
 }
 
