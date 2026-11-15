@@ -51,6 +51,8 @@ export function CardTabs({ stamp }: CardTabsProps) {
     "--tabs-weight": `${values.weight ?? 1.5}`,
     "--tabs-gap": `${values.gap ?? 0.75}rem`,
     "--tabs-above": `${values.above ?? 0.5}rem`,
+    "--tabs-ticket-stamp": `${values.ticketStamp ?? 4.5}rem`,
+    "--tabs-ticket-stub": `${values.ticketStub ?? 5}rem`,
   } as CSSProperties;
 
   return (

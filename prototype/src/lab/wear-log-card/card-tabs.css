@@ -153,3 +153,19 @@
 .card-wears > :last-child {
   align-self: stretch;
 }
+
+/* History's tickets, scaled down for the card. */
+
+.card-wears .wl-pm__wear.tk {
+  --wl-pm-stamp: var(--tabs-ticket-stamp);
+  --tk-stub: min(var(--tabs-ticket-stub), 22cqi);
+  --tk-padding: var(--space-3);
+}
+
+.card-wears .wl-pm__names {
+  font-size: var(--font-size-sm);
+}
+
+.card-wears .tk-date__day {
+  font-size: var(--font-size-lg);
+}

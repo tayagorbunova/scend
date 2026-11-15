@@ -18,6 +18,8 @@ export const wearLogCard: Exploration = {
           weight: { kind: "range", label: "Wave weight", min: 1, max: 2, step: 0.25, unit: "px", default: 1.5 },
           gap: { kind: "range", label: "Tab gap", min: 0.25, max: 2, step: 0.25, unit: "rem", default: 0.75 },
           above: { kind: "range", label: "Space above", min: 0, max: 1.5, step: 0.125, unit: "rem", default: 0.5 },
+          ticketStamp: { kind: "range", label: "Ticket stamp", min: 3, max: 6.5, step: 0.25, unit: "rem", default: 4.5 },
+          ticketStub: { kind: "range", label: "Date stub", min: 3.5, max: 6.5, step: 0.25, unit: "rem", default: 5 },
         },
       },
     ],
