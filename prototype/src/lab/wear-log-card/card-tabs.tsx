@@ -8,6 +8,8 @@ import { History } from "@/features/wear-log/history";
 import { NEW_WEAR_PATH, groupByDay, useStampsById, useWearLog } from "@/features/wear-log/shared";
 import "@/features/wear-log/wear-log.css";
 import { Wave } from "@/components/site-header/nav-mark";
+import { DiaryWears } from "./diary-wears";
+import { PostmarkWears } from "./postmark-wears";
 import "./card-tabs.css";
 
 type CardTabsProps = {
@@ -17,10 +19,13 @@ type CardTabsProps = {
 const STAMP_WIDTH_REM = 6;
 const LAYER_SPREAD = 0.15;
 
-function WearLogTab({ stamp }: CardTabsProps) {
+type WearLogTabProps = CardTabsProps & { version: string };
+
+function WearLogTab({ stamp, version }: WearLogTabProps) {
   const { byId } = useStampsById();
   const log = useWearLog();
-  const days = groupByDay(log.wears.filter((wear) => wear.stampIds.includes(stamp.id)));
+  const wears = log.wears.filter((wear) => wear.stampIds.includes(stamp.id));
+  const days = groupByDay(wears);
 
   return (
     <div className="card-wears">
@@ -28,7 +33,11 @@ function WearLogTab({ stamp }: CardTabsProps) {
         Log a wear
       </ButtonLink>
       {/* The wears API has no per-stamp filter, so this filters the loaded pages; older ones load as you scroll, as on History. */}
-      <History log={{ ...log, days }} byId={byId} stampWidth={STAMP_WIDTH_REM} spread={LAYER_SPREAD} cardStampId={stamp.id} />
+      {version === "strip" && (
+        <History log={{ ...log, days }} byId={byId} stampWidth={STAMP_WIDTH_REM} spread={LAYER_SPREAD} cardStampId={stamp.id} />
+      )}
+      {version === "postmarks" && <PostmarkWears log={log} days={days} byId={byId} cardStampId={stamp.id} />}
+      {version === "diary" && <DiaryWears log={log} days={days} byId={byId} cardStampId={stamp.id} />}
     </div>
   );
 }
@@ -40,23 +49,17 @@ const TABS = [
 
 export function CardTabs({ stamp }: CardTabsProps) {
   const { current, values, key } = useExploration("wear-log-card");
-  const dash = Number(values.dash ?? 1);
-  const currentDash = Number(values.currentDash ?? 1.375);
   const style = {
-    "--nav-dash": `${dash}rem`,
-    "--nav-current-dash": `${currentDash}rem`,
-    "--nav-dash-ratio": (dash / currentDash).toString(),
-    "--tabs-size": `${values.size ?? 0.9375}rem`,
-    "--tabs-wave": (values.wave ?? 0.8).toString(),
-    "--tabs-weight": `${values.weight ?? 1.5}`,
-    "--tabs-gap": `${values.gap ?? 0.75}rem`,
-    "--tabs-above": `${values.above ?? 0.5}rem`,
-    "--tabs-ticket-stamp": `${values.ticketStamp ?? 4.5}rem`,
-    "--tabs-ticket-stub": `${values.ticketStub ?? 5}rem`,
+    "--strip-height": `${values.height ?? 3.25}rem`,
+    "--strip-stub": `${values.stub ?? 4.5}rem`,
+    "--strip-stamp": `${values.stamp ?? 2.5}rem`,
+    "--postmark-size": `${values.mark ?? 5.5}rem`,
+    "--postmark-tilt": `${values.tilt ?? 6}deg`,
+    "--diary-wear-gap": `${values.gap ?? 1.5}rem`,
   } as CSSProperties;
 
   return (
-    <Tabs key={key} className="card-tabs" data-style={current} style={style}>
+    <Tabs className="card-tabs" data-style={current} data-ink={values.ink} style={style}>
       <TabList className="card-tabs__list" aria-label="Fragrance sections">
         {TABS.map((tab) => (
           <Tab key={tab.id} id={tab.id} className="card-tabs__tab">
@@ -72,7 +75,7 @@ export function CardTabs({ stamp }: CardTabsProps) {
       </TabPanel>
       <TabPanel id="wear-log" className="card-tabs__panel">
         <Suspense fallback={null}>
-          <WearLogTab stamp={stamp} />
+          <WearLogTab key={key} stamp={stamp} version={current} />
         </Suspense>
       </TabPanel>
     </Tabs>

@@ -1,6 +1,14 @@
 /* The tabs borrow the site nav's line: a flat dash that widens and bends into a wave when current. */
 
 .card-tabs {
+  --nav-dash: 1rem;
+  --nav-current-dash: 1.375rem;
+  --nav-dash-ratio: calc(1 / 1.375);
+  --tabs-size: 0.9375rem;
+  --tabs-wave: 0.8;
+  --tabs-weight: 1.5;
+  --tabs-gap: 0.75rem;
+  --tabs-above: 0.5rem;
   --nav-line: calc(var(--tabs-size) * 1.5);
   --nav-rest-ink: 46%;
   --nav-gap-inline: var(--space-2);
@@ -154,33 +162,157 @@
   align-self: stretch;
 }
 
-/* History's tickets, scaled down for the card. */
+/* Strip: History's ticket, slimmed to one line with the date across the stub. */
 
-.card-wears .wl-pm__wear.tk {
-  --wl-pm-stamp: var(--tabs-ticket-stamp);
-  --tk-stub: min(var(--tabs-ticket-stub), 22cqi);
-  --tk-padding: var(--space-3);
+[data-style="strip"] .card-wears .wl-pm__wears:has(.tk) {
+  gap: var(--space-2);
 }
 
-.card-wears .wl-pm__names {
+[data-style="strip"] .card-wears .wl-pm__wear.tk {
+  --wl-pm-stamp: var(--strip-stamp);
+  --tk-stub: var(--strip-stub);
+  --tk-notch: 7px;
+  --tk-padding: var(--space-3);
+
+  grid-template-columns: minmax(0, 1fr);
+  min-height: var(--strip-height);
+}
+
+[data-style="strip"] .card-wears .wl-pm__wear.tk:has(.wl-pm__stamps) {
+  grid-template-columns: calc(var(--wl-pm-stamp) * (1 + var(--wl-pm-spread-max)) + var(--space-2)) minmax(0, 1fr);
+}
+
+[data-style="strip"] .card-wears .wl-pm__pile {
+  margin: 0;
+}
+
+[data-style="strip"] .card-wears .wl-pm__stamps {
+  align-self: center;
+}
+
+[data-style="strip"] .card-wears .wl-pm__names {
   font-size: var(--font-size-sm);
 }
 
-.card-wears .tk-date__day {
-  font-size: var(--font-size-lg);
+[data-style="strip"] .card-wears .tk-date {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.4em;
 }
 
-/* The smaller stamp fits beside the text on a much narrower list than History's 36rem. */
-
-@container (width >= 24rem) {
-  .card-wears .wl-pm__wear {
-    grid-template-columns: calc(var(--wl-pm-stamp) * (1 + var(--wl-pm-spread-max)) + var(--space-2)) minmax(0, 1fr);
-  }
+[data-style="strip"] .card-wears .tk-date__weekday {
+  display: none;
 }
 
-/* Without a stamp a ticket is only as tall as its tags, so it keeps room for the stub's date between the notches. */
+[data-style="strip"] .card-wears .tk-date__day {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
 
-.card-wears .wl-pm__wear:not(:has(.wl-pm__stamps)) {
-  grid-template-columns: minmax(0, 1fr);
-  min-height: 5.5rem;
+/* Postmarks: each wear cancels the stamp once, a round mark with its date on the ring. */
+
+.postmarks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.postmarks__title {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.postmarks__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--postmark-size) + var(--space-8)), 1fr));
+  gap: var(--space-6) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.postmark {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.postmark__mark {
+  width: var(--postmark-size);
+  margin-bottom: var(--space-2);
+  overflow: visible;
+  color: var(--color-text-accent);
+  rotate: calc(-1 * var(--postmark-tilt));
+}
+
+[data-ink="Text"] .postmark__mark {
+  color: color-mix(in oklch, var(--color-text) 70%, var(--color-background));
+}
+
+.postmark[data-tilt="right"] .postmark__mark {
+  rotate: var(--postmark-tilt);
+}
+
+.postmark__ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.postmark__ring--inner {
+  stroke-width: 0.75;
+}
+
+.postmark__ring-text {
+  fill: currentColor;
+  font-family: var(--font-family-mono);
+  font-size: 9.5px;
+}
+
+.postmark__emoji {
+  font-size: 26px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.postmark__layered {
+  color: var(--color-text-accent-strong);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.postmark__answers,
+.postmark__note {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
+}
+
+.postmark__note {
+  font-style: italic;
+}
+
+/* Diary: wears read like the diary tab's entries. */
+
+.diary-wears {
+  --diary-entry-gap: var(--diary-wear-gap);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--diary-entry-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
