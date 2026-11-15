@@ -37,7 +37,7 @@ function WearLogTab({ stamp }: CardTabsProps) {
 
 const TABS = [
   { id: "diary", label: "Scend diary" },
-  { id: "wear-log", label: "Wear log" },
+  { id: "wear-log", label: "Log" },
 ];
 
 export function CardTabs({ stamp }: CardTabsProps) {
