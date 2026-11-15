@@ -1,7 +1,7 @@
 import { Suspense, type CSSProperties } from "react";
-import { SelectionIndicator, Tab, TabList, TabPanel, Tabs } from "react-aria-components";
+import { Link, SelectionIndicator, Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import type { Stamp } from "@scend/contracts";
-import { ButtonLink } from "@/ui/button-link";
+import { renderNextLink } from "@/ui/next-link";
 import { ScendDiary } from "@/features/diary/scend-diary";
 import { useExploration } from "../use-exploration";
 import { History } from "@/features/wear-log/history";
@@ -23,9 +23,12 @@ function WearLogTab({ stamp }: CardTabsProps) {
 
   return (
     <div className="card-wears">
-      <ButtonLink href={`${NEW_WEAR_PATH}?fragrance=${stamp.id}`}>
-        Log a wear
-      </ButtonLink>
+      <p className="card-wears__prompt">
+        Wearing it today?{" "}
+        <Link className="card-wears__track" href={`${NEW_WEAR_PATH}?fragrance=${stamp.id}`} render={renderNextLink}>
+          Track it
+        </Link>
+      </p>
       {/* The wears API has no per-stamp filter, so this filters the loaded pages; older ones load as you scroll, as on History. */}
       <History log={{ ...log, days }} byId={byId} stampWidth={STAMP_WIDTH_REM} spread={LAYER_SPREAD} cardStampId={stamp.id} />
     </div>

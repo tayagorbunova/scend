@@ -123,6 +123,29 @@
   padding-inline: var(--space-6);
 }
 
+.card-wears__prompt {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+}
+
+.card-wears__track {
+  color: var(--color-text-accent);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  outline: none;
+}
+
+.card-wears__track[data-hovered] {
+  color: var(--color-text-accent-strong);
+}
+
+.card-wears__track[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
 .card-wears > :last-child {
   align-self: stretch;
 }
