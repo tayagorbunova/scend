@@ -26,7 +26,7 @@ function WearLogTab({ stamp }: CardTabsProps) {
       <p className="card-wears__prompt">
         Wearing it today?{" "}
         <Link className="card-wears__track" href={`${NEW_WEAR_PATH}?fragrance=${stamp.id}`} render={renderNextLink}>
-          Track it
+          Log it!
         </Link>
       </p>
       {/* The wears API has no per-stamp filter, so this filters the loaded pages; older ones load as you scroll, as on History. */}
