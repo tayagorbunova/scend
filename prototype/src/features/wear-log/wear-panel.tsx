@@ -3,7 +3,7 @@ import { ApiError } from "@/lib/api/api-error";
 import { requestFromBrowser } from "@/lib/api/request-from-browser";
 import { draftFromWear, emptyDraft, toWriteRequest, useRecentStampIds, type Draft } from "./draft";
 import { PanelLoading, PanelNotFound } from "./panel-states";
-import { WEARS_QUERY_KEY, useStampsById, type WearLog } from "./shared";
+import { WEARS_QUERY_KEY, useStampsById } from "./shared";
 import { TicketPanel } from "./ticket-panel";
 import type { Wear } from "./wear";
 import "./pickers.css";
@@ -11,36 +11,47 @@ import "./wear-form.css";
 
 const NOT_FOUND = 404;
 
-type WearPanelProps = {
-  log: WearLog;
+type FormContext = {
+  wears: Wear[];
+  onClose: () => void;
 };
 
-export function WearPanel({ log }: WearPanelProps) {
-  const editedId = log.drafting.kind === "edit" ? log.drafting.id : null;
+type WearPanelProps = FormContext & {
+  editedId: Wear["id"] | null;
+  pickedStampIds?: string[];
+};
 
+// The caller decides where closing leads: History closes to its own page, the fragrance card back to its log.
+export function WearPanel({ editedId, pickedStampIds, ...context }: WearPanelProps) {
   return (
     <section className="wl-form-panel wf-panel" aria-label={editedId ? "Edit wear" : "New wear"}>
-      {editedId ? <EditWearPanel key={editedId} id={editedId} log={log} /> : <NewWearPanel log={log} />}
+      {editedId ? (
+        <EditWearPanel key={editedId} id={editedId} {...context} />
+      ) : (
+        <NewWearPanel pickedStampIds={pickedStampIds} {...context} />
+      )}
     </section>
   );
 }
 
-function useWearForm(log: WearLog) {
+function useWearForm({ wears, onClose }: FormContext) {
   const queryClient = useQueryClient();
   const { stamps, byId } = useStampsById();
-  const recentIds = useRecentStampIds(log.wears, stamps);
+  const recentIds = useRecentStampIds(wears, stamps);
 
-  // Only the History list refreshes: refreshing the edited wear too would flash "not found" after a delete.
+  // Only the wears list refreshes: refreshing the edited wear too would flash "not found" after a delete.
   async function finish() {
     await queryClient.invalidateQueries({ queryKey: WEARS_QUERY_KEY, exact: true });
-    log.close();
+    onClose();
   }
 
   return { collection: stamps, byId, recentIds, finish };
 }
 
-function NewWearPanel({ log }: WearPanelProps) {
-  const form = useWearForm(log);
+type NewWearPanelProps = FormContext & Pick<WearPanelProps, "pickedStampIds">;
+
+function NewWearPanel({ pickedStampIds = [], ...context }: NewWearPanelProps) {
+  const form = useWearForm(context);
 
   async function handleSave(draft: Draft) {
     await requestFromBrowser("/wears", { method: "POST", json: toWriteRequest(draft) });
@@ -50,22 +61,22 @@ function NewWearPanel({ log }: WearPanelProps) {
   return (
     <TicketPanel
       isEditing={false}
-      initialDraft={emptyDraft()}
+      initialDraft={{ ...emptyDraft(), stampIds: pickedStampIds }}
       collection={form.collection}
       byId={form.byId}
       recentIds={form.recentIds}
       onSave={handleSave}
-      onLeave={log.close}
+      onLeave={context.onClose}
     />
   );
 }
 
-type EditWearPanelProps = WearPanelProps & {
+type EditWearPanelProps = FormContext & {
   id: Wear["id"];
 };
 
-function EditWearPanel({ id, log }: EditWearPanelProps) {
-  const form = useWearForm(log);
+function EditWearPanel({ id, ...context }: EditWearPanelProps) {
+  const form = useWearForm(context);
   const path = `/wears/${encodeURIComponent(id)}` as const;
   const query = useQuery({
     queryKey: [...WEARS_QUERY_KEY, id],
@@ -86,11 +97,11 @@ function EditWearPanel({ id, log }: EditWearPanelProps) {
   }
 
   if (query.status === "pending") {
-    return <PanelLoading onLeave={log.close} />;
+    return <PanelLoading onLeave={context.onClose} />;
   }
 
   if (query.status === "error") {
-    return <PanelNotFound onLeave={log.close} />;
+    return <PanelNotFound onLeave={context.onClose} />;
   }
 
   return (
@@ -102,7 +113,7 @@ function EditWearPanel({ id, log }: EditWearPanelProps) {
       recentIds={form.recentIds}
       onSave={handleSave}
       onDelete={handleDelete}
-      onLeave={log.close}
+      onLeave={context.onClose}
     />
   );
 }

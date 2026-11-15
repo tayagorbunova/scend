@@ -18,6 +18,7 @@ import {
 import { CollectionRoute } from "./collection-route";
 import { ExistingStampRoute } from "./existing-stamp-route";
 import { FragranceCardRoute } from "./fragrance-card-route";
+import { FragranceWearRoute } from "./fragrance-wear-route";
 import { PrivateLayout } from "./private-layout";
 import { RootLayout } from "./root-layout";
 import { Titled } from "./titled";
@@ -72,7 +73,9 @@ export function AppRoutes() {
                 />
                 <Route path=":id" element={<ExistingStampRoute />} />
               </Route>
-              <Route path={`${FRAGRANCE_ROUTE}/:id`} element={<FragranceCardRoute />} />
+              <Route path={`${FRAGRANCE_ROUTE}/:id/log?`} element={<FragranceCardRoute />} />
+              <Route path={`${FRAGRANCE_ROUTE}/:id/log/new`} element={<FragranceWearRoute />} />
+              <Route path={`${FRAGRANCE_ROUTE}/:id/log/:wearId`} element={<FragranceWearRoute />} />
             </Route>
           </Route>
           <Route

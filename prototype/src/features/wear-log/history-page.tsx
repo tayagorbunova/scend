@@ -29,7 +29,11 @@ export function HistoryPage() {
       <div className="wl-aside">
         {isOpen && (
           <ViewTransition enter="editor-panel-rise" exit="editor-panel-sink" default="none">
-            <WearPanel log={log} />
+            <WearPanel
+              editedId={log.drafting.kind === "edit" ? log.drafting.id : null}
+              wears={log.wears}
+              onClose={log.close}
+            />
           </ViewTransition>
         )}
       </div>
