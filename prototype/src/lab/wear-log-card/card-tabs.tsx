@@ -7,7 +7,6 @@ import { useExploration } from "../use-exploration";
 import { History } from "@/features/wear-log/history";
 import { NEW_WEAR_PATH, groupByDay, useStampsById, useWearLog } from "@/features/wear-log/shared";
 import "@/features/wear-log/wear-log.css";
-import { Wave } from "@/components/site-header/nav-mark";
 import "./card-tabs.css";
 
 type CardTabsProps = {
@@ -38,38 +37,22 @@ const TABS = [
   { id: "wear-log", label: "Wear log" },
 ];
 
-const EDGE_VERSIONS = ["dividers", "spine", "index"];
-const VERTICAL_VERSIONS = ["dividers", "spine"];
-
 export function CardTabs({ stamp }: CardTabsProps) {
-  const { current, values } = useExploration("wear-log-card");
-  const isVertical = VERTICAL_VERSIONS.includes(current);
-  const isOnEdge = EDGE_VERSIONS.includes(current);
+  const { values } = useExploration("wear-log-card");
   const style = {
-    "--divider-out": `${values.out ?? 2}rem`,
-    "--divider-top": `${values.top ?? 1}rem`,
-    "--spine-width": `${values.width ?? 2.25}rem`,
-    "--index-height": `${values.height ?? 2}rem`,
+    "--index-height": `${values.height ?? 2.25}rem`,
+    "--index-pad": `${values.pad ?? 1.25}rem`,
+    "--index-drop": `${values.drop ?? 0.25}rem`,
+    "--index-foot": `${values.foot ?? 8}px`,
+    "--index-radius": `${values.radius ?? 10}px`,
   } as CSSProperties;
 
   return (
-    <Tabs
-      className="card-tabs"
-      data-style={current}
-      data-mark={isOnEdge ? "None" : "Wave"}
-      data-others={values.others}
-      data-current={values.current}
-      data-font={values.font}
-      orientation={isVertical ? "vertical" : "horizontal"}
-      style={style}
-    >
+    <Tabs className="card-tabs" data-others={values.others} data-font={values.font ?? "Mono"} style={style}>
       <TabList className="card-tabs__list" aria-label="Fragrance sections">
         {TABS.map((tab) => (
           <Tab key={tab.id} id={tab.id} className="card-tabs__tab">
-            <span className="nav-slot" aria-hidden="true">
-              <Wave className="nav-wave" />
-            </span>
-            <span className="card-tabs__label">{tab.label}</span>
+            {tab.label}
           </Tab>
         ))}
       </TabList>

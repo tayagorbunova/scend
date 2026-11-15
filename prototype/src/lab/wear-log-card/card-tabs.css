@@ -1,140 +1,95 @@
-/* The tabs borrow the site nav's line: a flat dash that widens and bends into a wave when current. */
+/* Index: paper tabs standing on the band's lower edge; the current one is white and runs into the page below. */
 
 .card-tabs {
-  --nav-dash: 1rem;
-  --nav-current-dash: 1.375rem;
-  --nav-dash-ratio: calc(1 / 1.375);
-  --tabs-size: 0.9375rem;
-  --tabs-wave: 0.8;
-  --tabs-weight: 1.5;
-  --tabs-gap: 0.75rem;
-  --tabs-above: 0.5rem;
   --strip-height: 3.25rem;
   --strip-stub: 4.5rem;
-  --nav-line: calc(var(--tabs-size) * 1.5);
-  --nav-rest-ink: 46%;
-  --nav-gap-inline: var(--space-2);
-  --nav-current-gap: var(--space-3);
-  --nav-push: calc(var(--nav-current-dash) - var(--nav-dash) + var(--nav-current-gap) - var(--nav-gap-inline));
-  --nav-tilt: 6deg;
-  --nav-morph: var(--duration-medium);
-  --nav-morph-easing: var(--easing-spring);
-  --nav-wave-delay: 30ms;
 
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
   min-width: 0;
-  margin-top: calc(var(--tabs-above) - var(--space-4));
 }
 
 .card-tabs__list {
+  position: absolute;
+  top: calc(var(--fragrance-card-band-height) - var(--index-height));
+  left: 0;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--tabs-gap);
+  align-items: flex-end;
+  gap: var(--space-1);
   padding-inline: var(--space-6);
 }
 
 .card-tabs__tab {
+  position: relative;
   display: inline-flex;
-  align-items: flex-start;
-  gap: var(--nav-gap-inline);
-  min-height: var(--size-control-sm);
-  padding-block: calc((var(--size-control-sm) - var(--nav-line)) / 2);
-  color: color-mix(in oklch, var(--color-text) var(--nav-rest-ink), var(--color-background));
-  font-size: var(--tabs-size);
-  line-height: var(--nav-line);
+  align-items: center;
+  height: calc(var(--index-height) - var(--index-drop));
+  padding: 0 var(--index-pad);
+  border-radius: var(--index-radius) var(--index-radius) 0 0;
+  background: color-mix(in oklch, var(--color-surface) 55%, var(--fragrance-card-band-colour));
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
   outline: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-.card-tabs__tab[data-selected],
-.card-tabs__tab[data-hovered],
-.card-tabs__tab[data-pressed] {
+[data-others="Band"] .card-tabs__tab {
+  background: color-mix(in oklch, var(--color-text) 6%, var(--fragrance-card-band-colour));
+}
+
+.card-tabs__tab[data-hovered] {
   color: var(--color-text);
+}
+
+.card-tabs__tab[data-selected] {
+  height: var(--index-height);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+/* Inward curves at the current tab's foot, so it flows into the page like a real divider tab. */
+
+.card-tabs__tab[data-selected]::before,
+.card-tabs__tab[data-selected]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: var(--index-foot);
+  height: var(--index-foot);
+}
+
+.card-tabs__tab[data-selected]::before {
+  right: 100%;
+  background: radial-gradient(circle at 0 0, transparent var(--index-foot), var(--color-surface) calc(var(--index-foot) + 0.5px));
+}
+
+.card-tabs__tab[data-selected]::after {
+  left: 100%;
+  background: radial-gradient(circle at 100% 0, transparent var(--index-foot), var(--color-surface) calc(var(--index-foot) + 0.5px));
 }
 
 .card-tabs__tab[data-focus-visible] {
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
-  outline-offset: var(--space-1);
-  border-radius: var(--radius-pill);
+  outline-offset: 2px;
 }
 
-.card-tabs__label {
-  display: inline-block;
-}
-
-.card-tabs__tab[data-pressed] .nav-slot {
-  rotate: calc(-1 * var(--nav-tilt));
-  scale: 0.85;
-}
-
-.card-tabs__tab .nav-wave {
-  scale: var(--nav-dash-ratio) var(--tabs-wave);
-}
-
-.card-tabs__tab[data-selected] .nav-wave {
-  scale: 1 var(--tabs-wave);
-}
-
-.card-tabs__tab[data-selected] .nav-wave__line {
-  stroke-width: var(--tabs-weight);
-  scale: 1 1;
+[data-font="Mono"] .card-tabs__tab {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  font-weight: normal;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .card-tabs__tab[data-selected] .nav-wave {
-    transition: scale var(--nav-morph) var(--nav-morph-easing);
-  }
-
-  .card-tabs__tab[data-selected] .nav-wave__line {
-    transition:
-      scale var(--nav-morph) var(--nav-morph-easing) var(--nav-wave-delay),
-      stroke-width var(--nav-morph) var(--easing-out) var(--nav-wave-delay);
-  }
-
-  .card-tabs__label {
-    transition: translate var(--nav-morph) var(--easing-standard) var(--nav-wave-delay);
-  }
-
-  .card-tabs__tab[data-selected] .card-tabs__label {
-    transition: translate var(--nav-morph) var(--nav-morph-easing);
-  }
-
   .card-tabs__tab {
-    transition: color var(--duration-fast) var(--easing-out);
-  }
-
-  .nav-slot {
     transition:
-      rotate var(--duration-fast) var(--easing-spring),
-      scale var(--duration-fast) var(--easing-spring),
-      translate var(--nav-morph) var(--easing-standard) var(--nav-wave-delay);
+      color var(--duration-fast) var(--easing-out),
+      background-color var(--duration-fast) var(--easing-out);
   }
-
-  .card-tabs__tab[data-selected] ~ .card-tabs__tab .nav-slot {
-    transition:
-      rotate var(--duration-fast) var(--easing-spring),
-      scale var(--duration-fast) var(--easing-spring),
-      translate var(--nav-morph) var(--nav-morph-easing);
-  }
-}
-
-/* The nav's own layout: dash before the label, the current label pushed right. Every tab keeps the push's room, so nothing reflows. */
-
-.card-tabs__tab {
-  padding-inline-end: var(--nav-push);
-}
-
-.card-tabs__tab[data-selected] .card-tabs__label {
-  translate: var(--nav-push) 0;
-}
-
-/* Tabs after the current one slide along with its push, so their labels never move. */
-
-.card-tabs__tab[data-selected] ~ .card-tabs__tab :is(.nav-slot, .card-tabs__label) {
-  translate: var(--nav-push) 0;
 }
 
 .card-tabs__panel {
@@ -212,127 +167,4 @@
 .card-wears .tk-date__day {
   margin: 0;
   font-size: var(--font-size-md);
-}
-
-/* Without the wave mark nothing is pushed. */
-
-[data-mark="None"] .nav-slot {
-  display: none;
-}
-
-[data-mark="None"] .card-tabs__tab {
-  --nav-push: 0px;
-}
-
-/* Vertical versions: the labels run down the card's left edge, like index dividers. */
-
-:is([data-style="dividers"], [data-style="spine"]) .card-tabs__list {
-  flex-direction: column;
-  flex-wrap: nowrap;
-  padding: 0;
-}
-
-:is([data-style="dividers"], [data-style="spine"]) .card-tabs__tab {
-  writing-mode: vertical-rl;
-  align-items: center;
-  justify-content: center;
-  min-height: 0;
-  padding: var(--space-4) 0;
-  font-size: var(--font-size-sm);
-}
-
-[data-font="Mono"] .card-tabs__tab {
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-xs);
-  letter-spacing: 0.04em;
-  text-transform: lowercase;
-}
-
-/* Dividers: paper tabs that stick out past the card's edge; the current one is part of the card. */
-
-/* The card scrolls inside a panel that clips its overflow, so the tabs are fixed and anchored to the card's edge instead. */
-
-article:has(> [data-style="dividers"]) {
-  anchor-name: --fragrance-card;
-}
-
-[data-style="dividers"] .card-tabs__list {
-  position: fixed;
-  position-anchor: --fragrance-card;
-  position-visibility: anchors-visible;
-  top: calc(anchor(top) + var(--fragrance-card-band-height) + var(--divider-top));
-  right: anchor(left);
-  gap: var(--space-2);
-}
-
-[data-style="dividers"] .card-tabs__tab {
-  width: var(--divider-out);
-  border-radius: var(--radius-md) 0 0 var(--radius-md);
-  background: color-mix(in oklch, var(--color-surface) 45%, var(--color-background));
-}
-
-[data-style="dividers"] .card-tabs__tab[data-selected] {
-  background: var(--color-surface);
-}
-
-[data-style="dividers"][data-current="Band"] .card-tabs__tab[data-selected] {
-  background: var(--fragrance-card-band-colour);
-}
-
-/* Spine: the same tabs inside the card, in a narrow strip along its left edge. */
-
-[data-style="spine"] {
-  display: grid;
-  grid-template-columns: var(--spine-width) minmax(0, 1fr);
-  align-items: start;
-  margin-top: 0;
-}
-
-[data-style="spine"] .card-tabs__list {
-  gap: var(--space-1);
-}
-
-[data-style="spine"] .card-tabs__tab {
-  width: var(--spine-width);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
-}
-
-[data-style="spine"] .card-tabs__tab[data-selected] {
-  background: var(--fragrance-card-band-colour);
-}
-
-[data-style="spine"][data-current="Black"] .card-tabs__tab[data-selected] {
-  background: var(--color-action-primary);
-  color: var(--color-text-inverse);
-}
-
-[data-style="spine"] .card-tabs__panel > * {
-  padding-inline-start: var(--space-4);
-}
-
-/* Index: paper tabs standing on the band's lower edge; the current one is white and runs into the page below. */
-
-[data-style="index"] .card-tabs__list {
-  position: absolute;
-  top: calc(var(--fragrance-card-band-height) - var(--index-height));
-  left: 0;
-  gap: var(--space-1);
-  padding-inline: var(--space-6);
-}
-
-[data-style="index"] .card-tabs__tab {
-  align-items: center;
-  min-height: 0;
-  height: var(--index-height);
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-  background: color-mix(in oklch, var(--color-surface) 55%, var(--fragrance-card-band-colour));
-}
-
-[data-style="index"][data-others="Band"] .card-tabs__tab {
-  background: color-mix(in oklch, var(--color-text) 6%, var(--fragrance-card-band-colour));
-}
-
-[data-style="index"] .card-tabs__tab[data-selected] {
-  background: var(--color-surface);
 }
