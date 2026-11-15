@@ -7,7 +7,7 @@ import { VisuallyHidden } from "@/ui/visually-hidden";
 import { groupByPeriod } from "./periods";
 import { TicketEdge } from "./ticket";
 import { EmojiTags } from "./phrases";
-import { LoadMore, formatDay, type SavedStamp, type WearLog } from "./shared";
+import { LoadMore, answerParts, formatDay, type SavedStamp, type WearLog } from "./shared";
 import type { Wear } from "./wear";
 
 const SKELETON_ROWS = 3;
@@ -38,13 +38,20 @@ type PostmarkedWearProps = {
   wear: Wear;
   byId: Map<string, SavedStamp>;
   spread: number;
+  cardStampId?: string;
   onEdit: () => void;
 };
 
-function PostmarkedWear({ wear, byId, spread, onEdit }: PostmarkedWearProps) {
-  const names = wear.stampIds.map((id) => byId.get(id)?.fragrance.name ?? "Deleted stamp");
-  const pile = pileLayout(wear.stampIds.length, spread);
-  const firstLeansRight = getTiltDirection(wear.stampIds[0]!) === "right";
+const nameOf = (byId: Map<string, SavedStamp>, id: string) => byId.get(id)?.fragrance.name ?? "Deleted stamp";
+
+// On a fragrance's own card, its stamp and name would repeat on every ticket, so only the other layers show.
+function PostmarkedWear({ wear, byId, spread, cardStampId, onEdit }: PostmarkedWearProps) {
+  const names = wear.stampIds.map((id) => nameOf(byId, id));
+  const shown = cardStampId ? wear.stampIds.filter((id) => id !== cardStampId) : wear.stampIds;
+  const shownNames = shortNames(shown.map((id) => nameOf(byId, id)));
+  const pile = pileLayout(shown.length, spread);
+  const firstLeansRight = shown.length > 0 && getTiltDirection(shown[0]!) === "right";
+  const isBare = Boolean(cardStampId) && shown.length === 0 && answerParts(wear).length === 0 && !wear.note;
 
   return (
     <li
@@ -52,9 +59,10 @@ function PostmarkedWear({ wear, byId, spread, onEdit }: PostmarkedWearProps) {
       style={{ "--wl-pm-vt-name": `wl-wear-${wear.id}` } as CSSProperties}
     >
       <span className="tk-paper" aria-hidden="true" />
+      {shown.length > 0 && (
       <span className="wl-pm__stamps">
         <span className="wl-pm__pile" style={{ "--wl-pm-last": pile.last } as CSSProperties}>
-          {wear.stampIds.map((id, index) => {
+          {shown.map((id, index) => {
             const stamp = byId.get(id);
 
             return stamp ? (
@@ -70,8 +78,15 @@ function PostmarkedWear({ wear, byId, spread, onEdit }: PostmarkedWearProps) {
           })}
         </span>
       </span>
+      )}
       <span className="wl-pm__body">
-        <span className="wl-pm__names">{shortNames(names)}</span>
+        {!cardStampId && <span className="wl-pm__names">{shownNames}</span>}
+        {cardStampId && shown.length > 0 && (
+          <span className="wl-pm__names">
+            <span className="wl-layering__tag">Layered</span> with {shownNames}
+          </span>
+        )}
+        {isBare && <span className="wl-pm__names">Worn</span>}
         <EmojiTags wear={wear} />
         {wear.note && <span className="wl-pm__note">“{wear.note}”</span>}
       </span>
@@ -114,9 +129,10 @@ type PostmarkedHistoryProps = {
   log: WearLog;
   byId: Map<string, SavedStamp>;
   spread: number;
+  cardStampId?: string;
 };
 
-export function PostmarkedHistory({ log, byId, spread }: PostmarkedHistoryProps) {
+export function PostmarkedHistory({ log, byId, spread, cardStampId }: PostmarkedHistoryProps) {
   return (
     <section className="wl-history wl-history--pm" aria-labelledby="wl-history-title">
       <h2 id="wl-history-title" className="wl-history__title">
@@ -153,6 +169,7 @@ export function PostmarkedHistory({ log, byId, spread }: PostmarkedHistoryProps)
                   wear={wear}
                   byId={byId}
                   spread={spread}
+                  cardStampId={cardStampId}
                   onEdit={() => log.startEditing(wear)}
                 />
               ))}

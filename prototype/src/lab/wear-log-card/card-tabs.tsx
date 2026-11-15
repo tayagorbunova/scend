@@ -28,7 +28,7 @@ function WearLogTab({ stamp }: CardTabsProps) {
         Log a wear
       </ButtonLink>
       {/* The wears API has no per-stamp filter, so this filters the loaded pages; older ones load as you scroll, as on History. */}
-      <History log={{ ...log, days }} byId={byId} stampWidth={STAMP_WIDTH_REM} spread={LAYER_SPREAD} />
+      <History log={{ ...log, days }} byId={byId} stampWidth={STAMP_WIDTH_REM} spread={LAYER_SPREAD} cardStampId={stamp.id} />
     </div>
   );
 }

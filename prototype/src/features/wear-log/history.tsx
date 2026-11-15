@@ -7,9 +7,10 @@ type HistoryProps = {
   byId: Map<string, SavedStamp>;
   stampWidth: number;
   spread: number;
+  cardStampId?: string;
 };
 
-export function History({ log, byId, stampWidth, spread }: HistoryProps) {
+export function History({ log, byId, stampWidth, spread, cardStampId }: HistoryProps) {
   const style = {
     "--wl-pm-stamp": `${stampWidth}rem`,
     "--wl-pm-spread-max": spread,
@@ -17,7 +18,7 @@ export function History({ log, byId, stampWidth, spread }: HistoryProps) {
 
   return (
     <div style={style}>
-      <PostmarkedHistory log={log} byId={byId} spread={spread} />
+      <PostmarkedHistory log={log} byId={byId} spread={spread} cardStampId={cardStampId} />
     </div>
   );
 }

@@ -177,3 +177,10 @@
     grid-template-columns: calc(var(--wl-pm-stamp) * (1 + var(--wl-pm-spread-max)) + var(--space-2)) minmax(0, 1fr);
   }
 }
+
+/* Without a stamp a ticket is only as tall as its tags, so it keeps room for the stub's date between the notches. */
+
+.card-wears .wl-pm__wear:not(:has(.wl-pm__stamps)) {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 5.5rem;
+}
