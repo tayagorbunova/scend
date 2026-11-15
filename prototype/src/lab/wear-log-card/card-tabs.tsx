@@ -52,7 +52,6 @@ export function CardTabs({ stamp }: CardTabsProps) {
   const style = {
     "--strip-height": `${values.height ?? 3.25}rem`,
     "--strip-stub": `${values.stub ?? 4.5}rem`,
-    "--strip-stamp": `${values.stamp ?? 2.5}rem`,
     "--postmark-size": `${values.mark ?? 5.5}rem`,
     "--postmark-tilt": `${values.tilt ?? 6}deg`,
     "--diary-wear-gap": `${values.gap ?? 1.5}rem`,

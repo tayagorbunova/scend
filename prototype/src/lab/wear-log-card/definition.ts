@@ -13,7 +13,6 @@ export const wearLogCard: Exploration = {
         controls: {
           height: { kind: "range", label: "Strip height", min: 2.5, max: 5, step: 0.25, unit: "rem", default: 3.25 },
           stub: { kind: "range", label: "Date stub", min: 3.5, max: 6, step: 0.25, unit: "rem", default: 4.5 },
-          stamp: { kind: "range", label: "Layered stamp", min: 2, max: 4, step: 0.25, unit: "rem", default: 2.5 },
         },
       },
       {

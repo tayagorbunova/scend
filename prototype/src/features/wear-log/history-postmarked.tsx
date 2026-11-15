@@ -44,14 +44,13 @@ type PostmarkedWearProps = {
 
 const nameOf = (byId: Map<string, SavedStamp>, id: string) => byId.get(id)?.fragrance.name ?? "Deleted stamp";
 
-// On a fragrance's own card, its stamp and name would repeat on every ticket, so only the other layers show.
+// On a fragrance's own card, the tickets show no stamps, and only the other layers' names.
 function PostmarkedWear({ wear, byId, spread, cardStampId, onEdit }: PostmarkedWearProps) {
   const names = wear.stampIds.map((id) => nameOf(byId, id));
-  const shown = cardStampId ? wear.stampIds.filter((id) => id !== cardStampId) : wear.stampIds;
-  const shownNames = shortNames(shown.map((id) => nameOf(byId, id)));
-  const pile = pileLayout(shown.length, spread);
-  const firstLeansRight = shown.length > 0 && getTiltDirection(shown[0]!) === "right";
-  const isBare = Boolean(cardStampId) && shown.length === 0 && answerParts(wear).length === 0 && !wear.note;
+  const others = cardStampId ? wear.stampIds.filter((id) => id !== cardStampId) : [];
+  const pile = pileLayout(wear.stampIds.length, spread);
+  const firstLeansRight = getTiltDirection(wear.stampIds[0]!) === "right";
+  const isBare = Boolean(cardStampId) && others.length === 0 && answerParts(wear).length === 0 && !wear.note;
 
   return (
     <li
@@ -59,10 +58,10 @@ function PostmarkedWear({ wear, byId, spread, cardStampId, onEdit }: PostmarkedW
       style={{ "--wl-pm-vt-name": `wl-wear-${wear.id}` } as CSSProperties}
     >
       <span className="tk-paper" aria-hidden="true" />
-      {shown.length > 0 && (
+      {!cardStampId && (
       <span className="wl-pm__stamps">
         <span className="wl-pm__pile" style={{ "--wl-pm-last": pile.last } as CSSProperties}>
-          {shown.map((id, index) => {
+          {wear.stampIds.map((id, index) => {
             const stamp = byId.get(id);
 
             return stamp ? (
@@ -80,10 +79,10 @@ function PostmarkedWear({ wear, byId, spread, cardStampId, onEdit }: PostmarkedW
       </span>
       )}
       <span className="wl-pm__body">
-        {!cardStampId && <span className="wl-pm__names">{shownNames}</span>}
-        {cardStampId && shown.length > 0 && (
+        {!cardStampId && <span className="wl-pm__names">{shortNames(names)}</span>}
+        {others.length > 0 && (
           <span className="wl-pm__names">
-            <span className="wl-layering__tag">Layered</span> with {shownNames}
+            <span className="wl-layering__tag">Layered</span> with {shortNames(others.map((id) => nameOf(byId, id)))}
           </span>
         )}
         {isBare && <span className="wl-pm__names">Worn</span>}

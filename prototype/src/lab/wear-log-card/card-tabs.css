@@ -169,7 +169,6 @@
 }
 
 [data-style="strip"] .card-wears .wl-pm__wear.tk {
-  --wl-pm-stamp: var(--strip-stamp);
   --tk-stub: var(--strip-stub);
   --tk-notch: 7px;
   --tk-padding: var(--space-3);
@@ -192,18 +191,6 @@
 [data-style="strip"] .card-wears .tk-edge {
   right: auto;
   left: 0;
-}
-
-[data-style="strip"] .card-wears .wl-pm__wear.tk:has(.wl-pm__stamps) {
-  grid-template-columns: calc(var(--wl-pm-stamp) * (1 + var(--wl-pm-spread-max)) + var(--space-2)) minmax(0, 1fr);
-}
-
-[data-style="strip"] .card-wears .wl-pm__pile {
-  margin: 0;
-}
-
-[data-style="strip"] .card-wears .wl-pm__stamps {
-  align-self: center;
 }
 
 [data-style="strip"] .card-wears .wl-pm__names {
