@@ -3,7 +3,7 @@
 .card-tabs {
   --index-height: 2.25rem;
   --index-pad: 1.25rem;
-  --index-drop: 0.25rem;
+  --index-drop: 0.375rem;
   --index-radius: 6px;
   --strip-height: 3.25rem;
   --strip-stub: 4.5rem;
@@ -24,7 +24,8 @@
   padding-inline: var(--space-6);
 }
 
-/* Every tab keeps the full height; its paper sits a little lower, and the white sheet slides over the current one. */
+/* Every tab keeps the full height and draws its own paper: the current tab's paper is full height and solid,
+   the others are shorter and let the band show through. Only the paper moves, so the labels stay put. */
 
 .card-tabs__tab {
   position: relative;
@@ -45,25 +46,21 @@
 .card-tabs__tab::before {
   content: "";
   position: absolute;
-  inset: var(--index-drop) 0 0;
+  top: var(--index-drop);
+  right: 0;
+  bottom: 0;
+  left: 0;
   border-radius: var(--index-radius) var(--index-radius) 0 0;
-  background: color-mix(in oklab, var(--color-surface) 55%, var(--fragrance-card-band-colour));
+  background: color-mix(in oklab, var(--color-surface) 55%, transparent);
 }
 
-/* While it slides the sheet crosses the other tabs, so it sits above every tab's paper and below every label. */
-
-.card-tabs__sheet {
-  position: absolute;
-  z-index: 1;
-  inset: 0 auto 0 0;
-  width: 100%;
-  border-radius: var(--index-radius) var(--index-radius) 0 0;
+.card-tabs__tab[data-selected]::before {
+  top: 0;
   background: var(--color-surface);
 }
 
 .card-tabs__label {
   position: relative;
-  z-index: 2;
 }
 
 .card-tabs__tab[data-hovered],
@@ -77,13 +74,13 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .card-tabs__sheet {
+  .card-tabs__tab::before {
     transition:
-      translate var(--duration-medium) var(--easing-out),
-      width var(--duration-medium) var(--easing-out);
+      top var(--duration-medium) var(--easing-out),
+      background-color var(--duration-medium) var(--easing-out);
   }
 
-  /* A tab losing the sheet fades with it; hover still answers quickly. */
+  /* Hover answers quickly; a change of tab fades with the paper. */
 
   .card-tabs__tab {
     transition: color var(--duration-medium) var(--easing-out);
