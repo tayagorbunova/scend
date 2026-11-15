@@ -1,6 +1,10 @@
 /* Index: paper tabs standing on the band's lower edge; the current one is white and runs into the page below. */
 
 .card-tabs {
+  --index-height: 2.25rem;
+  --index-pad: 1.25rem;
+  --index-drop: 0.25rem;
+  --index-radius: 6px;
   --strip-height: 3.25rem;
   --strip-stub: 4.5rem;
 
@@ -29,8 +33,10 @@
   height: var(--index-height);
   padding: var(--index-drop) var(--index-pad) 0;
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
   cursor: pointer;
   outline: none;
   -webkit-tap-highlight-color: transparent;
@@ -42,10 +48,6 @@
   inset: var(--index-drop) 0 0;
   border-radius: var(--index-radius) var(--index-radius) 0 0;
   background: color-mix(in oklab, var(--color-surface) 55%, var(--fragrance-card-band-colour));
-}
-
-[data-others="Band"] .card-tabs__tab::before {
-  background: color-mix(in oklab, var(--color-text) 6%, var(--fragrance-card-band-colour));
 }
 
 /* While it slides the sheet crosses the other tabs, so it sits above every tab's paper and below every label. */
@@ -72,14 +74,6 @@
 .card-tabs__tab[data-focus-visible] {
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: 2px;
-}
-
-[data-font="Mono"] .card-tabs__tab {
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-xs);
-  font-weight: normal;
-  letter-spacing: 0.04em;
-  text-transform: lowercase;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -206,4 +200,29 @@
 .card-wears .tk-date__day {
   margin: 0;
   font-size: var(--font-size-md);
+}
+
+/* Log hint placements */
+
+.card-today .tk-paper {
+  opacity: 0.5;
+}
+
+[data-hint="heading"] {
+  display: grid;
+}
+
+[data-hint="heading"] > * {
+  grid-area: 1 / 1;
+}
+
+[data-hint="heading"] .card-wears__prompt {
+  z-index: 1;
+  justify-self: end;
+}
+
+/* shortcut: pulls up only by the card's gap, so the space varies with the header's room for the stamp (8px under a two-line title, 24px under a one-line one); a real version would sit in the header. */
+
+[data-hint="caption"] .card-wears__prompt {
+  margin-top: calc(var(--space-2) - var(--space-4));
 }

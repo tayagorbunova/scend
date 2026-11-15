@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { getTiltDirection } from "@/features/collection/get-tilt-direction";
 import { StampThumbnail } from "@/features/collection/stamp-thumbnail";
 import { Button } from "@/ui/button";
@@ -129,9 +129,19 @@ type PostmarkedHistoryProps = {
   byId: Map<string, SavedStamp>;
   spread: number;
   cardStampId?: string;
+  lead?: ReactNode;
 };
 
-export function PostmarkedHistory({ log, byId, spread, cardStampId }: PostmarkedHistoryProps) {
+const THIS_WEEK = { key: "this-week", title: "This week", wears: [] };
+
+// `lead` is today's slot: the first item of This week, which is added for it when the list has no wears this week.
+export function PostmarkedHistory({ log, byId, spread, cardStampId, lead }: PostmarkedHistoryProps) {
+  const groups = groupByPeriod(log.days);
+
+  if (lead && groups[0]?.key !== THIS_WEEK.key) {
+    groups.unshift(THIS_WEEK);
+  }
+
   return (
     <section className="wl-history wl-history--pm" aria-labelledby="wl-history-title">
       <h2 id="wl-history-title" className="wl-history__title">
@@ -146,14 +156,14 @@ export function PostmarkedHistory({ log, byId, spread, cardStampId }: Postmarked
           </Button>
         </div>
       )}
-      {log.load === "ready" && log.days.length === 0 && (
+      {log.load === "ready" && log.days.length === 0 && !lead && (
         <div className="wl-pm__notice">
           <p className="wl-pm__empty-title">Nothing logged yet.</p>
           <p className="wl-pm__empty-text">Press + to log what you're wearing today.</p>
         </div>
       )}
       {log.load === "ready" &&
-        groupByPeriod(log.days).map((group) => (
+        groups.map((group) => (
           <section key={group.key} className="wl-pm__day" aria-label={group.title}>
             <h3
               className="wl-pm__day-title"
@@ -162,6 +172,7 @@ export function PostmarkedHistory({ log, byId, spread, cardStampId }: Postmarked
               {group.title}
             </h3>
             <ul className="wl-pm__wears">
+              {group.key === THIS_WEEK.key && lead}
               {group.wears.map((wear) => (
                 <PostmarkedWear
                   key={wear.id}
