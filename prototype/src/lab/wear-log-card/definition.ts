@@ -15,22 +15,6 @@ export const wearLogCard: Exploration = {
           stub: { kind: "range", label: "Date stub", min: 3.5, max: 6, step: 0.25, unit: "rem", default: 4.5 },
         },
       },
-      {
-        id: "postmarks",
-        name: "Postmarks",
-        controls: {
-          mark: { kind: "range", label: "Mark size", min: 4, max: 8, step: 0.25, unit: "rem", default: 5.5 },
-          tilt: { kind: "range", label: "Tilt", min: 0, max: 15, step: 1, unit: "°", default: 6 },
-          ink: { kind: "choice", label: "Ink", options: ["Accent", "Text"], default: "Accent" },
-        },
-      },
-      {
-        id: "diary",
-        name: "Diary",
-        controls: {
-          gap: { kind: "range", label: "Entry gap", min: 1, max: 3, step: 0.25, unit: "rem", default: 1.5 },
-        },
-      },
     ],
   },
 };
