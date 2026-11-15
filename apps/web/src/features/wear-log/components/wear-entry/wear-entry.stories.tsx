@@ -72,9 +72,9 @@ const meta = {
   parameters: { controls: { disable: true } },
   args: SINGLE,
   render: (args) => (
-    <ul style={{ maxWidth: "40rem", listStyle: "none" }}>
+    <div style={{ maxWidth: "40rem" }}>
       <WearEntry {...args} />
-    </ul>
+    </div>
   ),
 } satisfies Meta<typeof WearEntry>;
 
@@ -91,9 +91,9 @@ export const States: Story = {
     <div style={{ display: "grid", gap: "2rem", maxWidth: "40rem" }}>
       {STATES.map((state) => (
         <section key={state.label} aria-label={state.label} style={{ width: state.width }}>
-          <ul style={{ listStyle: "none" }}>
+          <div>
             <WearEntry {...state.props} />
-          </ul>
+          </div>
         </section>
       ))}
     </div>

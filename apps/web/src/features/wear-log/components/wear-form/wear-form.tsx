@@ -5,7 +5,6 @@ import type { Stamp, WriteWearRequest } from "@scend/contracts";
 import { useId, useRef, useState, type RefObject } from "react";
 import { useLeaveGuard } from "@/lib/leave-guard/leave-guard";
 import { useUnsavedChangesWarning } from "@/lib/leave-guard/use-unsaved-changes-warning";
-import { HISTORY_ROUTE } from "@/lib/routes";
 import { Button } from "@/ui/button";
 import { CalendarPopover } from "@/ui/calendar-popover";
 import { ChoiceGroup } from "@/ui/choice-group";
@@ -33,6 +32,7 @@ type WearFormProps = {
   recentStampIds: Stamp["id"][];
   hasHints: boolean;
   write: WearFormWrite;
+  returnHref: string;
   onSave: (request: WriteWearRequest) => void;
   onLeave: (href: string) => void;
 };
@@ -63,6 +63,7 @@ export function WearForm({
   recentStampIds,
   hasHints,
   write,
+  returnHref,
   onSave,
   onLeave,
 }: WearFormProps) {
@@ -90,7 +91,7 @@ export function WearForm({
   let leaveTriggerRef: RefObject<Element | null> = cancelRef;
   let leavePlacement: PopoverPlacement = "top";
   let below;
-  let deleteMessage = <p>It goes from your History. Your stamps stay in the collection.</p>;
+  let deleteMessage = <p>It goes from Scend of the day. Your stamps stay in the collection.</p>;
 
   if (deleteError) {
     deleteMessage = <Message kind="alert">{deleteError}</Message>;
@@ -139,16 +140,16 @@ export function WearForm({
 
   function requestLeave(from: "close" | "cancel") {
     if (!isChanged) {
-      onLeave(HISTORY_ROUTE);
+      onLeave(returnHref);
 
       return;
     }
 
-    setLeavePrompt({ from, href: HISTORY_ROUTE });
+    setLeavePrompt({ from, href: returnHref });
   }
 
   function discardAndLeave() {
-    const href = leavePrompt?.href ?? HISTORY_ROUTE;
+    const href = leavePrompt?.href ?? returnHref;
 
     setLeavePrompt(null);
     onLeave(href);

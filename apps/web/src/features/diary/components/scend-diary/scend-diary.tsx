@@ -255,9 +255,9 @@ export function ScendDiary({ stampId, fragranceName }: ScendDiaryProps) {
 
   return (
     <section className={styles.diary} aria-labelledby={headingId}>
-      <h2 ref={headingRef} id={headingId} className={styles.title} tabIndex={-1}>
+      <VisuallyHidden elementType="h2" ref={headingRef} id={headingId} tabIndex={-1}>
         Scend diary
-      </h2>
+      </VisuallyHidden>
       <DiaryComposer
         ref={newComposerRef}
         mode="new"

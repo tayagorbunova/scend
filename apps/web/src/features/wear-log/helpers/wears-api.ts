@@ -1,4 +1,4 @@
-import type { Wear, WearPage, WriteWearRequest } from "@scend/contracts";
+import type { Stamp, Wear, WearPage, WriteWearRequest } from "@scend/contracts";
 import type { ApiPath } from "@/lib/api/request";
 import { requestFromBrowser } from "@/lib/api/request-from-browser";
 
@@ -6,8 +6,23 @@ function wearPath(id: Wear["id"]): ApiPath {
   return `/wears/${encodeURIComponent(id)}`;
 }
 
-export function listWears(cursor: WearPage["nextCursor"], signal: AbortSignal) {
-  const query = cursor === null ? "" : `?cursor=${encodeURIComponent(cursor)}`;
+type ListWearsQuery = {
+  cursor: WearPage["nextCursor"];
+  stampId: Stamp["id"] | null;
+};
+
+export function listWears({ cursor, stampId }: ListWearsQuery, signal: AbortSignal) {
+  const params = new URLSearchParams();
+
+  if (cursor !== null) {
+    params.set("cursor", cursor);
+  }
+
+  if (stampId !== null) {
+    params.set("stampId", stampId);
+  }
+
+  const query = params.size === 0 ? "" : `?${params}`;
 
   return requestFromBrowser<WearPage>(`/wears${query}`, { signal });
 }

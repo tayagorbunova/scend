@@ -1,4 +1,4 @@
-import { COLLECTION_ROUTE, DRAFTS_ROUTE, FRAGRANCE_ROUTE } from "@/lib/routes";
+import { COLLECTION_ROUTE, DRAFTS_ROUTE, fragrancePath } from "@/lib/routes";
 import type { EditedStamp } from "../types/edited-stamp";
 
 export function getFragrance(editedStamp: EditedStamp) {
@@ -14,7 +14,7 @@ export function getSaveHref(editedStamp: EditedStamp) {
     return COLLECTION_ROUTE;
   }
 
-  return `${FRAGRANCE_ROUTE}/${editedStamp.stamp.id}`;
+  return fragrancePath(editedStamp.stamp.id);
 }
 
 export function getCloseHref(editedStamp: EditedStamp, returnHref: string) {

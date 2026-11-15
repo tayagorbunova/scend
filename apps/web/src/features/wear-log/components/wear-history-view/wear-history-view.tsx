@@ -1,14 +1,14 @@
 "use client";
 
 import type { Stamp } from "@scend/contracts";
-import { useId, type CSSProperties } from "react";
-import { useNearViewportMarker } from "@/lib/use-near-viewport-marker";
+import { useId } from "react";
 import { Button } from "@/ui/button";
 import { Message } from "@/ui/message";
 import { VisuallyHidden } from "@/ui/visually-hidden";
 import type { WearPeriod } from "../../helpers/group-by-period";
 import { LoadMore, type LoadMoreStatus } from "../load-more/load-more";
 import { WearEntry, WearEntrySkeleton } from "../wear-entry/wear-entry";
+import { WearPeriodList } from "../wear-period-list/wear-period-list";
 import styles from "./wear-history-view.module.css";
 
 const SKELETON_ROWS = 3;
@@ -31,13 +31,12 @@ function findStamps(stampIds: Stamp["id"][], stampsById: ReadonlyMap<Stamp["id"]
 
 export function WearHistoryView(props: WearHistoryViewProps) {
   const headingId = useId();
-  const markNearViewport = useNearViewportMarker();
   let content;
 
   if (props.status === "pending") {
     content = (
-      <div className={styles.period} aria-busy="true">
-        <VisuallyHidden role="status">Loading your history</VisuallyHidden>
+      <div className={styles.loading} aria-busy="true">
+        <VisuallyHidden role="status">Loading Scend of the day</VisuallyHidden>
         <span className={styles.skeletonTitle} aria-hidden="true">
           &nbsp;
         </span>
@@ -51,7 +50,7 @@ export function WearHistoryView(props: WearHistoryViewProps) {
   } else if (props.status === "error") {
     content = (
       <div className={styles.notice}>
-        <Message kind="alert">Couldn&apos;t load your history.</Message>
+        <Message kind="alert">Couldn&apos;t load Scend of the day.</Message>
         <Button variant="secondary" onPress={props.onRetry}>
           Try again
         </Button>
@@ -69,33 +68,13 @@ export function WearHistoryView(props: WearHistoryViewProps) {
 
     content = (
       <>
-        <div className={styles.periods}>
-          {props.periods.map((period) => (
-            <section key={period.key} className={styles.period} aria-label={period.title}>
-              <h3
-                ref={markNearViewport}
-                className={styles.periodTitle}
-                style={
-                  {
-                    "--wear-history-period-name": `wear-log-period-${period.key}`,
-                  } as CSSProperties
-                }
-              >
-                {period.title}
-              </h3>
-              <ul className={styles.wears}>
-                {period.wears.map((wear) => (
-                  <WearEntry
-                    key={wear.id}
-                    ref={markNearViewport}
-                    wear={wear}
-                    stamps={findStamps(wear.stampIds, stampsById)}
-                  />
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+        <WearPeriodList
+          periods={props.periods}
+          transitions="named"
+          renderWear={(wear) => (
+            <WearEntry wear={wear} stamps={findStamps(wear.stampIds, stampsById)} />
+          )}
+        />
         <LoadMore status={props.more} onLoadMore={props.onLoadMore} onRetry={props.onRetryMore} />
       </>
     );
@@ -104,7 +83,7 @@ export function WearHistoryView(props: WearHistoryViewProps) {
   return (
     <section className={styles.history} aria-labelledby={headingId}>
       <h2 id={headingId}>
-        <VisuallyHidden>History</VisuallyHidden>
+        <VisuallyHidden>Scend of the day</VisuallyHidden>
       </h2>
       {content}
     </section>

@@ -4,7 +4,6 @@ import type { Stamp, Wear, WriteWearRequest } from "@scend/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useId } from "react";
-import { HISTORY_ROUTE } from "@/lib/routes";
 import { Button } from "@/ui/button";
 import { ButtonLink } from "@/ui/button-link";
 import { isWearNotFound, wearQuery } from "../../helpers/wear-query";
@@ -18,6 +17,7 @@ import { WearPanelSkeleton } from "../wear-panel-skeleton/wear-panel-skeleton";
 type EditWearPanelProps = {
   wearId: Wear["id"];
   stamps: Stamp[];
+  returnHref: string;
 };
 
 function toDraft(wear: Wear, stamps: Stamp[]): WriteWearRequest {
@@ -35,7 +35,7 @@ function toDraft(wear: Wear, stamps: Stamp[]): WriteWearRequest {
   };
 }
 
-export function EditWearPanel({ wearId, stamps }: EditWearPanelProps) {
+export function EditWearPanel({ wearId, stamps, returnHref }: EditWearPanelProps) {
   const router = useRouter();
   const headingId = useId();
   const wear = useQuery(wearQuery(wearId));
@@ -53,15 +53,16 @@ export function EditWearPanel({ wearId, stamps }: EditWearPanelProps) {
         mode={{
           kind: "edit",
           onDelete: () =>
-            mutate({ kind: "delete", id: wearId }, { onSuccess: () => leave(HISTORY_ROUTE) }),
+            mutate({ kind: "delete", id: wearId }, { onSuccess: () => leave(returnHref) }),
         }}
         initialDraft={toDraft(wear.data, stamps)}
         stamps={stamps}
         recentStampIds={recentStampIds}
         hasHints={false}
         write={write}
+        returnHref={returnHref}
         onSave={(request) =>
-          mutate({ kind: "save", id: wearId, request }, { onSuccess: () => leave(HISTORY_ROUTE) })
+          mutate({ kind: "save", id: wearId, request }, { onSuccess: () => leave(returnHref) })
         }
         onLeave={leave}
       />
@@ -71,9 +72,9 @@ export function EditWearPanel({ wearId, stamps }: EditWearPanelProps) {
   if (wear.isError && isWearNotFound(wear.error)) {
     content = (
       <WearPanelMessage
-        title="This wear isn't in your History."
+        title="This wear can't be found."
         text="It may have been deleted in another tab."
-        action={<ButtonLink href={HISTORY_ROUTE}>Back to History</ButtonLink>}
+        action={<ButtonLink href={returnHref}>Close</ButtonLink>}
       />
     );
   } else if (wear.isError) {
@@ -88,11 +89,7 @@ export function EditWearPanel({ wearId, stamps }: EditWearPanelProps) {
 
   return (
     <section aria-labelledby={headingId}>
-      <WearPanelHeader
-        headingId={headingId}
-        title="Edit wear"
-        onClose={() => leave(HISTORY_ROUTE)}
-      />
+      <WearPanelHeader headingId={headingId} title="Edit wear" onClose={() => leave(returnHref)} />
       {content}
     </section>
   );

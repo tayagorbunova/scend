@@ -1,31 +1,15 @@
 "use client";
 
 import type { Stamp } from "@scend/contracts";
-import { useInfiniteQuery, type UseInfiniteQueryResult } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { getMoreStatus } from "../../helpers/get-more-status";
 import { groupByPeriod } from "../../helpers/group-by-period";
 import { wearsQuery } from "../../helpers/wears-query";
-import type { LoadMoreStatus } from "../load-more/load-more";
 import { WearHistoryView } from "../wear-history-view/wear-history-view";
 
 type WearHistoryProps = {
   stamps: Stamp[];
 };
-
-function getMoreStatus(query: UseInfiniteQueryResult): LoadMoreStatus {
-  if (query.isFetchingNextPage) {
-    return "loading";
-  }
-
-  if (query.isFetchNextPageError) {
-    return "failed";
-  }
-
-  if (!query.hasNextPage) {
-    return "done";
-  }
-
-  return "idle";
-}
 
 export function WearHistory({ stamps }: WearHistoryProps) {
   const query = useInfiniteQuery(wearsQuery());

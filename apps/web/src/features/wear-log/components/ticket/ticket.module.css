@@ -1,11 +1,16 @@
 /*
  * A ticket with a stub on the right, its paper a light blend of white into the page. It has
  * no outline until a parent sets --ticket-ink and --ticket-outline-width, for example to show focus.
+ * A parent can set --ticket-white to blend in more white, as for the fragrance card's blank ticket.
  */
 
 .ticket {
   --ticket-notch: 11px;
-  --ticket-paper: color-mix(in oklch, var(--color-surface) 30%, var(--color-background));
+  --ticket-paper: color-mix(
+    in oklch,
+    var(--color-surface) var(--ticket-white, 30%),
+    var(--color-background)
+  );
 
   container: ticket / inline-size;
   position: relative;
@@ -112,6 +117,31 @@
       no-repeat,
     linear-gradient(#000 0 0);
   mask-composite: exclude;
+}
+
+.ticket[data-shape="strip"] {
+  --ticket-notch: 7px;
+
+  min-height: 3.25rem;
+}
+
+.ticket[data-shape="strip"] :is(.outline, .content, .stub) {
+  --ticket-stub-width: min(4.5rem, 30cqi);
+  --ticket-padding: var(--space-3);
+}
+
+.ticket[data-shape="strip"] .outline {
+  scale: -1 1;
+}
+
+.ticket[data-shape="strip"] .content {
+  padding-right: var(--ticket-padding);
+  padding-left: calc(var(--ticket-stub-width) + var(--ticket-padding));
+}
+
+.ticket[data-shape="strip"] .stub {
+  right: auto;
+  left: 0;
 }
 
 /* Forced colours paints the paper the page colour, which hides the ticket, so it gets a thin outline. */

@@ -75,6 +75,7 @@ const meta = {
     recentStampIds: [COCO.id, BLEU.id, WOOD.id],
     hasHints: false,
     write: { status: "idle" },
+    returnHref: "/history",
     onSave: fn(),
     onLeave: fn(),
   },

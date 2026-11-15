@@ -1,0 +1,26 @@
+.date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: var(--space-1);
+  color: var(--color-text-accent);
+  font-family: var(--font-family-mono);
+  line-height: var(--line-height-tight);
+  text-transform: uppercase;
+}
+
+.day {
+  font-size: var(--font-size-md);
+}
+
+.label,
+.year {
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.15em;
+}
+
+.year {
+  flex-basis: 100%;
+  text-align: center;
+}

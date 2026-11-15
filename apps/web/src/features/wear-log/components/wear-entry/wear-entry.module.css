@@ -1,18 +1,8 @@
 .entry {
   --wear-entry-tilt: 4deg;
-
-  position: relative;
 }
 
-.entry[data-near-viewport] {
-  /* CSS Modules rename identifiers in view-transition-* values, but not inside custom properties. */
-  --wear-entry-transition-class: wear-log-shift;
-
-  view-transition-name: var(--wear-entry-transition-name);
-  view-transition-class: var(--wear-entry-transition-class);
-}
-
-.entry:has(.link:focus-visible) {
+.entry:has(:focus-visible) {
   --ticket-ink: var(--color-focus-ring);
   --ticket-outline-width: var(--focus-ring-width);
   --stamp-pile-tilt: var(--wear-entry-tilt);
@@ -99,40 +89,6 @@
   margin-top: var(--space-1);
 }
 
-/* Focus redraws the ticket's own outline, so the link keeps a transparent one for forced colours. */
-.link {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-sm);
-}
-
-.link:focus-visible {
-  outline: var(--focus-ring-width) solid transparent;
-  outline-offset: 0;
-}
-
-/* Firefox before 121 has no :has(), so it can't redraw the ticket; the link draws the ring instead. */
-@supports not selector(:has(*)) {
-  .link:focus-visible {
-    outline-color: var(--color-focus-ring);
-  }
-}
-
-.skeleton {
-  --wear-entry-pulse-duration: 1.4s;
-  --wear-entry-pulse-delay: 400ms;
-  --wear-entry-pulse-opacity: 0.55;
-}
-
-.skeletonStamp,
-.skeletonLine,
-.skeletonLineShort,
-.skeletonDate {
-  display: block;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-sunken);
-}
-
 .skeletonStamp {
   width: var(--stamp-pile-size);
   aspect-ratio: var(--wear-entry-stamp-ratio);
@@ -154,26 +110,4 @@
 .skeletonDate {
   width: 2rem;
   height: 3.75rem;
-}
-
-@keyframes skeleton-pulse {
-  50% {
-    opacity: var(--wear-entry-pulse-opacity);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .skeleton {
-    animation: skeleton-pulse var(--wear-entry-pulse-duration) var(--easing-in-out)
-      var(--wear-entry-pulse-delay) infinite;
-  }
-}
-
-@media (forced-colors: active) {
-  .skeletonStamp,
-  .skeletonLine,
-  .skeletonLineShort,
-  .skeletonDate {
-    border: var(--border-width-thin) solid GrayText;
-  }
 }

@@ -1,20 +1,14 @@
-import type { Wear } from "@scend/contracts";
 import { ANSWER_EMOJI } from "../../constants/answer-emoji";
 import { formatAnswer } from "../../helpers/format-answer";
+import { listAnswers, type WearAnswers } from "../../helpers/list-answers";
 import styles from "./wear-tags.module.css";
 
 type WearTagsProps = {
-  wear: Pick<Wear, "timesOfDay" | "occasions" | "moods" | "weather" | "temperatures">;
+  wear: WearAnswers;
 };
 
 export function WearTags({ wear }: WearTagsProps) {
-  const answers = [
-    ...wear.timesOfDay,
-    ...wear.occasions,
-    ...wear.moods,
-    ...wear.weather,
-    ...wear.temperatures,
-  ];
+  const answers = listAnswers(wear);
 
   if (answers.length === 0) {
     return null;
