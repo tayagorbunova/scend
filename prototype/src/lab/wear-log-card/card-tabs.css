@@ -81,8 +81,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .card-tabs__sheet {
     transition:
-      translate var(--duration-medium) var(--easing-spring),
-      width var(--duration-medium) var(--easing-spring);
+      translate var(--duration-medium) var(--easing-out),
+      width var(--duration-medium) var(--easing-out);
   }
 
   .card-tabs__tab {
