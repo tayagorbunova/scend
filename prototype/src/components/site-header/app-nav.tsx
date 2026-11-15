@@ -10,9 +10,9 @@ export const WEAR_LOG_PATH = HISTORY_ROUTE;
 type Page = { id: string; label: string; href: string };
 
 const PAGES: Page[] = [
+  { id: "account", label: "Account", href: ACCOUNT_ROUTE },
   { id: "wear-log", label: "Scend of the day", href: WEAR_LOG_PATH },
   { id: "collection", label: "My collection", href: COLLECTION_ROUTE },
-  { id: "account", label: "Account", href: ACCOUNT_ROUTE },
 ];
 
 function pageAt(pathname: string) {
