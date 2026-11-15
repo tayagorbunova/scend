@@ -1,5 +1,5 @@
-import { Suspense, useRef, useState, type CSSProperties } from "react";
-import { Tab, TabList, TabPanel, Tabs, type Key } from "react-aria-components";
+import { Suspense, type CSSProperties } from "react";
+import { Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import type { Stamp } from "@scend/contracts";
 import { ButtonLink } from "@/ui/button-link";
 import { ScendDiary } from "@/features/diary/scend-diary";
@@ -8,7 +8,6 @@ import { History } from "@/features/wear-log/history";
 import { NEW_WEAR_PATH, groupByDay, useStampsById, useWearLog } from "@/features/wear-log/shared";
 import "@/features/wear-log/wear-log.css";
 import { Wave } from "@/components/site-header/nav-mark";
-import { FolderLine, type FolderShape } from "./folder-line";
 import "./card-tabs.css";
 
 type CardTabsProps = {
@@ -39,49 +38,37 @@ const TABS = [
   { id: "wear-log", label: "Wear log" },
 ];
 
-const FOLDER_VERSIONS = ["folder", "manila", "files"];
+const VERTICAL_VERSIONS = ["dividers", "spine"];
 
 export function CardTabs({ stamp }: CardTabsProps) {
-  const { current, values, key } = useExploration("wear-log-card");
-  const listRef = useRef<HTMLDivElement>(null);
-  const [selected, setSelected] = useState<Key>("diary");
-  const isFolder = FOLDER_VERSIONS.includes(current);
-  const shape: FolderShape = {
-    lift: Number(values.lift ?? 6),
-    radius: Number(values.radius ?? 8),
-    slant: Number(values.slant ?? 0),
-    foot: Number(values.foot ?? 8),
-    pad: Number(values.pad ?? 14),
-    everyTab: current === "files",
-    drop: Number(values.drop ?? 5),
-  };
+  const { current, values } = useExploration("wear-log-card");
+  const isVertical = VERTICAL_VERSIONS.includes(current);
   const style = {
-    ...(values.gap !== undefined && { "--tabs-gap": `${values.gap}rem` }),
-    "--folder-weight": `${values.weight ?? 1.5}px`,
+    "--divider-out": `${values.out ?? 2}rem`,
+    "--divider-top": `${values.top ?? 1}rem`,
+    "--spine-width": `${values.width ?? 2.25}rem`,
   } as CSSProperties;
 
   return (
     <Tabs
       className="card-tabs"
       data-style={current}
-      data-mark={isFolder ? values.mark : "Wave"}
+      data-mark={isVertical ? "None" : "Wave"}
+      data-current={values.current}
+      data-font={values.font}
+      orientation={isVertical ? "vertical" : "horizontal"}
       style={style}
-      selectedKey={selected}
-      onSelectionChange={setSelected}
     >
-      <div className="card-tabs__bar">
-        <TabList ref={listRef} className="card-tabs__list" aria-label="Fragrance sections">
-          {TABS.map((tab) => (
-            <Tab key={tab.id} id={tab.id} className="card-tabs__tab" data-tab-id={tab.id}>
-              <span className="nav-slot" aria-hidden="true">
-                <Wave className="nav-wave" />
-              </span>
-              <span className="card-tabs__label">{tab.label}</span>
-            </Tab>
-          ))}
-        </TabList>
-        {isFolder && <FolderLine key={key} listRef={listRef} selected={String(selected)} shape={shape} />}
-      </div>
+      <TabList className="card-tabs__list" aria-label="Fragrance sections">
+        {TABS.map((tab) => (
+          <Tab key={tab.id} id={tab.id} className="card-tabs__tab">
+            <span className="nav-slot" aria-hidden="true">
+              <Wave className="nav-wave" />
+            </span>
+            <span className="card-tabs__label">{tab.label}</span>
+          </Tab>
+        ))}
+      </TabList>
       <TabPanel id="diary" className="card-tabs__panel">
         <ScendDiary stamp={stamp} />
       </TabPanel>

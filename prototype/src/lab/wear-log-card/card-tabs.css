@@ -214,47 +214,7 @@
   font-size: var(--font-size-md);
 }
 
-/* Folder versions: one line under the tabs, rising around the current one like a folder's tab. */
-
-.card-tabs__bar {
-  position: relative;
-}
-
-[data-style="folder"] .card-tabs__list,
-[data-style="manila"] .card-tabs__list,
-[data-style="files"] .card-tabs__list {
-  padding-bottom: var(--space-1);
-}
-
-.folder-line {
-  position: absolute;
-  inset: 0;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.folder-line path {
-  fill: none;
-  stroke-width: var(--folder-weight);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.folder-line__front {
-  stroke: var(--color-text);
-}
-
-.folder-line__back {
-  stroke: color-mix(in oklch, var(--color-text) 35%, var(--color-background));
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .folder-line path {
-    transition: d var(--nav-morph) var(--nav-morph-easing);
-  }
-}
-
-/* Without the wave mark, the label sits alone in its folder and nothing is pushed. */
+/* Without the wave mark nothing is pushed. */
 
 [data-mark="None"] .nav-slot {
   display: none;
@@ -262,4 +222,90 @@
 
 [data-mark="None"] .card-tabs__tab {
   --nav-push: 0px;
+}
+
+/* Vertical versions: the labels run down the card's left edge, like index dividers. */
+
+:is([data-style="dividers"], [data-style="spine"]) .card-tabs__list {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  padding: 0;
+}
+
+:is([data-style="dividers"], [data-style="spine"]) .card-tabs__tab {
+  writing-mode: vertical-rl;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: var(--space-4) 0;
+  font-size: var(--font-size-sm);
+}
+
+[data-font="Mono"] .card-tabs__tab {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+}
+
+/* Dividers: paper tabs that stick out past the card's edge; the current one is part of the card. */
+
+/* The card scrolls inside a panel that clips its overflow, so the tabs are fixed and anchored to the card's edge instead. */
+
+article:has(> [data-style="dividers"]) {
+  anchor-name: --fragrance-card;
+}
+
+[data-style="dividers"] .card-tabs__list {
+  position: fixed;
+  position-anchor: --fragrance-card;
+  position-visibility: anchors-visible;
+  top: calc(anchor(top) + var(--fragrance-card-band-height) + var(--divider-top));
+  right: anchor(left);
+  gap: var(--space-2);
+}
+
+[data-style="dividers"] .card-tabs__tab {
+  width: var(--divider-out);
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  background: color-mix(in oklch, var(--color-surface) 45%, var(--color-background));
+}
+
+[data-style="dividers"] .card-tabs__tab[data-selected] {
+  background: var(--color-surface);
+}
+
+[data-style="dividers"][data-current="Band"] .card-tabs__tab[data-selected] {
+  background: var(--fragrance-card-band-colour);
+}
+
+/* Spine: the same tabs inside the card, in a narrow strip along its left edge. */
+
+[data-style="spine"] {
+  display: grid;
+  grid-template-columns: var(--spine-width) minmax(0, 1fr);
+  align-items: start;
+  margin-top: 0;
+}
+
+[data-style="spine"] .card-tabs__list {
+  gap: var(--space-1);
+}
+
+[data-style="spine"] .card-tabs__tab {
+  width: var(--spine-width);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+[data-style="spine"] .card-tabs__tab[data-selected] {
+  background: var(--fragrance-card-band-colour);
+}
+
+[data-style="spine"][data-current="Black"] .card-tabs__tab[data-selected] {
+  background: var(--color-action-primary);
+  color: var(--color-text-inverse);
+}
+
+[data-style="spine"] .card-tabs__panel > * {
+  padding-inline-start: var(--space-4);
 }
