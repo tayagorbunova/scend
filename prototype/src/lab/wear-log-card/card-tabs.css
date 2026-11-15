@@ -27,7 +27,7 @@
   height: calc(var(--index-height) - var(--index-drop));
   padding: 0 var(--index-pad);
   border-radius: var(--index-radius) var(--index-radius) 0 0;
-  background: color-mix(in oklch, var(--color-surface) 55%, var(--fragrance-card-band-colour));
+  background: color-mix(in oklab, var(--color-surface) 55%, var(--fragrance-card-band-colour));
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
@@ -37,7 +37,7 @@
 }
 
 [data-others="Band"] .card-tabs__tab {
-  background: color-mix(in oklch, var(--color-text) 6%, var(--fragrance-card-band-colour));
+  background: color-mix(in oklab, var(--color-text) 6%, var(--fragrance-card-band-colour));
 }
 
 .card-tabs__tab[data-hovered] {
