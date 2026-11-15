@@ -9,6 +9,8 @@
   --tabs-weight: 1.5;
   --tabs-gap: 0.75rem;
   --tabs-above: 0.5rem;
+  --strip-height: 3.25rem;
+  --strip-stub: 4.5rem;
   --nav-line: calc(var(--tabs-size) * 1.5);
   --nav-rest-ink: 46%;
   --nav-gap-inline: var(--space-2);
@@ -164,11 +166,11 @@
 
 /* Strip: History's ticket, slimmed to one line with the date across the stub. */
 
-[data-style="strip"] .card-wears .wl-pm__wears:has(.tk) {
+.card-wears .wl-pm__wears:has(.tk) {
   gap: var(--space-2);
 }
 
-[data-style="strip"] .card-wears .wl-pm__wear.tk {
+.card-wears .wl-pm__wear.tk {
   --tk-stub: var(--strip-stub);
   --tk-notch: 7px;
   --tk-padding: var(--space-3);
@@ -179,35 +181,85 @@
 
 /* The stub sits on the left: the paper is mirrored, and the date and padding swap sides. */
 
-[data-style="strip"] .card-wears .wl-pm__wear.tk {
+.card-wears .wl-pm__wear.tk {
   padding-right: var(--tk-padding);
   padding-left: calc(var(--tk-stub) + var(--tk-padding));
 }
 
-[data-style="strip"] .card-wears .tk-paper {
+.card-wears .tk-paper {
   scale: -1 1;
 }
 
-[data-style="strip"] .card-wears .tk-edge {
+.card-wears .tk-edge {
   right: auto;
   left: 0;
 }
 
-[data-style="strip"] .card-wears .wl-pm__names {
+.card-wears .wl-pm__names {
   font-size: var(--font-size-sm);
 }
 
-[data-style="strip"] .card-wears .tk-date {
+.card-wears .tk-date {
   flex-direction: row;
   align-items: baseline;
   gap: 0.4em;
 }
 
-[data-style="strip"] .card-wears .tk-date__weekday {
+.card-wears .tk-date__weekday {
   display: none;
 }
 
-[data-style="strip"] .card-wears .tk-date__day {
+.card-wears .tk-date__day {
   margin: 0;
   font-size: var(--font-size-md);
+}
+
+/* Folder versions: one line under the tabs, rising around the current one like a folder's tab. */
+
+.card-tabs__bar {
+  position: relative;
+}
+
+[data-style="folder"] .card-tabs__list,
+[data-style="manila"] .card-tabs__list,
+[data-style="files"] .card-tabs__list {
+  padding-bottom: var(--space-1);
+}
+
+.folder-line {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.folder-line path {
+  fill: none;
+  stroke-width: var(--folder-weight);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.folder-line__front {
+  stroke: var(--color-text);
+}
+
+.folder-line__back {
+  stroke: color-mix(in oklch, var(--color-text) 35%, var(--color-background));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .folder-line path {
+    transition: d var(--nav-morph) var(--nav-morph-easing);
+  }
+}
+
+/* Without the wave mark, the label sits alone in its folder and nothing is pushed. */
+
+[data-mark="None"] .nav-slot {
+  display: none;
+}
+
+[data-mark="None"] .card-tabs__tab {
+  --nav-push: 0px;
 }
