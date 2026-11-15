@@ -21,7 +21,7 @@ export function HistoryPage() {
       <div className="wl-rail" aria-hidden="true" />
       <main className="wl-main">
         <h1>
-          <VisuallyHidden>History</VisuallyHidden>
+          <VisuallyHidden>Scend of the day</VisuallyHidden>
         </h1>
         <Prompt isOpen={isOpen} onOpen={log.startNew} />
         <History log={log} byId={byId} stampWidth={STAMP_WIDTH_REM} spread={LAYER_SPREAD} />

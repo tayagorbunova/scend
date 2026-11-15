@@ -78,7 +78,7 @@ export function AppRoutes() {
           <Route
             path={`${HISTORY_ROUTE}/*`}
             element={
-              <Titled title="History">
+              <Titled title="Scend of the day">
                 <HistoryPage />
               </Titled>
             }

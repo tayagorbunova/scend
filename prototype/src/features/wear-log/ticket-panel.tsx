@@ -430,7 +430,7 @@ export function TicketPanel({ isEditing, initialDraft, collection, byId, recentI
         {deleting === "error" ? (
           <Message kind="alert">Couldn't delete this wear. Try again.</Message>
         ) : (
-          <p>It goes from your History. Your stamps stay in the collection.</p>
+          <p>It goes from Scend of the day. Your stamps stay in the collection.</p>
         )}
       </ConfirmPopover>
 

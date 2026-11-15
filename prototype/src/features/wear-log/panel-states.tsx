@@ -44,9 +44,9 @@ export function PanelNotFound({ onLeave }: PanelStateProps) {
       <PanelHeader title="Edit wear" onClose={onLeave} />
       <div className="wf-body">
         <div className="wf-notice">
-          <p className="wf-notice__title">This wear isn't in your History.</p>
+          <p className="wf-notice__title">This wear isn't in Scend of the day.</p>
           <p className="wf-notice__text">It may have been deleted in another tab.</p>
-          <Button onPress={onLeave}>Back to History</Button>
+          <Button onPress={onLeave}>Back to Scend of the day</Button>
         </div>
       </div>
     </>

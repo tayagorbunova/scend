@@ -135,7 +135,7 @@ export function PostmarkedHistory({ log, byId, spread, cardStampId }: Postmarked
   return (
     <section className="wl-history wl-history--pm" aria-labelledby="wl-history-title">
       <h2 id="wl-history-title" className="wl-history__title">
-        History
+        Scend of the day
       </h2>
       {log.load === "loading" && <HistorySkeleton />}
       {log.load === "failed" && (
