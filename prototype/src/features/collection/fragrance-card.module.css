@@ -93,3 +93,15 @@
   display: flex;
   gap: var(--space-2);
 }
+
+/* Lighter than the shared icon button: white paper on the band, and smaller. */
+.nav > a {
+  width: 2.25rem;
+  height: 2.25rem;
+  background: var(--color-surface);
+  font-size: var(--font-size-md);
+}
+
+.nav > a[data-pressed] {
+  background: var(--color-action-tertiary);
+}
