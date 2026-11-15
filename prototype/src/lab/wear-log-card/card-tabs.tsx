@@ -43,7 +43,6 @@ export function CardTabs({ stamp }: CardTabsProps) {
     "--index-height": `${values.height ?? 2.25}rem`,
     "--index-pad": `${values.pad ?? 1.25}rem`,
     "--index-drop": `${values.drop ?? 0.25}rem`,
-    "--index-foot": `${values.foot ?? 8}px`,
     "--index-radius": `${values.radius ?? 10}px`,
   } as CSSProperties;
 

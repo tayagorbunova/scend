@@ -16,6 +16,7 @@
   left: 0;
   display: flex;
   align-items: flex-end;
+  gap: var(--space-1);
   padding-inline: var(--space-6);
 }
 
@@ -43,34 +44,10 @@
   color: var(--color-text);
 }
 
-/* The current tab stands in front, so its foot curves over the tab beside it. */
-
 .card-tabs__tab[data-selected] {
-  z-index: 1;
   height: var(--index-height);
   background: var(--color-surface);
   color: var(--color-text);
-}
-
-/* Inward curves at the current tab's foot, so it flows into the page like a real divider tab. */
-
-.card-tabs__tab[data-selected]::before,
-.card-tabs__tab[data-selected]::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  width: var(--index-foot);
-  height: var(--index-foot);
-}
-
-.card-tabs__tab[data-selected]::before {
-  right: 100%;
-  background: radial-gradient(circle at 0 0, transparent var(--index-foot), var(--color-surface) calc(var(--index-foot) + 0.5px));
-}
-
-.card-tabs__tab[data-selected]::after {
-  left: 100%;
-  background: radial-gradient(circle at 100% 0, transparent var(--index-foot), var(--color-surface) calc(var(--index-foot) + 0.5px));
 }
 
 .card-tabs__tab[data-focus-visible] {
