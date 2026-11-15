@@ -69,10 +69,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .card-tabs__tab {
-    transition: color var(--duration-fast) var(--easing-out);
-  }
-
   .card-tabs__tab[data-selected] .nav-wave {
     transition: scale var(--nav-morph) var(--nav-morph-easing);
   }
@@ -89,6 +85,20 @@
 
   .card-tabs__tab[data-selected] .card-tabs__label {
     transition: translate var(--nav-morph) var(--nav-morph-easing);
+  }
+
+  /* In a row the current tab's extra room moves the next tab. It takes the timing of the next tab's label, so the two cancel and that label holds still. */
+
+  .card-tabs__tab {
+    transition:
+      color var(--duration-fast) var(--easing-out),
+      padding-inline-end var(--nav-morph) var(--nav-morph-easing);
+  }
+
+  .card-tabs__tab[data-selected] {
+    transition:
+      color var(--duration-fast) var(--easing-out),
+      padding-inline-end var(--nav-morph) var(--easing-standard) var(--nav-wave-delay);
   }
 }
 
