@@ -231,3 +231,38 @@
 .card-today .tk-paper {
   opacity: 0.5;
 }
+
+/* Loading: History's skeleton rows, shaped like the strips that arrive: no stamp, the date stub on the left, slimmer lines. */
+
+.card-wears .wl-pm__skeleton:has(.tk) {
+  gap: var(--space-2);
+}
+
+.card-wears .wl-pm__skeleton-row.tk {
+  --tk-stub: var(--strip-stub);
+  --tk-notch: 7px;
+  --tk-padding: var(--space-3);
+
+  flex-direction: row;
+  align-items: center;
+  min-height: var(--strip-height);
+  padding: var(--tk-padding);
+  padding-left: calc(var(--tk-stub) + var(--tk-padding));
+}
+
+.card-wears .wl-pm__skeleton-stamp {
+  display: none;
+}
+
+.card-wears .wl-pm__skeleton-lines {
+  gap: 0.375rem;
+}
+
+.card-wears .wl-pm__skeleton-line {
+  height: 0.75rem;
+}
+
+.card-wears .tk-skeleton-date {
+  width: 2.75rem;
+  height: 1rem;
+}
