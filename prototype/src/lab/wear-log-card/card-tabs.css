@@ -309,3 +309,30 @@ article:has(> [data-style="dividers"]) {
 [data-style="spine"] .card-tabs__panel > * {
   padding-inline-start: var(--space-4);
 }
+
+/* Index: paper tabs standing on the band's lower edge; the current one is white and runs into the page below. */
+
+[data-style="index"] .card-tabs__list {
+  position: absolute;
+  top: calc(var(--fragrance-card-band-height) - var(--index-height));
+  left: 0;
+  gap: var(--space-1);
+  padding-inline: var(--space-6);
+}
+
+[data-style="index"] .card-tabs__tab {
+  align-items: center;
+  min-height: 0;
+  height: var(--index-height);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: color-mix(in oklch, var(--color-surface) 55%, var(--fragrance-card-band-colour));
+}
+
+[data-style="index"][data-others="Band"] .card-tabs__tab {
+  background: color-mix(in oklch, var(--color-text) 6%, var(--fragrance-card-band-colour));
+}
+
+[data-style="index"] .card-tabs__tab[data-selected] {
+  background: var(--color-surface);
+}

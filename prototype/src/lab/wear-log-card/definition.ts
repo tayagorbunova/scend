@@ -31,6 +31,15 @@ export const wearLogCard: Exploration = {
           font: { kind: "choice", label: "Font", options: ["Mono", "Sans"], default: "Mono" },
         },
       },
+      {
+        id: "index",
+        name: "Index",
+        controls: {
+          height: { kind: "range", label: "Tab height", min: 1.5, max: 2.75, step: 0.125, unit: "rem", default: 2 },
+          others: { kind: "choice", label: "Other tabs", options: ["Paper", "Band"], default: "Paper" },
+          font: { kind: "choice", label: "Font", options: ["Mono", "Sans"], default: "Mono" },
+        },
+      },
     ],
   },
 };

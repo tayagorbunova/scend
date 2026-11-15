@@ -38,22 +38,26 @@ const TABS = [
   { id: "wear-log", label: "Wear log" },
 ];
 
+const EDGE_VERSIONS = ["dividers", "spine", "index"];
 const VERTICAL_VERSIONS = ["dividers", "spine"];
 
 export function CardTabs({ stamp }: CardTabsProps) {
   const { current, values } = useExploration("wear-log-card");
   const isVertical = VERTICAL_VERSIONS.includes(current);
+  const isOnEdge = EDGE_VERSIONS.includes(current);
   const style = {
     "--divider-out": `${values.out ?? 2}rem`,
     "--divider-top": `${values.top ?? 1}rem`,
     "--spine-width": `${values.width ?? 2.25}rem`,
+    "--index-height": `${values.height ?? 2}rem`,
   } as CSSProperties;
 
   return (
     <Tabs
       className="card-tabs"
       data-style={current}
-      data-mark={isVertical ? "None" : "Wave"}
+      data-mark={isOnEdge ? "None" : "Wave"}
+      data-others={values.others}
       data-current={values.current}
       data-font={values.font}
       orientation={isVertical ? "vertical" : "horizontal"}
