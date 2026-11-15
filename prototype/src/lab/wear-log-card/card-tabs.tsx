@@ -4,8 +4,8 @@ import type { Stamp } from "@scend/contracts";
 import { ButtonLink } from "@/ui/button-link";
 import { ScendDiary } from "@/features/diary/scend-diary";
 import { useExploration } from "../use-exploration";
-import { DayGroup, WearItem } from "@/features/wear-log/parts";
-import { LoadMore, NEW_WEAR_PATH, groupByDay, useStampsById, useWearLog } from "@/features/wear-log/shared";
+import { History } from "@/features/wear-log/history";
+import { NEW_WEAR_PATH, groupByDay, useStampsById, useWearLog } from "@/features/wear-log/shared";
 import "@/features/wear-log/wear-log.css";
 import { Wave } from "@/components/site-header/nav-mark";
 import "./card-tabs.css";
@@ -13,6 +13,9 @@ import "./card-tabs.css";
 type CardTabsProps = {
   stamp: Pick<Stamp, "id" | "fragrance">;
 };
+
+const STAMP_WIDTH_REM = 6;
+const LAYER_SPREAD = 0.15;
 
 function WearLogTab({ stamp }: CardTabsProps) {
   const { byId } = useStampsById();
@@ -24,22 +27,15 @@ function WearLogTab({ stamp }: CardTabsProps) {
       <ButtonLink href={`${NEW_WEAR_PATH}?fragrance=${stamp.id}`}>
         Log a wear
       </ButtonLink>
-      {days.map((day) => (
-        <DayGroup key={day.date} day={day}>
-          {day.wears.map((wear) => (
-            <WearItem key={wear.id} wear={wear} byId={byId} answerStyle="line" cardStampId={stamp.id} />
-          ))}
-        </DayGroup>
-      ))}
-      {/* The wears API has no per-stamp filter, so older pages load as you scroll, as on History. */}
-      <LoadMore hasMore={log.hasMore} status={log.more} onLoadMore={log.loadMore} onRetry={log.retryMore} />
+      {/* The wears API has no per-stamp filter, so this filters the loaded pages; older ones load as you scroll, as on History. */}
+      <History log={{ ...log, days }} byId={byId} stampWidth={STAMP_WIDTH_REM} spread={LAYER_SPREAD} />
     </div>
   );
 }
 
 const TABS = [
-  { id: "wear-log", label: "Wear log" },
   { id: "diary", label: "Scend diary" },
+  { id: "wear-log", label: "Wear log" },
 ];
 
 export function CardTabs({ stamp }: CardTabsProps) {
@@ -50,10 +46,11 @@ export function CardTabs({ stamp }: CardTabsProps) {
     "--nav-dash": `${dash}rem`,
     "--nav-current-dash": `${currentDash}rem`,
     "--nav-dash-ratio": (dash / currentDash).toString(),
-    "--tabs-size": `${values.size ?? 0.875}rem`,
+    "--tabs-size": `${values.size ?? 0.9375}rem`,
     "--tabs-wave": (values.wave ?? 0.8).toString(),
     "--tabs-weight": `${values.weight ?? 1.5}`,
-    "--tabs-gap": `${values.gap ?? 1.25}rem`,
+    "--tabs-gap": `${values.gap ?? 0.75}rem`,
+    "--tabs-above": `${values.above ?? 0.5}rem`,
   } as CSSProperties;
 
   return (
@@ -68,13 +65,13 @@ export function CardTabs({ stamp }: CardTabsProps) {
           </Tab>
         ))}
       </TabList>
+      <TabPanel id="diary" className="card-tabs__panel">
+        <ScendDiary stamp={stamp} />
+      </TabPanel>
       <TabPanel id="wear-log" className="card-tabs__panel">
         <Suspense fallback={null}>
           <WearLogTab stamp={stamp} />
         </Suspense>
-      </TabPanel>
-      <TabPanel id="diary" className="card-tabs__panel">
-        <ScendDiary stamp={stamp} />
       </TabPanel>
     </Tabs>
   );
