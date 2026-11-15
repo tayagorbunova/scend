@@ -82,7 +82,7 @@ function PostmarkedWear({ wear, byId, spread, cardStampId, onEdit }: PostmarkedW
         {!cardStampId && <span className="wl-pm__names">{shortNames(names)}</span>}
         {others.length > 0 && (
           <span className="wl-pm__names">
-            <span className="wl-layering__tag">Layered</span> with {shortNames(others.map((id) => nameOf(byId, id)))}
+            Layered with {shortNames(others.map((id) => nameOf(byId, id)))}
           </span>
         )}
         {isBare && <span className="wl-pm__names">Worn</span>}

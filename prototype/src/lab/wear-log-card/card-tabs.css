@@ -319,12 +319,3 @@
   padding: 0;
   list-style: none;
 }
-
-/* "Layered" reads as pink words in the sentence, not a tag. */
-
-.card-wears .wl-layering__tag {
-  padding: 0;
-  border: 0;
-  font-size: inherit;
-  line-height: inherit;
-}

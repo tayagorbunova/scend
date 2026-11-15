@@ -29,7 +29,7 @@ export function DiaryWears({ log, days, byId, cardStampId }: WearListProps) {
               <div className="diary-entry__body">
                 {others && (
                   <p className="wl-layering">
-                    <span className="wl-layering__tag">Layered</span> with {others}
+                    Layered with {others}
                   </p>
                 )}
                 <EmojiTags wear={wear} />
