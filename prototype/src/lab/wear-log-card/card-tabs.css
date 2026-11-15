@@ -169,3 +169,11 @@
 .card-wears .tk-date__day {
   font-size: var(--font-size-lg);
 }
+
+/* The smaller stamp fits beside the text on a much narrower list than History's 36rem. */
+
+@container (width >= 24rem) {
+  .card-wears .wl-pm__wear {
+    grid-template-columns: calc(var(--wl-pm-stamp) * (1 + var(--wl-pm-spread-max)) + var(--space-2)) minmax(0, 1fr);
+  }
+}
