@@ -11,8 +11,8 @@ type Page = { id: string; label: string; href: string };
 
 const PAGES: Page[] = [
   { id: "account", label: "Account", href: ACCOUNT_ROUTE },
-  { id: "wear-log", label: "Scend of the day", href: WEAR_LOG_PATH },
   { id: "collection", label: "My collection", href: COLLECTION_ROUTE },
+  { id: "wear-log", label: "Scend of the day", href: WEAR_LOG_PATH },
 ];
 
 function pageAt(pathname: string) {
