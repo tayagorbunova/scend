@@ -16,7 +16,6 @@
   left: 0;
   display: flex;
   align-items: flex-end;
-  gap: var(--space-1);
   padding-inline: var(--space-6);
 }
 
@@ -44,7 +43,10 @@
   color: var(--color-text);
 }
 
+/* The current tab stands in front, so its foot curves over the tab beside it. */
+
 .card-tabs__tab[data-selected] {
+  z-index: 1;
   height: var(--index-height);
   background: var(--color-surface);
   color: var(--color-text);
