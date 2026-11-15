@@ -202,27 +202,12 @@
   font-size: var(--font-size-md);
 }
 
-/* Log hint placements */
+/* Today's blank ticket above the log: paler paper, stretched to the list's width. */
+
+.card-today {
+  align-self: stretch;
+}
 
 .card-today .tk-paper {
   opacity: 0.5;
-}
-
-[data-hint="heading"] {
-  display: grid;
-}
-
-[data-hint="heading"] > * {
-  grid-area: 1 / 1;
-}
-
-[data-hint="heading"] .card-wears__prompt {
-  z-index: 1;
-  justify-self: end;
-}
-
-/* shortcut: pulls up only by the card's gap, so the space varies with the header's room for the stamp (8px under a two-line title, 24px under a one-line one); a real version would sit in the header. */
-
-[data-hint="caption"] .card-wears__prompt {
-  margin-top: calc(var(--space-2) - var(--space-4));
 }

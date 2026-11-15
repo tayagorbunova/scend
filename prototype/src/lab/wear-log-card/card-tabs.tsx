@@ -3,7 +3,6 @@ import { Link, SelectionIndicator, Tab, TabList, TabPanel, Tabs } from "react-ar
 import type { Stamp } from "@scend/contracts";
 import { renderNextLink } from "@/ui/next-link";
 import { ScendDiary } from "@/features/diary/scend-diary";
-import { useExploration } from "../use-exploration";
 import { History } from "@/features/wear-log/history";
 import { NEW_WEAR_PATH, groupByDay, useStampsById, useWearLog } from "@/features/wear-log/shared";
 import "@/features/wear-log/wear-log.css";
@@ -32,7 +31,7 @@ function TodayTicket({ stampId }: { stampId: string }) {
   const today = new Date();
 
   return (
-    <li className="wl-pm__wear tk card-today">
+    <div className="wl-pm__wear tk card-today">
       <span className="tk-paper" aria-hidden="true" />
       <span className="wl-pm__body">
         <LogPrompt stampId={stampId} />
@@ -43,20 +42,18 @@ function TodayTicket({ stampId }: { stampId: string }) {
           <span className="tk-date__month">{today.toLocaleDateString("en-GB", { month: "short" })}</span>
         </span>
       </span>
-    </li>
+    </div>
   );
 }
 
-type WearLogTabProps = CardTabsProps & { hint: string };
-
-function WearLogTab({ stamp, hint }: WearLogTabProps) {
+function WearLogTab({ stamp }: CardTabsProps) {
   const { byId } = useStampsById();
   const log = useWearLog();
   const days = groupByDay(log.wears.filter((wear) => wear.stampIds.includes(stamp.id)));
 
   return (
-    <div className="card-wears" data-hint={hint}>
-      {hint !== "ticket" && <LogPrompt stampId={stamp.id} />}
+    <div className="card-wears">
+      <TodayTicket stampId={stamp.id} />
       {/* The wears API has no per-stamp filter, so this filters the loaded pages; older ones load as you scroll, as on History. */}
       <History
         log={{ ...log, days }}
@@ -64,7 +61,6 @@ function WearLogTab({ stamp, hint }: WearLogTabProps) {
         stampWidth={STAMP_WIDTH_REM}
         spread={LAYER_SPREAD}
         cardStampId={stamp.id}
-        lead={hint === "ticket" ? <TodayTicket stampId={stamp.id} /> : undefined}
       />
     </div>
   );
@@ -76,8 +72,6 @@ const TABS = [
 ];
 
 export function CardTabs({ stamp }: CardTabsProps) {
-  const { current } = useExploration("wear-log-card");
-
   return (
     <Tabs className="card-tabs">
       <TabList className="card-tabs__list" aria-label="Fragrance sections">
@@ -93,7 +87,7 @@ export function CardTabs({ stamp }: CardTabsProps) {
       </TabPanel>
       <TabPanel id="wear-log" className="card-tabs__panel">
         <Suspense fallback={null}>
-          <WearLogTab stamp={stamp} hint={current} />
+          <WearLogTab stamp={stamp} />
         </Suspense>
       </TabPanel>
     </Tabs>

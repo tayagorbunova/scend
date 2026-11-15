@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { PostmarkedHistory } from "./history-postmarked";
 import type { SavedStamp, WearLog } from "./shared";
 
@@ -8,10 +8,9 @@ type HistoryProps = {
   stampWidth: number;
   spread: number;
   cardStampId?: string;
-  lead?: ReactNode;
 };
 
-export function History({ log, byId, stampWidth, spread, cardStampId, lead }: HistoryProps) {
+export function History({ log, byId, stampWidth, spread, cardStampId }: HistoryProps) {
   const style = {
     "--wl-pm-stamp": `${stampWidth}rem`,
     "--wl-pm-spread-max": spread,
@@ -19,7 +18,7 @@ export function History({ log, byId, stampWidth, spread, cardStampId, lead }: Hi
 
   return (
     <div style={style}>
-      <PostmarkedHistory log={log} byId={byId} spread={spread} cardStampId={cardStampId} lead={lead} />
+      <PostmarkedHistory log={log} byId={byId} spread={spread} cardStampId={cardStampId} />
     </div>
   );
 }
