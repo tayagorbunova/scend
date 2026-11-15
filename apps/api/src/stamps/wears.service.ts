@@ -6,7 +6,7 @@ import {
   type WearPage,
   type WriteWearRequest,
 } from "@scend/contracts";
-import { and, asc, desc, eq, inArray, notExists, sql } from "drizzle-orm";
+import { and, asc, desc, eq, exists, inArray, notExists, sql } from "drizzle-orm";
 import type { SessionUser } from "../auth/index.ts";
 import { DatabaseService, type DatabaseTransaction } from "../database/index.ts";
 import { ApiException } from "../errors/index.ts";
@@ -15,6 +15,11 @@ import { decodeWearCursor, encodeWearCursor } from "./helpers/wear-cursor.ts";
 import { wears, wearStamps } from "./wears.schema.ts";
 
 type WearRow = typeof wears.$inferSelect;
+
+type WearListQuery = {
+  cursor: string | undefined;
+  stampId: Stamp["id"] | undefined;
+};
 
 type ApiErrorDetails = ConstructorParameters<typeof ApiException>;
 
@@ -119,8 +124,8 @@ export class WearsService {
     return wear;
   }
 
-  listWears(userId: SessionUser["id"], cursorValue: string | undefined): Promise<WearPage> {
-    const cursor = cursorValue === undefined ? undefined : decodeWearCursor(cursorValue);
+  listWears(userId: SessionUser["id"], query: WearListQuery): Promise<WearPage> {
+    const cursor = query.cursor === undefined ? undefined : decodeWearCursor(query.cursor);
 
     if (cursor === null) {
       throw new ApiException(...INVALID_CURSOR_ERROR);
@@ -134,6 +139,16 @@ export class WearsService {
           .where(
             and(
               eq(wears.userId, userId),
+              query.stampId === undefined
+                ? undefined
+                : exists(
+                    tx
+                      .select({ wearId: wearStamps.wearId })
+                      .from(wearStamps)
+                      .where(
+                        and(eq(wearStamps.wearId, wears.id), eq(wearStamps.stampId, query.stampId)),
+                      ),
+                  ),
               cursor &&
                 sql`(${wears.wornOn}, ${wears.createdAt}, ${wears.id}) < (${cursor.wornOn}::date, ${cursor.createdAt}::timestamptz, ${cursor.id}::uuid)`,
             ),
