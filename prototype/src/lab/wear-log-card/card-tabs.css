@@ -1,4 +1,16 @@
+/* The tabs borrow the site nav's line: a flat dash that widens and bends into a wave when current. */
+
 .card-tabs {
+  --nav-line: 1.5rem;
+  --nav-rest-ink: 46%;
+  --nav-gap-inline: var(--space-3);
+  --nav-current-gap: 1rem;
+  --nav-push: calc(var(--nav-current-dash) - var(--nav-dash) + var(--nav-current-gap) - var(--nav-gap-inline));
+  --nav-tilt: 6deg;
+  --nav-morph: var(--duration-medium);
+  --nav-morph-easing: var(--easing-spring);
+  --nav-wave-delay: 30ms;
+
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
@@ -14,28 +26,122 @@
 
 .card-tabs__tab {
   display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 2rem;
-  color: var(--color-text-muted);
-  font-size: var(--tabs-size, var(--font-size-sm));
+  align-items: flex-start;
+  gap: var(--nav-gap-inline);
+  min-height: var(--size-control-md);
+  padding-block: calc((var(--size-control-md) - var(--nav-line)) / 2);
+  color: color-mix(in oklch, var(--color-text) var(--nav-rest-ink), var(--color-background));
+  font-size: var(--font-size-md);
+  line-height: var(--nav-line);
   cursor: pointer;
   outline: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.card-tabs__tab[data-selected] {
-  color: var(--color-text);
-  font-weight: var(--font-weight-medium);
-}
-
-.card-tabs__tab[data-hovered] {
+.card-tabs__tab[data-selected],
+.card-tabs__tab[data-hovered],
+.card-tabs__tab[data-pressed] {
   color: var(--color-text);
 }
 
 .card-tabs__tab[data-focus-visible] {
-  outline: var(--border-width-medium) solid var(--color-focus-ring);
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: var(--space-1);
-  border-radius: var(--space-1);
+  border-radius: var(--radius-pill);
+}
+
+.card-tabs__label {
+  display: inline-block;
+}
+
+.card-tabs__tab[data-pressed] .nav-slot {
+  rotate: calc(-1 * var(--nav-tilt));
+  scale: 0.85;
+}
+
+.card-tabs__tab[data-selected] .nav-wave {
+  scale: 1 1;
+}
+
+.card-tabs__tab[data-selected] .nav-wave__line {
+  stroke-width: var(--tabs-weight);
+  scale: 1 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-tabs__tab {
+    transition: color var(--duration-fast) var(--easing-out);
+  }
+
+  .card-tabs__tab[data-selected] .nav-wave {
+    transition: scale var(--nav-morph) var(--nav-morph-easing);
+  }
+
+  .card-tabs__tab[data-selected] .nav-wave__line {
+    transition:
+      scale var(--nav-morph) var(--nav-morph-easing) var(--nav-wave-delay),
+      stroke-width var(--nav-morph) var(--easing-out) var(--nav-wave-delay);
+  }
+
+  .card-tabs__label {
+    transition: translate var(--nav-morph) var(--easing-standard) var(--nav-wave-delay);
+  }
+
+  .card-tabs__tab[data-selected] .card-tabs__label {
+    transition: translate var(--nav-morph) var(--nav-morph-easing);
+  }
+}
+
+/* Echo and Margin: the nav's own layout, dash before the label, the current label pushed right. */
+
+:is([data-style="echo"], [data-style="margin"]) .card-tabs__tab[data-selected] {
+  padding-inline-end: var(--nav-push);
+}
+
+:is([data-style="echo"], [data-style="margin"]) .card-tabs__tab[data-selected] .card-tabs__label {
+  translate: var(--nav-push) 0;
+}
+
+/* Squiggle: the line sits under the label; resting it's a short flat stroke, current it spans the label as a wave. */
+
+[data-style="squiggle"] .card-tabs__tab {
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: var(--space-1);
+}
+
+[data-style="squiggle"] .nav-slot {
+  width: 100%;
+  height: 12px;
+}
+
+[data-style="squiggle"] .nav-wave {
+  top: 0;
+  width: 100%;
+  scale: var(--tabs-rest) 1;
+}
+
+[data-style="squiggle"] .card-tabs__tab[data-selected] .nav-wave {
+  scale: 1 1;
+}
+
+/* Margin: the tabs stand in a column beside the panel, like the site's rail. */
+
+[data-style="margin"] {
+  display: grid;
+  grid-template-columns: var(--tabs-column) minmax(0, 1fr);
+  column-gap: var(--tabs-gap);
+  align-items: start;
+}
+
+[data-style="margin"] .card-tabs__list {
+  flex-direction: column;
+  gap: 0;
+  padding-inline-end: 0;
+}
+
+[data-style="margin"] .card-tabs__panel > * {
+  padding-inline-start: 0;
 }
 
 .card-tabs__panel {
@@ -49,62 +155,6 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/* Dashes */
-
-[data-style="dashes"] .card-tabs__tab::before {
-  content: "";
-  width: var(--tabs-dash);
-  border-top: var(--border-width-thin) solid currentColor;
-}
-
-[data-style="dashes"] .card-tabs__tab[data-selected]::before {
-  width: var(--tabs-active-dash);
-  border-top-width: var(--border-width-medium);
-}
-
-/* Underline */
-
-[data-style="underline"] .card-tabs__list {
-  border-bottom: var(--border-width-thin) solid var(--color-surface-muted);
-}
-
-[data-style="underline"] .card-tabs__tab {
-  min-height: 2.5rem;
-  margin-bottom: -1px;
-  border-bottom: var(--tabs-line) solid transparent;
-}
-
-[data-style="underline"] .card-tabs__tab[data-selected] {
-  border-bottom-color: var(--color-text);
-}
-
-/* Pills */
-
-[data-style="pills"] .card-tabs__list {
-  gap: var(--space-1);
-}
-
-[data-style="pills"] .card-tabs__tab {
-  padding: 0 var(--space-4);
-  border-radius: var(--tabs-radius);
-  background: var(--color-surface-raised);
-}
-
-[data-style="pills"][data-fill="Dark"] .card-tabs__tab[data-selected] {
-  background: var(--color-action-primary);
-  color: var(--color-text-inverse);
-}
-
-[data-style="pills"][data-fill="Accent"] .card-tabs__tab[data-selected] {
-  background: var(--color-surface-accent);
-  box-shadow: inset 0 0 0 1px var(--color-border-accent);
-}
-
-[data-style="pills"][data-fill="White"] .card-tabs__tab[data-selected] {
-  background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
 }
 
 /* Wear log tab */

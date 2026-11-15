@@ -7,6 +7,7 @@ import { useExploration } from "../use-exploration";
 import { DayGroup, WearItem } from "@/features/wear-log/parts";
 import { LoadMore, NEW_WEAR_PATH, groupByDay, useStampsById, useWearLog } from "@/features/wear-log/shared";
 import "@/features/wear-log/wear-log.css";
+import { Wave } from "@/components/site-header/nav-mark";
 import "./card-tabs.css";
 
 type CardTabsProps = {
@@ -36,26 +37,40 @@ function WearLogTab({ stamp }: CardTabsProps) {
   );
 }
 
+const TABS = [
+  { id: "wear-log", label: "Wear log" },
+  { id: "diary", label: "Scend diary" },
+];
+
 export function CardTabs({ stamp }: CardTabsProps) {
   const { current, values, key } = useExploration("wear-log-card");
   const style = {
-    "--tabs-dash": `${values.dash ?? 1}rem`,
-    "--tabs-active-dash": `${values.activeDash ?? 2}rem`,
+    "--nav-dash": `${values.dash ?? 1.25}rem`,
+    "--nav-current-dash": `${values.currentDash ?? 1.75}rem`,
+    "--nav-dash-ratio": (Number(values.dash ?? 1.25) / Number(values.currentDash ?? 1.75)).toString(),
+    "--tabs-rest": (values.rest ?? 0.3).toString(),
+    "--tabs-weight": `${values.weight ?? 1.75}`,
     "--tabs-gap": `${values.gap ?? 1.5}rem`,
-    "--tabs-line": `${values.thickness ?? 2}px`,
-    "--tabs-size": `${values.size ?? 0.875}rem`,
-    "--tabs-radius": `${values.radius ?? 24}px`,
+    "--tabs-column": `${values.column ?? 9}rem`,
   } as CSSProperties;
 
   return (
-    <Tabs key={key} className="card-tabs" data-style={current} data-fill={values.fill} style={style}>
+    <Tabs
+      key={key}
+      className="card-tabs"
+      data-style={current}
+      orientation={current === "margin" ? "vertical" : "horizontal"}
+      style={style}
+    >
       <TabList className="card-tabs__list" aria-label="Fragrance sections">
-        <Tab id="wear-log" className="card-tabs__tab">
-          Wear log
-        </Tab>
-        <Tab id="diary" className="card-tabs__tab">
-          Scend diary
-        </Tab>
+        {TABS.map((tab) => (
+          <Tab key={tab.id} id={tab.id} className="card-tabs__tab">
+            <span className="nav-slot" aria-hidden="true">
+              <Wave className="nav-wave" />
+            </span>
+            <span className="card-tabs__label">{tab.label}</span>
+          </Tab>
+        ))}
       </TabList>
       <TabPanel id="wear-log" className="card-tabs__panel">
         <Suspense fallback={null}>

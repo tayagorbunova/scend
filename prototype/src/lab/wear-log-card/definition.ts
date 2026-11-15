@@ -8,29 +8,29 @@ export const wearLogCard: Exploration = {
     kind: "versions",
     versions: [
       {
-        id: "dashes",
-        name: "Dashes",
+        id: "echo",
+        name: "Echo",
         controls: {
-          dash: { kind: "range", label: "Dash", min: 0.5, max: 3, step: 0.25, unit: "rem", default: 1 },
-          activeDash: { kind: "range", label: "Current dash", min: 1, max: 5, step: 0.25, unit: "rem", default: 2 },
+          dash: { kind: "range", label: "Dash", min: 0.75, max: 2, step: 0.125, unit: "rem", default: 1.25 },
+          currentDash: { kind: "range", label: "Current wave", min: 1.25, max: 3, step: 0.125, unit: "rem", default: 1.75 },
           gap: { kind: "range", label: "Tab gap", min: 0.5, max: 3, step: 0.25, unit: "rem", default: 1.5 },
         },
       },
       {
-        id: "underline",
-        name: "Underline",
+        id: "squiggle",
+        name: "Squiggle",
         controls: {
-          thickness: { kind: "range", label: "Line", min: 1, max: 4, step: 1, unit: "px", default: 2 },
+          rest: { kind: "range", label: "Resting line", min: 0, max: 1, step: 0.05, unit: "", default: 0.3 },
+          weight: { kind: "range", label: "Wave weight", min: 1, max: 3, step: 0.25, unit: "px", default: 1.75 },
           gap: { kind: "range", label: "Tab gap", min: 0.5, max: 3, step: 0.25, unit: "rem", default: 1.5 },
-          size: { kind: "range", label: "Text size", min: 0.75, max: 1.25, step: 0.0625, unit: "rem", default: 0.875 },
         },
       },
       {
-        id: "pills",
-        name: "Pills",
+        id: "margin",
+        name: "Margin",
         controls: {
-          radius: { kind: "range", label: "Radius", min: 0, max: 24, step: 1, unit: "px", default: 24 },
-          fill: { kind: "choice", label: "Selected", options: ["Dark", "Accent", "White"], default: "Dark" },
+          column: { kind: "range", label: "Column", min: 7, max: 12, step: 0.5, unit: "rem", default: 9 },
+          gap: { kind: "range", label: "Column gap", min: 0, max: 4, step: 0.25, unit: "rem", default: 1 },
         },
       },
     ],
