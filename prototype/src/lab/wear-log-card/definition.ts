@@ -14,7 +14,7 @@ export const wearLogCard: Exploration = {
           height: { kind: "range", label: "Tab height", min: 1.75, max: 3, step: 0.125, unit: "rem", default: 2.25 },
           pad: { kind: "range", label: "Side room", min: 0.75, max: 2, step: 0.125, unit: "rem", default: 1.25 },
           drop: { kind: "range", label: "Back tab drop", min: 0, max: 0.75, step: 0.0625, unit: "rem", default: 0.25 },
-          radius: { kind: "range", label: "Corner", min: 4, max: 16, step: 1, unit: "px", default: 10 },
+          radius: { kind: "range", label: "Corner", min: 2, max: 16, step: 1, unit: "px", default: 6 },
           others: { kind: "choice", label: "Other tabs", options: ["Paper", "Band"], default: "Paper" },
           font: { kind: "choice", label: "Font", options: ["Mono", "Sans"], default: "Mono" },
         },
