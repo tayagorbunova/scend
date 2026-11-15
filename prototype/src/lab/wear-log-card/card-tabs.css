@@ -87,28 +87,38 @@
     transition: translate var(--nav-morph) var(--nav-morph-easing);
   }
 
-  /* In a row the current tab's extra room moves the next tab. It takes the timing of the next tab's label, so the two cancel and that label holds still. */
-
   .card-tabs__tab {
-    transition:
-      color var(--duration-fast) var(--easing-out),
-      padding-inline-end var(--nav-morph) var(--nav-morph-easing);
+    transition: color var(--duration-fast) var(--easing-out);
   }
 
-  .card-tabs__tab[data-selected] {
+  [data-style="echo"] .nav-slot {
     transition:
-      color var(--duration-fast) var(--easing-out),
-      padding-inline-end var(--nav-morph) var(--easing-standard) var(--nav-wave-delay);
+      rotate var(--duration-fast) var(--easing-spring),
+      scale var(--duration-fast) var(--easing-spring),
+      translate var(--nav-morph) var(--easing-standard) var(--nav-wave-delay);
+  }
+
+  [data-style="echo"] .card-tabs__tab[data-selected] ~ .card-tabs__tab .nav-slot {
+    transition:
+      rotate var(--duration-fast) var(--easing-spring),
+      scale var(--duration-fast) var(--easing-spring),
+      translate var(--nav-morph) var(--nav-morph-easing);
   }
 }
 
-/* Echo and Margin: the nav's own layout, dash before the label, the current label pushed right. */
+/* Echo and Margin: the nav's own layout, dash before the label, the current label pushed right. Every tab keeps the push's room, so nothing reflows. */
 
-:is([data-style="echo"], [data-style="margin"]) .card-tabs__tab[data-selected] {
+:is([data-style="echo"], [data-style="margin"]) .card-tabs__tab {
   padding-inline-end: var(--nav-push);
 }
 
 :is([data-style="echo"], [data-style="margin"]) .card-tabs__tab[data-selected] .card-tabs__label {
+  translate: var(--nav-push) 0;
+}
+
+/* In a row, tabs after the current one slide along with its push, so their labels never move. */
+
+[data-style="echo"] .card-tabs__tab[data-selected] ~ .card-tabs__tab :is(.nav-slot, .card-tabs__label) {
   translate: var(--nav-push) 0;
 }
 
