@@ -71,6 +71,7 @@ function WearLogTab({ stamp, state }: WearLogTabProps) {
       <TodayTicket stampId={stamp.id} />
       {/* The wears API has no per-stamp filter, so this filters the loaded pages; older ones load as you scroll, as on History. */}
       {/* With nothing logged, today's ticket is the whole log: History's own empty message talks about its page. */}
+      {!hasList && <p className="card-wears__empty">Nothing logged yet. Every day you wear it gets its own ticket here.</p>}
       {hasList && (
         <History
           log={{ ...log, days, startEditing }}
