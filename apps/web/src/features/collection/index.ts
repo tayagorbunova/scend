@@ -5,7 +5,7 @@ export { FolderNotFound } from "./components/folder-not-found/folder-not-found";
 export { FolderStampGrid } from "./components/folder-stamp-grid/folder-stamp-grid";
 export { FolderTransition } from "./components/folder-transition/folder-transition";
 export { CreateStampLink } from "./components/create-stamp-link/create-stamp-link";
-export { FragranceCardPage } from "./components/fragrance-card-page/fragrance-card-page";
+export { FragranceCardLayout } from "./components/fragrance-card-layout/fragrance-card-layout";
 export { SavedStampGrid } from "./components/saved-stamp-grid/saved-stamp-grid";
 export { Shelf } from "./components/shelf/shelf";
 export { PanelContentTransition } from "./components/panel-content-transition/panel-content-transition";

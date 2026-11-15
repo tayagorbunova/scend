@@ -4,13 +4,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--size-control-md);
-  height: var(--size-control-md);
+  width: var(--size-button-sm);
+  height: var(--size-button-sm);
   padding: 0;
   border: var(--border-width-thin) solid transparent;
   border-radius: var(--radius-sm);
   font: inherit;
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-md);
   text-decoration: none;
   cursor: pointer;
 }
@@ -28,7 +28,7 @@
 }
 
 .tertiary {
-  background: var(--color-action-tertiary);
+  background: var(--color-surface);
   color: var(--color-text-label);
 }
 
@@ -37,7 +37,7 @@
 }
 
 .tertiary[data-pressed] {
-  background: var(--color-action-tertiary-pressed);
+  background: var(--color-action-tertiary);
 }
 
 .brand {

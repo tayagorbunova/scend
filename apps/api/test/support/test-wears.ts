@@ -54,12 +54,17 @@ export function getWear(user: TestUser, wearId: string) {
   return user.agent.get(`/wears/${wearId}`);
 }
 
-export function getWearPage(user: TestUser, cursor?: string) {
-  return user.agent.get("/wears").query(cursor ? { cursor } : {});
+type WearPageQuery = {
+  cursor?: string;
+  stampId?: string;
+};
+
+export function getWearPage(user: TestUser, query: WearPageQuery = {}) {
+  return user.agent.get("/wears").query(query);
 }
 
-export async function listWearPage(user: TestUser, cursor?: string) {
-  const response = await getWearPage(user, cursor).expect(200);
+export async function listWearPage(user: TestUser, query: WearPageQuery = {}) {
+  const response = await getWearPage(user, query).expect(200);
 
   return wearPageSchema.parse(response.body);
 }
@@ -69,7 +74,7 @@ export async function listAllWears(user: TestUser) {
   let cursor: string | undefined;
 
   do {
-    const page = await listWearPage(user, cursor);
+    const page = await listWearPage(user, { cursor });
 
     items.push(...page.items);
     cursor = page.nextCursor ?? undefined;

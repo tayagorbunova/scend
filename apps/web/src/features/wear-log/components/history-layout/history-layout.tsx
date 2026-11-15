@@ -17,7 +17,7 @@ export async function HistoryLayout({ children }: PropsWithChildren) {
       <div className={styles.headerSpace} aria-hidden="true" />
       <main className={styles.main}>
         <h1 className={styles.title}>
-          <VisuallyHidden>History</VisuallyHidden>
+          <VisuallyHidden>Scend of the day</VisuallyHidden>
         </h1>
         <WearPrompt />
         <WearHistory stamps={stamps} />

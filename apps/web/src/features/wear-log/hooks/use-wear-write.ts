@@ -13,7 +13,7 @@ type WearWrite =
 
 const SAVE_MESSAGES = {
   WEAR_STAMP_UNAVAILABLE: "One of these fragrances isn't in your collection any more.",
-  WEAR_NOT_FOUND: "This wear isn't in your History any more.",
+  WEAR_NOT_FOUND: "This wear can't be found any more.",
 };
 
 const SAVE_FALLBACK = "Couldn't save this wear. Check your connection and try again.";

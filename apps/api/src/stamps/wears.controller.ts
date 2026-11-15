@@ -11,9 +11,11 @@ import {
   Query,
 } from "@nestjs/common";
 import {
+  stampSchema,
   wearCursorSchema,
   wearSchema,
   writeWearSchema,
+  type Stamp,
   type Wear,
   type WearPage,
   type WriteWearRequest,
@@ -29,8 +31,9 @@ export class WearsController {
   listWears(
     @CurrentUser() user: SessionUser,
     @Query("cursor", { schema: wearCursorSchema.optional() }) cursor: string | undefined,
+    @Query("stampId", { schema: stampSchema.shape.id.optional() }) stampId: Stamp["id"] | undefined,
   ): Promise<WearPage> {
-    return this.wears.listWears(user.id, cursor);
+    return this.wears.listWears(user.id, { cursor, stampId });
   }
 
   @Get("wears/:wearId")

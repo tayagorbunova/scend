@@ -3,30 +3,10 @@
   flex-direction: column;
 }
 
-.periods {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-}
-
-.period {
+.loading {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-}
-
-.periodTitle {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-}
-
-.periodTitle[data-near-viewport] {
-  /* CSS Modules rename identifiers in view-transition-* values, but not inside custom properties. */
-  --wear-history-period-transition-class: wear-log-shift;
-
-  view-transition-name: var(--wear-history-period-name);
-  view-transition-class: var(--wear-history-period-transition-class);
 }
 
 /* Holds the first heading's place while loading, so the list doesn't jump when it arrives. */
@@ -69,7 +49,6 @@
 
 /* What replaces the skeleton fades in, like the collection's stamps, instead of cutting in. */
 @media (prefers-reduced-motion: no-preference) {
-  .periods,
   .notice {
     animation: appear var(--duration-medium) var(--easing-out);
   }

@@ -72,24 +72,32 @@ export function useLeaveGuard(onLeave: LeaveHandler) {
   }, [handlerRef, onLeave]);
 }
 
-export function useLeave() {
+export function useCanLeave() {
   const handlerRef = useLeaveHandlerRef();
+
+  return function canLeave(href: string) {
+    return !handlerRef.current?.(href);
+  };
+}
+
+export function useLeave() {
+  const canLeave = useCanLeave();
   const router = useRouter();
 
   return function leave(href: string) {
-    if (!handlerRef.current?.(href)) {
+    if (canLeave(href)) {
       router.push(href);
     }
   };
 }
 
 export function useGuardedLinkClicks() {
-  const handlerRef = useLeaveHandlerRef();
+  const canLeave = useCanLeave();
 
   return function handleClickCapture(event: MouseEvent<HTMLElement>) {
     const href = getInternalHref(event);
 
-    if (href && handlerRef.current?.(href)) {
+    if (href && !canLeave(href)) {
       event.preventDefault();
       event.stopPropagation();
     }

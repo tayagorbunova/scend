@@ -1,0 +1,19 @@
+.textLink {
+  border-radius: var(--radius-xs);
+  color: var(--color-text-accent);
+  font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+  text-decoration-thickness: var(--border-width-thin);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.textLink[data-hovered],
+.textLink[data-pressed] {
+  color: var(--color-text-accent-strong);
+}
+
+.textLink[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}

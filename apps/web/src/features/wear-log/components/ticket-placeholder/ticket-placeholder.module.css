@@ -1,0 +1,30 @@
+.placeholder {
+  --ticket-placeholder-pulse-duration: 1.4s;
+  --ticket-placeholder-pulse-delay: 400ms;
+  --ticket-placeholder-pulse-opacity: 0.55;
+}
+
+.bar {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: var(--ticket-placeholder-pulse-opacity);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .placeholder {
+    animation: pulse var(--ticket-placeholder-pulse-duration) var(--easing-in-out)
+      var(--ticket-placeholder-pulse-delay) infinite;
+  }
+}
+
+@media (forced-colors: active) {
+  .bar {
+    border: var(--border-width-thin) solid GrayText;
+  }
+}

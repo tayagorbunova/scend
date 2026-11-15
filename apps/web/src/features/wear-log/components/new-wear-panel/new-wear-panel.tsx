@@ -4,7 +4,6 @@ import { getLocalTimeZone, today } from "@internationalized/date";
 import type { Stamp, WriteWearRequest } from "@scend/contracts";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { HISTORY_ROUTE } from "@/lib/routes";
 import { useRecentWears } from "../../hooks/use-recent-wears";
 import { useWearWrite } from "../../hooks/use-wear-write";
 import { WearForm } from "../wear-form/wear-form";
@@ -13,12 +12,14 @@ import { WearPanelSkeleton } from "../wear-panel-skeleton/wear-panel-skeleton";
 
 type NewWearPanelProps = {
   stamps: Stamp[];
+  pickedStampIds?: Stamp["id"][];
+  returnHref: string;
 };
 
-function createEmptyDraft(): WriteWearRequest {
+function createEmptyDraft(stampIds: Stamp["id"][]): WriteWearRequest {
   return {
     wornOn: today(getLocalTimeZone()).toString(),
-    stampIds: [],
+    stampIds,
     occasions: [],
     moods: [],
     weather: [],
@@ -28,15 +29,15 @@ function createEmptyDraft(): WriteWearRequest {
   };
 }
 
-export function NewWearPanel({ stamps }: NewWearPanelProps) {
+export function NewWearPanel({ stamps, pickedStampIds = [], returnHref }: NewWearPanelProps) {
   const router = useRouter();
   const headingId = useId();
   const { isPending, recentStampIds, isFirstWear } = useRecentWears();
   const { write, mutate } = useWearWrite();
-  const [initialDraft] = useState(createEmptyDraft);
+  const [initialDraft] = useState(() => createEmptyDraft(pickedStampIds));
 
   function save(request: WriteWearRequest) {
-    mutate({ kind: "post", request }, { onSuccess: () => router.push(HISTORY_ROUTE) });
+    mutate({ kind: "post", request }, { onSuccess: () => router.push(returnHref) });
   }
 
   if (isPending) {
@@ -45,7 +46,7 @@ export function NewWearPanel({ stamps }: NewWearPanelProps) {
         <WearPanelHeader
           headingId={headingId}
           title="New wear"
-          onClose={() => router.push(HISTORY_ROUTE)}
+          onClose={() => router.push(returnHref)}
         />
         <WearPanelSkeleton />
       </section>
@@ -60,6 +61,7 @@ export function NewWearPanel({ stamps }: NewWearPanelProps) {
       recentStampIds={recentStampIds}
       hasHints={isFirstWear}
       write={write}
+      returnHref={returnHref}
       onSave={save}
       onLeave={(href) => router.push(href)}
     />

@@ -1,0 +1,9 @@
+.tabs {
+  --index-tabs-list-position: absolute;
+  --index-tabs-edge: var(--fragrance-card-band-height);
+  --index-tabs-list-padding: var(--space-6);
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}

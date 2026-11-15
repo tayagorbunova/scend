@@ -9,9 +9,9 @@ const meta = {
   component: WearPanelMessage,
   parameters: { controls: { disable: true } },
   args: {
-    title: "This wear isn't in your History.",
+    title: "This wear can't be found.",
     text: "It may have been deleted in another tab.",
-    action: <ButtonLink href="/history">Back to History</ButtonLink>,
+    action: <ButtonLink href="/history">Close</ButtonLink>,
   },
   decorators: [
     (Story) => (

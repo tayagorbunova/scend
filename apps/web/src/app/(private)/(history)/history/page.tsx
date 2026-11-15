@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "History",
+  title: "Scend of the day",
 };
 
 export default function History() {

@@ -1,0 +1,105 @@
+/*
+ * A parent can lift the tab list out of the flow and stand it on an edge, as the fragrance card does
+ * on its band: --index-tabs-list-position, --index-tabs-edge (the edge's distance from the top of the
+ * positioned ancestor) and --index-tabs-list-padding.
+ */
+.tabs {
+  --index-tabs-height: 2.25rem;
+  --index-tabs-tab-padding: 1.25rem;
+  --index-tabs-drop: 0.625rem;
+  --index-tabs-lift: 4px;
+  --index-tabs-radius: var(--radius-xs);
+  /* Mixed in OKLab: in OKLCH, white's hue of 0 would pull a coloured background toward pink. */
+  --index-tabs-paper: color-mix(in oklab, var(--color-surface) 55%, transparent);
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.list {
+  position: var(--index-tabs-list-position, static);
+  top: calc(var(--index-tabs-edge, var(--index-tabs-height)) - var(--index-tabs-height));
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  padding-inline: var(--index-tabs-list-padding, 0);
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--index-tabs-height);
+  padding: 0 min(var(--index-tabs-tab-padding), 5cqi);
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  text-transform: lowercase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--index-tabs-radius) var(--index-tabs-radius) 0 0;
+  background: var(--index-tabs-paper);
+}
+
+.tab[data-selected]::before {
+  background: var(--color-surface);
+}
+
+.tab:not([data-selected]) {
+  translate: 0 var(--index-tabs-drop);
+}
+
+.label {
+  position: relative;
+}
+
+.tab:not([data-selected]) .label {
+  translate: 0 calc(-1 * var(--index-tabs-lift));
+}
+
+.tab[data-hovered],
+.tab[data-selected] {
+  color: var(--color-text);
+}
+
+.tab[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.panel {
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tab::before {
+    transition: background-color var(--duration-medium) var(--easing-out);
+  }
+
+  .tab,
+  .label {
+    transition:
+      translate var(--duration-medium) var(--easing-out),
+      color var(--duration-medium) var(--easing-out);
+  }
+
+  .tab[data-hovered]:not([data-selected]) {
+    transition-duration: var(--duration-fast);
+  }
+}
+
+@media (forced-colors: active) {
+  .tab[data-selected]::before {
+    border: var(--border-width-thin) solid CanvasText;
+    border-bottom: 0;
+  }
+}

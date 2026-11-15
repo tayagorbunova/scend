@@ -61,7 +61,7 @@ describe("wears", () => {
       }
 
       const first = await listWearPage(user);
-      const second = await listWearPage(user, first.nextCursor ?? undefined);
+      const second = await listWearPage(user, { cursor: first.nextCursor ?? undefined });
 
       expect(first.items).toHaveLength(WEARS_PAGE_SIZE);
       expect(second.items).toHaveLength(2);
@@ -74,7 +74,7 @@ describe("wears", () => {
     it("answers 400 INVALID_REQUEST for a cursor it didn't give out", async () => {
       const user = await signUpTestUser(app);
 
-      const response = await getWearPage(user, "not-a-cursor").expect(400);
+      const response = await getWearPage(user, { cursor: "not-a-cursor" }).expect(400);
 
       expect(apiErrorSchema.parse(response.body).code).toBe("INVALID_REQUEST");
     });
@@ -86,6 +86,67 @@ describe("wears", () => {
       await createWear(other, wearBody([(await createStamp(other)).id]));
 
       expect((await listWearPage(user)).items).toEqual([]);
+    });
+
+    it("lists only the wears that include the given stamp, layered ones too", async () => {
+      const user = await signUpTestUser(app);
+      const [lime, coco] = [await createStamp(user), await createStamp(user)];
+      const limeAlone = await createWear(user, wearBody([lime.id], { wornOn: daysFromToday(-2) }));
+
+      await createWear(user, wearBody([coco.id], { wornOn: daysFromToday(-1) }));
+
+      const layered = await createWear(user, wearBody([coco.id, lime.id]));
+
+      const page = await listWearPage(user, { stampId: lime.id });
+
+      expect(page.items.map((wear) => wear.id)).toEqual([layered.id, limeAlone.id]);
+      expect(page.nextCursor).toBeNull();
+    });
+
+    it("pages a stamp's wears 30 at a time, skipping other stamps' wears", async () => {
+      const user = await signUpTestUser(app);
+      const [lime, coco] = [await createStamp(user), await createStamp(user)];
+      const limeWears = [];
+
+      await createWear(user, wearBody([coco.id]));
+
+      for (let index = 0; index < WEARS_PAGE_SIZE + 1; index += 1) {
+        limeWears.push(await createWear(user, wearBody([lime.id])));
+      }
+
+      await createWear(user, wearBody([coco.id]));
+
+      const first = await listWearPage(user, { stampId: lime.id });
+      const second = await listWearPage(user, {
+        stampId: lime.id,
+        cursor: first.nextCursor ?? undefined,
+      });
+
+      expect(first.items).toHaveLength(WEARS_PAGE_SIZE);
+      expect(second.items).toHaveLength(1);
+      expect(second.nextCursor).toBeNull();
+      expect([...first.items, ...second.items].map((wear) => wear.id)).toEqual(
+        limeWears.map((wear) => wear.id).reverse(),
+      );
+    });
+
+    it("returns an empty page for another user's stamp", async () => {
+      const user = await signUpTestUser(app);
+      const other = await signUpTestUser(app);
+      const othersStamp = await createStamp(other);
+
+      await createWear(other, wearBody([othersStamp.id]));
+      await createWear(user, wearBody([(await createStamp(user)).id]));
+
+      expect((await listWearPage(user, { stampId: othersStamp.id })).items).toEqual([]);
+    });
+
+    it("answers 400 INVALID_REQUEST for a stamp id that isn't a UUID", async () => {
+      const user = await signUpTestUser(app);
+
+      const response = await getWearPage(user, { stampId: "lime" }).expect(400);
+
+      expect(apiErrorSchema.parse(response.body).code).toBe("INVALID_REQUEST");
     });
   });
 
