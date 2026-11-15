@@ -1,5 +1,5 @@
 import { Suspense, type CSSProperties } from "react";
-import { Tab, TabList, TabPanel, Tabs } from "react-aria-components";
+import { SelectionIndicator, Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import type { Stamp } from "@scend/contracts";
 import { ButtonLink } from "@/ui/button-link";
 import { ScendDiary } from "@/features/diary/scend-diary";
@@ -51,7 +51,8 @@ export function CardTabs({ stamp }: CardTabsProps) {
       <TabList className="card-tabs__list" aria-label="Fragrance sections">
         {TABS.map((tab) => (
           <Tab key={tab.id} id={tab.id} className="card-tabs__tab">
-            {tab.label}
+            <SelectionIndicator className="card-tabs__sheet" />
+            <span className="card-tabs__label">{tab.label}</span>
           </Tab>
         ))}
       </TabList>
