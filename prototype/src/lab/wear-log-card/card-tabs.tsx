@@ -9,6 +9,8 @@ import type { Wear } from "@/features/wear-log/wear";
 import { usePathname, useRouter } from "next/navigation";
 import { fragranceLogPath, fragrancePath } from "@/lib/routes";
 import "@/features/wear-log/wear-log.css";
+import { useExploration } from "../use-exploration";
+import { getCardState } from "./card-states";
 import "./card-tabs.css";
 
 type CardTabsProps = {
@@ -49,11 +51,16 @@ function TodayTicket({ stampId }: { stampId: string }) {
   );
 }
 
-function WearLogTab({ stamp }: CardTabsProps) {
-  const { byId } = useStampsById();
-  const log = useWearLog();
+type WearLogTabProps = CardTabsProps & { state: ReturnType<typeof getCardState> };
+
+function WearLogTab({ stamp, state }: WearLogTabProps) {
+  const stamps = useStampsById();
+  const realLog = useWearLog();
   const router = useRouter();
+  const log = state.log ? { ...realLog, ...state.log } : realLog;
+  const byId = new Map([...stamps.byId, ...state.stamps.map((saved) => [saved.id, saved] as const)]);
   const days = groupByDay(log.wears.filter((wear) => wear.stampIds.includes(stamp.id)));
+  const hasList = log.load !== "ready" || days.length > 0;
 
   function startEditing(wear: Wear) {
     router.push(`${fragranceLogPath(stamp.id)}/${wear.id}`);
@@ -63,13 +70,16 @@ function WearLogTab({ stamp }: CardTabsProps) {
     <div className="card-wears">
       <TodayTicket stampId={stamp.id} />
       {/* The wears API has no per-stamp filter, so this filters the loaded pages; older ones load as you scroll, as on History. */}
-      <History
-        log={{ ...log, days, startEditing }}
-        byId={byId}
-        stampWidth={STAMP_WIDTH_REM}
-        spread={LAYER_SPREAD}
-        cardStampId={stamp.id}
-      />
+      {/* With nothing logged, today's ticket is the whole log: History's own empty message talks about its page. */}
+      {hasList && (
+        <History
+          log={{ ...log, days, startEditing }}
+          byId={byId}
+          stampWidth={STAMP_WIDTH_REM}
+          spread={LAYER_SPREAD}
+          cardStampId={stamp.id}
+        />
+      )}
     </div>
   );
 }
@@ -84,7 +94,9 @@ const TABS = [
 // The open tab lives in the address, so the wear form can close back to the log.
 export function CardTabs({ stamp }: CardTabsProps) {
   const router = useRouter();
-  const selected = usePathname() === fragranceLogPath(stamp.id) ? LOG_TAB : "diary";
+  const state = getCardState(useExploration("wear-log-card").current);
+  const isLogAddress = usePathname() === fragranceLogPath(stamp.id);
+  const selected = state.tab === "log" || isLogAddress ? LOG_TAB : "diary";
 
   function handleSelectionChange(key: Key) {
     router.replace(key === LOG_TAB ? fragranceLogPath(stamp.id) : fragrancePath(stamp.id));
@@ -104,7 +116,7 @@ export function CardTabs({ stamp }: CardTabsProps) {
       </TabPanel>
       <TabPanel id={LOG_TAB} className="card-tabs__panel">
         <Suspense fallback={null}>
-          <WearLogTab stamp={stamp} />
+          <WearLogTab stamp={stamp} state={state} />
         </Suspense>
       </TabPanel>
     </Tabs>

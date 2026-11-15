@@ -74,6 +74,15 @@
   color: var(--color-text);
 }
 
+/* Forced colours drop the paper, so the current tab is outlined in the system's text colour instead. */
+
+@media (forced-colors: active) {
+  .card-tabs__tab[data-selected]::before {
+    border: var(--border-width-thin) solid CanvasText;
+    border-bottom: 0;
+  }
+}
+
 .card-tabs__tab[data-focus-visible] {
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: 2px;
