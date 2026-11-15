@@ -4,6 +4,7 @@
   --index-height: 2.25rem;
   --index-pad: 1.25rem;
   --index-drop: 0.375rem;
+  --index-label-lift: 4px;
   --index-radius: 6px;
   --strip-height: 3.25rem;
   --strip-stub: 4.5rem;
@@ -54,6 +55,12 @@
   translate: 0 var(--index-drop);
 }
 
+/* A lower tab shows less paper above the band's edge, so its label rides a little higher to look centred, as if its top padding were smaller. */
+
+.card-tabs__tab:not([data-selected]) .card-tabs__label {
+  translate: 0 calc(-1 * var(--index-label-lift));
+}
+
 .card-tabs__tab[data-selected]::before {
   background: var(--color-surface);
 }
@@ -79,7 +86,8 @@
 
   /* Hover answers quickly; a change of tab moves and fades together. */
 
-  .card-tabs__tab {
+  .card-tabs__tab,
+  .card-tabs__label {
     transition:
       translate var(--duration-medium) var(--easing-out),
       color var(--duration-medium) var(--easing-out);
