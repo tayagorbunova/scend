@@ -44,21 +44,20 @@ const TABS = [
 
 export function CardTabs({ stamp }: CardTabsProps) {
   const { current, values, key } = useExploration("wear-log-card");
+  const dash = Number(values.dash ?? 1);
+  const currentDash = Number(values.currentDash ?? 1.375);
   const style = {
-    "--nav-dash": `${values.dash ?? 1.25}rem`,
-    "--nav-current-dash": `${values.currentDash ?? 1.75}rem`,
-    "--nav-dash-ratio": (Number(values.dash ?? 1.25) / Number(values.currentDash ?? 1.75)).toString(),
-    "--tabs-weight": `${values.weight ?? 1.75}`,
-    "--tabs-gap": `${values.gap ?? 1.5}rem`,
-    "--tabs-size": `${values.size ?? 0.75}rem`,
-    "--tabs-tracking": `${values.tracking ?? 0.12}em`,
-    "--tabs-ink-depth": `${values.depth ?? 20}%`,
-    "--tabs-dot-spacing": `${values.spacing ?? 4}px`,
-    "--tabs-dot": `${values.dot ?? 1.5}px`,
+    "--nav-dash": `${dash}rem`,
+    "--nav-current-dash": `${currentDash}rem`,
+    "--nav-dash-ratio": (dash / currentDash).toString(),
+    "--tabs-size": `${values.size ?? 0.875}rem`,
+    "--tabs-wave": (values.wave ?? 0.8).toString(),
+    "--tabs-weight": `${values.weight ?? 1.5}`,
+    "--tabs-gap": `${values.gap ?? 1.25}rem`,
   } as CSSProperties;
 
   return (
-    <Tabs key={key} className="card-tabs" data-style={current} data-tint={values.tint} style={style}>
+    <Tabs key={key} className="card-tabs" data-style={current} style={style}>
       <TabList className="card-tabs__list" aria-label="Fragrance sections">
         {TABS.map((tab) => (
           <Tab key={tab.id} id={tab.id} className="card-tabs__tab">

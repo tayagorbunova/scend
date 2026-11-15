@@ -1,10 +1,10 @@
 /* The tabs borrow the site nav's line: a flat dash that widens and bends into a wave when current. */
 
 .card-tabs {
-  --nav-line: 1.5rem;
+  --nav-line: calc(var(--tabs-size) * 1.5);
   --nav-rest-ink: 46%;
-  --nav-gap-inline: var(--space-3);
-  --nav-current-gap: 1rem;
+  --nav-gap-inline: var(--space-2);
+  --nav-current-gap: var(--space-3);
   --nav-push: calc(var(--nav-current-dash) - var(--nav-dash) + var(--nav-current-gap) - var(--nav-gap-inline));
   --nav-tilt: 6deg;
   --nav-morph: var(--duration-medium);
@@ -31,7 +31,7 @@
   min-height: var(--size-control-md);
   padding-block: calc((var(--size-control-md) - var(--nav-line)) / 2);
   color: color-mix(in oklch, var(--color-text) var(--nav-rest-ink), var(--color-background));
-  font-size: var(--font-size-md);
+  font-size: var(--tabs-size);
   line-height: var(--nav-line);
   cursor: pointer;
   outline: none;
@@ -59,8 +59,12 @@
   scale: 0.85;
 }
 
+.card-tabs__tab .nav-wave {
+  scale: var(--nav-dash-ratio) var(--tabs-wave);
+}
+
 .card-tabs__tab[data-selected] .nav-wave {
-  scale: 1 1;
+  scale: 1 var(--tabs-wave);
 }
 
 .card-tabs__tab[data-selected] .nav-wave__line {
@@ -120,100 +124,6 @@
 
 .card-tabs__tab[data-selected] ~ .card-tabs__tab :is(.nav-slot, .card-tabs__label) {
   translate: var(--nav-push) 0;
-}
-
-/* Caps: small letter-spaced capitals, the voice of the section heading the tabs replace, with a shorter, flatter wave. */
-
-[data-style="caps"] {
-  --nav-line: 1.25rem;
-}
-
-[data-style="caps"] .card-tabs__label {
-  font-size: var(--tabs-size);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tabs-tracking);
-  text-transform: uppercase;
-}
-
-[data-style="caps"] .nav-wave {
-  scale: var(--nav-dash-ratio) 0.65;
-}
-
-[data-style="caps"] .card-tabs__tab[data-selected] .nav-wave {
-  scale: 1 0.65;
-}
-
-/* Ink: the current wave takes the stamp's colour, deepened toward the text colour so it reads on white. */
-
-[data-style="ink"] {
-  --tabs-ink: color-mix(in oklch, var(--fragrance-card-band-source), var(--color-text) var(--tabs-ink-depth));
-}
-
-[data-style="ink"] .card-tabs__tab[data-selected] .nav-wave {
-  stroke: var(--tabs-ink);
-}
-
-[data-style="ink"][data-tint="Ink"] .card-tabs__tab[data-selected] {
-  color: var(--tabs-ink);
-}
-
-/* Perforation: resting tabs show a row of dots like a stamp's edge; the current one's dots give way to the wave. */
-
-[data-style="perforation"] .nav-slot::before {
-  content: "";
-  position: absolute;
-  top: calc(50% - var(--tabs-dot) / 2);
-  left: 0;
-  width: var(--nav-dash);
-  height: var(--tabs-dot);
-  background: radial-gradient(circle closest-side, currentColor 85%, transparent) 0 0 / var(--tabs-dot-spacing)
-    var(--tabs-dot) repeat-x;
-}
-
-[data-style="perforation"] .nav-wave {
-  opacity: 0;
-}
-
-[data-style="perforation"] .card-tabs__tab[data-selected] .nav-wave {
-  opacity: 1;
-}
-
-[data-style="perforation"] .card-tabs__tab[data-selected] .nav-slot::before {
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  [data-style="ink"] .nav-wave {
-    transition:
-      scale var(--nav-morph) var(--easing-standard) var(--nav-wave-delay),
-      stroke var(--nav-morph) var(--easing-standard);
-  }
-
-  [data-style="ink"] .card-tabs__tab[data-selected] .nav-wave {
-    transition:
-      scale var(--nav-morph) var(--nav-morph-easing),
-      stroke var(--duration-fast) var(--easing-out);
-  }
-
-  [data-style="perforation"] .nav-slot::before {
-    transition: opacity var(--nav-morph) var(--easing-out) var(--nav-morph);
-  }
-
-  [data-style="perforation"] .card-tabs__tab[data-selected] .nav-slot::before {
-    transition: opacity var(--duration-fast) var(--easing-out);
-  }
-
-  [data-style="perforation"] .nav-wave {
-    transition:
-      scale var(--nav-morph) var(--easing-standard) var(--nav-wave-delay),
-      opacity var(--nav-morph) var(--easing-out) var(--nav-morph);
-  }
-
-  [data-style="perforation"] .card-tabs__tab[data-selected] .nav-wave {
-    transition:
-      scale var(--nav-morph) var(--nav-morph-easing),
-      opacity var(--duration-fast) var(--easing-out);
-  }
 }
 
 .card-tabs__panel {
