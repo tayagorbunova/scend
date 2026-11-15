@@ -119,7 +119,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-8);
+  gap: var(--space-6);
   padding-inline: var(--space-6);
 }
 
@@ -148,6 +148,12 @@
 
 .card-wears > :last-child {
   align-self: stretch;
+}
+
+/* History's list keeps a top margin for its own page; under the prompt it would double the gap. */
+
+.card-wears .wl-history--pm {
+  margin-top: 0;
 }
 
 /* Strip: History's ticket, slimmed to one line with the date across the stub. */
