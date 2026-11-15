@@ -24,15 +24,14 @@
   padding-inline: var(--space-6);
 }
 
-/* Every tab keeps the full height and draws its own paper: the current tab's paper is full height and solid,
-   the others are shorter and let the band show through. Only the paper moves, so the labels stay put. */
+/* Every tab draws its own paper: the current tab stands up with solid paper, the others sit lower and let the band show through. */
 
 .card-tabs__tab {
   position: relative;
   display: inline-flex;
   align-items: center;
   height: var(--index-height);
-  padding: var(--index-drop) var(--index-pad) 0;
+  padding: 0 var(--index-pad);
   color: var(--color-text-muted);
   font-family: var(--font-family-mono);
   font-size: var(--font-size-xs);
@@ -46,16 +45,16 @@
 .card-tabs__tab::before {
   content: "";
   position: absolute;
-  top: var(--index-drop);
-  right: 0;
-  bottom: 0;
-  left: 0;
+  inset: 0;
   border-radius: var(--index-radius) var(--index-radius) 0 0;
   background: color-mix(in oklab, var(--color-surface) 55%, transparent);
 }
 
+.card-tabs__tab:not([data-selected]) {
+  translate: 0 var(--index-drop);
+}
+
 .card-tabs__tab[data-selected]::before {
-  top: 0;
   background: var(--color-surface);
 }
 
@@ -75,15 +74,15 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .card-tabs__tab::before {
-    transition:
-      top var(--duration-medium) var(--easing-out),
-      background-color var(--duration-medium) var(--easing-out);
+    transition: background-color var(--duration-medium) var(--easing-out);
   }
 
-  /* Hover answers quickly; a change of tab fades with the paper. */
+  /* Hover answers quickly; a change of tab moves and fades together. */
 
   .card-tabs__tab {
-    transition: color var(--duration-medium) var(--easing-out);
+    transition:
+      translate var(--duration-medium) var(--easing-out),
+      color var(--duration-medium) var(--easing-out);
   }
 
   .card-tabs__tab[data-hovered]:not([data-selected]) {
