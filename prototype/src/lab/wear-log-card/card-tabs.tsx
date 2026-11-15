@@ -48,20 +48,17 @@ export function CardTabs({ stamp }: CardTabsProps) {
     "--nav-dash": `${values.dash ?? 1.25}rem`,
     "--nav-current-dash": `${values.currentDash ?? 1.75}rem`,
     "--nav-dash-ratio": (Number(values.dash ?? 1.25) / Number(values.currentDash ?? 1.75)).toString(),
-    "--tabs-rest": (values.rest ?? 0.3).toString(),
     "--tabs-weight": `${values.weight ?? 1.75}`,
     "--tabs-gap": `${values.gap ?? 1.5}rem`,
-    "--tabs-column": `${values.column ?? 9}rem`,
+    "--tabs-size": `${values.size ?? 0.75}rem`,
+    "--tabs-tracking": `${values.tracking ?? 0.12}em`,
+    "--tabs-ink-depth": `${values.depth ?? 20}%`,
+    "--tabs-dot-spacing": `${values.spacing ?? 4}px`,
+    "--tabs-dot": `${values.dot ?? 1.5}px`,
   } as CSSProperties;
 
   return (
-    <Tabs
-      key={key}
-      className="card-tabs"
-      data-style={current}
-      orientation={current === "margin" ? "vertical" : "horizontal"}
-      style={style}
-    >
+    <Tabs key={key} className="card-tabs" data-style={current} data-tint={values.tint} style={style}>
       <TabList className="card-tabs__list" aria-label="Fragrance sections">
         {TABS.map((tab) => (
           <Tab key={tab.id} id={tab.id} className="card-tabs__tab">

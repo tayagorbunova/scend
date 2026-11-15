@@ -91,14 +91,14 @@
     transition: color var(--duration-fast) var(--easing-out);
   }
 
-  [data-style="echo"] .nav-slot {
+  .nav-slot {
     transition:
       rotate var(--duration-fast) var(--easing-spring),
       scale var(--duration-fast) var(--easing-spring),
       translate var(--nav-morph) var(--easing-standard) var(--nav-wave-delay);
   }
 
-  [data-style="echo"] .card-tabs__tab[data-selected] ~ .card-tabs__tab .nav-slot {
+  .card-tabs__tab[data-selected] ~ .card-tabs__tab .nav-slot {
     transition:
       rotate var(--duration-fast) var(--easing-spring),
       scale var(--duration-fast) var(--easing-spring),
@@ -106,62 +106,114 @@
   }
 }
 
-/* Echo and Margin: the nav's own layout, dash before the label, the current label pushed right. Every tab keeps the push's room, so nothing reflows. */
+/* The nav's own layout: dash before the label, the current label pushed right. Every tab keeps the push's room, so nothing reflows. */
 
-:is([data-style="echo"], [data-style="margin"]) .card-tabs__tab {
+.card-tabs__tab {
   padding-inline-end: var(--nav-push);
 }
 
-:is([data-style="echo"], [data-style="margin"]) .card-tabs__tab[data-selected] .card-tabs__label {
+.card-tabs__tab[data-selected] .card-tabs__label {
   translate: var(--nav-push) 0;
 }
 
-/* In a row, tabs after the current one slide along with its push, so their labels never move. */
+/* Tabs after the current one slide along with its push, so their labels never move. */
 
-[data-style="echo"] .card-tabs__tab[data-selected] ~ .card-tabs__tab :is(.nav-slot, .card-tabs__label) {
+.card-tabs__tab[data-selected] ~ .card-tabs__tab :is(.nav-slot, .card-tabs__label) {
   translate: var(--nav-push) 0;
 }
 
-/* Squiggle: the line sits under the label; resting it's a short flat stroke, current it spans the label as a wave. */
+/* Caps: small letter-spaced capitals, the voice of the section heading the tabs replace, with a shorter, flatter wave. */
 
-[data-style="squiggle"] .card-tabs__tab {
-  flex-direction: column-reverse;
-  align-items: stretch;
-  gap: var(--space-1);
+[data-style="caps"] {
+  --nav-line: 1.25rem;
 }
 
-[data-style="squiggle"] .nav-slot {
-  width: 100%;
-  height: 12px;
+[data-style="caps"] .card-tabs__label {
+  font-size: var(--tabs-size);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tabs-tracking);
+  text-transform: uppercase;
 }
 
-[data-style="squiggle"] .nav-wave {
-  top: 0;
-  width: 100%;
-  scale: var(--tabs-rest) 1;
+[data-style="caps"] .nav-wave {
+  scale: var(--nav-dash-ratio) 0.65;
 }
 
-[data-style="squiggle"] .card-tabs__tab[data-selected] .nav-wave {
-  scale: 1 1;
+[data-style="caps"] .card-tabs__tab[data-selected] .nav-wave {
+  scale: 1 0.65;
 }
 
-/* Margin: the tabs stand in a column beside the panel, like the site's rail. */
+/* Ink: the current wave takes the stamp's colour, deepened toward the text colour so it reads on white. */
 
-[data-style="margin"] {
-  display: grid;
-  grid-template-columns: var(--tabs-column) minmax(0, 1fr);
-  column-gap: var(--tabs-gap);
-  align-items: start;
+[data-style="ink"] {
+  --tabs-ink: color-mix(in oklch, var(--fragrance-card-band-source), var(--color-text) var(--tabs-ink-depth));
 }
 
-[data-style="margin"] .card-tabs__list {
-  flex-direction: column;
-  gap: 0;
-  padding-inline-end: 0;
+[data-style="ink"] .card-tabs__tab[data-selected] .nav-wave {
+  stroke: var(--tabs-ink);
 }
 
-[data-style="margin"] .card-tabs__panel > * {
-  padding-inline-start: 0;
+[data-style="ink"][data-tint="Ink"] .card-tabs__tab[data-selected] {
+  color: var(--tabs-ink);
+}
+
+/* Perforation: resting tabs show a row of dots like a stamp's edge; the current one's dots give way to the wave. */
+
+[data-style="perforation"] .nav-slot::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - var(--tabs-dot) / 2);
+  left: 0;
+  width: var(--nav-dash);
+  height: var(--tabs-dot);
+  background: radial-gradient(circle closest-side, currentColor 85%, transparent) 0 0 / var(--tabs-dot-spacing)
+    var(--tabs-dot) repeat-x;
+}
+
+[data-style="perforation"] .nav-wave {
+  opacity: 0;
+}
+
+[data-style="perforation"] .card-tabs__tab[data-selected] .nav-wave {
+  opacity: 1;
+}
+
+[data-style="perforation"] .card-tabs__tab[data-selected] .nav-slot::before {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-style="ink"] .nav-wave {
+    transition:
+      scale var(--nav-morph) var(--easing-standard) var(--nav-wave-delay),
+      stroke var(--nav-morph) var(--easing-standard);
+  }
+
+  [data-style="ink"] .card-tabs__tab[data-selected] .nav-wave {
+    transition:
+      scale var(--nav-morph) var(--nav-morph-easing),
+      stroke var(--duration-fast) var(--easing-out);
+  }
+
+  [data-style="perforation"] .nav-slot::before {
+    transition: opacity var(--nav-morph) var(--easing-out) var(--nav-morph);
+  }
+
+  [data-style="perforation"] .card-tabs__tab[data-selected] .nav-slot::before {
+    transition: opacity var(--duration-fast) var(--easing-out);
+  }
+
+  [data-style="perforation"] .nav-wave {
+    transition:
+      scale var(--nav-morph) var(--easing-standard) var(--nav-wave-delay),
+      opacity var(--nav-morph) var(--easing-out) var(--nav-morph);
+  }
+
+  [data-style="perforation"] .card-tabs__tab[data-selected] .nav-wave {
+    transition:
+      scale var(--nav-morph) var(--nav-morph-easing),
+      opacity var(--duration-fast) var(--easing-out);
+  }
 }
 
 .card-tabs__panel {
