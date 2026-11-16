@@ -2,7 +2,6 @@
 
 .bs {
   --font-fraunces: "Fraunces";
-  --bs-danger-tint: oklch(95% 0.025 28);
   --bs-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --bs-soft-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
 
@@ -96,14 +95,14 @@
     background-color var(--bs-hover) ease,
     border-color var(--bs-hover) ease,
     color var(--bs-hover) ease,
-    transform var(--bs-release) var(--bs-ease-out);
+    transform var(--bs-release) var(--bs-soft-spring);
 }
 
 .bs-button {
   --spinner-size: 1em;
 
   padding: 0 calc(var(--bs-height) * 0.42);
-  border-radius: var(--bs-radius);
+  border-radius: var(--radius-pill);
   font-size: 0.9375rem;
   font-weight: var(--font-weight-medium);
   line-height: 1;
@@ -119,7 +118,7 @@
 .bs-icon {
   width: var(--bs-height);
   padding: 0;
-  border-radius: var(--bs-radius);
+  border-radius: var(--radius-pill);
   font-size: 1rem;
 }
 
@@ -179,7 +178,7 @@
   animation-duration: 0.7s;
 }
 
-/* Colours shared by every version */
+/* Colours */
 
 .bs-button--primary {
   background: var(--color-action-primary);
@@ -188,7 +187,20 @@
 
 .bs-button--primary[data-hovered],
 .bs-button--primary[data-pressed] {
-  background: var(--neutral-1000);
+  background: var(--pink-600);
+}
+
+.bs-button--secondary,
+.bs-button--quiet,
+.bs-button--danger {
+  padding-inline: var(--space-2);
+}
+
+.bs-button--secondary[data-hovered],
+.bs-button--secondary[data-pressed],
+.bs-icon--ghost[data-hovered],
+.bs-icon--tertiary[data-hovered] {
+  color: var(--color-text-accent);
 }
 
 .bs-button--danger {
@@ -227,88 +239,8 @@
   color: var(--color-text-label);
 }
 
-/* Soft: rounded rectangles that shrink a touch on press */
-
-.bs--soft .bs-button--secondary,
-.bs--soft .bs-icon--tertiary {
-  border-color: var(--color-border-divider);
-  background: var(--color-surface);
-}
-
-.bs--soft .bs-button--secondary[data-hovered],
-.bs--soft .bs-icon--tertiary[data-hovered] {
-  background: var(--blush-50);
-}
-
-.bs--soft .bs-button--quiet[data-hovered],
-.bs--soft .bs-icon--ghost[data-hovered] {
-  background: var(--blush-75);
-}
-
-.bs--soft .bs-button--danger[data-hovered],
-.bs--soft .bs-icon--danger[data-hovered] {
-  background: var(--bs-danger-tint);
-}
-
-/* Paper: paper-tone chips that sink a pixel on press */
-
-.bs--paper .bs-button--secondary,
-.bs--paper .bs-icon--tertiary {
-  background: var(--blush-100);
-}
-
-.bs--paper .bs-button--secondary[data-hovered],
-.bs--paper .bs-icon--tertiary[data-hovered] {
-  background: var(--blush-200);
-}
-
-.bs--paper .bs-icon--ghost[data-hovered] {
-  background: var(--blush-100);
-}
-
-.bs--paper .bs-icon--danger[data-hovered] {
-  background: var(--bs-danger-tint);
-}
-
-/* Ink: text first, a dark pill only for the main action, a small squish on press */
-
-.bs--ink .bs-button--secondary,
-.bs--ink .bs-button--quiet,
-.bs--ink .bs-button--danger {
-  padding-inline: var(--space-2);
-}
-
-.bs--ink .bs-button--secondary[data-hovered],
-.bs--ink .bs-button--secondary[data-pressed],
-.bs--ink .bs-icon--ghost[data-hovered],
-.bs--ink .bs-icon--tertiary[data-hovered] {
-  color: var(--color-text-accent);
-}
-
-.bs--ink .bs-button--primary[data-hovered],
-.bs--ink .bs-button--primary[data-pressed] {
-  background: var(--pink-600);
-}
-
-.bs--ink .bs-icon {
-  border-radius: var(--radius-pill);
-}
-
-.bs--ink .bs-button,
-.bs--ink .bs-icon {
-  transition-timing-function: ease, ease, ease, var(--bs-soft-spring);
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .bs--soft [data-pressed] {
-    transform: scale(var(--bs-press));
-  }
-
-  .bs--paper [data-pressed] {
-    transform: translateY(var(--bs-sink));
-  }
-
-  .bs--ink [data-pressed] {
+  .bs [data-pressed] {
     transform: scale(calc(1 + var(--bs-squish) / 2), calc(1 - var(--bs-squish)));
   }
 }

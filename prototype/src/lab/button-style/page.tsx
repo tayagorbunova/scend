@@ -71,22 +71,19 @@ function useFakeSave() {
 }
 
 export default function ButtonStylePage() {
-  const { current, values, key } = useExploration("button-style");
+  const { values, key } = useExploration("button-style");
   const stamp = useFakeSave();
   const fragrance = useFakeSave();
 
   const style = {
     "--bs-height": `${values.height}px`,
-    "--bs-radius": `${values.radius ?? 999}px`,
     "--bs-hover": `${values.hover}ms`,
-    "--bs-press": values.press ?? 1,
-    "--bs-sink": `${values.sink ?? 0}px`,
-    "--bs-squish": Number(values.squish ?? 0) / 100,
-    "--bs-release": `${values.release ?? 160}ms`,
+    "--bs-squish": Number(values.squish) / 100,
+    "--bs-release": `${values.release}ms`,
   } as CSSProperties;
 
   return (
-    <main key={key} className={`bs bs--${current}`} style={style}>
+    <main key={key} className="bs" style={style}>
       <header className="bs-header">
         <LabIconButton kind="tertiary" label="Back to collection">
           <ArrowLeftIcon />
