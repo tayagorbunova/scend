@@ -240,16 +240,6 @@
   color: var(--color-text-label);
 }
 
-/* Label: small uppercase mono, like a stamp caption */
-
-.bs--label .bs-button {
-  font-family: var(--font-family-mono);
-  font-size: var(--bs-text);
-  font-weight: var(--font-weight-regular);
-  letter-spacing: var(--bs-tracking);
-  text-transform: uppercase;
-}
-
 /* Ticket: sentence-case mono on slightly rounded keys that sink on press */
 
 .bs--ticket {
@@ -269,8 +259,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .bs--ink [data-pressed],
-  .bs--label [data-pressed] {
+  .bs--ink [data-pressed] {
     transform: scale(calc(1 + var(--bs-squish) / 2), calc(1 - var(--bs-squish)));
   }
 

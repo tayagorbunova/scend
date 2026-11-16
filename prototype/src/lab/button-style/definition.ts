@@ -18,17 +18,6 @@ export const buttonStyle: Exploration = {
         },
       },
       {
-        id: "label",
-        name: "Label",
-        controls: {
-          height: { kind: "range", label: "Height", min: 28, max: 44, step: 1, unit: "px", default: 32 },
-          text: { kind: "range", label: "Text size", min: 10, max: 14, step: 0.5, unit: "px", default: 12 },
-          tracking: { kind: "range", label: "Letter spacing", min: 0, max: 0.2, step: 0.01, unit: "em", default: 0.08 },
-          hover: { kind: "range", label: "Hover speed", min: 0, max: 300, step: 10, unit: "ms", default: 100 },
-          squish: { kind: "range", label: "Squish", min: 0, max: 10, step: 1, unit: "%", default: 4 },
-        },
-      },
-      {
         id: "ticket",
         name: "Ticket",
         controls: {
