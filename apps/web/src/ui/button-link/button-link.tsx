@@ -2,7 +2,6 @@
 
 import type { PropsWithChildren } from "react";
 import { Link } from "react-aria-components";
-import { AccentRing, getAccentRingState } from "../accent-ring";
 import buttonStyles from "../button/button.module.css";
 import { renderNextLinkWith } from "../next-link";
 import styles from "./button-link.module.css";
@@ -25,14 +24,7 @@ export function ButtonLink({
       className={`${buttonStyles.button} ${buttonStyles[variant]} ${styles.buttonLink}`}
       render={renderNextLinkWith(transitionTypes)}
     >
-      {({ isHovered, isFocusVisible }) => (
-        <>
-          {children}
-          {variant !== "quiet" && (
-            <AccentRing state={getAccentRingState({ isHovered, isFocusVisible })} />
-          )}
-        </>
-      )}
+      <span className={buttonStyles.label}>{children}</span>
     </Link>
   );
 }

@@ -4,8 +4,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--size-button-sm);
-  height: var(--size-button-sm);
+  width: var(--size-button-md);
+  height: var(--size-button-md);
   padding: 0;
   border: var(--border-width-thin) solid transparent;
   border-radius: var(--radius-sm);
