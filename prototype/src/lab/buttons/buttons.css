@@ -1,0 +1,67 @@
+.lab-buttons {
+  --font-fraunces: "Fraunces";
+
+  min-height: 100dvh;
+  padding: var(--space-8) var(--space-4) var(--space-12);
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+.lab-buttons h1 {
+  font-size: var(--font-size-xl);
+}
+
+.lab-buttons__intro {
+  margin-block: var(--space-2) var(--space-8);
+  color: var(--color-text-muted);
+}
+
+.lab-buttons__section {
+  display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-6);
+  border-top: var(--border-width-thin) solid var(--color-border-divider);
+}
+
+.lab-buttons__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.lab-buttons__heading h2 {
+  font-size: var(--font-size-lg);
+}
+
+.lab-buttons__heading code,
+.lab-buttons__label,
+.lab-buttons__note {
+  color: var(--color-text-muted);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+}
+
+.lab-buttons__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+
+.lab-buttons__label {
+  width: 7rem;
+  padding-block-start: var(--space-3);
+}
+
+.lab-buttons__cell {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.lab-buttons__sample {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-control-md);
+}

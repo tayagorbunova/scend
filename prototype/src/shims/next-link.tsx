@@ -6,6 +6,7 @@ type LinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
   prefetch?: boolean;
   replace?: boolean;
   scroll?: boolean;
+  transitionTypes?: string[];
   ref?: Ref<HTMLAnchorElement>;
 };
 
@@ -16,6 +17,7 @@ export default function Link({
   prefetch: _prefetch,
   replace = false,
   scroll: _scroll,
+  transitionTypes: _transitionTypes,
   onClick,
   ref,
   ...props
