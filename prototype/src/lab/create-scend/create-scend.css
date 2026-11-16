@@ -41,7 +41,7 @@
 }
 
 .cb[data-selected] .cb__track {
-  background: var(--color-action-primary);
+  background: var(--color-action-brand);
 }
 
 .cb[data-focus-visible] .cb__track {
