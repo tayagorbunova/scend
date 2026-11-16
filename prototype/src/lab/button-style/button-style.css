@@ -146,10 +146,6 @@
   opacity: var(--opacity-disabled);
 }
 
-.bs-button[data-pending] {
-  cursor: progress;
-}
-
 .bs-button__label {
   transition:
     opacity 200ms ease,

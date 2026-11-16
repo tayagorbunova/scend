@@ -4,7 +4,8 @@ import { stageControls } from "../registry";
 import { controlDefaults, controlVars, useRootCssVars } from "../root-css-vars";
 import { useExploration } from "../use-exploration";
 import { CreateScreen } from "./create-screen";
-import { createScend } from "./definition";
+import { createScend, switchControls } from "./definition";
+import { LabSearchField } from "./lab-search-field";
 import { LabSwitch } from "./lab-switch";
 import "../button-style/button-style.css";
 import "./create-scend.css";
@@ -16,16 +17,28 @@ export default function CreateScendPage() {
 
   useRootCssVars([
     ...controlVars("bs", ticketControls, controlDefaults(ticketControls)),
-    ...controlVars("cb", stageControls(createScend.stage, current), values),
+    ...controlVars("cb", switchControls, controlDefaults(switchControls)),
+    ...controlVars("sf", stageControls(createScend.stage, current), values),
   ]);
 
   return (
     <main key={key} className="cs">
       <CreateScreen
         renderBackgroundOption={({ isSelected, onChange }) => (
-          <LabSwitch labelFont={String(values.labelFont)} isSelected={isSelected} onChange={onChange}>
+          <LabSwitch isSelected={isSelected} onChange={onChange}>
             Remove background
           </LabSwitch>
+        )}
+        renderFragranceField={({ query, items, chosenId, onQueryChange, onChoose }) => (
+          <LabSearchField
+            look={current}
+            hasIcon={values.icon === "On"}
+            inputValue={query}
+            items={items}
+            selectedId={chosenId}
+            onInputChange={onQueryChange}
+            onSelect={onChoose}
+          />
         )}
       />
     </main>

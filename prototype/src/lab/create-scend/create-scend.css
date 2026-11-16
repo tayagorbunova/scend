@@ -21,11 +21,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.cb[data-label-font="Mono"] .cb__label {
-  font-family: var(--font-family-mono);
-  font-size: 0.8125rem;
-}
-
 .cb__track {
   --cb-track-height: calc(var(--cb-width) * 0.57);
   --cb-knob: calc(var(--cb-track-height) - 4px);
@@ -75,5 +70,245 @@
 
   .cb[data-pressed] .cb__track {
     transform: scale(var(--cb-press));
+  }
+}
+
+/* Search field: shared */
+
+.sf {
+  display: flex;
+  flex-direction: column;
+}
+
+.sf__control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--sf-height);
+  border: var(--sf-line, 0) solid transparent;
+  color: var(--color-text-muted);
+  transition:
+    background-color var(--bs-hover) ease,
+    border-color var(--bs-hover) ease,
+    color var(--bs-hover) ease;
+}
+
+.sf__control:focus-within {
+  color: var(--color-text);
+}
+
+.sf__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-md);
+  text-overflow: ellipsis;
+}
+
+.sf__input:focus {
+  outline: none;
+}
+
+.sf__input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.sf[data-icon] .sf__input {
+  padding-left: calc(var(--space-3) + 1rem + var(--space-2));
+}
+
+.sf__icon {
+  position: absolute;
+  left: var(--space-3);
+  display: grid;
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
+}
+
+.sf__magnifier,
+.sf__spinner {
+  grid-area: 1 / 1;
+  display: flex;
+  transition:
+    opacity 150ms ease,
+    filter 150ms ease,
+    scale 150ms var(--bs-ease-out);
+}
+
+.sf__magnifier svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sf__spinner {
+  opacity: 0;
+  filter: blur(2px);
+  scale: 0.8;
+}
+
+.sf__icon[data-searching] .sf__magnifier {
+  opacity: 0;
+  filter: blur(2px);
+  scale: 0.8;
+}
+
+.sf__icon[data-searching] .sf__spinner {
+  opacity: 1;
+  filter: none;
+  scale: 1;
+}
+
+/* Paper: a paper-tone well that turns white with a thin dark edge while typing */
+
+.sf[data-look="paper"] .sf__control {
+  border-radius: var(--sf-radius);
+  background: var(--blush-100);
+}
+
+.sf[data-look="paper"] .sf__control:hover {
+  background: var(--blush-200);
+}
+
+.sf[data-look="paper"] .sf__control:focus-within {
+  background: var(--color-surface);
+  outline: 1px solid var(--neutral-800);
+  outline-offset: -1px;
+}
+
+/* Line: just text on a hairline that darkens while typing */
+
+.sf[data-look="line"] .sf__control {
+  border-width: 0 0 var(--sf-line);
+  border-bottom-color: var(--color-border-divider);
+}
+
+.sf[data-look="line"] .sf__input {
+  padding-left: 0;
+}
+
+.sf[data-look="line"][data-icon] .sf__input {
+  padding-left: calc(1rem + var(--space-2));
+}
+
+.sf[data-look="line"] .sf__icon {
+  left: 0;
+}
+
+.sf[data-look="line"] .sf__control:hover {
+  border-bottom-color: var(--neutral-500);
+}
+
+.sf[data-look="line"] .sf__control:focus-within {
+  border-bottom-color: var(--neutral-800);
+}
+
+/* Outline: a white box with a thin pink-grey edge that darkens while typing */
+
+.sf[data-look="outline"] .sf__control {
+  border-color: var(--color-border-divider);
+  border-radius: var(--sf-radius);
+  background: var(--color-surface);
+}
+
+.sf[data-look="outline"] .sf__control:hover {
+  border-color: var(--neutral-500);
+}
+
+.sf[data-look="outline"] .sf__control:focus-within {
+  border-color: var(--neutral-800);
+}
+
+/* The suggestions list, shared by all three */
+
+.sf__popover {
+  width: var(--trigger-width);
+  max-height: 16rem;
+  padding: var(--space-1);
+  overflow-y: auto;
+  border: var(--border-width-thin) solid var(--color-border-divider);
+  border-radius: 6px;
+  background: var(--color-surface);
+}
+
+.sf__list {
+  display: flex;
+  flex-direction: column;
+  outline: none;
+}
+
+.sf__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: 3px;
+  color: var(--color-text-label);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--bs-hover) ease;
+}
+
+.sf__option[data-focused] {
+  background: var(--blush-100);
+}
+
+.sf__option[data-selected] {
+  color: var(--color-text);
+}
+
+.sf__option-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.sf__option-description {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.sf__check {
+  display: flex;
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.sf__action {
+  color: var(--color-text-accent);
+}
+
+.sf__empty {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sf__popover[data-entering] {
+    animation: sf-enter 150ms var(--bs-ease-out);
+  }
+
+  .sf__popover[data-exiting] {
+    animation: sf-enter 100ms ease reverse;
+  }
+}
+
+@keyframes sf-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
   }
 }

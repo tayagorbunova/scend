@@ -30,8 +30,17 @@ type BackgroundOption = {
   onChange: (isSelected: boolean) => void;
 };
 
+type FragranceField = {
+  query: string;
+  items: ComboBoxOption[];
+  chosenId: ComboBoxOption["id"] | null;
+  onQueryChange: (query: string) => void;
+  onChoose: (id: ComboBoxOption["id"]) => void;
+};
+
 type CreateScreenProps = {
   renderBackgroundOption?: (option: BackgroundOption) => ReactNode;
+  renderFragranceField?: (field: FragranceField) => ReactNode;
 };
 
 function renderAppCheckbox({ isSelected, onChange }: BackgroundOption) {
@@ -42,7 +51,28 @@ function renderAppCheckbox({ isSelected, onChange }: BackgroundOption) {
   );
 }
 
-export function CreateScreen({ renderBackgroundOption = renderAppCheckbox }: CreateScreenProps) {
+function renderAppComboBox({ query, items, chosenId, onQueryChange, onChoose }: FragranceField) {
+  return (
+    <ComboBox
+      label="Fragrance"
+      isLabelHidden
+      placeholder="Search by brand or name"
+      variant="filled"
+      inputValue={query}
+      items={items}
+      emptyMessage="No fragrances match."
+      selectedId={chosenId}
+      menuTrigger="focus"
+      onInputChange={onQueryChange}
+      onSelect={onChoose}
+    />
+  );
+}
+
+export function CreateScreen({
+  renderBackgroundOption = renderAppCheckbox,
+  renderFragranceField = renderAppComboBox,
+}: CreateScreenProps) {
   const [removeBackground, setRemoveBackground] = useState(true);
   const [query, setQuery] = useState("");
   const [chosenId, setChosenId] = useState<ComboBoxOption["id"] | null>(null);
@@ -115,19 +145,7 @@ export function CreateScreen({ renderBackgroundOption = renderAppCheckbox }: Cre
         </div>
 
         <div className="bs-create__fields">
-          <ComboBox
-            label="Fragrance"
-            isLabelHidden
-            placeholder="Search by brand or name"
-            variant="filled"
-            inputValue={query}
-            items={items}
-            emptyMessage="No fragrances match."
-            selectedId={chosenId}
-            menuTrigger="focus"
-            onInputChange={changeQuery}
-            onSelect={choose}
-          />
+          {renderFragranceField({ query, items, chosenId, onQueryChange: changeQuery, onChoose: choose })}
           <div className="bs-create__continue">
             <LabButton kind="primary" isPending={continuing.isPending} onPress={continuing.save}>
               Continue
