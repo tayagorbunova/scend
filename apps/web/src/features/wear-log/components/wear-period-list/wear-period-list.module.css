@@ -37,16 +37,3 @@
   view-transition-name: var(--wear-period-list-wear-name);
   view-transition-class: var(--wear-period-list-wear-class);
 }
-
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
-}
-
-/* What replaces the skeleton fades in, like the collection's stamps, instead of cutting in. */
-@media (prefers-reduced-motion: no-preference) {
-  .periods {
-    animation: appear var(--duration-medium) var(--easing-out);
-  }
-}

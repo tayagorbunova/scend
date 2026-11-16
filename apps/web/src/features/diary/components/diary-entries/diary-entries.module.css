@@ -73,9 +73,13 @@
 }
 
 .skeleton {
+  --diary-entries-skeleton-delay: var(--duration-medium);
+
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
+  animation: skeleton-appear var(--duration-fast) var(--easing-out)
+    var(--diary-entries-skeleton-delay) both;
 }
 
 .skeletonEntry {
@@ -109,5 +113,11 @@
 @keyframes pulse {
   to {
     opacity: var(--opacity-disabled);
+  }
+}
+
+@keyframes skeleton-appear {
+  from {
+    opacity: 0;
   }
 }
