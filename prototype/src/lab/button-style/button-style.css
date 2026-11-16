@@ -240,30 +240,33 @@
   color: var(--color-text-label);
 }
 
-/* Ticket: sentence-case mono on slightly rounded keys that sink on press */
+/* Key shape (Ticket): slightly rounded keys that sink on press */
 
-.bs--ticket {
+.bs[data-shape="key"] {
   --bs-release: 160ms;
 }
 
-.bs--ticket .bs-button {
+.bs[data-shape="key"] .bs-button,
+.bs[data-shape="key"] .bs-icon {
+  border-radius: var(--bs-radius);
+  transition-timing-function: ease, ease, ease, var(--bs-ease-out);
+}
+
+/* Mono: on every button, or only on the dark keys */
+
+.bs[data-mono="all"] .bs-button,
+.bs[data-mono="keys"] .bs-button--primary {
   font-family: var(--font-family-mono);
   font-size: var(--bs-text);
   font-weight: var(--font-weight-regular);
 }
 
-.bs--ticket .bs-button,
-.bs--ticket .bs-icon {
-  border-radius: var(--bs-radius);
-  transition-timing-function: ease, ease, ease, var(--bs-ease-out);
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .bs--ink [data-pressed] {
+  .bs[data-shape="pill"] [data-pressed] {
     transform: scale(calc(1 + var(--bs-squish) / 2), calc(1 - var(--bs-squish)));
   }
 
-  .bs--ticket [data-pressed] {
+  .bs[data-shape="key"] [data-pressed] {
     transform: translateY(var(--bs-sink));
   }
 }

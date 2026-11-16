@@ -23,6 +23,13 @@ import "./button-style.css";
 
 const FAKE_SAVE_MS = 1200;
 
+const LOOKS: Record<string, { shape: "pill" | "key"; mono: "none" | "keys" | "all" }> = {
+  ink: { shape: "pill", mono: "none" },
+  ticket: { shape: "key", mono: "all" },
+  "ticket-keys": { shape: "key", mono: "keys" },
+  "ticket-sans": { shape: "key", mono: "none" },
+};
+
 type Kind = "primary" | "secondary" | "quiet" | "danger";
 
 type IconKind = "tertiary" | "brand" | "danger" | "ghost";
@@ -92,7 +99,7 @@ export default function ButtonStylePage() {
   ) as CSSProperties;
 
   return (
-    <main key={key} className={`bs bs--${current}`} style={style}>
+    <main key={key} className="bs" data-shape={LOOKS[current]?.shape} data-mono={LOOKS[current]?.mono} style={style}>
       <header className="bs-header">
         <LabIconButton kind="tertiary" label="Back to collection">
           <ArrowLeftIcon />
