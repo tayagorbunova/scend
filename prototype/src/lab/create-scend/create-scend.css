@@ -182,11 +182,11 @@
   outline-offset: -1px;
 }
 
-/* Line: just text on a hairline that darkens while typing */
+/* Line: just text on a black hairline that turns pink on hover and while typing */
 
 .sf[data-look="line"] .sf__control {
   border-width: 0 0 var(--sf-line);
-  border-bottom-color: var(--color-border-divider);
+  border-bottom-color: var(--color-text);
 }
 
 .sf[data-look="line"] .sf__input {
@@ -201,12 +201,9 @@
   left: 0;
 }
 
-.sf[data-look="line"] .sf__control:hover {
-  border-bottom-color: var(--neutral-500);
-}
-
+.sf[data-look="line"] .sf__control:hover,
 .sf[data-look="line"] .sf__control:focus-within {
-  border-bottom-color: var(--neutral-800);
+  border-bottom-color: var(--color-border-accent);
 }
 
 /* Outline: a white box with a thin pink-grey edge that darkens while typing */
