@@ -20,7 +20,7 @@ export const dropZoneControls: Controls = {
 };
 
 const radius: Controls = {
-  radius: { kind: "range", label: "Corner radius", min: 0, max: 8, step: 1, unit: "px", default: 4 },
+  radius: { kind: "range", label: "Corner radius", min: 0, max: 8, step: 1, unit: "px", default: 0 },
 };
 
 export const createScend: Exploration = {
