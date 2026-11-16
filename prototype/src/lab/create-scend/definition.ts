@@ -30,6 +30,7 @@ export const createScend: Exploration = {
         name: "Switch",
         controls: {
           width: { kind: "range", label: "Width", min: 24, max: 40, step: 1, unit: "px", default: 28 },
+          radius: { kind: "range", label: "Radius", min: 0, max: 12, step: 1, unit: "px", default: 4 },
           speed: speed(160),
           labelFont: labelFont("Sans"),
         },
