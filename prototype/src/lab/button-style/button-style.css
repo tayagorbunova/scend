@@ -1,8 +1,11 @@
 /* Page surroundings */
 
+:root {
+  --bs-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
 .bs {
   --font-fraunces: "Fraunces";
-  --bs-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
   display: grid;
   gap: var(--space-6);
@@ -264,7 +267,56 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .bs [data-pressed] {
+  .bs-button[data-pressed],
+  .bs-icon[data-pressed] {
     transform: translateY(var(--bs-sink));
   }
+}
+
+/* Create a Scend: a copy of the editor's start screen, laid out like the side panel */
+
+.bs-create {
+  display: grid;
+  grid-template-areas:
+    "title close"
+    "content content";
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-6);
+  width: min(100%, 36rem);
+  min-height: 46rem;
+  padding: var(--space-6);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.bs-create__title {
+  grid-area: title;
+  padding: var(--space-2);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+}
+
+.bs-create__close {
+  grid-area: close;
+}
+
+.bs-create__content {
+  grid-area: content;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  width: min(100%, 18rem);
+}
+
+.bs-create__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.bs-create__continue {
+  display: flex;
+  justify-content: center;
 }

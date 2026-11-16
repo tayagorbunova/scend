@@ -1,5 +1,4 @@
-import { useState, type CSSProperties, type PropsWithChildren, type ReactNode } from "react";
-import { Button } from "react-aria-components";
+import { useEffect } from "react";
 import "../../../../apps/web/src/styles/globals.css";
 import {
   ArrowLeftIcon,
@@ -13,54 +12,13 @@ import {
   PlusIcon,
   TextIcon,
 } from "../../../../apps/web/src/ui/icons";
-import { Spinner } from "../../../../apps/web/src/ui/spinner";
-import { TooltipTrigger } from "../../../../apps/web/src/ui/tooltip-trigger";
 import { stageControls } from "../registry";
 import type { Control, Values } from "../types";
 import { useExploration } from "../use-exploration";
+import { CreateScreen } from "./create-screen";
 import { buttonStyle } from "./definition";
+import { LabButton, LabIconButton, useFakeSave } from "./lab-buttons";
 import "./button-style.css";
-
-const FAKE_SAVE_MS = 1200;
-
-type Kind = "primary" | "secondary" | "text" | "quiet" | "danger";
-
-type IconKind = "tertiary" | "brand" | "danger" | "ghost";
-
-function LabButton({
-  kind,
-  size = "md",
-  isDisabled,
-  isPending,
-  onPress,
-  children,
-}: PropsWithChildren<{ kind: Kind; size?: "md" | "sm"; isDisabled?: boolean; isPending?: boolean; onPress?: () => void }>) {
-  return (
-    <Button
-      className={`bs-button bs-button--${kind} bs-button--${size}`}
-      isDisabled={isDisabled}
-      isPending={isPending}
-      onPress={onPress}
-    >
-      <span className="bs-button__label">{children}</span>
-      {isPending && (
-        <span className="bs-button__spinner">
-          <Spinner label="Saving" />
-        </span>
-      )}
-    </Button>
-  );
-}
-
-function LabIconButton({ kind, label, children }: { kind: IconKind; label: string; children: ReactNode }) {
-  return (
-    <TooltipTrigger label={label} placement="bottom">
-      <Button className={`bs-icon bs-icon--${kind}`} aria-label={label}>
-        {children}
-      </Button>
-    </TooltipTrigger>
-  );
-}
 
 function toCssValue(value: Values[string] | undefined, control: Control) {
   if (control.kind !== "range") {
@@ -70,29 +28,29 @@ function toCssValue(value: Values[string] | undefined, control: Control) {
   return control.unit === "%" ? Number(value) / 100 : `${value}${control.unit}`;
 }
 
-function useFakeSave() {
-  const [isPending, setPending] = useState(false);
-
-  function save() {
-    setPending(true);
-    setTimeout(() => setPending(false), FAKE_SAVE_MS);
-  }
-
-  return { isPending, save };
-}
-
 export default function ButtonStylePage() {
   const { current, values, key } = useExploration("button-style");
   const stamp = useFakeSave();
   const fragrance = useFakeSave();
 
   const controls = stageControls(buttonStyle.stage, current);
-  const style = Object.fromEntries(
-    Object.entries(controls).map(([name, control]) => [`--bs-${name}`, toCssValue(values[name], control)]),
-  ) as CSSProperties;
+  const cssVars = Object.entries(controls).map(([name, control]) => [`--bs-${name}`, String(toCssValue(values[name], control))]);
+  const cssVarsKey = JSON.stringify(cssVars);
+
+  // Popovers and tooltips render outside <main>, so the values go on the root element while this page is open.
+  useEffect(() => {
+    const root = document.documentElement;
+    const entries: [string, string][] = JSON.parse(cssVarsKey);
+
+    entries.forEach(([name, value]) => root.style.setProperty(name, value));
+
+    return () => entries.forEach(([name]) => root.style.removeProperty(name));
+  }, [cssVarsKey]);
 
   return (
-    <main key={key} className="bs" style={style}>
+    <main key={key} className="bs">
+      <CreateScreen />
+
       <header className="bs-header">
         <LabIconButton kind="tertiary" label="Back to collection">
           <ArrowLeftIcon />
