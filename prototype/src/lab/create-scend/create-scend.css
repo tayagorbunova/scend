@@ -1,0 +1,509 @@
+.cs {
+  --font-fraunces: "Fraunces";
+
+  min-height: 100dvh;
+  padding: var(--space-8) var(--space-4) 7rem;
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+/* Switch: a small track with a knob that slides across */
+
+.cb {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-target-min);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cb__track {
+  --cb-track-height: calc(var(--cb-width) * 0.57);
+  --cb-knob: calc(var(--cb-track-height) - 4px);
+
+  position: relative;
+  flex: none;
+  width: var(--cb-width);
+  height: var(--cb-track-height);
+  border-radius: var(--radius-pill);
+  background: var(--neutral-200);
+  transition:
+    background-color var(--bs-hover) ease,
+    transform 160ms var(--bs-ease-out);
+}
+
+.cb[data-hovered]:not([data-selected]) .cb__track {
+  background: var(--blush-300);
+}
+
+.cb[data-selected] .cb__track {
+  background: var(--color-action-brand);
+}
+
+.cb[data-focus-visible] .cb__track {
+  outline: var(--focus-ring-width) solid var(--color-border-accent);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.cb__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: var(--cb-knob);
+  height: var(--cb-knob);
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+
+.cb[data-selected] .cb__knob {
+  transform: translateX(calc(var(--cb-width) - var(--cb-track-height)));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cb__knob {
+    transition: transform var(--cb-speed) var(--bs-ease-out);
+  }
+
+  .cb[data-pressed] .cb__track {
+    transform: scale(var(--cb-press));
+  }
+}
+
+/* Search field (Line): text on a black hairline that turns pink on hover and while typing */
+
+.sf {
+  display: flex;
+  flex-direction: column;
+}
+
+.sf__control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--sf-height);
+  border-bottom: var(--sf-line) solid var(--color-text);
+  color: var(--color-text-muted);
+  transition:
+    border-color var(--bs-hover) ease,
+    color var(--bs-hover) ease;
+}
+
+.sf__control:hover,
+.sf__control:focus-within {
+  border-bottom-color: var(--color-border-accent);
+}
+
+.sf__control:focus-within {
+  color: var(--color-text);
+}
+
+/* The thicker focus line sits over the border, so the field doesn't shift when it appears */
+.sf__control::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: calc(-1 * var(--sf-line));
+  left: 0;
+  height: var(--sf-focusLine);
+  background: var(--color-border-accent);
+  opacity: 0;
+  transform: scaleY(0.5);
+  transform-origin: bottom;
+  pointer-events: none;
+  transition:
+    opacity 150ms ease,
+    transform 150ms var(--bs-ease-out);
+}
+
+.sf__control:focus-within::after {
+  opacity: 1;
+  transform: none;
+}
+
+.sf__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 0 0 calc(1rem + var(--space-2));
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-md);
+  text-overflow: ellipsis;
+}
+
+.sf__input:focus {
+  outline: none;
+}
+
+.sf__input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.sf__icon {
+  position: absolute;
+  left: 0;
+  display: grid;
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
+}
+
+.sf__magnifier,
+.sf__spinner {
+  grid-area: 1 / 1;
+  display: flex;
+  transition:
+    opacity 150ms ease,
+    filter 150ms ease,
+    scale 150ms var(--bs-ease-out);
+}
+
+.sf__magnifier svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sf__spinner {
+  opacity: 0;
+  filter: blur(2px);
+  scale: 0.8;
+}
+
+.sf__icon[data-searching] .sf__magnifier {
+  opacity: 0;
+  filter: blur(2px);
+  scale: 0.8;
+}
+
+.sf__icon[data-searching] .sf__spinner {
+  opacity: 1;
+  filter: none;
+  scale: 1;
+}
+
+/* Suggestions list: shared */
+
+.sf__popover {
+  width: var(--trigger-width);
+  max-height: 16rem;
+  padding: 0;
+  overflow-y: auto;
+  border: var(--border-width-thin) solid var(--blush-100);
+  border-radius: var(--sl-radius);
+  background: var(--color-surface);
+}
+
+.sf__area {
+  position: relative;
+}
+
+.sf__list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+}
+
+.sf__option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--sl-row) var(--space-3);
+  border-radius: max(0px, calc(var(--sl-radius) - 1px));
+  color: var(--color-text-label);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color var(--bs-hover) ease,
+    color var(--bs-hover) ease;
+}
+
+.sf__option[data-selected] {
+  color: var(--color-text);
+}
+
+.sf__option-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.sf__option-description {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.sf__check {
+  display: flex;
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.sf__action {
+  color: var(--color-text-accent);
+}
+
+.sf__empty {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* One soft background slides to whichever row is highlighted */
+
+.sf__glide {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  border-radius: max(0px, calc(var(--sl-radius) - 1px));
+  background: var(--blush-100);
+  pointer-events: none;
+  transition:
+    transform var(--sl-glide) var(--bs-ease-out),
+    height var(--sl-glide) var(--bs-ease-out);
+}
+
+.sf__glide[data-instant] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sf__popover[data-entering] {
+    animation: sf-enter 150ms var(--bs-ease-out);
+  }
+
+  .sf__popover[data-exiting] {
+    animation: sf-enter 100ms ease reverse;
+  }
+}
+
+@keyframes sf-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Photo drop zone (Outline): only the perforated edge, an empty stamp waiting for a photo */
+
+.dz {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--dz-width);
+  aspect-ratio: 7 / 10;
+  transition: transform 200ms var(--bs-ease-out);
+}
+
+.dz__shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dz__paper,
+.dz__edge {
+  transition:
+    fill var(--bs-hover) ease,
+    stroke var(--bs-hover) ease;
+}
+
+.dz__paper {
+  fill: var(--color-surface);
+}
+
+.dz__edge {
+  fill: none;
+  stroke: var(--neutral-500);
+  stroke-width: var(--dz-line);
+  vector-effect: non-scaling-stroke;
+}
+
+.dz[data-hovered] .dz__edge,
+.dz[data-drop-target] .dz__edge {
+  stroke: var(--color-border-accent);
+}
+
+.dz[data-drop-target] .dz__paper {
+  fill: var(--blush-100);
+}
+
+.dz[data-has-photo] .dz__edge {
+  stroke: var(--color-border-divider);
+  stroke-width: 1px;
+}
+
+.dz__prompt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-label);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+}
+
+.dz__icon {
+  display: flex;
+  width: var(--dz-icon);
+  height: var(--dz-icon);
+  color: var(--color-text-muted);
+  transition: color var(--bs-hover) ease;
+}
+
+.dz__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.dz[data-hovered] .dz__icon,
+.dz[data-drop-target] .dz__icon {
+  color: var(--color-text-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dz[data-drop-target] {
+    transform: scale(var(--dz-drop));
+  }
+
+  .dz__photo {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: dz-settle 250ms var(--bs-ease-out);
+  }
+}
+
+@keyframes dz-settle {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* Add-it-yourself form: Line fields with the app's small field labels */
+
+/* The form grows open from nothing, so it arrives instead of popping in */
+.af {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.af__clip {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: var(--space-2);
+}
+
+.af__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .af {
+    transition: grid-template-rows var(--af-open) var(--easing-standard);
+
+    @starting-style {
+      grid-template-rows: 0fr;
+    }
+  }
+}
+
+/* The form sits on its own paper-tone sheet */
+
+.af__body {
+  padding: var(--af-pad);
+  border-radius: 4px;
+  background: var(--color-surface-paper);
+}
+
+.lf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.lf__label {
+  color: var(--color-text-label);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--letter-spacing-wide);
+  line-height: var(--line-height-tight);
+  text-transform: uppercase;
+  transition: color var(--bs-hover) ease;
+}
+
+.lf:focus-within .lf__label {
+  color: var(--color-text-accent);
+}
+
+.sf__input.lf__input {
+  padding-left: 0;
+}
+
+.lf__trigger {
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  border-width: 0 0 var(--sf-line);
+  border-style: solid;
+  border-color: var(--color-text);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-md);
+  text-align: left;
+  cursor: pointer;
+}
+
+.lf__trigger[aria-expanded="true"] {
+  border-bottom-color: var(--color-border-accent);
+}
+
+.lf__trigger[aria-expanded="true"]::after {
+  opacity: 1;
+  transform: none;
+}
+
+.lf__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lf__chevron {
+  display: flex;
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.lf__chevron svg {
+  width: 100%;
+  height: 100%;
+}
+
+.af__submit {
+  display: flex;
+}

@@ -5,7 +5,7 @@ import { TooltipTrigger } from "../../../../apps/web/src/ui/tooltip-trigger";
 
 const FAKE_SAVE_MS = 1200;
 
-type Kind = "primary" | "secondary" | "text" | "quiet" | "danger";
+type Kind = "primary" | "brand" | "secondary" | "text" | "quiet" | "danger";
 
 type IconKind = "tertiary" | "brand" | "danger" | "ghost";
 

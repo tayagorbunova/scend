@@ -76,7 +76,7 @@
   background: var(--color-surface-paper);
 }
 
-/* Ticket: sentence-case mono on slightly rounded keys that sink on press */
+/* Ticket: slightly rounded keys that sink on press */
 
 .bs-button,
 .bs-icon {
@@ -106,9 +106,9 @@
 
   padding: 0 calc(var(--bs-height) * 0.42);
   border-radius: var(--bs-radius);
-  font-family: var(--font-family-mono);
   font-size: var(--bs-text);
-  font-weight: var(--font-weight-regular);
+  font-weight: var(--bs-weight);
+  letter-spacing: var(--bs-tracking);
   line-height: 1;
   white-space: nowrap;
 }
@@ -144,10 +144,6 @@
 .bs-button[data-disabled] {
   cursor: not-allowed;
   opacity: var(--opacity-disabled);
-}
-
-.bs-button[data-pending] {
-  cursor: progress;
 }
 
 .bs-button__label {
@@ -191,6 +187,16 @@
 .bs-button--primary[data-hovered],
 .bs-button--primary[data-pressed] {
   background: var(--neutral-1000);
+}
+
+.bs-button--brand {
+  background: var(--color-action-brand);
+  color: var(--color-text-inverse);
+}
+
+.bs-button--brand[data-hovered],
+.bs-button--brand[data-pressed] {
+  background: var(--color-action-brand-pressed);
 }
 
 .bs-button--quiet,
@@ -250,7 +256,7 @@
   background: var(--blush-200);
 }
 
-/* Text: mono text with a soft underline */
+/* Text: text with a soft underline */
 
 .bs-button--text {
   padding-inline: var(--space-2);
@@ -285,7 +291,7 @@
   width: min(100%, 36rem);
   min-height: 46rem;
   padding: var(--space-6);
-  border-radius: var(--radius-sm);
+  border-radius: 4px;
   background: var(--color-surface);
 }
 
@@ -337,4 +343,8 @@
   stroke-width: var(--bs-crossStroke);
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
+}
+
+.bs-create__photo {
+  gap: var(--space-4);
 }
