@@ -28,6 +28,7 @@ export function SearchField({ label, placeholder, value, autoFocus, onChange }: 
         <SearchIcon />
       </span>
       <Input className={styles.input} placeholder={placeholder} />
+      <span className={styles.line} aria-hidden="true" />
       <Button className={styles.clear} aria-label="Clear search">
         <span className={styles.clearIcon}>
           <CloseIcon />

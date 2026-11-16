@@ -81,7 +81,6 @@ export function AddFragranceForm({ defaultName, onAdd }: AddFragranceFormProps) 
       </h2>
       <fieldset className={styles.fields} disabled={add.isPending}>
         <TextField
-          variant="filled"
           label="Brand"
           name="brandName"
           maxLength={FRAGRANCE_TEXT_MAX_LENGTH}
@@ -90,7 +89,6 @@ export function AddFragranceForm({ defaultName, onAdd }: AddFragranceFormProps) 
           autoFocus
         />
         <TextField
-          variant="filled"
           label="Name"
           name="name"
           defaultValue={defaultName}
@@ -99,7 +97,6 @@ export function AddFragranceForm({ defaultName, onAdd }: AddFragranceFormProps) 
           isRequired
         />
         <Select
-          variant="filled"
           label="Concentration"
           items={CONCENTRATION_OPTIONS}
           selectedId={concentration}

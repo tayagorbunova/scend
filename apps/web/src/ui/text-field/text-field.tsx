@@ -7,7 +7,7 @@ import {
   TextField as AriaTextField,
   type TextFieldProps as AriaTextFieldProps,
 } from "react-aria-components";
-import { FieldError, type FieldVariant } from "../field";
+import { FieldError } from "../field";
 import styles from "../field/field.module.css";
 
 type TextFieldProps = Pick<
@@ -26,21 +26,15 @@ type TextFieldProps = Pick<
 > & {
   label: string;
   description?: string;
-  variant?: FieldVariant;
 };
 
-export function TextField({
-  label,
-  description,
-  variant = "underlined",
-  ...props
-}: TextFieldProps) {
+export function TextField({ label, description, ...props }: TextFieldProps) {
   return (
-    <AriaTextField {...props} className={`${styles.field} ${styles[variant]}`}>
+    <AriaTextField {...props} className={styles.field}>
       <Label className={styles.label}>{label}</Label>
       <span className={styles.control}>
         <Input className={styles.input} />
-        {variant === "underlined" && <span className={styles.accentLine} aria-hidden="true" />}
+        <span className={styles.accentLine} aria-hidden="true" />
       </span>
       {description && (
         <Text slot="description" className={styles.description}>

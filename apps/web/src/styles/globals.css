@@ -42,6 +42,7 @@
   --color-surface-warning: var(--amber-100);
   --color-surface-sunken: var(--blush-200);
   --color-surface-paper: var(--blush-50);
+  --color-surface-highlight: var(--blush-100);
   --color-text: var(--neutral-1000);
   --color-text-inverse: var(--neutral-0);
   --color-text-label: var(--neutral-800);
@@ -53,6 +54,7 @@
   --color-border-field: var(--neutral-1000);
   --color-border-accent: var(--pink-500);
   --color-border-divider: var(--blush-300);
+  --color-border-overlay: var(--blush-100);
   --color-action-primary: var(--neutral-800);
   --color-action-primary-hover: var(--neutral-1000);
   --color-action-secondary: var(--blush-300-a55);
@@ -101,6 +103,7 @@
   --size-control-md: 2.75rem;
   --size-button-sm: 1.625rem;
   --size-button-md: 2.125rem;
+  --size-field: 2.25rem;
   --size-field-max-width: 15rem;
   --size-site-header: 11.5rem;
 

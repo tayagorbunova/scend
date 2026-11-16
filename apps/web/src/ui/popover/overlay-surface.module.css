@@ -1,26 +1,37 @@
 .surface {
-  border: var(--border-width-thin) solid var(--color-surface-muted);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-paper);
+  border: var(--border-width-thin) solid var(--color-border-overlay);
+  background: var(--color-surface);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .surface[data-entering] {
-    animation: overlay-fade-in var(--duration-medium) var(--easing-out);
+    animation: overlay-enter var(--duration-fast) var(--easing-out-strong);
+  }
+
+  .surface[data-placement="top"][data-entering] {
+    animation-name: overlay-enter-from-below;
   }
 
   .surface[data-exiting] {
-    animation: overlay-fade-out var(--duration-fast) var(--easing-standard);
+    animation: overlay-exit var(--duration-quick) ease;
   }
 }
 
-@keyframes overlay-fade-in {
+@keyframes overlay-enter {
   from {
     opacity: 0;
+    transform: translateY(calc(-1 * var(--space-1)));
   }
 }
 
-@keyframes overlay-fade-out {
+@keyframes overlay-enter-from-below {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1));
+  }
+}
+
+@keyframes overlay-exit {
   to {
     opacity: 0;
   }

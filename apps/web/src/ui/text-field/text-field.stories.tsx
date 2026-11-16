@@ -8,11 +8,9 @@ const meta = {
     name: "email",
     type: "email",
     description: "",
-    variant: "underlined",
     isReadOnly: false,
   },
   argTypes: {
-    variant: { control: "inline-radio", options: ["underlined", "filled"] },
     isReadOnly: { control: "boolean" },
   },
   decorators: [
@@ -60,7 +58,6 @@ export const States: Story = {
         description="At least 8 characters."
       />
       <TextField {...args} isReadOnly />
-      <TextField {...args} variant="filled" />
     </div>
   ),
 };
@@ -96,23 +93,4 @@ export const Invalid: Story = {
     canvas.getByRole<HTMLInputElement>("textbox").form?.requestSubmit();
     await userEvent.tab();
   },
-};
-
-export const FilledFocused: Story = {
-  tags: TEST_ONLY,
-  args: {
-    variant: "filled",
-  },
-  play: async ({ userEvent }) => {
-    await userEvent.tab();
-  },
-};
-
-export const FilledInvalid: Story = {
-  tags: TEST_ONLY,
-  args: {
-    variant: "filled",
-    validate: validateEmail,
-  },
-  play: submitForm,
 };

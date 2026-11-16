@@ -85,7 +85,6 @@ export function FragranceField({
         label="Fragrance"
         isLabelHidden
         placeholder="Search by brand or name"
-        variant="filled"
         errorMessage={errorMessage}
         inputRef={inputRef}
         inputValue={query}

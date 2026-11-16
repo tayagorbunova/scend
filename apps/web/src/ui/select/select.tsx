@@ -10,7 +10,7 @@ import {
   SelectValue,
   type Key,
 } from "react-aria-components";
-import { OptionCheck, type FieldVariant } from "../field";
+import { OptionCheck } from "../field";
 import popoverStyles from "../field/field-popover.module.css";
 import fieldStyles from "../field/field.module.css";
 import { ChevronDownIcon } from "../icons";
@@ -25,17 +25,10 @@ type SelectProps = {
   label: string;
   items: SelectOption[];
   selectedId: SelectOption["id"];
-  variant?: FieldVariant;
   onSelect: (id: SelectOption["id"]) => void;
 };
 
-export function Select({
-  label,
-  items,
-  selectedId,
-  variant = "underlined",
-  onSelect,
-}: SelectProps) {
+export function Select({ label, items, selectedId, onSelect }: SelectProps) {
   function handleSelectionChange(key: Key | null) {
     if (key !== null) {
       onSelect(String(key));
@@ -43,11 +36,7 @@ export function Select({
   }
 
   return (
-    <AriaSelect
-      className={`${fieldStyles.field} ${fieldStyles[variant]}`}
-      value={selectedId}
-      onChange={handleSelectionChange}
-    >
+    <AriaSelect className={fieldStyles.field} value={selectedId} onChange={handleSelectionChange}>
       <Label className={fieldStyles.label}>{label}</Label>
       <span className={fieldStyles.control}>
         <Button className={`${fieldStyles.input} ${styles.trigger}`}>
@@ -56,7 +45,7 @@ export function Select({
             <ChevronDownIcon />
           </span>
         </Button>
-        {variant === "underlined" && <span className={fieldStyles.accentLine} aria-hidden="true" />}
+        <span className={fieldStyles.accentLine} aria-hidden="true" />
       </span>
       <Popover
         className={`${surfaceStyles.surface} ${popoverStyles.popover}`}

@@ -96,13 +96,11 @@ const meta = {
     action: { label: "Not in the list? Add it yourself", onAction: fn() },
     isLabelHidden: false,
     isLoading: false,
-    variant: "underlined",
     menuTrigger: "input",
     onInputChange: fn(),
     onSelect: fn(),
   },
   argTypes: {
-    variant: { control: "inline-radio", options: ["underlined", "filled"] },
     menuTrigger: { control: "inline-radio", options: ["input", "focus"] },
   },
   decorators: [
@@ -133,10 +131,9 @@ export const States: Story = {
         {...args}
         errorMessage="Choose a fragrance from the list, or add it yourself."
       />
-      <SearchableComboBox {...args} variant="filled" isLabelHidden />
+      <SearchableComboBox {...args} isLabelHidden />
       <SearchableComboBox
         {...args}
-        variant="filled"
         isLabelHidden
         errorMessage="Choose a fragrance from the list, or add it yourself."
       />
@@ -173,9 +170,9 @@ export const Loading: Story = {
   },
 };
 
-export const FilledFocused: Story = {
+export const LabelHiddenFocused: Story = {
   tags: TEST_ONLY,
-  args: { variant: "filled", isLabelHidden: true },
+  args: { isLabelHidden: true },
   play: async ({ userEvent }) => {
     await userEvent.tab();
   },
