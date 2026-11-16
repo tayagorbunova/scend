@@ -73,7 +73,7 @@
   }
 }
 
-/* Search field: shared */
+/* Search field (Line): text on a black hairline that turns pink on hover and while typing */
 
 .sf {
   display: flex;
@@ -85,23 +85,50 @@
   display: flex;
   align-items: center;
   height: var(--sf-height);
-  border: var(--sf-line, 0) solid transparent;
+  border-bottom: var(--sf-line) solid var(--color-text);
   color: var(--color-text-muted);
   transition:
-    background-color var(--bs-hover) ease,
     border-color var(--bs-hover) ease,
     color var(--bs-hover) ease;
+}
+
+.sf__control:hover,
+.sf__control:focus-within {
+  border-bottom-color: var(--color-border-accent);
 }
 
 .sf__control:focus-within {
   color: var(--color-text);
 }
 
+/* The thicker focus line sits over the border, so the field doesn't shift when it appears */
+.sf__control::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: calc(-1 * var(--sf-line));
+  left: 0;
+  height: var(--sf-focusLine);
+  background: var(--color-border-accent);
+  opacity: 0;
+  transform: scaleY(0.5);
+  transform-origin: bottom;
+  pointer-events: none;
+  transition:
+    opacity 150ms ease,
+    transform 150ms var(--bs-ease-out);
+}
+
+.sf__control:focus-within::after {
+  opacity: 1;
+  transform: none;
+}
+
 .sf__input {
   flex: 1;
   min-width: 0;
   height: 100%;
-  padding: 0 var(--space-3);
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--color-text);
@@ -120,12 +147,12 @@
 }
 
 .sf[data-icon] .sf__input {
-  padding-left: calc(var(--space-3) + 1rem + var(--space-2));
+  padding-left: calc(1rem + var(--space-2));
 }
 
 .sf__icon {
   position: absolute;
-  left: var(--space-3);
+  left: 0;
   display: grid;
   width: 1rem;
   height: 1rem;
@@ -165,87 +192,7 @@
   scale: 1;
 }
 
-/* Paper: a paper-tone well that turns white with a thin dark edge while typing */
-
-.sf[data-look="paper"] .sf__control {
-  border-radius: var(--sf-radius);
-  background: var(--blush-100);
-}
-
-.sf[data-look="paper"] .sf__control:hover {
-  background: var(--blush-200);
-}
-
-.sf[data-look="paper"] .sf__control:focus-within {
-  background: var(--color-surface);
-  outline: 1px solid var(--neutral-800);
-  outline-offset: -1px;
-}
-
-/* Line: just text on a black hairline that turns pink on hover and while typing */
-
-.sf[data-look="line"] .sf__control {
-  border-width: 0 0 var(--sf-line);
-  border-bottom-color: var(--color-text);
-}
-
-.sf[data-look="line"] .sf__input {
-  padding-left: 0;
-}
-
-.sf[data-look="line"][data-icon] .sf__input {
-  padding-left: calc(1rem + var(--space-2));
-}
-
-.sf[data-look="line"] .sf__icon {
-  left: 0;
-}
-
-.sf[data-look="line"] .sf__control:hover,
-.sf[data-look="line"] .sf__control:focus-within {
-  border-bottom-color: var(--color-border-accent);
-}
-
-/* The thicker focus line sits over the border, so the field doesn't shift when it appears */
-.sf[data-look="line"] .sf__control::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: calc(-1 * var(--sf-line));
-  left: 0;
-  height: var(--sf-focusLine);
-  background: var(--color-border-accent);
-  opacity: 0;
-  transform: scaleY(0.5);
-  transform-origin: bottom;
-  pointer-events: none;
-  transition:
-    opacity 150ms ease,
-    transform 150ms var(--bs-ease-out);
-}
-
-.sf[data-look="line"] .sf__control:focus-within::after {
-  opacity: 1;
-  transform: none;
-}
-
-/* Outline: a white box with a thin pink-grey edge that darkens while typing */
-
-.sf[data-look="outline"] .sf__control {
-  border-color: var(--color-border-divider);
-  border-radius: var(--sf-radius);
-  background: var(--color-surface);
-}
-
-.sf[data-look="outline"] .sf__control:hover {
-  border-color: var(--neutral-500);
-}
-
-.sf[data-look="outline"] .sf__control:focus-within {
-  border-color: var(--neutral-800);
-}
-
-/* The suggestions list, shared by all three */
+/* The suggestions list */
 
 .sf__popover {
   width: var(--trigger-width);

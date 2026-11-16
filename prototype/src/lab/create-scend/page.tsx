@@ -31,7 +31,6 @@ export default function CreateScendPage() {
         )}
         renderFragranceField={({ query, items, chosenId, onQueryChange, onChoose }) => (
           <LabSearchField
-            look={current}
             hasIcon={values.icon === "On"}
             inputValue={query}
             items={items}

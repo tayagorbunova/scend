@@ -9,7 +9,6 @@ const FAKE_SEARCH_MS = 350;
 const ADD_OWN_MIN_LENGTH = 2;
 
 type LabSearchFieldProps = {
-  look: string;
   hasIcon: boolean;
   inputValue: string;
   items: ComboBoxOption[];
@@ -35,7 +34,7 @@ function useFakeSearching(query: string) {
   return isSearching && query.length > 0;
 }
 
-export function LabSearchField({ look, hasIcon, inputValue, items, selectedId, onInputChange, onSelect }: LabSearchFieldProps) {
+export function LabSearchField({ hasIcon, inputValue, items, selectedId, onInputChange, onSelect }: LabSearchFieldProps) {
   const isSearching = useFakeSearching(inputValue);
 
   function handleSelectionChange(key: Key | null) {
@@ -47,7 +46,6 @@ export function LabSearchField({ look, hasIcon, inputValue, items, selectedId, o
   return (
     <ComboBox
       className="sf"
-      data-look={look}
       data-icon={hasIcon || undefined}
       aria-label="Fragrance"
       inputValue={inputValue}
