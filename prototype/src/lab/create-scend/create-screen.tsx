@@ -147,7 +147,7 @@ export function CreateScreen({
       </ConfirmPopover>
 
       <div className="bs-create__content">
-        <div className={photoStyles.photo}>
+        <div className={`${photoStyles.photo} bs-create__photo`}>
           {renderPhotoDropZone()}
           {renderBackgroundOption({ isSelected: removeBackground, onChange: setRemoveBackground })}
         </div>

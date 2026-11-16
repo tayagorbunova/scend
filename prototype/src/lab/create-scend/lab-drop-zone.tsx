@@ -2,7 +2,7 @@ import { PHOTO_TYPES, STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
 import { useEffect, useState } from "react";
 import { STAMP_OUTLINE_PATH } from "../../../../apps/web/src/lib/stamp-outline-path";
 import { FileDropZone } from "../../../../apps/web/src/ui/file-drop-zone";
-import { ImageIcon, PlusIcon } from "../../../../apps/web/src/ui/icons";
+import { ImageIcon } from "../../../../apps/web/src/ui/icons";
 
 const PHOTO_MARGIN = 40;
 
@@ -55,7 +55,9 @@ export function LabDropZone({ look, isDragPreview }: LabDropZoneProps) {
           </svg>
           {!photoUrl && (
             <span className="dz__prompt">
-              <span className="dz__icon">{look === "outline" ? <PlusIcon /> : <ImageIcon />}</span>
+              <span className="dz__icon">
+                <ImageIcon />
+              </span>
               {look === "outline" ? "Add a photo" : "Upload photo"}
             </span>
           )}

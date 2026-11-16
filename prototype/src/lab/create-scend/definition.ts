@@ -46,7 +46,7 @@ export const createScend: Exploration = {
         controls: {
           ...width,
           line: { kind: "range", label: "Edge width", min: 0.5, max: 3, step: 0.5, unit: "px", default: 1.5 },
-          ...iconSize(18),
+          ...iconSize(24),
           ...dropScale,
           ...preview,
         },

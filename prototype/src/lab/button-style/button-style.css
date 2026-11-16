@@ -334,3 +334,7 @@
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
+
+.bs-create__photo {
+  gap: var(--space-4);
+}
