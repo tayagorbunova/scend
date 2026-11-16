@@ -76,7 +76,7 @@
   background: var(--color-surface-paper);
 }
 
-/* Ticket: sentence-case mono on slightly rounded keys that sink on press */
+/* Ticket: slightly rounded keys that sink on press */
 
 .bs-button,
 .bs-icon {
@@ -106,9 +106,8 @@
 
   padding: 0 calc(var(--bs-height) * 0.42);
   border-radius: var(--bs-radius);
-  font-family: var(--font-family-mono);
   font-size: var(--bs-text);
-  font-weight: var(--font-weight-regular);
+  font-weight: var(--font-weight-medium);
   line-height: 1;
   white-space: nowrap;
 }
@@ -250,7 +249,7 @@
   background: var(--blush-200);
 }
 
-/* Text: mono text with a soft underline */
+/* Text: text with a soft underline */
 
 .bs-button--text {
   padding-inline: var(--space-2);
