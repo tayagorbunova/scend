@@ -6,11 +6,7 @@ import { ImageIcon } from "../../../../apps/web/src/ui/icons";
 
 const PHOTO_MARGIN = 40;
 
-type LabDropZoneProps = {
-  isDragPreview: boolean;
-};
-
-export function LabDropZone({ isDragPreview }: LabDropZoneProps) {
+export function LabDropZone() {
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const label = photoUrl ? "Replace photo" : "Upload your photo";
 
@@ -32,7 +28,7 @@ export function LabDropZone({ isDragPreview }: LabDropZoneProps) {
         <span
           className="dz"
           data-hovered={isHovered || undefined}
-          data-drop-target={isDropTarget || isDragPreview || undefined}
+          data-drop-target={isDropTarget || undefined}
           data-has-photo={photoUrl !== null || undefined}
         >
           <svg className="dz__shape" viewBox={`0 0 ${STAMP_WIDTH} ${STAMP_HEIGHT}`} aria-hidden="true">
