@@ -19,13 +19,9 @@ export const dropZoneControls: Controls = {
   drop: { kind: "range", label: "Drop scale", min: 1, max: 1.06, step: 0.01, unit: "", default: 1.02 },
 };
 
-const radius: Controls = {
-  radius: { kind: "range", label: "Corner radius", min: 0, max: 8, step: 1, unit: "px", default: 0 },
-};
-
 export const createScend: Exploration = {
   id: "create-scend",
-  title: "Create a Scend: suggestions list",
+  title: "Create a Scend",
   place: { kind: "lab" },
   stage: {
     kind: "versions",
@@ -34,26 +30,8 @@ export const createScend: Exploration = {
         id: "gliding",
         name: "Gliding",
         controls: {
-          ...radius,
+          radius: { kind: "range", label: "Corner radius", min: 0, max: 8, step: 1, unit: "px", default: 0 },
           glide: { kind: "range", label: "Glide speed", min: 0, max: 300, step: 10, unit: "ms", default: 90 },
-          row: { kind: "range", label: "Row padding", min: 4, max: 14, step: 1, unit: "px", default: 8 },
-        },
-      },
-      {
-        id: "ruled",
-        name: "Ruled",
-        controls: {
-          ...radius,
-          row: { kind: "range", label: "Row padding", min: 4, max: 14, step: 1, unit: "px", default: 10 },
-        },
-      },
-      {
-        id: "mono",
-        name: "Mono",
-        controls: {
-          ...radius,
-          caption: { kind: "range", label: "Caption size", min: 9, max: 12, step: 0.5, unit: "px", default: 10.5 },
-          tracking: { kind: "range", label: "Caption spacing", min: 0, max: 0.12, step: 0.01, unit: "em", default: 0.06 },
           row: { kind: "range", label: "Row padding", min: 4, max: 14, step: 1, unit: "px", default: 8 },
         },
       },

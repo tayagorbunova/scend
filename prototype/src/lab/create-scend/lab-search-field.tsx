@@ -9,7 +9,6 @@ const FAKE_SEARCH_MS = 350;
 const ADD_OWN_MIN_LENGTH = 2;
 
 type LabSearchFieldProps = {
-  listLook: string;
   inputValue: string;
   items: ComboBoxOption[];
   selectedId: ComboBoxOption["id"] | null;
@@ -65,7 +64,7 @@ function useGlide(areaRef: RefObject<HTMLDivElement | null>) {
   return glide;
 }
 
-function SuggestionList({ listLook, inputValue, items }: Pick<LabSearchFieldProps, "listLook" | "inputValue" | "items">) {
+function SuggestionList({ inputValue, items }: Pick<LabSearchFieldProps, "inputValue" | "items">) {
   const areaRef = useRef<HTMLDivElement>(null);
   const glide = useGlide(areaRef);
 
@@ -97,11 +96,6 @@ function SuggestionList({ listLook, inputValue, items }: Pick<LabSearchFieldProp
                     <CheckIcon />
                   </span>
                 )}
-                {listLook === "ruled" && (
-                  <span className="sf__arrow" aria-hidden="true">
-                    →
-                  </span>
-                )}
               </>
             )}
           </ListBoxItem>
@@ -116,7 +110,7 @@ function SuggestionList({ listLook, inputValue, items }: Pick<LabSearchFieldProp
   );
 }
 
-export function LabSearchField({ listLook, inputValue, items, selectedId, onInputChange, onSelect }: LabSearchFieldProps) {
+export function LabSearchField({ inputValue, items, selectedId, onInputChange, onSelect }: LabSearchFieldProps) {
   const isSearching = useFakeSearching(inputValue);
 
   function handleSelectionChange(key: Key | null) {
@@ -149,8 +143,8 @@ export function LabSearchField({ listLook, inputValue, items, selectedId, onInpu
         </span>
         <Input className="sf__input" placeholder="Search by brand or name" />
       </span>
-      <Popover className={`sf__popover sf__popover--${listLook}`} placement="bottom start" offset={6}>
-        <SuggestionList listLook={listLook} inputValue={inputValue} items={items} />
+      <Popover className="sf__popover" placement="bottom start" offset={6}>
+        <SuggestionList inputValue={inputValue} items={items} />
       </Popover>
     </ComboBox>
   );
