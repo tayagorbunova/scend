@@ -189,6 +189,16 @@
   background: var(--neutral-1000);
 }
 
+.bs-button--brand {
+  background: var(--color-action-brand);
+  color: var(--color-text-inverse);
+}
+
+.bs-button--brand[data-hovered],
+.bs-button--brand[data-pressed] {
+  background: var(--color-action-brand-pressed);
+}
+
 .bs-button--quiet,
 .bs-button--danger {
   padding-inline: var(--space-2);

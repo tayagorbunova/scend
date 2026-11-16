@@ -437,16 +437,6 @@
   background: var(--color-surface-paper);
 }
 
-/* On the paper sheet a paper key would vanish, so the form's key is white instead */
-.af .bs-button--secondary {
-  background: var(--color-surface);
-}
-
-.af .bs-button--secondary[data-hovered],
-.af .bs-button--secondary[data-pressed] {
-  background: var(--blush-100);
-}
-
 .lf {
   display: flex;
   flex-direction: column;

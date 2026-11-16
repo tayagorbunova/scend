@@ -107,7 +107,7 @@ export function LabAddForm({ defaultName, onAdd }: LabAddFormProps) {
           <LineTextField label="Name" value={name} onChange={setName} />
           <ConcentrationSelect />
           <div className="af__submit">
-            <LabButton kind="secondary" isPending={isPending} onPress={add}>
+            <LabButton kind="brand" isPending={isPending} onPress={add}>
               Add fragrance
             </LabButton>
           </div>
