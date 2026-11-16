@@ -149,7 +149,7 @@ export function LabSearchField({ listLook, inputValue, items, selectedId, onInpu
         </span>
         <Input className="sf__input" placeholder="Search by brand or name" />
       </span>
-      <Popover className={`sf__popover sf__popover--${listLook}`} placement="bottom start" offset={6}>
+      <Popover className={`sf__popover sf__popover--${listLook}`} placement="bottom start" offset={2}>
         <SuggestionList listLook={listLook} inputValue={inputValue} items={items} />
       </Popover>
     </ComboBox>
