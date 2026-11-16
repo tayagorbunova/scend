@@ -276,7 +276,7 @@
   }
 }
 
-/* Photo drop zone: shared */
+/* Photo drop zone (Outline): only the perforated edge, an empty stamp waiting for a photo */
 
 .dz {
   position: relative;
@@ -302,11 +302,29 @@
     stroke var(--bs-hover) ease;
 }
 
+.dz__paper {
+  fill: var(--color-surface);
+}
+
 .dz__edge {
   fill: none;
-  stroke: transparent;
-  stroke-width: 1px;
+  stroke: var(--neutral-500);
+  stroke-width: var(--dz-line);
   vector-effect: non-scaling-stroke;
+}
+
+.dz[data-hovered] .dz__edge,
+.dz[data-drop-target] .dz__edge {
+  stroke: var(--color-border-accent);
+}
+
+.dz[data-drop-target] .dz__paper {
+  fill: var(--blush-100);
+}
+
+.dz[data-has-photo] .dz__edge {
+  stroke: var(--color-border-divider);
+  stroke-width: 1px;
 }
 
 .dz__prompt {
@@ -337,60 +355,6 @@
 .dz[data-hovered] .dz__icon,
 .dz[data-drop-target] .dz__icon {
   color: var(--color-text-accent);
-}
-
-.dz[data-drop-target] .dz__edge {
-  stroke: var(--color-border-accent);
-  stroke-width: 1.5px;
-}
-
-/* Paper: a paper-tone stamp with a faint edge, like the stamps in the collection */
-
-.dz[data-look="paper"] .dz__paper,
-.dz[data-look="tilted"] .dz__paper {
-  fill: var(--blush-100);
-}
-
-.dz[data-look="paper"] .dz__edge,
-.dz[data-look="tilted"] .dz__edge {
-  stroke: var(--color-border-divider);
-}
-
-.dz[data-look="paper"][data-hovered] .dz__paper,
-.dz[data-look="tilted"][data-hovered] .dz__paper,
-.dz[data-look="paper"][data-drop-target] .dz__paper,
-.dz[data-look="tilted"][data-drop-target] .dz__paper {
-  fill: var(--blush-200);
-}
-
-/* Outline: only the perforated edge, an empty stamp waiting for a photo */
-
-.dz[data-look="outline"] .dz__paper {
-  fill: var(--color-surface);
-}
-
-.dz[data-look="outline"] .dz__edge {
-  stroke: var(--neutral-500);
-  stroke-width: var(--dz-line);
-}
-
-.dz[data-look="outline"][data-hovered] .dz__edge {
-  stroke: var(--color-border-accent);
-}
-
-.dz[data-look="outline"][data-drop-target] .dz__paper {
-  fill: var(--blush-100);
-}
-
-.dz[data-look="outline"][data-has-photo] .dz__edge {
-  stroke: var(--color-border-divider);
-  stroke-width: 1px;
-}
-
-/* Tilted: the paper stamp sits at a slight angle, like on the shelf, and straightens when a file arrives */
-
-.dz[data-look="tilted"] {
-  transform: rotate(calc(-1 * var(--dz-tilt)));
 }
 
 @media (prefers-reduced-motion: no-preference) {

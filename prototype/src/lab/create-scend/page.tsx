@@ -26,7 +26,7 @@ export default function CreateScendPage() {
   return (
     <main key={key} className="cs">
       <CreateScreen
-        renderPhotoDropZone={() => <LabDropZone look={current} isDragPreview={values.preview === "Dragging a file"} />}
+        renderPhotoDropZone={() => <LabDropZone isDragPreview={values.preview === "Dragging a file"} />}
         renderBackgroundOption={({ isSelected, onChange }) => (
           <LabSwitch isSelected={isSelected} onChange={onChange}>
             Remove background

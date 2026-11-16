@@ -7,11 +7,10 @@ import { ImageIcon } from "../../../../apps/web/src/ui/icons";
 const PHOTO_MARGIN = 40;
 
 type LabDropZoneProps = {
-  look: string;
   isDragPreview: boolean;
 };
 
-export function LabDropZone({ look, isDragPreview }: LabDropZoneProps) {
+export function LabDropZone({ isDragPreview }: LabDropZoneProps) {
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const label = photoUrl ? "Replace photo" : "Upload your photo";
 
@@ -32,7 +31,6 @@ export function LabDropZone({ look, isDragPreview }: LabDropZoneProps) {
       {({ isDropTarget, isHovered }) => (
         <span
           className="dz"
-          data-look={look}
           data-hovered={isHovered || undefined}
           data-drop-target={isDropTarget || isDragPreview || undefined}
           data-has-photo={photoUrl !== null || undefined}
