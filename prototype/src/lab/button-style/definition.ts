@@ -16,7 +16,7 @@ export const buttonStyle: Exploration = {
           text: { kind: "range", label: "Text size", min: 12, max: 16, step: 0.5, unit: "px", default: 13 },
           sink: { kind: "range", label: "Press sink", min: 0, max: 3, step: 0.5, unit: "px", default: 0.5 },
           hover: { kind: "range", label: "Hover speed", min: 0, max: 300, step: 10, unit: "ms", default: 100 },
-          crossSize: { kind: "range", label: "Cross size", min: 10, max: 20, step: 1, unit: "px", default: 18 },
+          crossSize: { kind: "range", label: "Cross size", min: 12, max: 28, step: 1, unit: "px", default: 20 },
           crossStroke: { kind: "range", label: "Cross line", min: 1, max: 3, step: 0.25, unit: "px", default: 1.5 },
         },
       },

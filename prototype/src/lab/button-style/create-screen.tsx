@@ -20,7 +20,7 @@ function noop() {}
 function ThinCloseIcon() {
   return (
     <svg className="bs-thin-cross" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M3 3l10 10M13 3L3 13" />
+      <path d="M1.5 1.5l13 13M14.5 1.5l-13 13" />
     </svg>
   );
 }
