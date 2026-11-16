@@ -15,7 +15,10 @@ import {
 } from "../../../../apps/web/src/ui/icons";
 import { Spinner } from "../../../../apps/web/src/ui/spinner";
 import { TooltipTrigger } from "../../../../apps/web/src/ui/tooltip-trigger";
+import { stageControls } from "../registry";
+import type { Control, Values } from "../types";
 import { useExploration } from "../use-exploration";
+import { buttonStyle } from "./definition";
 import "./button-style.css";
 
 const FAKE_SAVE_MS = 1200;
@@ -59,6 +62,14 @@ function LabIconButton({ kind, label, children }: { kind: IconKind; label: strin
   );
 }
 
+function toCssValue(value: Values[string] | undefined, control: Control) {
+  if (control.kind !== "range") {
+    return value;
+  }
+
+  return control.unit === "%" ? Number(value) / 100 : `${value}${control.unit}`;
+}
+
 function useFakeSave() {
   const [isPending, setPending] = useState(false);
 
@@ -71,19 +82,17 @@ function useFakeSave() {
 }
 
 export default function ButtonStylePage() {
-  const { values, key } = useExploration("button-style");
+  const { current, values, key } = useExploration("button-style");
   const stamp = useFakeSave();
   const fragrance = useFakeSave();
 
-  const style = {
-    "--bs-height": `${values.height}px`,
-    "--bs-hover": `${values.hover}ms`,
-    "--bs-squish": Number(values.squish) / 100,
-    "--bs-release": `${values.release}ms`,
-  } as CSSProperties;
+  const controls = stageControls(buttonStyle.stage, current);
+  const style = Object.fromEntries(
+    Object.entries(controls).map(([name, control]) => [`--bs-${name}`, toCssValue(values[name], control)]),
+  ) as CSSProperties;
 
   return (
-    <main key={key} className="bs" style={style}>
+    <main key={key} className={`bs bs--${current}`} style={style}>
       <header className="bs-header">
         <LabIconButton kind="tertiary" label="Back to collection">
           <ArrowLeftIcon />

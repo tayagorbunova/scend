@@ -4,6 +4,7 @@
   --font-fraunces: "Fraunces";
   --bs-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --bs-soft-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
+  --bs-release: 280ms;
 
   display: grid;
   gap: var(--space-6);
@@ -239,8 +240,41 @@
   color: var(--color-text-label);
 }
 
+/* Label: small uppercase mono, like a stamp caption */
+
+.bs--label .bs-button {
+  font-family: var(--font-family-mono);
+  font-size: var(--bs-text);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: var(--bs-tracking);
+  text-transform: uppercase;
+}
+
+/* Ticket: sentence-case mono on slightly rounded keys that sink on press */
+
+.bs--ticket {
+  --bs-release: 160ms;
+}
+
+.bs--ticket .bs-button {
+  font-family: var(--font-family-mono);
+  font-size: var(--bs-text);
+  font-weight: var(--font-weight-regular);
+}
+
+.bs--ticket .bs-button,
+.bs--ticket .bs-icon {
+  border-radius: var(--bs-radius);
+  transition-timing-function: ease, ease, ease, var(--bs-ease-out);
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .bs [data-pressed] {
+  .bs--ink [data-pressed],
+  .bs--label [data-pressed] {
     transform: scale(calc(1 + var(--bs-squish) / 2), calc(1 - var(--bs-squish)));
+  }
+
+  .bs--ticket [data-pressed] {
+    transform: translateY(var(--bs-sink));
   }
 }
