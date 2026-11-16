@@ -4,7 +4,8 @@ import { stageControls } from "../registry";
 import { controlDefaults, controlVars, useRootCssVars } from "../root-css-vars";
 import { useExploration } from "../use-exploration";
 import { CreateScreen } from "./create-screen";
-import { createScend, switchControls } from "./definition";
+import { createScend, searchControls, switchControls } from "./definition";
+import { LabDropZone } from "./lab-drop-zone";
 import { LabSearchField } from "./lab-search-field";
 import { LabSwitch } from "./lab-switch";
 import "../button-style/button-style.css";
@@ -18,12 +19,14 @@ export default function CreateScendPage() {
   useRootCssVars([
     ...controlVars("bs", ticketControls, controlDefaults(ticketControls)),
     ...controlVars("cb", switchControls, controlDefaults(switchControls)),
-    ...controlVars("sf", stageControls(createScend.stage, current), values),
+    ...controlVars("sf", searchControls, controlDefaults(searchControls)),
+    ...controlVars("dz", stageControls(createScend.stage, current), values),
   ]);
 
   return (
     <main key={key} className="cs">
       <CreateScreen
+        renderPhotoDropZone={() => <LabDropZone look={current} isDragPreview={values.preview === "Dragging a file"} />}
         renderBackgroundOption={({ isSelected, onChange }) => (
           <LabSwitch isSelected={isSelected} onChange={onChange}>
             Remove background
@@ -31,7 +34,6 @@ export default function CreateScendPage() {
         )}
         renderFragranceField={({ query, items, chosenId, onQueryChange, onChoose }) => (
           <LabSearchField
-            hasIcon={values.icon === "On"}
             inputValue={query}
             items={items}
             selectedId={chosenId}

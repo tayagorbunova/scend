@@ -9,7 +9,6 @@ const FAKE_SEARCH_MS = 350;
 const ADD_OWN_MIN_LENGTH = 2;
 
 type LabSearchFieldProps = {
-  hasIcon: boolean;
   inputValue: string;
   items: ComboBoxOption[];
   selectedId: ComboBoxOption["id"] | null;
@@ -34,7 +33,7 @@ function useFakeSearching(query: string) {
   return isSearching && query.length > 0;
 }
 
-export function LabSearchField({ hasIcon, inputValue, items, selectedId, onInputChange, onSelect }: LabSearchFieldProps) {
+export function LabSearchField({ inputValue, items, selectedId, onInputChange, onSelect }: LabSearchFieldProps) {
   const isSearching = useFakeSearching(inputValue);
 
   function handleSelectionChange(key: Key | null) {
@@ -46,7 +45,6 @@ export function LabSearchField({ hasIcon, inputValue, items, selectedId, onInput
   return (
     <ComboBox
       className="sf"
-      data-icon={hasIcon || undefined}
       aria-label="Fragrance"
       inputValue={inputValue}
       value={selectedId}
@@ -58,16 +56,14 @@ export function LabSearchField({ hasIcon, inputValue, items, selectedId, onInput
       onChange={handleSelectionChange}
     >
       <span className="sf__control">
-        {hasIcon && (
-          <span className="sf__icon" aria-hidden="true" data-searching={isSearching || undefined}>
-            <span className="sf__magnifier">
-              <SearchIcon />
-            </span>
-            <span className="sf__spinner">
-              <Spinner label="Searching" />
-            </span>
+        <span className="sf__icon" aria-hidden="true" data-searching={isSearching || undefined}>
+          <span className="sf__magnifier">
+            <SearchIcon />
           </span>
-        )}
+          <span className="sf__spinner">
+            <Spinner label="Searching" />
+          </span>
+        </span>
         <Input className="sf__input" placeholder="Search by brand or name" />
       </span>
       <Popover className="sf__popover" placement="bottom start" offset={6}>

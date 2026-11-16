@@ -128,7 +128,7 @@
   flex: 1;
   min-width: 0;
   height: 100%;
-  padding: 0;
+  padding: 0 0 0 calc(1rem + var(--space-2));
   border: 0;
   background: transparent;
   color: var(--color-text);
@@ -144,10 +144,6 @@
 .sf__input::placeholder {
   color: var(--color-text-muted);
   opacity: 1;
-}
-
-.sf[data-icon] .sf__input {
-  padding-left: calc(1rem + var(--space-2));
 }
 
 .sf__icon {
@@ -277,5 +273,141 @@
   from {
     opacity: 0;
     transform: translateY(-4px);
+  }
+}
+
+/* Photo drop zone: shared */
+
+.dz {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--dz-width);
+  aspect-ratio: 7 / 10;
+  transition: transform 200ms var(--bs-ease-out);
+}
+
+.dz__shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dz__paper,
+.dz__edge {
+  transition:
+    fill var(--bs-hover) ease,
+    stroke var(--bs-hover) ease;
+}
+
+.dz__edge {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.dz__prompt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-label);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+}
+
+.dz__icon {
+  display: flex;
+  width: var(--dz-icon);
+  height: var(--dz-icon);
+  color: var(--color-text-muted);
+  transition: color var(--bs-hover) ease;
+}
+
+.dz__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.dz[data-hovered] .dz__icon,
+.dz[data-drop-target] .dz__icon {
+  color: var(--color-text-accent);
+}
+
+.dz[data-drop-target] .dz__edge {
+  stroke: var(--color-border-accent);
+  stroke-width: 1.5px;
+}
+
+/* Paper: a paper-tone stamp with a faint edge, like the stamps in the collection */
+
+.dz[data-look="paper"] .dz__paper,
+.dz[data-look="tilted"] .dz__paper {
+  fill: var(--blush-100);
+}
+
+.dz[data-look="paper"] .dz__edge,
+.dz[data-look="tilted"] .dz__edge {
+  stroke: var(--color-border-divider);
+}
+
+.dz[data-look="paper"][data-hovered] .dz__paper,
+.dz[data-look="tilted"][data-hovered] .dz__paper,
+.dz[data-look="paper"][data-drop-target] .dz__paper,
+.dz[data-look="tilted"][data-drop-target] .dz__paper {
+  fill: var(--blush-200);
+}
+
+/* Outline: only the perforated edge, an empty stamp waiting for a photo */
+
+.dz[data-look="outline"] .dz__paper {
+  fill: var(--color-surface);
+}
+
+.dz[data-look="outline"] .dz__edge {
+  stroke: var(--neutral-500);
+  stroke-width: var(--dz-line);
+}
+
+.dz[data-look="outline"][data-hovered] .dz__edge {
+  stroke: var(--color-border-accent);
+}
+
+.dz[data-look="outline"][data-drop-target] .dz__paper {
+  fill: var(--blush-100);
+}
+
+.dz[data-look="outline"][data-has-photo] .dz__edge {
+  stroke: var(--color-border-divider);
+  stroke-width: 1px;
+}
+
+/* Tilted: the paper stamp sits at a slight angle, like on the shelf, and straightens when a file arrives */
+
+.dz[data-look="tilted"] {
+  transform: rotate(calc(-1 * var(--dz-tilt)));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dz[data-drop-target] {
+    transform: scale(var(--dz-drop));
+  }
+
+  .dz__photo {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: dz-settle 250ms var(--bs-ease-out);
+  }
+}
+
+@keyframes dz-settle {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
   }
 }

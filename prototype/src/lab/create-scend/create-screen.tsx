@@ -41,6 +41,7 @@ type FragranceField = {
 type CreateScreenProps = {
   renderBackgroundOption?: (option: BackgroundOption) => ReactNode;
   renderFragranceField?: (field: FragranceField) => ReactNode;
+  renderPhotoDropZone?: () => ReactNode;
 };
 
 function renderAppCheckbox({ isSelected, onChange }: BackgroundOption) {
@@ -69,9 +70,35 @@ function renderAppComboBox({ query, items, chosenId, onQueryChange, onChoose }: 
   );
 }
 
+function renderAppDropZone() {
+  return (
+    <FileDropZone label="Upload photo" dropLabel="Drop or paste a photo" acceptedFileTypes={PHOTO_TYPES} onSelect={noop}>
+      {({ isDropTarget, isHovered }) => (
+        <span
+          className={photoStyles.stamp}
+          data-drop-target={isDropTarget || undefined}
+          data-hovered={isHovered || undefined}
+        >
+          <svg className={photoStyles.shape} viewBox={`0 0 ${STAMP_WIDTH} ${STAMP_HEIGHT}`} aria-hidden="true">
+            <path className={photoStyles.paper} d={STAMP_OUTLINE_PATH} />
+            <path className={photoStyles.outline} d={STAMP_OUTLINE_PATH} />
+          </svg>
+          <span className={photoStyles.prompt}>
+            <span className={photoStyles.promptIcon}>
+              <ImageIcon />
+            </span>
+            Upload photo
+          </span>
+        </span>
+      )}
+    </FileDropZone>
+  );
+}
+
 export function CreateScreen({
   renderBackgroundOption = renderAppCheckbox,
   renderFragranceField = renderAppComboBox,
+  renderPhotoDropZone = renderAppDropZone,
 }: CreateScreenProps) {
   const [removeBackground, setRemoveBackground] = useState(true);
   const [query, setQuery] = useState("");
@@ -121,26 +148,7 @@ export function CreateScreen({
 
       <div className="bs-create__content">
         <div className={photoStyles.photo}>
-          <FileDropZone label="Upload photo" dropLabel="Drop or paste a photo" acceptedFileTypes={PHOTO_TYPES} onSelect={noop}>
-            {({ isDropTarget, isHovered }) => (
-              <span
-                className={photoStyles.stamp}
-                data-drop-target={isDropTarget || undefined}
-                data-hovered={isHovered || undefined}
-              >
-                <svg className={photoStyles.shape} viewBox={`0 0 ${STAMP_WIDTH} ${STAMP_HEIGHT}`} aria-hidden="true">
-                  <path className={photoStyles.paper} d={STAMP_OUTLINE_PATH} />
-                  <path className={photoStyles.outline} d={STAMP_OUTLINE_PATH} />
-                </svg>
-                <span className={photoStyles.prompt}>
-                  <span className={photoStyles.promptIcon}>
-                    <ImageIcon />
-                  </span>
-                  Upload photo
-                </span>
-              </span>
-            )}
-          </FileDropZone>
+          {renderPhotoDropZone()}
           {renderBackgroundOption({ isSelected: removeBackground, onChange: setRemoveBackground })}
         </div>
 
