@@ -76,39 +76,43 @@ export function AddFragranceForm({ defaultName, onAdd }: AddFragranceFormProps) 
 
   return (
     <form className={styles.form} aria-labelledby={headingId} onSubmit={handleSubmit}>
-      <h2 id={headingId} className={styles.title}>
-        Add your fragrance
-      </h2>
-      <fieldset className={styles.fields} disabled={add.isPending}>
-        <TextField
-          label="Brand"
-          name="brandName"
-          maxLength={FRAGRANCE_TEXT_MAX_LENGTH}
-          validate={validateName}
-          isRequired
-          autoFocus
-        />
-        <TextField
-          label="Name"
-          name="name"
-          defaultValue={defaultName}
-          maxLength={FRAGRANCE_TEXT_MAX_LENGTH}
-          validate={validateName}
-          isRequired
-        />
-        <Select
-          label="Concentration"
-          items={CONCENTRATION_OPTIONS}
-          selectedId={concentration}
-          onSelect={handleConcentrationSelect}
-        />
-        <div className={styles.submit}>
-          <Button type="submit" variant="secondary" isPending={add.isPending}>
-            Add fragrance
-          </Button>
+      <div className={styles.clip}>
+        <div className={styles.sheet}>
+          <h2 id={headingId} className={styles.title}>
+            Add your fragrance
+          </h2>
+          <fieldset className={styles.fields} disabled={add.isPending}>
+            <TextField
+              label="Brand"
+              name="brandName"
+              maxLength={FRAGRANCE_TEXT_MAX_LENGTH}
+              validate={validateName}
+              isRequired
+              autoFocus
+            />
+            <TextField
+              label="Name"
+              name="name"
+              defaultValue={defaultName}
+              maxLength={FRAGRANCE_TEXT_MAX_LENGTH}
+              validate={validateName}
+              isRequired
+            />
+            <Select
+              label="Concentration"
+              items={CONCENTRATION_OPTIONS}
+              selectedId={concentration}
+              onSelect={handleConcentrationSelect}
+            />
+            <div className={styles.submit}>
+              <Button type="submit" variant="brand" isPending={add.isPending}>
+                Add fragrance
+              </Button>
+            </div>
+          </fieldset>
+          {add.error && <Message kind="alert">{getAddFragranceErrorMessage(add.error)}</Message>}
         </div>
-      </fieldset>
-      {add.error && <Message kind="alert">{getAddFragranceErrorMessage(add.error)}</Message>}
+      </div>
     </form>
   );
 }

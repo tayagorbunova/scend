@@ -26,7 +26,7 @@ type Preview = {
 
 function getLabel(upload: PhotoUpload) {
   if (upload.isIdle) {
-    return "Upload photo";
+    return "Upload your photo";
   }
 
   if (upload.isError) {
@@ -104,6 +104,7 @@ export function PhotoDropZone({ upload }: PhotoDropZoneProps) {
             className={styles.stamp}
             data-drop-target={isDropTarget || undefined}
             data-hovered={isHovered || undefined}
+            data-has-picture={pictureUrl !== null || undefined}
           >
             <svg
               className={styles.shape}
@@ -113,6 +114,8 @@ export function PhotoDropZone({ upload }: PhotoDropZoneProps) {
               <path className={styles.paper} d={STAMP_OUTLINE_PATH} />
               {pictureUrl && (
                 <image
+                  key={pictureUrl}
+                  className={styles.picture}
                   href={pictureUrl}
                   x={PHOTO_MARGIN}
                   y={PHOTO_MARGIN}

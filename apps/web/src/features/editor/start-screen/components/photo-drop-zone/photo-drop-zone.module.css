@@ -1,11 +1,11 @@
 .photo {
-  --photo-drop-paper: var(--neutral-100);
-  --photo-drop-accent: var(--pink-500);
+  --photo-drop-edge: var(--neutral-500);
+  --photo-drop-grow: 1.02;
 
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-4);
   text-align: center;
 }
 
@@ -13,7 +13,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 12rem;
+  width: 11rem;
   aspect-ratio: 7 / 10;
 }
 
@@ -25,21 +25,30 @@
   overflow: visible;
 }
 
+/* An empty stamp: white paper and only its perforated edge, until a photo settles in. */
 .paper {
-  fill: var(--photo-drop-paper);
+  fill: var(--color-surface);
+}
+
+.stamp[data-drop-target] .paper {
+  fill: var(--color-surface-highlight);
 }
 
 .outline {
   fill: none;
-  stroke: var(--photo-drop-accent);
-  stroke-width: var(--border-width-medium);
+  stroke: var(--photo-drop-edge);
+  stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
-  opacity: 0;
 }
 
 .stamp[data-hovered] .outline,
 .stamp[data-drop-target] .outline {
-  opacity: 1;
+  stroke: var(--color-border-accent);
+}
+
+.stamp[data-has-picture]:not([data-hovered], [data-drop-target]) .outline {
+  stroke: var(--color-border-divider);
+  stroke-width: var(--border-width-thin);
 }
 
 .overlay {
@@ -58,30 +67,54 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-2);
   color: var(--color-text-label);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-tight);
 }
 
 .promptIcon {
   display: flex;
-  width: 2.5em;
-  height: 2.5em;
+  width: 1.5rem;
+  height: 1.5rem;
   color: var(--color-text-muted);
 }
 
 .stamp[data-hovered] .promptIcon,
 .stamp[data-drop-target] .promptIcon {
-  color: var(--photo-drop-accent);
+  color: var(--color-text-accent);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .outline {
-    transition: opacity var(--duration-fast) var(--easing-out);
+  .stamp {
+    transition: transform var(--duration-fast) var(--easing-out-strong);
   }
 
+  .stamp[data-drop-target] {
+    transform: scale(var(--photo-drop-grow));
+  }
+
+  .paper,
+  .outline,
   .promptIcon {
-    transition: color var(--duration-fast) var(--easing-out);
+    transition:
+      fill var(--duration-quick) ease,
+      stroke var(--duration-quick) ease,
+      color var(--duration-quick) ease;
+  }
+
+  /* A picked photo settles into the stamp instead of popping in. */
+  .picture {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: picture-settle var(--duration-medium) var(--easing-out-strong);
+  }
+}
+
+@keyframes picture-settle {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
   }
 }
