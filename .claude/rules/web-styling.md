@@ -19,7 +19,7 @@ Scend's styling rules, on top of the shared `styling` skill. Stylelint enforces 
 ## ui components
 
 - Follow React Aria's prop names wherever they exist: `isDisabled`, `isPending`, `isOpen`, `onPress`, `onChange(value)`, `onOpenChange(isOpen)`. Picking from a list is `onSelect(id)`, with one shared `Option` type (`{ id, label }`). A prop does one thing; a feature is never switched on by another prop's presence.
-- Internal parts such as the accent ring stay private to `src/ui`.
+- Internal parts such as the field option check stay private to `src/ui`.
 - Overlays share one surface style and one offset constant.
 - Every state is covered by a Storybook story. The sidebar shows at most a `Playground` with controls and a `States` grid of everything props can set; states that need a play function, such as hover, pressed and focus-visible, are stories tagged `!dev`, hidden from the sidebar. Stories run as tests through Vitest, and the accessibility addon checks each one.
 

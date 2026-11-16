@@ -62,6 +62,7 @@
   --color-action-tertiary: var(--neutral-100);
   --color-action-tertiary-pressed: var(--neutral-200);
   --color-action-brand: var(--pink-500);
+  --color-action-brand-hover: var(--pink-600);
   --color-action-brand-pressed: var(--pink-600);
   --color-action-brand-strong: var(--pink-600);
   --color-action-brand-strong-hover: var(--pink-700);
