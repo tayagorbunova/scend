@@ -36,12 +36,19 @@ type FragranceField = {
   chosenId: ComboBoxOption["id"] | null;
   onQueryChange: (query: string) => void;
   onChoose: (id: ComboBoxOption["id"]) => void;
+  onAddOwn: () => void;
+};
+
+type AddForm = {
+  defaultName: string;
+  onAdd: (name: string) => void;
 };
 
 type CreateScreenProps = {
   renderBackgroundOption?: (option: BackgroundOption) => ReactNode;
   renderFragranceField?: (field: FragranceField) => ReactNode;
   renderPhotoDropZone?: () => ReactNode;
+  renderAddForm?: (form: AddForm) => ReactNode;
 };
 
 function renderAppCheckbox({ isSelected, onChange }: BackgroundOption) {
@@ -99,11 +106,13 @@ export function CreateScreen({
   renderBackgroundOption = renderAppCheckbox,
   renderFragranceField = renderAppComboBox,
   renderPhotoDropZone = renderAppDropZone,
+  renderAddForm,
 }: CreateScreenProps) {
   const [removeBackground, setRemoveBackground] = useState(true);
   const [query, setQuery] = useState("");
   const [chosenId, setChosenId] = useState<ComboBoxOption["id"] | null>(null);
   const [isLeaving, setLeaving] = useState(false);
+  const [isAddingOwn, setAddingOwn] = useState(false);
   const closeRef = useRef<HTMLDivElement>(null);
   const continuing = useFakeSave();
   const items = FRAGRANCES.filter((item) => item.label.toLowerCase().includes(query.toLowerCase()));
@@ -111,6 +120,11 @@ export function CreateScreen({
   function changeQuery(nextQuery: string) {
     setQuery(nextQuery);
     setChosenId(null);
+  }
+
+  function addOwn(name: string) {
+    setQuery(name);
+    setAddingOwn(false);
   }
 
   function choose(id: ComboBoxOption["id"]) {
@@ -153,7 +167,15 @@ export function CreateScreen({
         </div>
 
         <div className="bs-create__fields">
-          {renderFragranceField({ query, items, chosenId, onQueryChange: changeQuery, onChoose: choose })}
+          {renderFragranceField({
+            query,
+            items,
+            chosenId,
+            onQueryChange: changeQuery,
+            onChoose: choose,
+            onAddOwn: () => setAddingOwn(true),
+          })}
+          {isAddingOwn && renderAddForm?.({ defaultName: query, onAdd: addOwn })}
           <div className="bs-create__continue">
             <LabButton kind="primary" isPending={continuing.isPending} onPress={continuing.save}>
               Continue

@@ -5,6 +5,7 @@ import { controlDefaults, controlVars, useRootCssVars } from "../root-css-vars";
 import { useExploration } from "../use-exploration";
 import { CreateScreen } from "./create-screen";
 import { createScend, dropZoneControls, searchControls, switchControls } from "./definition";
+import { LabAddForm } from "./lab-add-form";
 import { LabDropZone } from "./lab-drop-zone";
 import { LabSearchField } from "./lab-search-field";
 import { LabSwitch } from "./lab-switch";
@@ -33,15 +34,17 @@ export default function CreateScendPage() {
             Remove background
           </LabSwitch>
         )}
-        renderFragranceField={({ query, items, chosenId, onQueryChange, onChoose }) => (
+        renderFragranceField={({ query, items, chosenId, onQueryChange, onChoose, onAddOwn }) => (
           <LabSearchField
             inputValue={query}
             items={items}
             selectedId={chosenId}
             onInputChange={onQueryChange}
             onSelect={onChoose}
+            onAddOwn={onAddOwn}
           />
         )}
+        renderAddForm={({ defaultName, onAdd }) => <LabAddForm defaultName={defaultName} onAdd={onAdd} />}
       />
     </main>
   );
