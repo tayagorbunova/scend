@@ -20,6 +20,7 @@ import { GlideArea } from "./glide-area";
 const FAKE_ADD_MS = 900;
 
 type LabAddFormProps = {
+  look: string;
   defaultName: string;
   onAdd: (name: string) => void;
 };
@@ -86,7 +87,7 @@ function ConcentrationSelect() {
   );
 }
 
-export function LabAddForm({ defaultName, onAdd }: LabAddFormProps) {
+export function LabAddForm({ look, defaultName, onAdd }: LabAddFormProps) {
   const headingId = useId();
   const [name, setName] = useState(defaultName);
   const [isPending, setPending] = useState(false);
@@ -97,17 +98,21 @@ export function LabAddForm({ defaultName, onAdd }: LabAddFormProps) {
   }
 
   return (
-    <section className="af" aria-labelledby={headingId}>
-      <h3 id={headingId} className="af__title">
-        Add your fragrance
-      </h3>
-      <LineTextField label="Brand" autoFocus />
-      <LineTextField label="Name" value={name} onChange={setName} />
-      <ConcentrationSelect />
-      <div className="af__submit">
-        <LabButton kind="secondary" isPending={isPending} onPress={add}>
-          Add fragrance
-        </LabButton>
+    <section className="af" data-look={look} aria-labelledby={headingId}>
+      <div className="af__clip">
+        <div className="af__body">
+          <h3 id={headingId} className="af__title">
+            Add your fragrance
+          </h3>
+          <LineTextField label="Brand" autoFocus />
+          <LineTextField label="Name" value={name} onChange={setName} />
+          <ConcentrationSelect />
+          <div className="af__submit">
+            <LabButton kind="secondary" isPending={isPending} onPress={add}>
+              Add fragrance
+            </LabButton>
+          </div>
+        </div>
       </div>
     </section>
   );

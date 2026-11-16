@@ -49,6 +49,8 @@ type CreateScreenProps = {
   renderFragranceField?: (field: FragranceField) => ReactNode;
   renderPhotoDropZone?: () => ReactNode;
   renderAddForm?: (form: AddForm) => ReactNode;
+  initialQuery?: string;
+  isAddingOwnAtStart?: boolean;
 };
 
 function renderAppCheckbox({ isSelected, onChange }: BackgroundOption) {
@@ -107,12 +109,14 @@ export function CreateScreen({
   renderFragranceField = renderAppComboBox,
   renderPhotoDropZone = renderAppDropZone,
   renderAddForm,
+  initialQuery = "",
+  isAddingOwnAtStart = false,
 }: CreateScreenProps) {
   const [removeBackground, setRemoveBackground] = useState(true);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [chosenId, setChosenId] = useState<ComboBoxOption["id"] | null>(null);
   const [isLeaving, setLeaving] = useState(false);
-  const [isAddingOwn, setAddingOwn] = useState(false);
+  const [isAddingOwn, setAddingOwn] = useState(isAddingOwnAtStart);
   const closeRef = useRef<HTMLDivElement>(null);
   const continuing = useFakeSave();
   const items = FRAGRANCES.filter((item) => item.label.toLowerCase().includes(query.toLowerCase()));

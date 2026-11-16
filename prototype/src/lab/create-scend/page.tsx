@@ -4,7 +4,7 @@ import { stageControls } from "../registry";
 import { controlDefaults, controlVars, useRootCssVars } from "../root-css-vars";
 import { useExploration } from "../use-exploration";
 import { CreateScreen } from "./create-screen";
-import { createScend, dropZoneControls, searchControls, switchControls } from "./definition";
+import { createScend, dropZoneControls, listControls, searchControls, switchControls } from "./definition";
 import { LabAddForm } from "./lab-add-form";
 import { LabDropZone } from "./lab-drop-zone";
 import { LabSearchField } from "./lab-search-field";
@@ -22,12 +22,15 @@ export default function CreateScendPage() {
     ...controlVars("cb", switchControls, controlDefaults(switchControls)),
     ...controlVars("sf", searchControls, controlDefaults(searchControls)),
     ...controlVars("dz", dropZoneControls, controlDefaults(dropZoneControls)),
-    ...controlVars("sl", stageControls(createScend.stage, current), values),
+    ...controlVars("sl", listControls, controlDefaults(listControls)),
+    ...controlVars("af", stageControls(createScend.stage, current), values),
   ]);
 
   return (
     <main key={key} className="cs">
       <CreateScreen
+        initialQuery="Rose Prick"
+        isAddingOwnAtStart
         renderPhotoDropZone={() => <LabDropZone />}
         renderBackgroundOption={({ isSelected, onChange }) => (
           <LabSwitch isSelected={isSelected} onChange={onChange}>
@@ -44,7 +47,7 @@ export default function CreateScendPage() {
             onAddOwn={onAddOwn}
           />
         )}
-        renderAddForm={({ defaultName, onAdd }) => <LabAddForm defaultName={defaultName} onAdd={onAdd} />}
+        renderAddForm={({ defaultName, onAdd }) => <LabAddForm look={current} defaultName={defaultName} onAdd={onAdd} />}
       />
     </main>
   );
