@@ -200,15 +200,6 @@
   background: var(--color-surface);
 }
 
-/* The input's own line is the list's top edge, so the side facing the field has no border */
-.sf__popover[data-placement="bottom"] {
-  border-top: 0;
-}
-
-.sf__popover[data-placement="top"] {
-  border-bottom: 0;
-}
-
 .sf__area {
   position: relative;
 }
