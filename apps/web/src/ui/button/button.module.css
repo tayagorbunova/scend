@@ -36,12 +36,9 @@
   color: var(--color-text-inverse);
 }
 
-.primary[data-hovered] {
-  background: var(--color-action-primary-hover);
-}
-
+.primary[data-hovered],
 .primary[data-pressed] {
-  background: var(--color-action-primary-pressed);
+  background: var(--color-action-primary-hover);
 }
 
 .brand {
@@ -58,12 +55,9 @@
   background: var(--color-action-secondary);
 }
 
-.secondary[data-hovered] {
-  background: var(--color-action-secondary-hover);
-}
-
+.secondary[data-hovered],
 .secondary[data-pressed] {
-  background: var(--color-action-secondary-pressed);
+  background: var(--color-action-secondary-hover);
 }
 
 .text,

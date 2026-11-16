@@ -1,7 +1,7 @@
 import { PHOTO_TYPES, STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
 import { useEffect, useState } from "react";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
-import { Checkbox } from "@/ui/checkbox";
+import { Switch } from "@/ui/switch";
 import { FileDropZone } from "@/ui/file-drop-zone";
 import { ImageIcon } from "@/ui/icons";
 import { Message } from "@/ui/message";
@@ -141,13 +141,13 @@ export function PhotoDropZone({ upload }: PhotoDropZoneProps) {
           </span>
         )}
       </FileDropZone>
-      <Checkbox
+      <Switch
         isSelected={upload.removeBackground}
         isDisabled={upload.isPending}
         onChange={upload.setRemoveBackground}
       >
         Remove background
-      </Checkbox>
+      </Switch>
       <Message kind="status">{getStatusMessage(upload)}</Message>
       {upload.error && <Message kind="alert">{getPhotoUploadErrorMessage(upload.error)}</Message>}
     </div>

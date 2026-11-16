@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import { fn } from "storybook/test";
-import { Checkbox } from "./checkbox";
+import { Switch } from "./switch";
 
 const meta = {
-  component: Checkbox,
+  component: Switch,
   parameters: { controls: { exclude: ["onChange"] } },
   args: {
     children: "Remove background",
@@ -16,7 +16,7 @@ const meta = {
     const [isSelected, setIsSelected] = useState(args.isSelected);
 
     return (
-      <Checkbox
+      <Switch
         {...args}
         isSelected={isSelected}
         onChange={(next) => {
@@ -26,7 +26,7 @@ const meta = {
       />
     );
   },
-} satisfies Meta<typeof Checkbox>;
+} satisfies Meta<typeof Switch>;
 
 export default meta;
 
@@ -40,11 +40,11 @@ export const States: Story = {
   parameters: { controls: { disable: true } },
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem", maxWidth: "12rem" }}>
-      <Checkbox {...args} />
-      <Checkbox {...args} isSelected={false} />
-      <Checkbox {...args} isDisabled />
-      <Checkbox {...args} isSelected={false} isDisabled />
-      <Checkbox {...args}>Remove the background from every photo you pick from now on</Checkbox>
+      <Switch {...args} />
+      <Switch {...args} isSelected={false} />
+      <Switch {...args} isDisabled />
+      <Switch {...args} isSelected={false} isDisabled />
+      <Switch {...args}>Remove the background from every photo you pick from now on</Switch>
     </div>
   ),
 };
@@ -53,7 +53,7 @@ export const Hovered: Story = {
   tags: TEST_ONLY,
   args: { isSelected: false },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.hover(canvas.getByRole("checkbox"));
+    await userEvent.hover(canvas.getByRole("switch"));
   },
 };
 

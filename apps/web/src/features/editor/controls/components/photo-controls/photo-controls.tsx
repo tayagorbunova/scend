@@ -1,6 +1,6 @@
 import { PHOTO_TYPES } from "@scend/contracts";
 import { Button } from "@/ui/button";
-import { Checkbox } from "@/ui/checkbox";
+import { Switch } from "@/ui/switch";
 import { FileButton } from "@/ui/file-button";
 import { Message } from "@/ui/message";
 import {
@@ -38,13 +38,13 @@ export function PhotoControls({ upload }: PhotoControlsProps) {
           </Button>
         )}
       </div>
-      <Checkbox
+      <Switch
         isSelected={upload.removeBackground}
         isDisabled={upload.isPending}
         onChange={upload.setRemoveBackground}
       >
         Remove background
-      </Checkbox>
+      </Switch>
       <Message kind="status">{warningMessage}</Message>
       {upload.error && <Message kind="alert">{getPhotoUploadErrorMessage(upload.error)}</Message>}
     </div>

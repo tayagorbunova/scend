@@ -50,7 +50,7 @@
 
 .brand[data-hovered],
 .brand[data-pressed] {
-  background: var(--color-action-brand-hover);
+  background: var(--color-action-brand-strong);
 }
 
 .danger {
