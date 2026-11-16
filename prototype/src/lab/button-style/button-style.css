@@ -320,3 +320,21 @@
   display: flex;
   justify-content: center;
 }
+
+/* The panel's close cross: a thin line icon in a muted colour */
+
+.bs-create__close .bs-icon {
+  color: var(--color-text-muted);
+  font-size: var(--bs-crossSize);
+}
+
+.bs-create__close .bs-icon[data-hovered] {
+  color: var(--color-text-accent);
+}
+
+.bs-thin-cross path {
+  stroke: currentColor;
+  stroke-width: var(--bs-crossStroke);
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}

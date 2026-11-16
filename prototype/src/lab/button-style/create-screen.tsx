@@ -5,7 +5,7 @@ import { STAMP_OUTLINE_PATH } from "../../../../apps/web/src/lib/stamp-outline-p
 import { Checkbox } from "../../../../apps/web/src/ui/checkbox";
 import { ComboBox, type ComboBoxOption } from "../../../../apps/web/src/ui/combo-box";
 import { FileDropZone } from "../../../../apps/web/src/ui/file-drop-zone";
-import { CloseIcon, ImageIcon } from "../../../../apps/web/src/ui/icons";
+import { ImageIcon } from "../../../../apps/web/src/ui/icons";
 import { ConfirmPopover } from "../../../../apps/web/src/ui/popover";
 import { LabButton, LabIconButton, useFakeSave } from "./lab-buttons";
 
@@ -16,6 +16,14 @@ const FRAGRANCES: ComboBoxOption[] = [
 ];
 
 function noop() {}
+
+function ThinCloseIcon() {
+  return (
+    <svg className="bs-thin-cross" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M3 3l10 10M13 3L3 13" />
+    </svg>
+  );
+}
 
 export function CreateScreen() {
   const [removeBackground, setRemoveBackground] = useState(true);
@@ -41,7 +49,7 @@ export function CreateScreen() {
       <h2 className="bs-create__title">Create a Scend</h2>
       <div ref={closeRef} className="bs-create__close">
         <LabIconButton kind="tertiary" label="Close" onPress={() => setLeaving(true)}>
-          <CloseIcon />
+          <ThinCloseIcon />
         </LabIconButton>
       </div>
       <ConfirmPopover
