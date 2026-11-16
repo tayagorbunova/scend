@@ -14,6 +14,7 @@ import {
   TextIcon,
 } from "../../../../apps/web/src/ui/icons";
 import { Spinner } from "../../../../apps/web/src/ui/spinner";
+import { TooltipTrigger } from "../../../../apps/web/src/ui/tooltip-trigger";
 import { useExploration } from "../use-exploration";
 import "./button-style.css";
 
@@ -38,17 +39,23 @@ function LabButton({
       isPending={isPending}
       onPress={onPress}
     >
-      {isPending && <Spinner label="Saving" />}
       <span className="bs-button__label">{children}</span>
+      {isPending && (
+        <span className="bs-button__spinner">
+          <Spinner label="Saving" />
+        </span>
+      )}
     </Button>
   );
 }
 
 function LabIconButton({ kind, label, children }: { kind: IconKind; label: string; children: ReactNode }) {
   return (
-    <Button className={`bs-icon bs-icon--${kind}`} aria-label={label}>
-      {children}
-    </Button>
+    <TooltipTrigger label={label} placement="bottom">
+      <Button className={`bs-icon bs-icon--${kind}`} aria-label={label}>
+        {children}
+      </Button>
+    </TooltipTrigger>
   );
 }
 
