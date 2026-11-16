@@ -206,6 +206,29 @@
   border-bottom-color: var(--color-border-accent);
 }
 
+/* The thicker focus line sits over the border, so the field doesn't shift when it appears */
+.sf[data-look="line"] .sf__control::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: calc(-1 * var(--sf-line));
+  left: 0;
+  height: var(--sf-focusLine);
+  background: var(--color-border-accent);
+  opacity: 0;
+  transform: scaleY(0.5);
+  transform-origin: bottom;
+  pointer-events: none;
+  transition:
+    opacity 150ms ease,
+    transform 150ms var(--bs-ease-out);
+}
+
+.sf[data-look="line"] .sf__control:focus-within::after {
+  opacity: 1;
+  transform: none;
+}
+
 /* Outline: a white box with a thin pink-grey edge that darkens while typing */
 
 .sf[data-look="outline"] .sf__control {
