@@ -35,7 +35,7 @@ export const createScend: Exploration = {
         name: "Gliding",
         controls: {
           ...radius,
-          glide: { kind: "range", label: "Glide speed", min: 0, max: 300, step: 10, unit: "ms", default: 140 },
+          glide: { kind: "range", label: "Glide speed", min: 0, max: 300, step: 10, unit: "ms", default: 90 },
           row: { kind: "range", label: "Row padding", min: 4, max: 14, step: 1, unit: "px", default: 8 },
         },
       },
