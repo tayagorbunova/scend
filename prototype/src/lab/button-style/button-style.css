@@ -94,7 +94,8 @@
     background-color var(--bs-hover) ease,
     border-color var(--bs-hover) ease,
     color var(--bs-hover) ease,
-    transform 160ms var(--bs-ease-out);
+    transform 160ms var(--bs-ease-out),
+    text-decoration-color var(--bs-hover) ease;
 }
 
 .bs-button {
@@ -128,7 +129,7 @@
 
 .bs-button[data-pressed],
 .bs-icon[data-pressed] {
-  transition-duration: var(--bs-hover), var(--bs-hover), var(--bs-hover), 100ms;
+  transition-duration: var(--bs-hover), var(--bs-hover), var(--bs-hover), 100ms, var(--bs-hover);
 }
 
 .bs-button[data-focus-visible],
@@ -186,17 +187,14 @@
 
 .bs-button--primary[data-hovered],
 .bs-button--primary[data-pressed] {
-  background: var(--pink-600);
+  background: var(--neutral-1000);
 }
 
-.bs-button--secondary,
 .bs-button--quiet,
 .bs-button--danger {
   padding-inline: var(--space-2);
 }
 
-.bs-button--secondary[data-hovered],
-.bs-button--secondary[data-pressed],
 .bs-icon--ghost[data-hovered],
 .bs-icon--tertiary[data-hovered] {
   color: var(--color-text-accent);
@@ -236,6 +234,33 @@
 
 .bs-icon--ghost {
   color: var(--color-text-label);
+}
+
+/* Paper key: secondary actions are light paper keys */
+
+.bs--paper .bs-button--secondary {
+  background: var(--blush-100);
+}
+
+.bs--paper .bs-button--secondary[data-hovered],
+.bs--paper .bs-button--secondary[data-pressed] {
+  background: var(--blush-200);
+}
+
+/* Underline: secondary actions are text with a soft underline */
+
+.bs--underline .bs-button--secondary {
+  padding-inline: var(--space-2);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.bs--underline .bs-button--secondary[data-hovered],
+.bs--underline .bs-button--secondary[data-pressed] {
+  color: var(--color-text-accent);
+  text-decoration-color: currentColor;
 }
 
 @media (prefers-reduced-motion: no-preference) {

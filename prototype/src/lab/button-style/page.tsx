@@ -92,7 +92,7 @@ export default function ButtonStylePage() {
   ) as CSSProperties;
 
   return (
-    <main key={key} className="bs" style={style}>
+    <main key={key} className={`bs bs--${current}`} style={style}>
       <header className="bs-header">
         <LabIconButton kind="tertiary" label="Back to collection">
           <ArrowLeftIcon />
