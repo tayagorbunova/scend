@@ -13,7 +13,7 @@ type LabDropZoneProps = {
 
 export function LabDropZone({ look, isDragPreview }: LabDropZoneProps) {
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
-  const label = photoUrl ? "Replace photo" : "Upload photo";
+  const label = photoUrl ? "Replace photo" : "Upload your photo";
 
   useEffect(() => {
     if (!photoUrl) {
@@ -58,7 +58,7 @@ export function LabDropZone({ look, isDragPreview }: LabDropZoneProps) {
               <span className="dz__icon">
                 <ImageIcon />
               </span>
-              {look === "outline" ? "Add a photo" : "Upload photo"}
+              {label}
             </span>
           )}
         </span>
