@@ -36,7 +36,7 @@ export const createScend: Exploration = {
         controls: {
           ...height(36),
           line: { kind: "range", label: "Line width", min: 0.5, max: 2, step: 0.5, unit: "px", default: 1 },
-          focusLine: { kind: "range", label: "Focus line", min: 1, max: 4, step: 0.5, unit: "px", default: 2 },
+          focusLine: { kind: "range", label: "Focus line", min: 1, max: 4, step: 0.5, unit: "px", default: 1.5 },
           ...icon,
         },
       },
