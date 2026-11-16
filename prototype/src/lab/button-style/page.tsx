@@ -23,7 +23,7 @@ import "./button-style.css";
 
 const FAKE_SAVE_MS = 1200;
 
-type Kind = "primary" | "secondary" | "quiet" | "danger";
+type Kind = "primary" | "secondary" | "text" | "quiet" | "danger";
 
 type IconKind = "tertiary" | "brand" | "danger" | "ghost";
 
@@ -92,7 +92,7 @@ export default function ButtonStylePage() {
   ) as CSSProperties;
 
   return (
-    <main key={key} className={`bs bs--${current}`} style={style}>
+    <main key={key} className="bs" style={style}>
       <header className="bs-header">
         <LabIconButton kind="tertiary" label="Back to collection">
           <ArrowLeftIcon />
@@ -131,7 +131,7 @@ export default function ButtonStylePage() {
           <p>Baccarat Rouge 540 · Extrait de Parfum</p>
           <div className="bs-card__actions">
             <LabButton kind="quiet">Cancel</LabButton>
-            <LabButton kind="secondary">Search again</LabButton>
+            <LabButton kind="text">Search again</LabButton>
             <LabButton kind="primary" isPending={fragrance.isPending} onPress={fragrance.save}>
               Add fragrance
             </LabButton>

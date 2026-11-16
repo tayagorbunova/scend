@@ -236,20 +236,20 @@
   color: var(--color-text-label);
 }
 
-/* Paper key: secondary actions are light paper keys */
+/* Secondary: a light paper key */
 
-.bs--paper .bs-button--secondary {
+.bs-button--secondary {
   background: var(--blush-100);
 }
 
-.bs--paper .bs-button--secondary[data-hovered],
-.bs--paper .bs-button--secondary[data-pressed] {
+.bs-button--secondary[data-hovered],
+.bs-button--secondary[data-pressed] {
   background: var(--blush-200);
 }
 
-/* Underline: secondary actions are text with a soft underline */
+/* Text: mono text with a soft underline */
 
-.bs--underline .bs-button--secondary {
+.bs-button--text {
   padding-inline: var(--space-2);
   text-decoration: underline;
   text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
@@ -257,8 +257,8 @@
   text-underline-offset: 0.3em;
 }
 
-.bs--underline .bs-button--secondary[data-hovered],
-.bs--underline .bs-button--secondary[data-pressed] {
+.bs-button--text[data-hovered],
+.bs-button--text[data-pressed] {
   color: var(--color-text-accent);
   text-decoration-color: currentColor;
 }
