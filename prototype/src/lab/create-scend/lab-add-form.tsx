@@ -20,7 +20,6 @@ import { GlideArea } from "./glide-area";
 const FAKE_ADD_MS = 900;
 
 type LabAddFormProps = {
-  look: string;
   defaultName: string;
   onAdd: (name: string) => void;
 };
@@ -87,7 +86,7 @@ function ConcentrationSelect() {
   );
 }
 
-export function LabAddForm({ look, defaultName, onAdd }: LabAddFormProps) {
+export function LabAddForm({ defaultName, onAdd }: LabAddFormProps) {
   const headingId = useId();
   const [name, setName] = useState(defaultName);
   const [isPending, setPending] = useState(false);
@@ -98,7 +97,7 @@ export function LabAddForm({ look, defaultName, onAdd }: LabAddFormProps) {
   }
 
   return (
-    <section className="af" data-look={look} aria-labelledby={headingId}>
+    <section className="af" aria-labelledby={headingId}>
       <div className="af__clip">
         <div className="af__body">
           <h3 id={headingId} className="af__title">

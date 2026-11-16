@@ -47,7 +47,7 @@ export default function CreateScendPage() {
             onAddOwn={onAddOwn}
           />
         )}
-        renderAddForm={({ defaultName, onAdd }) => <LabAddForm look={current} defaultName={defaultName} onAdd={onAdd} />}
+        renderAddForm={({ defaultName, onAdd }) => <LabAddForm defaultName={defaultName} onAdd={onAdd} />}
       />
     </main>
   );

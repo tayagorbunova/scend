@@ -429,37 +429,22 @@
   }
 }
 
-/* Paper: the form sits on its own paper-tone sheet */
+/* The form sits on its own paper-tone sheet */
 
-.af[data-look="paper"] .af__body {
+.af__body {
   padding: var(--af-pad);
   border-radius: 4px;
   background: var(--color-surface-paper);
 }
 
-/* Rule: a hairline and some air separate the form from the search */
-
-.af[data-look="rule"] .af__body {
-  padding-top: var(--af-space);
-  border-top: var(--border-width-thin) solid var(--color-border-divider);
+/* On the paper sheet a paper key would vanish, so the form's key is white instead */
+.af .bs-button--secondary {
+  background: var(--color-surface);
 }
 
-/* Stub: a paper sheet with a perforated top edge, like a ticket stub torn off below the search */
-
-.af[data-look="stub"] .af__body {
-  --af-edge: calc(var(--af-notch) * 2);
-
-  padding: calc(var(--af-pad) + var(--af-notch)) var(--af-pad) var(--af-pad);
-  background: var(--color-surface-paper);
-  mask:
-    radial-gradient(circle at 50% 0, transparent var(--af-notch), #000 calc(var(--af-notch) + 0.5px)) top / calc(var(--af-edge) * 1.5) var(--af-edge) repeat-x,
-    linear-gradient(#000, #000) bottom / 100% calc(100% - var(--af-edge)) no-repeat;
-}
-
-.af__title {
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-tight);
+.af .bs-button--secondary[data-hovered],
+.af .bs-button--secondary[data-pressed] {
+  background: var(--blush-100);
 }
 
 .lf {
