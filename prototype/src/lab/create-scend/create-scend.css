@@ -7,7 +7,7 @@
   color: var(--color-text);
 }
 
-/* Shared checkbox base */
+/* Switch: a small track with a knob that slides across */
 
 .cb {
   display: inline-flex;
@@ -26,83 +26,32 @@
   font-size: 0.8125rem;
 }
 
-.cb[data-focus-visible] .cb__box {
-  outline: var(--focus-ring-width) solid var(--color-border-accent);
-  outline-offset: var(--focus-ring-offset);
-}
-
-.cb__box {
-  position: relative;
-  display: grid;
-  flex: none;
-  place-items: center;
-  transition:
-    background-color var(--bs-hover) ease,
-    border-color var(--bs-hover) ease,
-    color var(--bs-hover) ease,
-    opacity var(--bs-hover) ease,
-    transform 160ms var(--bs-ease-out);
-}
-
-.cb__check {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.cb__check path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-
-.cb[data-selected] .cb__check path {
-  stroke-dashoffset: 0;
-}
-
-/* Drawn: a small box whose tick draws itself in */
-
-.cb[data-look="drawn"] .cb__box {
-  width: var(--cb-size);
-  height: var(--cb-size);
-  border: 1.5px solid var(--neutral-500);
-  border-radius: var(--cb-radius);
-  background: var(--color-surface);
-  color: var(--color-text-inverse);
-}
-
-.cb[data-look="drawn"][data-hovered]:not([data-selected]) .cb__box {
-  border-color: var(--neutral-800);
-}
-
-.cb[data-look="drawn"][data-selected] .cb__box {
-  border-color: var(--color-action-primary);
-  background: var(--color-action-primary);
-}
-
-/* Switch: a small track with a knob that slides across */
-
-.cb[data-look="switch"] .cb__box {
+.cb__track {
   --cb-track-height: calc(var(--cb-width) * 0.57);
   --cb-knob: calc(var(--cb-track-height) - 4px);
 
-  display: block;
+  position: relative;
+  flex: none;
   width: var(--cb-width);
   height: var(--cb-track-height);
   border-radius: var(--radius-pill);
   background: var(--neutral-200);
+  transition:
+    background-color var(--bs-hover) ease,
+    transform 160ms var(--bs-ease-out);
 }
 
-.cb[data-look="switch"][data-hovered]:not([data-selected]) .cb__box {
+.cb[data-hovered]:not([data-selected]) .cb__track {
   background: var(--blush-300);
 }
 
-.cb[data-look="switch"][data-selected] .cb__box {
+.cb[data-selected] .cb__track {
   background: var(--color-action-primary);
+}
+
+.cb[data-focus-visible] .cb__track {
+  outline: var(--focus-ring-width) solid var(--color-border-accent);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .cb__knob {
@@ -115,69 +64,16 @@
   background: var(--color-surface);
 }
 
-.cb[data-look="switch"][data-selected] .cb__knob {
+.cb[data-selected] .cb__knob {
   transform: translateX(calc(var(--cb-width) - var(--cb-track-height)));
 }
 
-/* Chip: the whole option is a paper key with a small tick slot */
-
-.cb[data-look="chip"] {
-  height: var(--cb-height);
-  padding-inline: var(--space-3);
-  border-radius: var(--cb-radius);
-  background: var(--blush-100);
-  color: var(--color-text-muted);
-  transition:
-    background-color var(--bs-hover) ease,
-    color var(--bs-hover) ease;
-}
-
-.cb[data-look="chip"][data-hovered] {
-  background: var(--blush-200);
-}
-
-.cb[data-look="chip"][data-selected] {
-  color: var(--color-text);
-}
-
-.cb[data-look="chip"] .cb__box {
-  width: 0.75rem;
-  height: 0.75rem;
-  border: 1.5px solid currentColor;
-  border-radius: 3px;
-}
-
-.cb[data-look="chip"][data-selected] .cb__box {
-  border-color: transparent;
-}
-
-.cb[data-look="chip"][data-focus-visible] {
-  outline: var(--focus-ring-width) solid var(--color-border-accent);
-  outline-offset: var(--focus-ring-offset);
-}
-
-.cb[data-look="chip"][data-focus-visible] .cb__box {
-  outline: none;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .cb__check path {
-    transition: stroke-dashoffset var(--cb-speed) var(--bs-ease-out);
-  }
-
   .cb__knob {
     transition: transform var(--cb-speed) var(--bs-ease-out);
   }
 
-  .cb[data-pressed] .cb__box {
-    transform: scale(0.9);
-  }
-
-  .cb[data-look="chip"][data-pressed] {
-    transform: translateY(var(--bs-sink));
-  }
-
-  .cb[data-look="chip"][data-pressed] .cb__box {
-    transform: none;
+  .cb[data-pressed] .cb__track {
+    transform: scale(var(--cb-press));
   }
 }

@@ -10,38 +10,19 @@ function labelFont(value: "Sans" | "Mono"): Control {
 
 export const createScend: Exploration = {
   id: "create-scend",
-  title: "Create a Scend: checkbox",
+  title: "Create a Scend: switch",
   place: { kind: "lab" },
   stage: {
     kind: "versions",
     versions: [
-      {
-        id: "drawn",
-        name: "Drawn",
-        controls: {
-          size: { kind: "range", label: "Box size", min: 12, max: 20, step: 1, unit: "px", default: 16 },
-          radius: { kind: "range", label: "Radius", min: 0, max: 8, step: 1, unit: "px", default: 4 },
-          speed: speed(180),
-          labelFont: labelFont("Sans"),
-        },
-      },
       {
         id: "switch",
         name: "Switch",
         controls: {
           width: { kind: "range", label: "Width", min: 24, max: 40, step: 1, unit: "px", default: 28 },
           speed: speed(160),
+          press: { kind: "range", label: "Press scale", min: 0.85, max: 1, step: 0.01, unit: "", default: 0.97 },
           labelFont: labelFont("Sans"),
-        },
-      },
-      {
-        id: "chip",
-        name: "Chip",
-        controls: {
-          height: { kind: "range", label: "Height", min: 24, max: 36, step: 1, unit: "px", default: 30 },
-          radius: { kind: "range", label: "Radius", min: 0, max: 12, step: 1, unit: "px", default: 4 },
-          speed: speed(180),
-          labelFont: labelFont("Mono"),
         },
       },
     ],

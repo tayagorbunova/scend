@@ -5,7 +5,7 @@ import { controlDefaults, controlVars, useRootCssVars } from "../root-css-vars";
 import { useExploration } from "../use-exploration";
 import { CreateScreen } from "./create-screen";
 import { createScend } from "./definition";
-import { LabCheckbox } from "./lab-checkbox";
+import { LabSwitch } from "./lab-switch";
 import "../button-style/button-style.css";
 import "./create-scend.css";
 
@@ -23,9 +23,9 @@ export default function CreateScendPage() {
     <main key={key} className="cs">
       <CreateScreen
         renderBackgroundOption={({ isSelected, onChange }) => (
-          <LabCheckbox look={current} labelFont={String(values.labelFont)} isSelected={isSelected} onChange={onChange}>
+          <LabSwitch labelFont={String(values.labelFont)} isSelected={isSelected} onChange={onChange}>
             Remove background
-          </LabCheckbox>
+          </LabSwitch>
         )}
       />
     </main>
