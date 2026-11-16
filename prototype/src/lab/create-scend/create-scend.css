@@ -93,7 +93,7 @@
   display: block;
   width: var(--cb-width);
   height: var(--cb-track-height);
-  border-radius: var(--cb-radius);
+  border-radius: var(--radius-pill);
   background: var(--neutral-200);
 }
 
@@ -111,7 +111,7 @@
   left: 2px;
   width: var(--cb-knob);
   height: var(--cb-knob);
-  border-radius: max(0px, calc(var(--cb-radius) - 2px));
+  border-radius: 50%;
   background: var(--color-surface);
 }
 
