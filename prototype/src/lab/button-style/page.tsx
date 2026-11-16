@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import "../../../../apps/web/src/styles/globals.css";
 import {
   ArrowLeftIcon,
@@ -13,39 +12,19 @@ import {
   TextIcon,
 } from "../../../../apps/web/src/ui/icons";
 import { stageControls } from "../registry";
-import type { Control, Values } from "../types";
+import { controlVars, useRootCssVars } from "../root-css-vars";
 import { useExploration } from "../use-exploration";
-import { CreateScreen } from "./create-screen";
+import { CreateScreen } from "../create-scend/create-screen";
 import { buttonStyle } from "./definition";
 import { LabButton, LabIconButton, useFakeSave } from "./lab-buttons";
 import "./button-style.css";
-
-function toCssValue(value: Values[string] | undefined, control: Control) {
-  if (control.kind !== "range") {
-    return value;
-  }
-
-  return control.unit === "%" ? Number(value) / 100 : `${value}${control.unit}`;
-}
 
 export default function ButtonStylePage() {
   const { current, values, key } = useExploration("button-style");
   const stamp = useFakeSave();
   const fragrance = useFakeSave();
 
-  const controls = stageControls(buttonStyle.stage, current);
-  const cssVars = Object.entries(controls).map(([name, control]) => [`--bs-${name}`, String(toCssValue(values[name], control))]);
-  const cssVarsKey = JSON.stringify(cssVars);
-
-  // Popovers and tooltips render outside <main>, so the values go on the root element while this page is open.
-  useEffect(() => {
-    const root = document.documentElement;
-    const entries: [string, string][] = JSON.parse(cssVarsKey);
-
-    entries.forEach(([name, value]) => root.style.setProperty(name, value));
-
-    return () => entries.forEach(([name]) => root.style.removeProperty(name));
-  }, [cssVarsKey]);
+  useRootCssVars(controlVars("bs", stageControls(buttonStyle.stage, current), values));
 
   return (
     <main key={key} className="bs">

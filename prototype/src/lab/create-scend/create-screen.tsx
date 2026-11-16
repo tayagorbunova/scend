@@ -1,5 +1,5 @@
 import { PHOTO_TYPES, STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import photoStyles from "../../../../apps/web/src/features/editor/start-screen/components/photo-drop-zone/photo-drop-zone.module.css";
 import { STAMP_OUTLINE_PATH } from "../../../../apps/web/src/lib/stamp-outline-path";
 import { Checkbox } from "../../../../apps/web/src/ui/checkbox";
@@ -7,7 +7,7 @@ import { ComboBox, type ComboBoxOption } from "../../../../apps/web/src/ui/combo
 import { FileDropZone } from "../../../../apps/web/src/ui/file-drop-zone";
 import { ImageIcon } from "../../../../apps/web/src/ui/icons";
 import { ConfirmPopover } from "../../../../apps/web/src/ui/popover";
-import { LabButton, LabIconButton, useFakeSave } from "./lab-buttons";
+import { LabButton, LabIconButton, useFakeSave } from "../button-style/lab-buttons";
 
 const FRAGRANCES: ComboBoxOption[] = [
   { id: "br540", label: "Baccarat Rouge 540", description: "Maison Francis Kurkdjian · Extrait de Parfum" },
@@ -25,7 +25,24 @@ function ThinCloseIcon() {
   );
 }
 
-export function CreateScreen() {
+type BackgroundOption = {
+  isSelected: boolean;
+  onChange: (isSelected: boolean) => void;
+};
+
+type CreateScreenProps = {
+  renderBackgroundOption?: (option: BackgroundOption) => ReactNode;
+};
+
+function renderAppCheckbox({ isSelected, onChange }: BackgroundOption) {
+  return (
+    <Checkbox isSelected={isSelected} onChange={onChange}>
+      Remove background
+    </Checkbox>
+  );
+}
+
+export function CreateScreen({ renderBackgroundOption = renderAppCheckbox }: CreateScreenProps) {
   const [removeBackground, setRemoveBackground] = useState(true);
   const [query, setQuery] = useState("");
   const [chosenId, setChosenId] = useState<ComboBoxOption["id"] | null>(null);
@@ -94,9 +111,7 @@ export function CreateScreen() {
               </span>
             )}
           </FileDropZone>
-          <Checkbox isSelected={removeBackground} onChange={setRemoveBackground}>
-            Remove background
-          </Checkbox>
+          {renderBackgroundOption({ isSelected: removeBackground, onChange: setRemoveBackground })}
         </div>
 
         <div className="bs-create__fields">
