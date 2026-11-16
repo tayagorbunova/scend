@@ -41,7 +41,7 @@ export function FragranceCardTabs({ fragranceId, children }: FragranceCardTabsPr
   return (
     <div className={styles.tabs}>
       <IndexTabs label="Fragrance sections" options={TABS} selectedId={selected} onSelect={select}>
-        {selected === tabAtAddress && children}
+        {children}
       </IndexTabs>
     </div>
   );
