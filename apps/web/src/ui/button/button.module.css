@@ -1,5 +1,4 @@
 .button {
-  --spinner-size: 1em;
   --button-letter-spacing: 0.02em;
 
   position: relative;
@@ -8,7 +7,7 @@
   justify-content: center;
   min-height: var(--size-button-md);
   padding: 0 var(--space-3);
-  border: 0;
+  border: var(--border-width-thin) solid transparent;
   border-radius: var(--radius-2xs);
   background: none;
   color: var(--color-text);
@@ -120,7 +119,6 @@
   opacity: var(--opacity-disabled);
 }
 
-/* While pending, the spinner takes the label's place, so the button keeps its width. */
 .spinner {
   position: absolute;
   inset: 0;

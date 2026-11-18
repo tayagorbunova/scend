@@ -1,10 +1,9 @@
 .input {
-  --field-padding-start: calc(1rem + var(--space-2));
+  --field-padding-start: calc(var(--size-field-icon) + var(--space-2));
 
   text-overflow: ellipsis;
 }
 
-/* While searching, the magnifier blurs into the spinner in the same spot. */
 .magnifier,
 .loading {
   position: absolute;
@@ -12,7 +11,7 @@
   left: 0;
   display: flex;
   align-items: center;
-  width: 1rem;
+  width: var(--size-field-icon);
   color: var(--color-text-muted);
   pointer-events: none;
 }
@@ -62,7 +61,6 @@
   line-height: var(--line-height-tight);
 }
 
-/* A badge drops below the text when the row is too narrow for both. */
 .option {
   flex-wrap: wrap;
 }

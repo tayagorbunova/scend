@@ -162,6 +162,15 @@ export const WithSuggestions: Story = {
   },
 };
 
+export const OptionFocusVisible: Story = {
+  tags: TEST_ONLY,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("combobox"), "ou");
+    await screen.findAllByRole("option");
+    await userEvent.keyboard("{ArrowDown}");
+  },
+};
+
 export const Loading: Story = {
   tags: TEST_ONLY,
   args: { isLoading: true },

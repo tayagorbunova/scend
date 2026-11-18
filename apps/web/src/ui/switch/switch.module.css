@@ -47,6 +47,11 @@
   outline-offset: var(--focus-ring-offset);
 }
 
+.switch[data-hovered][data-selected] .track {
+  border-color: var(--color-action-brand-strong);
+  background: var(--color-action-brand-strong);
+}
+
 .switch[data-hovered]:not([data-selected]) .track {
   border-color: var(--color-action-switch-hover);
 }

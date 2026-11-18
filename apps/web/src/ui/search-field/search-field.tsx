@@ -3,6 +3,7 @@
 import { Button, Input, Label, SearchField as AriaSearchField } from "react-aria-components";
 import { CloseIcon, SearchIcon } from "../icons";
 import { VisuallyHidden } from "../visually-hidden";
+import fieldStyles from "../field/field.module.css";
 import styles from "./search-field.module.css";
 
 type SearchFieldProps = {
@@ -27,8 +28,8 @@ export function SearchField({ label, placeholder, value, autoFocus, onChange }: 
       <span className={styles.icon}>
         <SearchIcon />
       </span>
-      <Input className={styles.input} placeholder={placeholder} />
-      <span className={styles.line} aria-hidden="true" />
+      <Input className={`${fieldStyles.input} ${styles.input}`} placeholder={placeholder} />
+      <span className={fieldStyles.accentLine} aria-hidden="true" />
       <Button className={styles.clear} aria-label="Clear search">
         <span className={styles.clearIcon}>
           <CloseIcon />

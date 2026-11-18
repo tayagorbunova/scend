@@ -57,6 +57,14 @@ export const Hovered: Story = {
   },
 };
 
+export const SelectedHovered: Story = {
+  tags: TEST_ONLY,
+  args: { isSelected: true },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.hover(canvas.getByRole("switch"));
+  },
+};
+
 export const Pressed: Story = {
   tags: TEST_ONLY,
   play: async ({ canvas, userEvent }) => {

@@ -114,7 +114,7 @@ export function PhotoDropZone({ upload }: PhotoDropZoneProps) {
               <path className={styles.paper} d={STAMP_OUTLINE_PATH} />
               {pictureUrl && (
                 <image
-                  key={pictureUrl}
+                  key={preview?.url}
                   className={styles.picture}
                   href={pictureUrl}
                   x={PHOTO_MARGIN}

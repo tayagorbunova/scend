@@ -90,6 +90,22 @@ export const GhostHovered: Story = {
   },
 };
 
+export const BrandHovered: Story = {
+  tags: TEST_ONLY,
+  args: { variant: "brand" },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.hover(canvas.getByRole("button"));
+  },
+};
+
+export const DangerHovered: Story = {
+  tags: TEST_ONLY,
+  args: { variant: "danger" },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.hover(canvas.getByRole("button"));
+  },
+};
+
 export const GhostFocusVisible: Story = {
   tags: TEST_ONLY,
   args: { variant: "ghost" },

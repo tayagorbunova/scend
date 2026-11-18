@@ -59,7 +59,6 @@
   --color-action-primary-hover: var(--neutral-1000);
   --color-action-secondary: var(--blush-300-a55);
   --color-action-secondary-hover: var(--blush-300-a85);
-  --color-action-tertiary: var(--neutral-100);
   --color-action-tertiary-pressed: var(--neutral-200);
   --color-action-switch: var(--neutral-600);
   --color-action-switch-hover: var(--neutral-800);
@@ -92,6 +91,7 @@
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
+  --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-10: 2.5rem;
@@ -104,6 +104,7 @@
   --size-button-sm: 1.625rem;
   --size-button-md: 2.125rem;
   --size-field: 2.25rem;
+  --size-field-icon: 1rem;
   --size-field-max-width: 15rem;
   --size-site-header: 11.5rem;
 
@@ -113,6 +114,7 @@
   --radius-pill: 6.25rem;
 
   --border-width-thin: 1px;
+  --border-width-regular: 1.5px;
   --border-width-medium: 2px;
   --border-width-thick: 3px;
 

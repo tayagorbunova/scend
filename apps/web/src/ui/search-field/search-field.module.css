@@ -1,6 +1,4 @@
 .field {
-  --search-field-focus-line: 1.5px;
-
   position: relative;
   display: flex;
   align-items: center;
@@ -11,8 +9,8 @@
   position: absolute;
   left: 0;
   display: flex;
-  width: 1rem;
-  height: 1rem;
+  width: var(--size-field-icon);
+  height: var(--size-field-icon);
   color: var(--color-text-muted);
   pointer-events: none;
 }
@@ -22,59 +20,19 @@
 }
 
 .input {
+  --field-padding-start: calc(var(--size-field-icon) + var(--space-2));
+  --field-padding-end: var(--space-8);
+
   flex: 1;
   min-width: 0;
-  min-height: var(--size-field);
-  padding: var(--space-2) var(--space-8) var(--space-2) calc(1rem + var(--space-2));
-  border: 0;
-  border-bottom: var(--border-width-thin) solid var(--color-border-field);
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--font-size-md);
-  line-height: var(--line-height-tight);
 }
 
 .field[data-empty] .input {
-  padding-right: 0;
-}
-
-.input::placeholder {
-  color: var(--color-text-muted);
-  opacity: 1;
+  --field-padding-end: 0;
 }
 
 .input::-webkit-search-cancel-button {
   appearance: none;
-}
-
-.input[data-hovered],
-.input[data-focused] {
-  border-bottom-color: var(--color-border-accent);
-}
-
-.input[data-focused] {
-  outline: var(--focus-ring-width) solid transparent;
-}
-
-/* The thicker line sits over the border while typing, so the field doesn't move when it appears. */
-.line {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: var(--search-field-focus-line);
-  background: var(--color-border-accent);
-  opacity: 0;
-  transform: scaleY(0.5);
-  transform-origin: bottom;
-  pointer-events: none;
-}
-
-.input[data-focused] ~ .line {
-  opacity: 1;
-  transform: none;
 }
 
 .clear {
@@ -113,28 +71,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .input {
-    transition: border-color var(--duration-quick) ease;
-  }
-
   .clear {
     transition: color var(--duration-quick) ease;
-  }
-
-  .line {
-    transition:
-      opacity var(--duration-fast) ease,
-      transform var(--duration-fast) var(--easing-out-strong);
-  }
-}
-
-@media (forced-colors: active) {
-  .input {
-    border-bottom-color: CanvasText;
-  }
-
-  .line {
-    forced-color-adjust: none;
-    background: Highlight;
   }
 }

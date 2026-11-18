@@ -25,8 +25,6 @@
   line-height: var(--line-height-tight);
   overflow-wrap: anywhere;
   cursor: pointer;
-  outline: var(--focus-ring-width) solid transparent;
-  outline-offset: calc(-1 * var(--focus-ring-width));
 }
 
 .option[data-focused],
@@ -34,11 +32,19 @@
   background: var(--color-surface-highlight);
 }
 
+.option[data-focused] {
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
+.option[data-focus-visible] {
+  outline-color: var(--color-focus-ring);
+}
+
 .option[data-selected] {
   color: var(--color-text);
 }
 
-/* Where anchor positioning works, one highlight glides to the current row instead of each row lighting up. */
 @supports (anchor-name: --field-option) {
   .listBox {
     --field-popover-glide: 90ms;

@@ -1,4 +1,3 @@
-/* The form grows open from nothing, so it arrives instead of popping in. */
 .form {
   display: grid;
   grid-template-rows: 1fr;
@@ -10,12 +9,11 @@
   overflow-clip-margin: var(--space-2);
 }
 
-/* Its own paper sheet sets the form apart from the search above it. */
 .sheet {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: calc(var(--space-4) + var(--space-1));
+  padding: var(--space-5);
   border-radius: var(--radius-2xs);
   background: var(--color-surface-paper);
 }
