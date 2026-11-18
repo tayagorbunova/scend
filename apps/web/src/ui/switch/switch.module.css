@@ -1,0 +1,106 @@
+.switch {
+  --switch-width: 1.75rem;
+  --switch-height: 1rem;
+  --switch-inset: var(--space-0-5);
+  --switch-knob: calc(var(--switch-height) - 2 * (var(--switch-inset) + var(--border-width-thin)));
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-target-min);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.track {
+  position: relative;
+  flex: none;
+  width: var(--switch-width);
+  height: var(--switch-height);
+  border: var(--border-width-thin) solid var(--color-action-switch);
+  border-radius: var(--radius-pill);
+}
+
+.knob {
+  position: absolute;
+  top: var(--switch-inset);
+  left: var(--switch-inset);
+  width: var(--switch-knob);
+  height: var(--switch-knob);
+  border-radius: 50%;
+  background: var(--color-action-switch);
+}
+
+.switch[data-selected] .track {
+  border-color: var(--color-action-brand);
+  background: var(--color-action-brand);
+}
+
+.switch[data-selected] .knob {
+  background: var(--color-surface);
+  transform: translateX(calc(var(--switch-width) - var(--switch-height)));
+}
+
+.switch[data-focus-visible] .track {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.switch[data-hovered][data-selected] .track {
+  border-color: var(--color-action-brand-strong);
+  background: var(--color-action-brand-strong);
+}
+
+.switch[data-hovered]:not([data-selected]) .track {
+  border-color: var(--color-action-switch-hover);
+}
+
+.switch[data-hovered]:not([data-selected]) .knob {
+  background: var(--color-action-switch-hover);
+}
+
+.switch[data-disabled] {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .track {
+    transition:
+      background-color var(--duration-quick) ease,
+      border-color var(--duration-quick) ease,
+      transform var(--duration-fast) var(--easing-out-strong);
+  }
+
+  .knob {
+    transition:
+      background-color var(--duration-quick) ease,
+      transform var(--duration-fast) var(--easing-out-strong);
+  }
+
+  .switch[data-pressed] .track {
+    transform: scale(0.97);
+  }
+}
+
+@media (forced-colors: active) {
+  .track {
+    border: var(--border-width-thin) solid CanvasText;
+    forced-color-adjust: none;
+    background: Canvas;
+  }
+
+  .knob {
+    background: CanvasText;
+  }
+
+  .switch[data-selected] .track {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  .switch[data-selected] .knob {
+    background: HighlightText;
+  }
+}

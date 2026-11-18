@@ -14,7 +14,6 @@ const meta = {
     label: "Concentration",
     items: CONCENTRATIONS,
     selectedId: "unknown",
-    variant: "underlined",
     onSelect: fn(),
   },
   argTypes: {
@@ -22,7 +21,6 @@ const meta = {
       control: "inline-radio",
       options: CONCENTRATIONS.map((concentration) => concentration.id),
     },
-    variant: { control: "inline-radio", options: ["underlined", "filled"] },
   },
   decorators: [
     (Story) => (
@@ -46,7 +44,6 @@ export const States: Story = {
   render: (args) => (
     <div style={{ display: "grid", gap: "2rem" }}>
       <Select {...args} />
-      <Select {...args} variant="filled" />
     </div>
   ),
 };
@@ -69,13 +66,5 @@ export const Open: Story = {
   tags: TEST_ONLY,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button"));
-  },
-};
-
-export const FilledFocusVisible: Story = {
-  tags: TEST_ONLY,
-  args: { variant: "filled" },
-  play: async ({ userEvent }) => {
-    await userEvent.tab();
   },
 };

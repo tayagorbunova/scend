@@ -1,13 +1,12 @@
 .popover {
   width: var(--trigger-width);
-  padding: var(--space-1);
   overflow-y: auto;
 }
 
 .listBox {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
 }
 
 .listBox:focus-visible {
@@ -16,11 +15,11 @@
 }
 
 .option {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2);
-  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
   color: var(--color-text-label);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-tight);
@@ -28,14 +27,62 @@
   cursor: pointer;
 }
 
+.option[data-focused],
+.option[data-hovered] {
+  background: var(--color-surface-highlight);
+}
+
 .option[data-focused] {
-  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline: var(--focus-ring-width) solid transparent;
   outline-offset: calc(-1 * var(--focus-ring-width));
 }
 
+.option[data-focus-visible] {
+  outline-color: var(--color-focus-ring);
+}
+
 .option[data-selected] {
-  background: var(--color-surface);
   color: var(--color-text);
+}
+
+@supports (anchor-name: --field-option) {
+  .listBox {
+    --field-popover-glide: 90ms;
+
+    anchor-scope: --field-option;
+  }
+
+  .listBox::before {
+    content: "";
+    position: absolute;
+    top: anchor(top);
+    right: 0;
+    bottom: anchor(bottom);
+    left: 0;
+    position-anchor: --field-option;
+    background: var(--color-surface-highlight);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .listBox:has(.option[data-focused], .option[data-hovered])::before {
+    opacity: 1;
+  }
+
+  .option[data-focused],
+  .option[data-hovered] {
+    anchor-name: --field-option;
+    background: transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .listBox::before {
+      transition:
+        top var(--field-popover-glide) var(--easing-out-strong),
+        bottom var(--field-popover-glide) var(--easing-out-strong),
+        opacity var(--duration-quick) ease;
+    }
+  }
 }
 
 .optionText {

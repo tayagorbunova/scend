@@ -2,7 +2,6 @@
 
 import type { ReactNode, Ref } from "react";
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from "react-aria-components";
-import { AccentRing, getAccentRingState } from "../accent-ring";
 import { Spinner } from "../spinner";
 import { TooltipTrigger, type TooltipPlacement } from "../tooltip-trigger";
 import styles from "./icon-button.module.css";
@@ -27,7 +26,6 @@ export function IconButton({
   children,
   ...props
 }: IconButtonProps) {
-  const hasRing = variant === "brand" || variant === "danger";
   const button = (
     <AriaButton
       {...props}
@@ -35,15 +33,13 @@ export function IconButton({
       aria-label={label}
       className={`${styles.iconButton} ${styles[variant]} ${size === "sm" ? styles.sm : ""}`}
     >
-      {({ isHovered, isFocusVisible, isPending }) => (
-        <>
-          {isPending && <Spinner label={PENDING_LABEL} />}
-          {!isPending && <span className={styles.icon}>{children}</span>}
-          {hasRing && (
-            <AccentRing state={getAccentRingState({ isHovered, isFocusVisible })} shape="rounded" />
-          )}
-        </>
-      )}
+      {({ isPending }) =>
+        isPending ? (
+          <Spinner label={PENDING_LABEL} />
+        ) : (
+          <span className={styles.icon}>{children}</span>
+        )
+      }
     </AriaButton>
   );
 

@@ -1,7 +1,21 @@
 .form {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.clip {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: var(--space-2);
+}
+
+.sheet {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-2xs);
+  background: var(--color-surface-paper);
 }
 
 .title {
@@ -22,4 +36,16 @@
 
 .submit {
   display: flex;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .form {
+    transition: grid-template-rows var(--duration-medium) var(--easing-standard);
+  }
+
+  @starting-style {
+    .form {
+      grid-template-rows: 0fr;
+    }
+  }
 }

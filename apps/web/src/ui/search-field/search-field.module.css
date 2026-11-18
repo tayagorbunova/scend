@@ -7,53 +7,37 @@
 
 .icon {
   position: absolute;
-  left: var(--space-3);
+  left: 0;
   display: flex;
-  width: 1.125rem;
-  height: 1.125rem;
+  width: var(--size-field-icon);
+  height: var(--size-field-icon);
   color: var(--color-text-muted);
   pointer-events: none;
 }
 
+.field:focus-within .icon {
+  color: var(--color-text);
+}
+
 .input {
+  --field-padding-start: calc(var(--size-field-icon) + var(--space-2));
+  --field-padding-end: var(--space-8);
+
   flex: 1;
   min-width: 0;
-  min-height: var(--size-control-md);
-  padding: var(--space-2) var(--space-10);
-  border: var(--border-width-medium) solid transparent;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-paper);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--font-size-md);
-  line-height: var(--line-height-tight);
 }
 
 .field[data-empty] .input {
-  padding-right: var(--space-3);
-}
-
-.input::placeholder {
-  color: var(--color-text-muted);
-  opacity: 1;
+  --field-padding-end: 0;
 }
 
 .input::-webkit-search-cancel-button {
   appearance: none;
 }
 
-.input[data-hovered] {
-  background: var(--color-surface);
-}
-
-.input[data-focused] {
-  outline: var(--focus-ring-width) solid var(--color-focus-ring);
-  outline-offset: var(--focus-ring-offset);
-}
-
 .clear {
   position: absolute;
-  right: var(--space-2);
+  right: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -61,7 +45,7 @@
   height: var(--size-control-sm);
   padding: 0;
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-2xs);
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
@@ -71,13 +55,9 @@
   display: none;
 }
 
-.clear[data-hovered] {
-  color: var(--color-text);
-}
-
+.clear[data-hovered],
 .clear[data-pressed] {
-  background: var(--color-action-tertiary-pressed);
-  color: var(--color-text);
+  color: var(--color-text-accent);
 }
 
 .clear[data-focus-visible] {
@@ -90,8 +70,8 @@
   height: 0.625rem;
 }
 
-@media (forced-colors: active) {
-  .input {
-    border-color: CanvasText;
+@media (prefers-reduced-motion: no-preference) {
+  .clear {
+    transition: color var(--duration-quick) ease;
   }
 }

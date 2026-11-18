@@ -1,4 +1,6 @@
 .spinner {
+  --spinner-turn: 0.7s;
+
   flex: none;
   width: 1em;
   height: 1em;
@@ -12,7 +14,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .spinner {
-    animation: spin var(--duration-slow) linear infinite;
+    animation: spin var(--spinner-turn) linear infinite;
   }
 }
 

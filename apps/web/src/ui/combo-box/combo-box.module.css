@@ -1,17 +1,52 @@
 .input {
-  --field-padding-end: calc(var(--field-padding-inline) + var(--space-6));
+  --field-padding-start: calc(var(--size-field-icon) + var(--space-2));
 
   text-overflow: ellipsis;
 }
 
+.magnifier,
 .loading {
   position: absolute;
   inset-block: 0;
-  right: var(--field-padding-inline);
+  left: 0;
   display: flex;
   align-items: center;
+  width: var(--size-field-icon);
   color: var(--color-text-muted);
   pointer-events: none;
+}
+
+.magnifier svg {
+  width: 100%;
+  height: auto;
+}
+
+:focus-within > .magnifier {
+  color: var(--color-text);
+}
+
+[data-loading] > .magnifier {
+  opacity: 0;
+  filter: blur(2px);
+  scale: 0.8;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .magnifier,
+  .loading {
+    transition:
+      opacity var(--duration-fast) ease,
+      filter var(--duration-fast) ease,
+      scale var(--duration-fast) var(--easing-out-strong);
+  }
+
+  @starting-style {
+    .loading {
+      opacity: 0;
+      filter: blur(2px);
+      scale: 0.8;
+    }
+  }
 }
 
 .action {
@@ -26,7 +61,6 @@
   line-height: var(--line-height-tight);
 }
 
-/* A badge drops below the text when the row is too narrow for both. */
 .option {
   flex-wrap: wrap;
 }

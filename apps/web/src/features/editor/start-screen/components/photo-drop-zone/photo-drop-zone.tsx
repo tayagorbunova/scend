@@ -1,7 +1,7 @@
 import { PHOTO_TYPES, STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
 import { useEffect, useState } from "react";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
-import { Checkbox } from "@/ui/checkbox";
+import { Switch } from "@/ui/switch";
 import { FileDropZone } from "@/ui/file-drop-zone";
 import { ImageIcon } from "@/ui/icons";
 import { Message } from "@/ui/message";
@@ -26,7 +26,7 @@ type Preview = {
 
 function getLabel(upload: PhotoUpload) {
   if (upload.isIdle) {
-    return "Upload photo";
+    return "Upload your photo";
   }
 
   if (upload.isError) {
@@ -104,6 +104,7 @@ export function PhotoDropZone({ upload }: PhotoDropZoneProps) {
             className={styles.stamp}
             data-drop-target={isDropTarget || undefined}
             data-hovered={isHovered || undefined}
+            data-has-picture={pictureUrl !== null || undefined}
           >
             <svg
               className={styles.shape}
@@ -113,6 +114,8 @@ export function PhotoDropZone({ upload }: PhotoDropZoneProps) {
               <path className={styles.paper} d={STAMP_OUTLINE_PATH} />
               {pictureUrl && (
                 <image
+                  key={preview?.url}
+                  className={styles.picture}
                   href={pictureUrl}
                   x={PHOTO_MARGIN}
                   y={PHOTO_MARGIN}
@@ -141,13 +144,13 @@ export function PhotoDropZone({ upload }: PhotoDropZoneProps) {
           </span>
         )}
       </FileDropZone>
-      <Checkbox
+      <Switch
         isSelected={upload.removeBackground}
         isDisabled={upload.isPending}
         onChange={upload.setRemoveBackground}
       >
         Remove background
-      </Checkbox>
+      </Switch>
       <Message kind="status">{getStatusMessage(upload)}</Message>
       {upload.error && <Message kind="alert">{getPhotoUploadErrorMessage(upload.error)}</Message>}
     </div>

@@ -13,9 +13,10 @@ import {
   type Key,
 } from "react-aria-components";
 import { Badge, type BadgeTone } from "../badge";
-import { FieldError, OptionCheck, type FieldVariant } from "../field";
+import { FieldError, OptionCheck } from "../field";
 import popoverStyles from "../field/field-popover.module.css";
 import fieldStyles from "../field/field.module.css";
+import { SearchIcon } from "../icons";
 import type { ListBoxOption } from "../list-box";
 import { OVERLAY_OFFSET } from "../popover/overlay-offset";
 import surfaceStyles from "../popover/overlay-surface.module.css";
@@ -52,7 +53,6 @@ type ComboBoxProps = {
   selectedId: ComboBoxOption["id"] | null;
   action?: ComboBoxAction;
   isLoading?: boolean;
-  variant?: FieldVariant;
   menuTrigger?: "input" | "focus";
   onInputChange: (value: string) => void;
   onSelect: (id: ComboBoxOption["id"]) => void;
@@ -74,7 +74,6 @@ export function ComboBox({
   selectedId,
   action,
   isLoading = false,
-  variant = "underlined",
   menuTrigger = "input",
   onInputChange,
   onSelect,
@@ -97,7 +96,7 @@ export function ComboBox({
 
   return (
     <AriaComboBox
-      className={`${fieldStyles.field} ${fieldStyles[variant]}`}
+      className={fieldStyles.field}
       aria-label={ariaLabel}
       inputValue={inputValue}
       value={selectedId}
@@ -110,18 +109,21 @@ export function ComboBox({
       onChange={handleSelectionChange}
     >
       {!isLabelHidden && <Label className={fieldStyles.label}>{label}</Label>}
-      <span className={fieldStyles.control}>
-        <Input
-          ref={inputRef}
-          className={`${fieldStyles.input} ${styles.input}`}
-          placeholder={placeholder}
-        />
-        {variant === "underlined" && <span className={fieldStyles.accentLine} aria-hidden="true" />}
+      <span className={fieldStyles.control} data-loading={isLoading || undefined}>
+        <span className={styles.magnifier} aria-hidden="true">
+          <SearchIcon />
+        </span>
         {isLoading && (
           <span className={styles.loading}>
             <Spinner label={LOADING_LABEL} />
           </span>
         )}
+        <Input
+          ref={inputRef}
+          className={`${fieldStyles.input} ${styles.input}`}
+          placeholder={placeholder}
+        />
+        <span className={fieldStyles.accentLine} aria-hidden="true" />
       </span>
       <FieldError>{errorMessage}</FieldError>
       <Popover

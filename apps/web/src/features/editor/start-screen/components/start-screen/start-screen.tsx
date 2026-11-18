@@ -58,6 +58,7 @@ export function StartScreen({
   const fragranceInputRef = useRef<HTMLInputElement>(null);
   const closeRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const screenRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const returnHref = usePanelReturnHref();
   const hasPickedSomething = choice.chosen !== null || !upload.isIdle;
@@ -80,6 +81,34 @@ export function StartScreen({
   useEffect(() => {
     headingRef.current?.focus();
   }, []);
+
+  useEffect(() => {
+    const screen = screenRef.current;
+
+    if (!isAddingOwn || !screen) {
+      return;
+    }
+
+    let frame = 0;
+
+    const keepEndInView = () => {
+      screen.scrollIntoView({ block: "end" });
+
+      const isSettling = screen
+        .getAnimations({ subtree: true })
+        .some((animation) => animation.effect?.getTiming().iterations !== Infinity);
+
+      if (isSettling) {
+        frame = requestAnimationFrame(keepEndInView);
+      }
+    };
+
+    frame = requestAnimationFrame(keepEndInView);
+
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [isAddingOwn]);
 
   function requestLeave(href: string) {
     if (!hasPickedSomething) {
@@ -188,7 +217,7 @@ export function StartScreen({
   }
 
   return (
-    <div className={styles.screen}>
+    <div ref={screenRef} className={styles.screen}>
       <h1 ref={headingRef} className={styles.title} tabIndex={-1}>
         Create a Scend
       </h1>

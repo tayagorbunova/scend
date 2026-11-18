@@ -4,11 +4,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--size-button-sm);
-  height: var(--size-button-sm);
+  width: var(--size-button-md);
+  height: var(--size-button-md);
   padding: 0;
   border: var(--border-width-thin) solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-2xs);
+  background: none;
   font: inherit;
   font-size: var(--font-size-md);
   text-decoration: none;
@@ -18,7 +19,6 @@
 .sm {
   width: var(--size-control-sm);
   height: var(--size-control-sm);
-  font-size: var(--font-size-md);
 }
 
 .icon {
@@ -28,16 +28,19 @@
 }
 
 .tertiary {
-  background: var(--color-surface);
   color: var(--color-text-label);
 }
 
-.tertiary[data-hovered] {
-  color: var(--color-text-accent);
+.ghost {
+  color: var(--color-text-muted);
 }
 
-.tertiary[data-pressed] {
-  background: var(--color-action-tertiary);
+.tertiary[data-hovered],
+.tertiary[data-pressed],
+.ghost[data-hovered],
+.ghost[data-pressed],
+.ghost[aria-expanded="true"] {
+  color: var(--color-text-accent);
 }
 
 .brand {
@@ -45,44 +48,23 @@
   color: var(--color-text-inverse);
 }
 
+.brand[data-hovered],
 .brand[data-pressed] {
-  background: var(--color-action-brand-pressed);
+  background: var(--color-action-brand-strong);
 }
 
 .danger {
-  background: var(--color-action-danger);
-  color: var(--color-text-inverse);
+  color: var(--color-action-danger);
 }
 
+.danger[data-hovered],
 .danger[data-pressed] {
-  background: var(--color-action-danger-pressed);
-}
-
-.ghost {
-  background: transparent;
-  color: var(--color-text-muted);
-}
-
-.ghost[data-hovered] {
-  color: var(--color-text-accent);
-}
-
-.ghost[data-pressed],
-.ghost[aria-expanded="true"] {
-  background: var(--color-surface);
-  color: var(--color-text-label);
+  color: var(--color-action-danger-pressed);
 }
 
 .iconButton[data-focus-visible] {
-  outline: var(--focus-ring-width) solid transparent;
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: var(--focus-ring-offset);
-}
-
-.tertiary[data-focus-visible],
-.ghost[data-focus-visible] {
-  outline-color: var(--color-focus-ring);
-  outline-offset: calc(-1 * var(--focus-ring-width));
-  color: var(--color-focus-ring);
 }
 
 .iconButton[data-disabled] {
@@ -90,18 +72,18 @@
   opacity: var(--opacity-disabled);
 }
 
-.iconButton[data-pending] {
-  cursor: progress;
-  opacity: 1;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .iconButton {
-    transition: scale var(--duration-fast) var(--easing-standard);
+    transition:
+      background-color var(--duration-quick) ease,
+      color var(--duration-quick) ease,
+      transform var(--duration-fast) var(--easing-out-strong);
   }
 
-  .iconButton[data-pressed] {
-    scale: 0.94;
+  /* A keyboard press keeps focus-visible, so only pointer presses sink. */
+  .iconButton[data-pressed]:not([data-focus-visible]) {
+    transform: translateY(1px);
+    transition-duration: var(--duration-quick);
   }
 }
 

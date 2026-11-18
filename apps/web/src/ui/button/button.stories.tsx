@@ -14,7 +14,7 @@ const meta = {
     children: { control: "text" },
     variant: {
       control: "inline-radio",
-      options: ["primary", "secondary", "text", "quiet", "quiet-accent", "quiet-danger"],
+      options: ["primary", "brand", "secondary", "text", "quiet", "quiet-accent", "quiet-danger"],
     },
     size: { control: "inline-radio", options: ["md", "sm"] },
     isDisabled: { control: "boolean" },
@@ -37,6 +37,11 @@ const press: Story["play"] = async ({ canvas, userEvent }) => {
 const focusWithKeyboard: Story["play"] = async ({ userEvent }) => {
   await userEvent.tab();
 };
+
+const BRAND_ARGS = {
+  variant: "brand",
+  children: "Add fragrance",
+} satisfies Story["args"];
 
 const SECONDARY_ARGS = {
   variant: "secondary",
@@ -79,6 +84,13 @@ export const States: Story = {
       <Button>Sign in</Button>
       <Button isDisabled>Sign in</Button>
       <Button isPending>Sign in</Button>
+      <Button variant="brand">Add fragrance</Button>
+      <Button variant="brand" isDisabled>
+        Add fragrance
+      </Button>
+      <Button variant="brand" isPending>
+        Add fragrance
+      </Button>
       <Button variant="secondary">Create an account</Button>
       <Button variant="secondary" isDisabled>
         Create an account
@@ -155,6 +167,24 @@ export const PrimaryPressed: Story = {
 
 export const PrimaryFocusVisible: Story = {
   tags: TEST_ONLY,
+  play: focusWithKeyboard,
+};
+
+export const BrandHovered: Story = {
+  tags: TEST_ONLY,
+  args: BRAND_ARGS,
+  play: hover,
+};
+
+export const BrandPressed: Story = {
+  tags: TEST_ONLY,
+  args: BRAND_ARGS,
+  play: press,
+};
+
+export const BrandFocusVisible: Story = {
+  tags: TEST_ONLY,
+  args: BRAND_ARGS,
   play: focusWithKeyboard,
 };
 
