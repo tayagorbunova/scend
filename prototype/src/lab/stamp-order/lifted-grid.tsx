@@ -1,5 +1,6 @@
 import {
   closestCenter,
+  defaultDropAnimationSideEffects,
   DndContext,
   DragOverlay,
   KeyboardSensor,
@@ -27,6 +28,8 @@ import { moveStamp } from "./use-save-order";
 import { SLIDE_EASING, STAMP_ID_ATTRIBUTE } from "./use-slide";
 import type { OrderGridProps } from "./order-grid";
 import "./stamp-order.css";
+
+const hideActiveWhileDropping = defaultDropAnimationSideEffects({ styles: { active: { opacity: "0" } } });
 
 // Moving this far starts a mouse drag; anything less is a click.
 const MOUSE_DRAG_DISTANCE_PX = 4;
@@ -103,10 +106,13 @@ export function LiftedGrid({ stamps: saved, values, onOrder }: OrderGridProps) {
   const dropAnimation: DropAnimation = {
     duration: slideMs,
     easing: SLIDE_EASING,
-    sideEffects: ({ dragOverlay }) => {
-      dragOverlay.node
+    sideEffects: (parameters) => {
+      parameters.dragOverlay.node
         .querySelector(".so-lifted")
         ?.animate([{}, { scale: "1", rotate: "0deg" }], { duration: slideMs, easing: SLIDE_EASING, fill: "forwards" });
+
+      // The stamp's own place stays empty until the lifted one lands in it.
+      return hideActiveWhileDropping(parameters);
     },
   };
 
