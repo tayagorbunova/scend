@@ -24,6 +24,15 @@ export function stampQuery(id: Stamp["id"]) {
   });
 }
 
+export function seedStamp(queryClient: QueryClient, stamp: Stamp) {
+  const queryKey = stampQuery(stamp.id).queryKey;
+
+  if (queryClient.getQueryData(queryKey) === undefined) {
+    // updatedAt 0 marks the list's copy stale, so the panel shows it at once and refetches behind it.
+    queryClient.setQueryData(queryKey, stamp, { updatedAt: 0 });
+  }
+}
+
 export function editedStampQuery(id: Stamp["id"]) {
   return queryOptions({
     queryKey: [...EDITED_STAMPS_QUERY_KEY, id],

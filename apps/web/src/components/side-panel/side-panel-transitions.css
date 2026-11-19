@@ -1,8 +1,8 @@
 ::view-transition {
-  --side-panel-rise-duration: 420ms;
-  --side-panel-rise-delay: 200ms;
+  --side-panel-rise-duration: 280ms;
+  --side-panel-rise-delay: 80ms;
   --side-panel-rise-distance: 24px;
-  --side-panel-sink-duration: 200ms;
+  --side-panel-sink-duration: 150ms;
   --side-panel-sink-distance: 16px;
 }
 
