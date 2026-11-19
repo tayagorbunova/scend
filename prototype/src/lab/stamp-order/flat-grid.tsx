@@ -13,7 +13,8 @@ import { STAMP_ID_ATTRIBUTE, useSlide } from "./use-slide";
 import type { OrderGridProps } from "./order-grid";
 import "./stamp-order.css";
 
-type Dragging = { id: Stamp["id"]; order: Stamp[] };
+// A dropped order stays on screen until the saved order arrives, so the grid never flicks back for a moment.
+type Dragging = { id: Stamp["id"]; order: Stamp[]; isDropped: boolean };
 
 // React Aria's drag: the browser draws a still picture of the stamp under the pointer, and the grid reorders under it.
 export function FlatGrid({ stamps, values, onOrder }: OrderGridProps) {
@@ -23,12 +24,21 @@ export function FlatGrid({ stamps, values, onOrder }: OrderGridProps) {
   const [dragging, setDraggingState] = useState<Dragging | null>(null);
   // React Aria can keep the callbacks from the drag's start, so they read the drag from here.
   const draggingRef = useRef<Dragging | null>(null);
+  const [previousStamps, setPreviousStamps] = useState(stamps);
   const shown = dragging?.order ?? stamps;
-  const capture = useSlide(listRef, shown.map((stamp) => stamp.id).join(), Number(values.slide));
+  const capture = useSlide(listRef, Number(values.slide));
 
   function setDragging(next: Dragging | null) {
     draggingRef.current = next;
     setDraggingState(next);
+  }
+
+  if (stamps !== previousStamps) {
+    setPreviousStamps(stamps);
+
+    if (dragging?.isDropped) {
+      setDragging(null);
+    }
   }
 
   function showAt(target: DropTarget) {
@@ -48,14 +58,19 @@ export function FlatGrid({ stamps, values, onOrder }: OrderGridProps) {
 
   const { dragAndDropHooks } = useDragAndDrop<Stamp>({
     getItems: (keys) => [...keys].map((key) => ({ "text/plain": String(key) })),
-    onDragStart: (event) => setDragging({ id: String([...event.keys][0]), order: stamps }),
+    onDragStart: (event) => setDragging({ id: String([...event.keys][0]), order: stamps, isDropped: false }),
     onDropEnter: (event) => showAt(event.target),
     onReorder: () => {
       if (draggingRef.current) {
         onOrder(draggingRef.current.order, stamps);
       }
     },
-    onDragEnd: () => {
+    onDragEnd: (event) => {
+      if (event.dropOperation !== "cancel" && draggingRef.current) {
+        setDragging({ ...draggingRef.current, isDropped: true });
+        return;
+      }
+
       capture();
       setDragging(null);
     },
@@ -75,7 +90,7 @@ export function FlatGrid({ stamps, values, onOrder }: OrderGridProps) {
   return (
     <div
       className="so-root"
-      data-dragging={dragging !== null}
+      data-dragging={dragging !== null && !dragging.isDropped}
       style={{ "--so-gap-opacity": values.gap } as CSSProperties}
     >
       <GridList

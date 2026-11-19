@@ -79,7 +79,7 @@ function SortableStamp({ stamp, index, slideMs, onClick }: SortableStampProps) {
 }
 
 // dnd-kit's drag: the stamp lifts off the page, tilts and follows the pointer, and the others slide aside.
-export function LiftedGrid({ stamps, values, onOrder }: OrderGridProps) {
+export function LiftedGrid({ stamps: saved, values, onOrder }: OrderGridProps) {
   const slideMs = Number(values.slide);
   const [activeId, setActiveId] = useState<Stamp["id"] | null>(null);
   // The click that ends a drag mustn't open the stamp.
@@ -92,6 +92,16 @@ export function LiftedGrid({ stamps, values, onOrder }: OrderGridProps) {
       keyboardCodes: { start: ["Space"], cancel: ["Escape"], end: ["Space", "Enter"] },
     }),
   );
+  // A dropped order stays on screen until the saved order arrives, so the grid never flicks back for a moment.
+  const [dropped, setDropped] = useState<Stamp[] | null>(null);
+  const [previousSaved, setPreviousSaved] = useState(saved);
+  const stamps = dropped ?? saved;
+
+  if (saved !== previousSaved) {
+    setPreviousSaved(saved);
+    setDropped(null);
+  }
+
   const active = stamps.find((stamp) => stamp.id === activeId);
 
   const dropAnimation: DropAnimation = {
@@ -126,7 +136,10 @@ export function LiftedGrid({ stamps, values, onOrder }: OrderGridProps) {
 
     const toIndex = stamps.findIndex((stamp) => stamp.id === event.over!.id);
 
-    onOrder(moveStamp(stamps, String(event.active.id), toIndex), stamps);
+    const ordered = moveStamp(stamps, String(event.active.id), toIndex);
+
+    setDropped(ordered);
+    onOrder(ordered, stamps);
   }
 
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
