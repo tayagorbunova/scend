@@ -24,7 +24,6 @@ export function editedStampQuery(id: Stamp["id"]) {
     queryKey: [...STAMPS_QUERY_KEY, id, "edited"],
     queryFn: ({ signal }) => getStamp(id, signal),
     staleTime: Infinity,
-    gcTime: 0,
     retry: (failureCount, error) => !isNotFoundError(error) && failureCount < MAX_RETRIES,
   });
 }

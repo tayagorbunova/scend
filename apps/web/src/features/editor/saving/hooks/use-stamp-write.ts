@@ -6,7 +6,7 @@ import { ApiError } from "@/lib/api/api-error";
 import { useNavigate } from "@/lib/navigation/use-navigate";
 import { getStampPanel } from "@/lib/panel/panel";
 import { usePanelHref } from "@/lib/panel/use-panel";
-import { editedStampQuery, savedStampsQuery, stampQuery } from "@/lib/stamps/stamp-queries";
+import { savedStampsQuery, stampQuery } from "@/lib/stamps/stamp-queries";
 import type { StampCanvasHandle } from "../../canvas/components/stamp-canvas/stamp-canvas";
 import type { EditedStamp } from "../../types/edited-stamp";
 import type { EditorArtwork } from "../../helpers/editor-artwork";
@@ -88,7 +88,6 @@ export function useStampWrite() {
     const saved = await saveStamp(write);
 
     queryClient.setQueryData(stampQuery(saved.id).queryKey, saved);
-    queryClient.setQueryData(editedStampQuery(saved.id).queryKey, saved);
     await refreshSavedStamps();
 
     if (write.destination.kind === "href") {

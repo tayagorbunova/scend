@@ -11,11 +11,9 @@ import {
 } from "react";
 import { isPlainClick } from "@/lib/navigation/is-plain-click";
 import { useNavigate } from "@/lib/navigation/use-navigate";
-import { PANEL_PARAM } from "@/lib/panel/panel";
+import { leavesArea, type GuardedArea } from "./leaves-area";
 
 type LeaveHandler = (href: string) => boolean;
-
-type GuardedArea = "page" | "panel";
 
 const LeaveGuardContext = createContext<RefObject<Set<LeaveHandler>> | null>(null);
 
@@ -27,18 +25,6 @@ function useLeaveHandlersRef() {
   }
 
   return handlersRef;
-}
-
-function leavesArea(href: string, area: GuardedArea) {
-  const url = new URL(href, window.location.href);
-
-  if (area === "page") {
-    return url.pathname !== window.location.pathname;
-  }
-
-  const currentPanel = new URLSearchParams(window.location.search).get(PANEL_PARAM);
-
-  return url.searchParams.get(PANEL_PARAM) !== currentPanel;
 }
 
 export function getInternalHref(event: MouseEvent<HTMLElement>) {
@@ -74,7 +60,10 @@ export function useLeaveGuard(area: GuardedArea, onLeave: LeaveHandler) {
     const handlers = handlersRef.current;
 
     function handleLeave(href: string) {
-      return leavesArea(href, area) && onLeave(href);
+      return (
+        leavesArea(href, area, `${window.location.pathname}${window.location.search}`) &&
+        onLeave(href)
+      );
     }
 
     handlers.add(handleLeave);

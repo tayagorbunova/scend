@@ -16,23 +16,26 @@ type CatchingBoundaryProps = PanelBoundaryProps & {
 
 type CatchingBoundaryState = {
   error: Error | null;
+  panelValue: string;
 };
 
 class CatchingBoundary extends Component<CatchingBoundaryProps, CatchingBoundaryState> {
-  state: CatchingBoundaryState = { error: null };
+  state: CatchingBoundaryState = { error: null, panelValue: this.props.panelValue };
 
   static getDerivedStateFromError(error: Error) {
     return { error };
   }
 
-  componentDidMount() {
-    if (this.state.error && !isNotFoundError(this.state.error)) {
-      this.retry();
+  static getDerivedStateFromProps(props: CatchingBoundaryProps, state: CatchingBoundaryState) {
+    if (props.panelValue === state.panelValue) {
+      return null;
     }
+
+    return { error: null, panelValue: props.panelValue };
   }
 
-  componentDidUpdate(previousProps: CatchingBoundaryProps) {
-    if (this.state.error && previousProps.panelValue !== this.props.panelValue) {
+  componentDidMount() {
+    if (this.state.error && !isNotFoundError(this.state.error)) {
       this.retry();
     }
   }

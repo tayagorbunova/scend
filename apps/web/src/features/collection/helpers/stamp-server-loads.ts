@@ -7,19 +7,16 @@ import { getSavedStamps } from "./get-saved-stamps";
 import { getStamp } from "./get-stamp";
 
 export function loadStamp(id: Stamp["id"]): ServerLoad {
-  return (queryClient) => queryClient.query({ ...stampQuery(id), queryFn: () => getStamp(id) });
+  return (queryClient) =>
+    queryClient.query({ ...stampQuery(id), queryFn: () => getStamp(id), retry: false });
 }
 
 export function loadEditedStamp(id: Stamp["id"]): ServerLoad {
   return (queryClient) =>
-    queryClient.query({
-      ...editedStampQuery(id),
-      queryFn: () => getStamp(id),
-      // A gcTime of 0 would let TanStack drop the query before it's dehydrated.
-      gcTime: Infinity,
-    });
+    queryClient.query({ ...editedStampQuery(id), queryFn: () => getStamp(id), retry: false });
 }
 
 export function loadSavedStamps(): ServerLoad {
-  return (queryClient) => queryClient.query({ ...savedStampsQuery(), queryFn: getSavedStamps });
+  return (queryClient) =>
+    queryClient.query({ ...savedStampsQuery(), queryFn: getSavedStamps, retry: false });
 }

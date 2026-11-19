@@ -1,8 +1,11 @@
+import type { Stamp } from "@scend/contracts";
 import { editedStampQuery, savedStampsQuery, stampQuery } from "@/lib/stamps/stamp-queries";
 import type { Panel } from "./panel";
 
 export type PanelData =
-  { kind: "stamp"; id: string } | { kind: "edited-stamp"; id: string } | { kind: "saved-stamps" };
+  | { kind: "stamp"; id: Stamp["id"] }
+  | { kind: "edited-stamp"; id: Stamp["id"] }
+  | { kind: "saved-stamps" };
 
 export function getPanelData(panel: Panel): PanelData[] {
   switch (panel.kind) {
