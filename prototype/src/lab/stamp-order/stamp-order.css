@@ -1,0 +1,50 @@
+/* No hover tilt while a stamp is being dragged. */
+.so-root[data-dragging="true"] .so-item,
+.so-root[data-dragging="true"] .so-handle {
+  rotate: none;
+}
+
+/* The dragged stamp's own place shows where it will land. */
+.so-item[data-gap="true"],
+.so-item[data-dragging] {
+  opacity: var(--so-gap-opacity);
+}
+
+.so-item,
+.so-handle {
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* The Lifted version drags with dnd-kit, so the browser's own link drag stays off. */
+.so-handle {
+  -webkit-user-drag: none;
+}
+
+.so-item img {
+  -webkit-user-drag: none;
+}
+
+.so-preview,
+.so-lifted {
+  width: var(--collection-stamp-width, 10rem);
+}
+
+.so-lifted {
+  cursor: grabbing;
+  transform-origin: 50% 60%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .so-lifted {
+    animation: so-lift 180ms cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+
+@keyframes so-lift {
+  from {
+    scale: 1;
+    rotate: 0deg;
+  }
+}

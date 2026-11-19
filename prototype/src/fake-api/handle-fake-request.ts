@@ -7,7 +7,7 @@ import type {
 } from "@scend/contracts";
 import type { WriteWearRequest } from "@/features/wear-log/wear";
 import { ApiError } from "@/lib/api/api-error";
-import { createFolder, deleteFolder, getFolder, listFolders, updateFolder } from "./folders";
+import { createFolder, deleteFolder, getFolder, listFolders, orderFolder, updateFolder } from "./folders";
 import { createDiaryEntry, deleteDiaryEntry, listDiaryEntries, updateDiaryEntry } from "./diary";
 import { readUploadedFile, storeDiaryPhoto, storePhoto, storeStampPicture } from "./images";
 import { ensureSeeded } from "./seed";
@@ -17,6 +17,7 @@ import {
   deleteStamp,
   getStamp,
   listStamps,
+  orderStamps,
   searchFragrancesForStamp,
   updateStamp,
 } from "./stamps";
@@ -66,6 +67,12 @@ const ROUTES: FakeRoute[] = [
     delayMs: WRITE_DELAY_MS,
     handle: ({ id, json }) => updateFolder(id, json as WriteFolderRequest),
   },
+  {
+    method: "PUT",
+    path: /^\/folders\/([^/]+)\/order$/,
+    delayMs: WRITE_DELAY_MS,
+    handle: ({ id, json }) => orderFolder(id, (json as { stampIds: string[] }).stampIds),
+  },
   { method: "DELETE", path: /^\/folders\/([^/]+)$/, delayMs: WRITE_DELAY_MS, handle: ({ id }) => deleteFolder(id) },
   {
     method: "GET",
@@ -112,6 +119,12 @@ const ROUTES: FakeRoute[] = [
     handle: ({ id, childId }) => deleteDiaryEntry(id, childId),
   },
   { method: "GET", path: /^\/stamps$/, delayMs: READ_DELAY_MS, handle: () => listStamps() },
+  {
+    method: "PUT",
+    path: /^\/stamps\/order$/,
+    delayMs: WRITE_DELAY_MS,
+    handle: ({ json }) => orderStamps((json as { stampIds: string[] }).stampIds),
+  },
   {
     method: "GET",
     path: /^\/stamps\/fragrance-search$/,

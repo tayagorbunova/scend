@@ -2,7 +2,7 @@ import type { Folder, FolderSummary, FolderSummaryList, Stamp, StampList, WriteF
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { flushSync } from "react-dom";
-import { StampGrid } from "@/features/collection/stamp-grid";
+import { OrderGrid } from "@/lab/stamp-order/order-grid";
 import { requestFromBrowser } from "@/lib/api/request-from-browser";
 import { Button } from "@/ui/button";
 import { DraftGrid } from "./draft-grid";
@@ -315,7 +315,7 @@ export function FolderShelf({ saved }: { saved: Stamp[] }) {
     }
 
     if (openId === null) {
-      return <StampGrid stamps={saved} />;
+      return <OrderGrid stamps={saved} folderId={null} />;
     }
 
     if (!openFolder) {
@@ -325,7 +325,7 @@ export function FolderShelf({ saved }: { saved: Stamp[] }) {
     return openFolder.stamps.length === 0 ? (
       <EmptyFolder name={openFolder.name} onAddStamps={() => startEditing(openFolder)} />
     ) : (
-      <StampGrid stamps={openFolder.stamps} />
+      <OrderGrid stamps={openFolder.stamps} folderId={openFolder.id} />
     );
   }
 

@@ -7,12 +7,12 @@ import {
   type WriteFolderRequest,
 } from "@scend/contracts";
 import { ApiError } from "@/lib/api/api-error";
-import { readDatabase, writeDatabase, type StoredFolder } from "./database";
+import { applyOrder, readDatabase, writeDatabase, type StoredFolder } from "./database";
 import { listStamps } from "./stamps";
 
 const LATEST_STAMPS_COUNT = 6;
 
-// Like the real API, a folder shows only saved stamps, newest first: deleted stamps and drafts drop out.
+// Like the real API, a folder shows only saved stamps, in its own order: deleted stamps and drafts drop out.
 async function readSavedStamps() {
   const { items } = await listStamps();
 
@@ -20,7 +20,10 @@ async function readSavedStamps() {
 }
 
 function folderStamps(folder: StoredFolder, saved: Stamp[]) {
-  return saved.filter((stamp) => folder.stampIds.includes(stamp.id));
+  return applyOrder(
+    saved.filter((stamp) => folder.stampIds.includes(stamp.id)),
+    folder.order,
+  );
 }
 
 async function findStoredFolder(id: Folder["id"]) {
@@ -101,6 +104,17 @@ export async function updateFolder(id: Folder["id"], body: WriteFolderRequest) {
   });
 
   return toFolder(updated);
+}
+
+export async function orderFolder(id: Folder["id"], stampIds: Stamp["id"][]) {
+  const { database, folder } = await findStoredFolder(id);
+
+  await writeDatabase({
+    ...database,
+    folders: database.folders.map((candidate) => (candidate.id === id ? { ...folder, order: stampIds } : candidate)),
+  });
+
+  return undefined;
 }
 
 export async function deleteFolder(id: Folder["id"]) {

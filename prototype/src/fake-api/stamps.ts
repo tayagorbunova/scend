@@ -10,7 +10,7 @@ import type {
   UpdateStampRequest,
 } from "@scend/contracts";
 import { ApiError } from "@/lib/api/api-error";
-import { readDatabase, readImage, writeDatabase, type StoredStamp } from "./database";
+import { applyOrder, readDatabase, readImage, writeDatabase, type StoredStamp } from "./database";
 import { addFragrance, findFragrance, searchFragrances } from "./fragrances";
 import { getImageUrl } from "./image-urls";
 import { deleteImages, getUploadedPhotoIds } from "./images";
@@ -121,7 +121,13 @@ export async function listStamps(): Promise<StampList> {
   const database = await readDatabase();
   const newestFirst = [...database.stamps].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 
-  return { items: await Promise.all(newestFirst.map(toStamp)) };
+  return { items: await Promise.all(applyOrder(newestFirst, database.stampOrder).map(toStamp)) };
+}
+
+export async function orderStamps(stampIds: Stamp["id"][]) {
+  await writeDatabase({ ...(await readDatabase()), stampOrder: stampIds });
+
+  return undefined;
 }
 
 export async function getStamp(id: Stamp["id"]) {
