@@ -1,13 +1,11 @@
 /* No hover tilt while a stamp is being dragged, nor on the one that just landed. */
-.so-root[data-dragging="true"] .so-item,
 .so-root[data-dragging="true"] .so-handle,
 .so-handle[data-hover-paused="true"] {
   rotate: none;
 }
 
 /* The dragged stamp's own place shows where it will land. */
-.so-item[data-gap="true"],
-.so-item[data-dragging] {
+.so-item[data-gap="true"] {
   opacity: var(--so-gap-opacity);
 }
 
@@ -18,16 +16,12 @@
   touch-action: manipulation;
 }
 
-/* The Lifted version drags with dnd-kit, so the browser's own link drag stays off. */
-.so-handle {
+/* dnd-kit does the dragging, so the browser's own link and image drag stays off. */
+.so-handle,
+.so-handle img {
   -webkit-user-drag: none;
 }
 
-.so-item img {
-  -webkit-user-drag: none;
-}
-
-.so-preview,
 .so-lifted-frame {
   width: var(--collection-stamp-width, 10rem);
 }

@@ -25,9 +25,11 @@ import gridStyles from "@/features/collection/stamp-grid.module.css";
 import tiltStyles from "@/features/collection/stamp-tilt.module.css";
 import { FRAGRANCE_ROUTE } from "@/lib/routes";
 import { moveStamp } from "./use-save-order";
-import { SLIDE_EASING, STAMP_ID_ATTRIBUTE } from "./use-slide";
 import type { OrderGridProps } from "./order-grid";
 import "./stamp-order.css";
+
+const STAMP_ID_ATTRIBUTE = "data-stamp-id";
+const SLIDE_EASING = "cubic-bezier(0.2, 0, 0, 1)";
 
 // Moving this far starts a mouse drag; anything less is a click.
 const MOUSE_DRAG_DISTANCE_PX = 4;
