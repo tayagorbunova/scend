@@ -1,6 +1,16 @@
 import { STAMP_STATUSES, type StampDesign } from "@scend/contracts";
 import { sql } from "drizzle-orm";
-import { check, index, jsonb, pgEnum, pgTable, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import {
+  check,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { users } from "../auth/auth.schema.ts";
 import { fragrances } from "../catalog/catalog.schema.ts";
 import { images } from "../images/images.schema.ts";
@@ -30,6 +40,7 @@ export const stamps = pgTable(
     photoImageId: uuid("photo_image_id")
       .unique(PHOTO_IMAGE_ID_UNIQUE)
       .references(() => images.id, { onDelete: "restrict" }),
+    position: integer("position"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
@@ -38,8 +49,13 @@ export const stamps = pgTable(
   },
   (table) => [
     index("stamps_user_id_updated_at_idx").on(table.userId, table.updatedAt),
+    index("stamps_user_id_position_idx").on(table.userId, table.position),
     index("stamps_fragrance_id_idx").on(table.fragranceId),
     unique(USER_ID_FRAGRANCE_ID_UNIQUE).on(table.userId, table.fragranceId),
+    check(
+      "stamps_position_only_when_saved",
+      sql`(${table.status} = 'saved') = (${table.position} is not null)`,
+    ),
     check(
       "stamps_photo_image_id_matches_design",
       sql`${table.design} ? 'photoPlacement' and (${table.design} -> 'photoPlacement' = 'null'::jsonb) = (${table.photoImageId} is null)`,

@@ -1,20 +1,23 @@
-.tilt {
+.tilt,
+.straighten {
   --tilt-direction: 1;
+  --tilt-angle: 4deg;
 
   transform-origin: 50% 60%;
 }
 
-.tilt[data-tilt="left"] {
+.tilt[data-tilt="left"],
+.straighten[data-tilt="left"] {
   --tilt-direction: -1;
 }
 
 .tilt:focus-visible {
-  rotate: calc(4deg * var(--tilt-direction));
+  rotate: calc(var(--tilt-angle) * var(--tilt-direction));
 }
 
 @media (hover: hover) {
   .tilt:hover {
-    rotate: calc(4deg * var(--tilt-direction));
+    rotate: calc(var(--tilt-angle) * var(--tilt-direction));
   }
 }
 
@@ -31,5 +34,15 @@
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .tilt:hover {
     transition: rotate var(--duration-wobble) var(--easing-wobble);
+  }
+
+  .straighten {
+    animation: straighten var(--duration-medium) var(--easing-standard);
+  }
+}
+
+@keyframes straighten {
+  from {
+    rotate: calc(var(--tilt-angle) * var(--tilt-direction));
   }
 }

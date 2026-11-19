@@ -11,8 +11,12 @@ import {
 } from "@nestjs/common";
 import {
   folderSchema,
+  moveStampSchema,
+  stampSchema,
   writeFolderSchema,
   type Folder,
+  type MoveStampRequest,
+  type Stamp,
   type FolderSummaryList,
   type WriteFolderRequest,
 } from "@scend/contracts";
@@ -51,6 +55,17 @@ export class FoldersController {
     @Body({ schema: writeFolderSchema }) request: WriteFolderRequest,
   ): Promise<Folder> {
     return this.folders.updateFolder(user.id, folderId, request);
+  }
+
+  @Put(":folderId/stamps/:stampId/position")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  moveStamp(
+    @CurrentUser() user: SessionUser,
+    @Param("folderId", { schema: folderSchema.shape.id }) folderId: Folder["id"],
+    @Param("stampId", { schema: stampSchema.shape.id }) stampId: Stamp["id"],
+    @Body({ schema: moveStampSchema }) request: MoveStampRequest,
+  ): Promise<void> {
+    return this.folders.moveStamp(user.id, folderId, stampId, request);
   }
 
   @Delete(":folderId")

@@ -32,8 +32,7 @@ const SAVE_ERROR_MESSAGES = {
 };
 const SAVE_FAILED_MESSAGE = "Couldn't save the folder. Please try again.";
 
-export type FolderFormTarget =
-  { kind: "new" } | { kind: "edit"; folder: Folder; latestStampIds: Stamp["id"][] };
+export type FolderFormTarget = { kind: "new" } | { kind: "edit"; folder: Folder };
 
 type FolderFormProps = {
   target: FolderFormTarget;
@@ -47,10 +46,7 @@ function getInitialPickedIds(target: FolderFormTarget) {
     return [];
   }
 
-  const folderStampIds = target.folder.stamps.map((stamp) => stamp.id);
-  const latest = target.latestStampIds.filter((id) => folderStampIds.includes(id));
-
-  return [...latest, ...folderStampIds.filter((id) => !latest.includes(id))];
+  return target.folder.stamps.map((stamp) => stamp.id);
 }
 
 function isSameName(a: string, b: string) {

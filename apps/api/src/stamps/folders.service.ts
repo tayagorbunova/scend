@@ -1,11 +1,19 @@
 import { HttpStatus, Injectable } from "@nestjs/common";
-import type { Folder, FolderSummaryList, WriteFolderRequest } from "@scend/contracts";
-import { and, asc, count, desc, eq, inArray, lte, notInArray, sql } from "drizzle-orm";
+import type {
+  Folder,
+  FolderSummaryList,
+  MoveStampRequest,
+  Stamp,
+  WriteFolderRequest,
+} from "@scend/contracts";
+import { and, asc, count, eq, inArray, lte, min, notInArray, sql } from "drizzle-orm";
 import type { SessionUser } from "../auth/index.ts";
 import { DatabaseService, type DatabaseTransaction } from "../database/index.ts";
 import { ApiException } from "../errors/index.ts";
 import { folders, folderStamps } from "./folders.schema.ts";
 import { lockSavedStamps } from "./helpers/lock-saved-stamps.ts";
+import { AFTER_STAMP_UNAVAILABLE_ERROR, placeAfter } from "./helpers/place-after.ts";
+import { STAMP_NOT_FOUND_ERROR } from "./helpers/stamp-not-found.ts";
 import { stamps } from "./stamps.schema.ts";
 import { StampsService } from "./stamps.service.ts";
 
@@ -13,7 +21,7 @@ type FolderRow = typeof folders.$inferSelect;
 
 type ApiErrorDetails = ConstructorParameters<typeof ApiException>;
 
-const LATEST_STAMPS_COUNT = 6;
+const PREVIEW_STAMPS_COUNT = 6;
 
 const FOLDER_NOT_FOUND_ERROR: ApiErrorDetails = [
   HttpStatus.NOT_FOUND,
@@ -28,6 +36,14 @@ const STAMP_UNAVAILABLE_ERROR: ApiErrorDetails = [
 ];
 
 const isSavedStamp = and(eq(stamps.id, folderStamps.stampId), eq(stamps.status, "saved"));
+
+function sortByCollection(tx: DatabaseTransaction, stampIds: Stamp["id"][]) {
+  return tx
+    .select({ id: stamps.id })
+    .from(stamps)
+    .where(inArray(stamps.id, stampIds))
+    .orderBy(asc(stamps.position), asc(stamps.id));
+}
 
 @Injectable()
 export class FoldersService {
@@ -55,6 +71,35 @@ export class FoldersService {
     return row;
   }
 
+  private async addStamps(
+    tx: DatabaseTransaction,
+    folderId: FolderRow["id"],
+    stampIds: Stamp["id"][],
+  ) {
+    const existing = await tx
+      .select({ id: folderStamps.stampId })
+      .from(folderStamps)
+      .where(eq(folderStamps.folderId, folderId));
+    const added = stampIds.filter((id) => !existing.some((row) => row.id === id));
+
+    if (added.length === 0) {
+      return;
+    }
+
+    const [first] = await tx
+      .select({ position: min(folderStamps.position) })
+      .from(folderStamps)
+      .where(eq(folderStamps.folderId, folderId));
+    const start = (first?.position ?? 1) - added.length;
+    const sorted = await sortByCollection(tx, added);
+
+    await tx
+      .insert(folderStamps)
+      .values(
+        sorted.map((stamp, index) => ({ folderId, stampId: stamp.id, position: start + index })),
+      );
+  }
+
   private async toFolder(
     tx: DatabaseTransaction,
     userId: SessionUser["id"],
@@ -65,7 +110,7 @@ export class FoldersService {
       .from(folderStamps)
       .innerJoin(stamps, isSavedStamp)
       .where(eq(folderStamps.folderId, row.id))
-      .orderBy(desc(stamps.updatedAt), desc(stamps.id));
+      .orderBy(asc(folderStamps.position), asc(stamps.id));
 
     return {
       id: row.id,
@@ -103,7 +148,7 @@ export class FoldersService {
           .select({
             folderId: folderStamps.folderId,
             stampId: folderStamps.stampId,
-            rank: sql<number>`row_number() over (partition by ${folderStamps.folderId} order by ${folderStamps.addedAt} desc, ${stamps.updatedAt} desc, ${stamps.id} desc)`.as(
+            rank: sql<number>`row_number() over (partition by ${folderStamps.folderId} order by ${folderStamps.position}, ${stamps.id})`.as(
               "rank",
             ),
           })
@@ -111,16 +156,16 @@ export class FoldersService {
           .innerJoin(stamps, isSavedStamp)
           .where(inArray(folderStamps.folderId, folderIds))
           .as("ranked");
-        const latestRows = await tx
+        const previewRows = await tx
           .select({ folderId: ranked.folderId, stamp: stamps })
           .from(ranked)
           .innerJoin(stamps, eq(stamps.id, ranked.stampId))
-          .where(lte(ranked.rank, LATEST_STAMPS_COUNT))
+          .where(lte(ranked.rank, PREVIEW_STAMPS_COUNT))
           .orderBy(asc(ranked.rank));
-        const latestStamps = await this.stamps.describeStamps(
+        const previewStamps = await this.stamps.describeStamps(
           tx,
           userId,
-          latestRows.map((latestRow) => latestRow.stamp),
+          previewRows.map((previewRow) => previewRow.stamp),
         );
 
         return {
@@ -129,7 +174,9 @@ export class FoldersService {
             name: row.name,
             color: row.color,
             total: totals.find((total) => total.folderId === row.id)?.total ?? 0,
-            latestStamps: latestStamps.filter((_, index) => latestRows[index]?.folderId === row.id),
+            previewStamps: previewStamps.filter(
+              (_, index) => previewRows[index]?.folderId === row.id,
+            ),
           })),
         };
       },
@@ -157,11 +204,7 @@ export class FoldersService {
         throw new Error("The new folder wasn't returned");
       }
 
-      if (request.stampIds.length > 0) {
-        await tx
-          .insert(folderStamps)
-          .values(request.stampIds.map((stampId) => ({ folderId: row.id, stampId })));
-      }
+      await this.addStamps(tx, row.id, request.stampIds);
 
       return this.toFolder(tx, userId, row);
     });
@@ -200,14 +243,42 @@ export class FoldersService {
         ),
       );
 
-      if (request.stampIds.length > 0) {
-        await tx
-          .insert(folderStamps)
-          .values(request.stampIds.map((stampId) => ({ folderId, stampId })))
-          .onConflictDoNothing();
-      }
+      await this.addStamps(tx, folderId, request.stampIds);
 
       return this.toFolder(tx, userId, row);
+    });
+  }
+
+  async moveStamp(
+    userId: SessionUser["id"],
+    folderId: FolderRow["id"],
+    stampId: Stamp["id"],
+    { afterId }: MoveStampRequest,
+  ) {
+    await this.database.db.transaction(async (tx) => {
+      await this.findFolder(tx, userId, folderId, "update");
+
+      const rows = await tx
+        .select({ id: folderStamps.stampId })
+        .from(folderStamps)
+        .innerJoin(stamps, isSavedStamp)
+        .where(eq(folderStamps.folderId, folderId))
+        .orderBy(asc(folderStamps.position), asc(stamps.id));
+      const ids = rows.map((row) => row.id);
+
+      if (!ids.includes(stampId)) {
+        throw new ApiException(...STAMP_NOT_FOUND_ERROR);
+      }
+
+      if (afterId !== null && (afterId === stampId || !ids.includes(afterId))) {
+        throw new ApiException(...AFTER_STAMP_UNAVAILABLE_ERROR);
+      }
+
+      await tx.execute(sql`
+        update ${folderStamps} set position = places.position
+        from unnest(${sql.param(placeAfter(ids, stampId, afterId))}::uuid[]) with ordinality as places(id, position)
+        where ${folderStamps.folderId} = ${folderId} and ${folderStamps.stampId} = places.id
+      `);
     });
   }
 

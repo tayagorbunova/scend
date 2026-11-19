@@ -6,18 +6,21 @@ import type {
   ExistingStamp,
   Fragrance,
   FragranceSearchResult,
+  MoveStampRequest,
   Stamp,
   StampArtwork,
   StampStatus,
   UpdateStampRequest,
 } from "@scend/contracts";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, min, sql } from "drizzle-orm";
 import type { SessionUser } from "../auth/index.ts";
 import { CatalogService } from "../catalog/index.ts";
 import { DatabaseService, type DatabaseTransaction } from "../database/index.ts";
 import { ApiException, findUniqueViolation } from "../errors/index.ts";
 import { ImagesService, type StampImagesCheck } from "../images/index.ts";
 import { DiaryEntriesService } from "./diary-entries.service.ts";
+import { lockCollectionOrder } from "./helpers/lock-collection-order.ts";
+import { AFTER_STAMP_UNAVAILABLE_ERROR, placeAfter } from "./helpers/place-after.ts";
 import { STAMP_NOT_FOUND_ERROR } from "./helpers/stamp-not-found.ts";
 import { WearsService } from "./wears.service.ts";
 import {
@@ -77,6 +80,15 @@ const UNIQUE_VIOLATION_ERRORS: Partial<Record<string, ApiErrorDetails>> = {
     "You already have a stamp for this fragrance",
   ],
 };
+
+async function findFirstPosition(tx: DatabaseTransaction, userId: SessionUser["id"]) {
+  const [row] = await tx
+    .select({ position: min(stamps.position) })
+    .from(stamps)
+    .where(and(eq(stamps.userId, userId), eq(stamps.status, "saved")));
+
+  return (row?.position ?? 1) - 1;
+}
 
 function toUniqueViolationException(error: unknown) {
   const constraint = findUniqueViolation(error);
@@ -234,6 +246,10 @@ export class StampsService {
   private async insertStamp(userId: SessionUser["id"], request: CreateStampRequest) {
     try {
       return await this.database.db.transaction(async (tx) => {
+        if (request.status === "saved") {
+          await lockCollectionOrder(tx, userId);
+        }
+
         await this.ensureUsableImages(tx, userId, request.artwork);
 
         const [row] = await tx
@@ -245,6 +261,7 @@ export class StampsService {
             design: request.artwork.design,
             pictureImageId: request.artwork.pictureImageId,
             photoImageId: request.artwork.photoImageId,
+            position: request.status === "saved" ? await findFirstPosition(tx, userId) : null,
           })
           .returning();
 
@@ -259,6 +276,23 @@ export class StampsService {
     }
   }
 
+  private async findChangedPosition(
+    tx: DatabaseTransaction,
+    userId: SessionUser["id"],
+    previous: StampRow,
+    status: UpdateStampRequest["status"],
+  ) {
+    if (status === "draft") {
+      return null;
+    }
+
+    if (status === "saved" && previous.status === "draft") {
+      return findFirstPosition(tx, userId);
+    }
+
+    return undefined;
+  }
+
   private async saveChanges(
     userId: SessionUser["id"],
     id: Stamp["id"],
@@ -266,6 +300,11 @@ export class StampsService {
   ) {
     try {
       return await this.database.db.transaction(async (tx) => {
+        // Taken before the stamp's row, as a move takes it before the rows it renumbers.
+        if (changes.status !== undefined) {
+          await lockCollectionOrder(tx, userId);
+        }
+
         const [previous] = await tx
           .select()
           .from(stamps)
@@ -292,6 +331,7 @@ export class StampsService {
           .update(stamps)
           .set({
             status: changes.status,
+            position: await this.findChangedPosition(tx, userId, previous, changes.status),
             design: changes.artwork?.design,
             pictureImageId: changes.artwork?.pictureImageId,
             photoImageId: changes.artwork?.photoImageId,
@@ -327,7 +367,11 @@ export class StampsService {
           .select()
           .from(stamps)
           .where(isListed)
-          .orderBy(desc(stamps.updatedAt), desc(stamps.id));
+          .orderBy(
+            ...(status === "saved"
+              ? [asc(stamps.position), asc(stamps.id)]
+              : [desc(stamps.updatedAt), desc(stamps.id)]),
+          );
         const [rows, total] = await Promise.all([
           limit === undefined ? query : query.limit(limit),
           tx.$count(stamps, isListed),
@@ -406,6 +450,35 @@ export class StampsService {
     await this.images.deleteFiles(releasedKeys);
 
     return stamp;
+  }
+
+  async moveStamp(userId: SessionUser["id"], id: Stamp["id"], { afterId }: MoveStampRequest) {
+    await this.database.db.transaction(async (tx) => {
+      await lockCollectionOrder(tx, userId);
+
+      const rows = await tx
+        .select({ id: stamps.id })
+        .from(stamps)
+        .where(and(eq(stamps.userId, userId), eq(stamps.status, "saved")))
+        .orderBy(asc(stamps.position), asc(stamps.id));
+      const ids = rows.map((row) => row.id);
+
+      if (!ids.includes(id)) {
+        throw new ApiException(...STAMP_NOT_FOUND_ERROR);
+      }
+
+      if (afterId !== null && (afterId === id || !ids.includes(afterId))) {
+        throw new ApiException(...AFTER_STAMP_UNAVAILABLE_ERROR);
+      }
+
+      const ordered = placeAfter(ids, id, afterId);
+
+      await tx.execute(sql`
+        update ${stamps} set position = places.position
+        from unnest(${sql.param(ordered)}::uuid[]) with ordinality as places(id, position)
+        where ${stamps.id} = places.id
+      `);
+    });
   }
 
   async deleteStamp(userId: SessionUser["id"], id: Stamp["id"]) {

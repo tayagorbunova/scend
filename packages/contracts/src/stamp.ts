@@ -34,6 +34,10 @@ export const updateStampSchema = z
     error: "Provide status, artwork, or both",
   });
 
+export const moveStampSchema = z.object({
+  afterId: z.uuid().nullable(),
+});
+
 export const stampSchema = z.object({
   id: z.uuid(),
   status: stampStatusSchema,
@@ -57,6 +61,8 @@ export type StampArtwork = z.infer<typeof stampArtworkSchema>;
 export type CreateStampRequest = z.infer<typeof createStampSchema>;
 
 export type UpdateStampRequest = z.infer<typeof updateStampSchema>;
+
+export type MoveStampRequest = z.infer<typeof moveStampSchema>;
 
 export type Stamp = z.infer<typeof stampSchema>;
 

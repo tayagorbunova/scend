@@ -8,6 +8,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
   Res,
 } from "@nestjs/common";
@@ -15,6 +16,7 @@ import {
   addFragranceSchema,
   createStampSchema,
   fragranceSearchQuerySchema,
+  moveStampSchema,
   stampListLimitSchema,
   stampSchema,
   stampStatusSchema,
@@ -23,6 +25,7 @@ import {
   type AddFragranceResult,
   type CreateStampRequest,
   type FragranceSearchResultList,
+  type MoveStampRequest,
   type Stamp,
   type StampList,
   type StampStatus,
@@ -91,6 +94,16 @@ export class StampsController {
     @Body({ schema: updateStampSchema }) changes: UpdateStampRequest,
   ): Promise<Stamp> {
     return this.stamps.updateStamp(user.id, id, changes);
+  }
+
+  @Put(":id/position")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  moveStamp(
+    @CurrentUser() user: SessionUser,
+    @Param("id", { schema: stampSchema.shape.id }) id: Stamp["id"],
+    @Body({ schema: moveStampSchema }) request: MoveStampRequest,
+  ): Promise<void> {
+    return this.stamps.moveStamp(user.id, id, request);
   }
 
   @Delete(":id")

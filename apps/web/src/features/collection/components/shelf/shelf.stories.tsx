@@ -19,16 +19,16 @@ const FOLDERS: FolderSummary[] = [
     name: "Date night",
     color: "#e0458b",
     total: 12,
-    latestStamps: STORY_STAMPS.slice(0, 6),
+    previewStamps: STORY_STAMPS.slice(0, 6),
   },
   {
     id: storyId("f01d", 2),
     name: "Summer",
     color: "#3b82f6",
     total: 2,
-    latestStamps: STORY_STAMPS.slice(2, 4),
+    previewStamps: STORY_STAMPS.slice(2, 4),
   },
-  { id: storyId("f01d", 3), name: "Gifts", color: "#ffffff", total: 0, latestStamps: [] },
+  { id: storyId("f01d", 3), name: "Gifts", color: "#ffffff", total: 0, previewStamps: [] },
 ];
 
 const MANY_FOLDERS: FolderSummary[] = [
@@ -38,14 +38,14 @@ const MANY_FOLDERS: FolderSummary[] = [
     name: "Everything I wear to the office in winter",
     color: "#f08c00",
     total: 1,
-    latestStamps: [createStoryStamp(40, "Portrait of a Lady", "Frédéric Malle", "#5b2a3c")],
+    previewStamps: [createStoryStamp(40, "Portrait of a Lady", "Frédéric Malle", "#5b2a3c")],
   },
   {
     id: storyId("f01d", 5),
     name: "Green",
     color: "#2f9e44",
     total: 9999,
-    latestStamps: STORY_STAMPS.slice(1, 5),
+    previewStamps: STORY_STAMPS.slice(1, 5),
   },
 ];
 

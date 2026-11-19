@@ -20,6 +20,13 @@ export function putFolder(user: TestUser, folderId: string, body: object) {
   return user.agent.put(`/folders/${folderId}`).set("Origin", WEB_ORIGIN).send(body);
 }
 
+export function moveFolderStamp(user: TestUser, folderId: string, stampId: string, body: object) {
+  return user.agent
+    .put(`/folders/${folderId}/stamps/${stampId}/position`)
+    .set("Origin", WEB_ORIGIN)
+    .send(body);
+}
+
 export function deleteFolder(user: TestUser, folderId: string) {
   return user.agent.delete(`/folders/${folderId}`).set("Origin", WEB_ORIGIN);
 }

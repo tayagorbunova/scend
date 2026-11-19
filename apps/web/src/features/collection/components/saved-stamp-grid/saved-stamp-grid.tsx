@@ -1,6 +1,6 @@
 import { getSavedStamps } from "../../helpers/get-saved-stamps";
-import { StampGrid } from "../stamp-grid/stamp-grid";
+import { OrderedStampGrid } from "../ordered-stamp-grid/ordered-stamp-grid";
 
 export async function SavedStampGrid() {
-  return <StampGrid stamps={await getSavedStamps()} />;
+  return <OrderedStampGrid stamps={await getSavedStamps()} order={{ kind: "collection" }} />;
 }

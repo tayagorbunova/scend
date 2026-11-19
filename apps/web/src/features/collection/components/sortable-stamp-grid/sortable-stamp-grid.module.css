@@ -1,0 +1,41 @@
+.root {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.item[data-gap="true"] {
+  opacity: var(--sortable-gap-opacity);
+}
+
+.handle {
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+.liftedFrame {
+  width: var(--collection-stamp-width);
+}
+
+.lifted {
+  cursor: grabbing;
+  transform-origin: 50% 60%;
+  scale: var(--sortable-lift-scale);
+}
+
+.liftedFrame[data-keyboard="true"] .lifted {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lifted {
+    animation: lift var(--duration-medium) var(--easing-standard);
+  }
+}
+
+@keyframes lift {
+  from {
+    scale: 1;
+  }
+}
