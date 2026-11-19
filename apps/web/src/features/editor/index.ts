@@ -1,3 +1,3 @@
-export { ExistingStampPage } from "./existing-stamp/components/existing-stamp-page/existing-stamp-page";
-export { NewStampPage } from "./new-stamp/components/new-stamp-page/new-stamp-page";
+export { ExistingStampEditor } from "./existing-stamp/components/existing-stamp-editor/existing-stamp-editor";
+export { NewStamp } from "./new-stamp/components/new-stamp/new-stamp";
 export { StampNotFound } from "./existing-stamp/components/stamp-not-found/stamp-not-found";

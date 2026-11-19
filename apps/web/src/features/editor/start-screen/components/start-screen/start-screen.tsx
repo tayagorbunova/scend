@@ -1,9 +1,9 @@
 import type { AddFragranceResult, Fragrance, FragranceSearchResult } from "@scend/contracts";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { getStampHref } from "@/lib/get-stamp-href";
 import { useLeaveGuard } from "@/lib/leave-guard/leave-guard";
-import { usePanelReturnHref } from "@/lib/panel/panel-return";
+import { useNavigate } from "@/lib/navigation/use-navigate";
+import { getStampPanel } from "@/lib/panel/panel";
+import { usePanelHref } from "@/lib/panel/use-panel";
 import { Button } from "@/ui/button";
 import { IconButtonLink } from "@/ui/icon-button-link";
 import { CloseIcon } from "@/ui/icons";
@@ -59,8 +59,8 @@ export function StartScreen({
   const closeRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
-  const router = useRouter();
-  const returnHref = usePanelReturnHref();
+  const navigate = useNavigate();
+  const panelHref = usePanelHref();
   const hasPickedSomething = choice.chosen !== null || !upload.isIdle;
   const existingStamp = choice.chosen?.stamp ?? null;
   let fragranceError;
@@ -119,7 +119,7 @@ export function StartScreen({
     return true;
   }
 
-  useLeaveGuard(requestLeave);
+  useLeaveGuard("panel", requestLeave);
 
   function keepCreating() {
     setLeaveTarget(null);
@@ -133,7 +133,7 @@ export function StartScreen({
 
   function leave() {
     if (leaveTarget) {
-      router.push(leaveTarget);
+      navigate(leaveTarget);
     }
   }
 
@@ -168,7 +168,7 @@ export function StartScreen({
 
   function openExistingStamp() {
     if (existingStamp) {
-      router.push(getStampHref(existingStamp));
+      navigate(panelHref(getStampPanel(existingStamp)));
     }
   }
 
@@ -222,7 +222,7 @@ export function StartScreen({
         Create a Scend
       </h1>
       <div ref={closeRef} className={styles.close}>
-        <IconButtonLink href={returnHref} label="Close">
+        <IconButtonLink href={panelHref(null)} label="Close">
           <CloseIcon />
         </IconButtonLink>
       </div>

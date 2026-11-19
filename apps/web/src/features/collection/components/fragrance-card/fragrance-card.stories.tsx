@@ -2,8 +2,6 @@ import { STAMP_HEIGHT, STAMP_WIDTH, type Stamp, type StampDesign } from "@scend/
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import type { ComponentProps } from "react";
 import { expect } from "storybook/test";
-import { PanelReturnProvider } from "@/lib/panel/panel-return";
-import { COLLECTION_ROUTE } from "@/lib/routes";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import { FragranceCard } from "./fragrance-card";
 
@@ -105,11 +103,9 @@ const meta = {
   args: { stamp: COCO },
   decorators: [
     (Story) => (
-      <PanelReturnProvider href={COLLECTION_ROUTE}>
-        <div style={{ maxWidth: "51rem", background: "var(--color-surface)" }}>
-          <Story />
-        </div>
-      </PanelReturnProvider>
+      <div style={{ maxWidth: "51rem", background: "var(--color-surface)" }}>
+        <Story />
+      </div>
     ),
   ],
 } satisfies Meta<typeof FragranceCard>;
@@ -134,13 +130,13 @@ export const States: Story = {
   ),
 };
 
-export const TabReachesBackFirst: Story = {
+export const TabReachesCloseFirst: Story = {
   tags: TEST_ONLY,
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("heading", { name: "Coco Mademoiselle" })).toHaveFocus();
 
     await userEvent.tab();
 
-    await expect(canvas.getByRole("link", { name: "Back to collection" })).toHaveFocus();
+    await expect(canvas.getByRole("link", { name: "Close" })).toHaveFocus();
   },
 };

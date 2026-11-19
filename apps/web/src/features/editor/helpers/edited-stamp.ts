@@ -1,4 +1,4 @@
-import { COLLECTION_ROUTE, DRAFTS_ROUTE, fragrancePath } from "@/lib/routes";
+import { getStampPanel, type Panel } from "@/lib/panel/panel";
 import type { EditedStamp } from "../types/edited-stamp";
 
 export function getFragrance(editedStamp: EditedStamp) {
@@ -9,22 +9,10 @@ export function getFragrance(editedStamp: EditedStamp) {
   return editedStamp.stamp.fragrance;
 }
 
-export function getSaveHref(editedStamp: EditedStamp) {
-  if (editedStamp.kind === "new") {
-    return COLLECTION_ROUTE;
+export function getClosePanel(editedStamp: EditedStamp): Panel | null {
+  if (editedStamp.kind === "existing" && editedStamp.stamp.status === "saved") {
+    return getStampPanel(editedStamp.stamp);
   }
 
-  return fragrancePath(editedStamp.stamp.id);
-}
-
-export function getCloseHref(editedStamp: EditedStamp, returnHref: string) {
-  if (editedStamp.kind === "new") {
-    return returnHref;
-  }
-
-  if (editedStamp.stamp.status === "draft") {
-    return DRAFTS_ROUTE;
-  }
-
-  return getSaveHref(editedStamp);
+  return null;
 }

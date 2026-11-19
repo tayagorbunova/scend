@@ -2,7 +2,7 @@
 
 import type { PropsWithChildren } from "react";
 import { Link } from "react-aria-components";
-import { renderNextLink } from "../next-link";
+import { renderAppLink } from "../app-link";
 import styles from "./text-link.module.css";
 
 type TextLinkProps = PropsWithChildren<{
@@ -11,7 +11,7 @@ type TextLinkProps = PropsWithChildren<{
 
 export function TextLink({ href, children }: TextLinkProps) {
   return (
-    <Link href={href} className={styles.textLink} render={renderNextLink}>
+    <Link href={href} className={styles.textLink} render={renderAppLink}>
       {children}
     </Link>
   );

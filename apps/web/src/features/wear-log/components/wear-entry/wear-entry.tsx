@@ -1,6 +1,6 @@
 import { STAMP_HEIGHT, STAMP_WIDTH, type Stamp, type Wear } from "@scend/contracts";
 import type { CSSProperties } from "react";
-import { HISTORY_ROUTE } from "@/lib/routes";
+import { usePanelHref } from "@/lib/panel/use-panel";
 import { formatDay } from "../../helpers/format-day";
 import { formatNames, listNames } from "../../helpers/format-names";
 import { parseWornOn } from "../../helpers/parse-worn-on";
@@ -35,12 +35,13 @@ function StubDate({ wornOn }: Pick<Wear, "wornOn">) {
 
 export function WearEntry({ wear, stamps }: WearEntryProps) {
   const names = stamps.map((stamp) => stamp.fragrance.name);
+  const panelHref = usePanelHref();
 
   return (
     <div className={styles.entry}>
       <TicketLink
         stub={<StubDate wornOn={wear.wornOn} />}
-        href={`${HISTORY_ROUTE}/${wear.id}`}
+        href={panelHref({ kind: "wear", wear: { kind: "saved", id: wear.id } })}
         label={`Edit wear of ${listNames(names)}, ${formatDay(wear.wornOn)}`}
       >
         <div className={styles.layout}>

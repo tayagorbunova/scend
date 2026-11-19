@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { COLLECTION_ROUTE } from "@/lib/routes";
 import { ApiError } from "@/lib/api/api-error";
 import { authClient } from "../../helpers/auth-client";
@@ -63,7 +63,7 @@ export function useAuthForm() {
     errorMessage = getAuthFormErrorMessage(authRequest.error, mode);
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (isSubmitting) {

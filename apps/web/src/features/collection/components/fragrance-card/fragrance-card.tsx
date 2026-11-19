@@ -2,8 +2,7 @@
 
 import { STAMP_HEIGHT, STAMP_WIDTH, type Stamp } from "@scend/contracts";
 import { useEffect, useId, useRef, type CSSProperties, type PropsWithChildren } from "react";
-import { usePanelReturnHref } from "@/lib/panel/panel-return";
-import { EDITOR_ROUTE } from "@/lib/routes";
+import { usePanelHref } from "@/lib/panel/use-panel";
 import { IconButtonLink } from "@/ui/icon-button-link";
 import { ArrowLeftIcon, PencilIcon } from "@/ui/icons";
 import { StampThumbnail } from "@/components/stamp-thumbnail/stamp-thumbnail";
@@ -17,7 +16,7 @@ type FragranceCardProps = PropsWithChildren<{
 export function FragranceCard({ stamp, children }: FragranceCardProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const headingId = useId();
-  const returnHref = usePanelReturnHref();
+  const panelHref = usePanelHref();
   const { concentration } = stamp.fragrance;
   const style = {
     "--fragrance-card-band-source": stamp.design.backgroundColor,
@@ -44,10 +43,10 @@ export function FragranceCard({ stamp, children }: FragranceCardProps) {
         </p>
       </header>
       <div className={styles.nav}>
-        <IconButtonLink href={returnHref} label="Back to collection">
+        <IconButtonLink href={panelHref(null)} label="Close">
           <ArrowLeftIcon />
         </IconButtonLink>
-        <IconButtonLink href={`${EDITOR_ROUTE}/${stamp.id}`} label="Edit stamp">
+        <IconButtonLink href={panelHref({ kind: "stamp", id: stamp.id })} label="Edit stamp">
           <PencilIcon />
         </IconButtonLink>
       </div>

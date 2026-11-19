@@ -16,6 +16,10 @@
   --collection-direction: collection-opening;
 }
 
+.page[data-panel-width="narrow"] {
+  --collection-panel-width: 32rem;
+}
+
 .page[data-mode="page"] {
   --collection-direction: collection-closing;
 }

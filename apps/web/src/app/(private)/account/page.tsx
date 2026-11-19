@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
 import { AccountPage } from "@/features/account";
-import { ensureSessionUser } from "@/features/auth";
-
-export const metadata: Metadata = {
-  title: "Account",
-};
+import { ensureSessionUser } from "@/features/auth/server";
+import { DocumentTitle } from "@/components/document-title/document-title";
 
 export default async function Account() {
   await ensureSessionUser();
 
-  return <AccountPage />;
+  return (
+    <>
+      <DocumentTitle>Account</DocumentTitle>
+      <AccountPage />
+    </>
+  );
 }

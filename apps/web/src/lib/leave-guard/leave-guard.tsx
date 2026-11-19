@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import {
   createContext,
   use,
@@ -10,32 +9,26 @@ import {
   type PropsWithChildren,
   type RefObject,
 } from "react";
+import { isPlainClick } from "@/lib/navigation/is-plain-click";
+import { useNavigate } from "@/lib/navigation/use-navigate";
+import { leavesArea, type GuardedArea } from "./leaves-area";
 
 type LeaveHandler = (href: string) => boolean;
 
-const LeaveGuardContext = createContext<RefObject<LeaveHandler | null> | null>(null);
+const LeaveGuardContext = createContext<RefObject<Set<LeaveHandler>> | null>(null);
 
-const PRIMARY_BUTTON = 0;
+function useLeaveHandlersRef() {
+  const handlersRef = use(LeaveGuardContext);
 
-function useLeaveHandlerRef() {
-  const handlerRef = use(LeaveGuardContext);
-
-  if (!handlerRef) {
+  if (!handlersRef) {
     throw new Error("The leave guard must be used inside LeaveGuardProvider");
   }
 
-  return handlerRef;
+  return handlersRef;
 }
 
 export function getInternalHref(event: MouseEvent<HTMLElement>) {
-  const isPlainClick =
-    event.button === PRIMARY_BUTTON &&
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.shiftKey &&
-    !event.altKey;
-
-  if (!isPlainClick || !(event.target instanceof Element)) {
+  if (!isPlainClick(event) || !(event.target instanceof Element)) {
     return null;
   }
 
@@ -55,38 +48,47 @@ export function getInternalHref(event: MouseEvent<HTMLElement>) {
 }
 
 export function LeaveGuardProvider({ children }: PropsWithChildren) {
-  const handlerRef = useRef<LeaveHandler | null>(null);
+  const handlersRef = useRef(new Set<LeaveHandler>());
 
-  return <LeaveGuardContext value={handlerRef}>{children}</LeaveGuardContext>;
+  return <LeaveGuardContext value={handlersRef}>{children}</LeaveGuardContext>;
 }
 
-export function useLeaveGuard(onLeave: LeaveHandler) {
-  const handlerRef = useLeaveHandlerRef();
+export function useLeaveGuard(area: GuardedArea, onLeave: LeaveHandler) {
+  const handlersRef = useLeaveHandlersRef();
 
   useEffect(() => {
-    handlerRef.current = onLeave;
+    const handlers = handlersRef.current;
+
+    function handleLeave(href: string) {
+      return (
+        leavesArea(href, area, `${window.location.pathname}${window.location.search}`) &&
+        onLeave(href)
+      );
+    }
+
+    handlers.add(handleLeave);
 
     return () => {
-      handlerRef.current = null;
+      handlers.delete(handleLeave);
     };
-  }, [handlerRef, onLeave]);
+  }, [handlersRef, area, onLeave]);
 }
 
 export function useCanLeave() {
-  const handlerRef = useLeaveHandlerRef();
+  const handlersRef = useLeaveHandlersRef();
 
   return function canLeave(href: string) {
-    return !handlerRef.current?.(href);
+    return ![...handlersRef.current].some((handleLeave) => handleLeave(href));
   };
 }
 
 export function useLeave() {
   const canLeave = useCanLeave();
-  const router = useRouter();
+  const navigate = useNavigate();
 
   return function leave(href: string) {
     if (canLeave(href)) {
-      router.push(href);
+      navigate(href);
     }
   };
 }

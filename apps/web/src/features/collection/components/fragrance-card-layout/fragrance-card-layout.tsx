@@ -1,21 +1,30 @@
+"use client";
+
 import type { Stamp } from "@scend/contracts";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
-import { getStamp } from "../../helpers/get-stamp";
+import type { FragranceView } from "@/lib/panel/panel";
+import { stampQuery } from "@/lib/stamps/stamp-queries";
+import { DocumentTitle } from "@/components/document-title/document-title";
 import { FragranceCard } from "../fragrance-card/fragrance-card";
 import { FragranceCardTabs } from "../fragrance-card-tabs/fragrance-card-tabs";
 import { PanelContentTransition } from "../panel-content-transition/panel-content-transition";
 
 type FragranceCardLayoutProps = PropsWithChildren<{
   id: Stamp["id"];
+  view: FragranceView;
 }>;
 
-export async function FragranceCardLayout({ id, children }: FragranceCardLayoutProps) {
-  const stamp = await getStamp(id);
+export function FragranceCardLayout({ id, view, children }: FragranceCardLayoutProps) {
+  const stamp = useSuspenseQuery(stampQuery(id)).data;
 
   return (
     <PanelContentTransition>
+      <DocumentTitle>{stamp.fragrance.name}</DocumentTitle>
       <FragranceCard stamp={stamp}>
-        <FragranceCardTabs fragranceId={stamp.id}>{children}</FragranceCardTabs>
+        <FragranceCardTabs fragranceId={stamp.id} view={view}>
+          {children}
+        </FragranceCardTabs>
       </FragranceCard>
     </PanelContentTransition>
   );

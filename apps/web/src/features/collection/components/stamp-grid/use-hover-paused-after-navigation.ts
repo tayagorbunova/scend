@@ -1,17 +1,17 @@
-import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useLocationKey } from "@/lib/navigation/use-location-key";
 
 type HoverPause = {
-  pathname: string;
+  location: string;
   isPaused: boolean;
 };
 
 export function useHoverPausedAfterNavigation() {
-  const pathname = usePathname();
-  const [hoverPause, setHoverPause] = useState<HoverPause>({ pathname, isPaused: false });
+  const location = useLocationKey();
+  const [hoverPause, setHoverPause] = useState<HoverPause>({ location, isPaused: false });
 
-  if (hoverPause.pathname !== pathname) {
-    setHoverPause({ pathname, isPaused: true });
+  if (hoverPause.location !== location) {
+    setHoverPause({ location, isPaused: true });
   }
 
   useEffect(() => {

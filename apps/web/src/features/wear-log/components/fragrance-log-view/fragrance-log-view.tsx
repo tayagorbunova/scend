@@ -1,7 +1,7 @@
 "use client";
 
 import type { Stamp } from "@scend/contracts";
-import { fragranceNewWearPath, fragranceWearPath } from "@/lib/routes";
+import { usePanelHref } from "@/lib/panel/use-panel";
 import { Button } from "@/ui/button";
 import { Message } from "@/ui/message";
 import { VisuallyHidden } from "@/ui/visually-hidden";
@@ -33,6 +33,8 @@ function findStamps(stampIds: Stamp["id"][], stampsById: ReadonlyMap<Stamp["id"]
 }
 
 export function FragranceLogView(props: FragranceLogViewProps) {
+  const panelHref = usePanelHref();
+
   if (props.status === "pending") {
     return (
       <div className={styles.log} aria-busy="true">
@@ -75,7 +77,11 @@ export function FragranceLogView(props: FragranceLogViewProps) {
               wear={wear}
               stamps={findStamps(wear.stampIds, stampsById)}
               fragranceId={fragranceId}
-              href={fragranceWearPath(fragranceId, wear.id)}
+              href={panelHref({
+                kind: "fragrance-wear",
+                id: fragranceId,
+                wear: { kind: "saved", id: wear.id },
+              })}
             />
           )}
         />
@@ -86,7 +92,11 @@ export function FragranceLogView(props: FragranceLogViewProps) {
 
   return (
     <div className={styles.log}>
-      {!props.isWornToday && <TodayTicket href={fragranceNewWearPath(props.fragranceId)} />}
+      {!props.isWornToday && (
+        <TodayTicket
+          href={panelHref({ kind: "fragrance-wear", id: props.fragranceId, wear: { kind: "new" } })}
+        />
+      )}
       {wears}
     </div>
   );

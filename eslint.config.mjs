@@ -17,8 +17,9 @@ const REACT_ARIA_IMPORTS = {
 };
 
 const FEATURE_INTERNAL_IMPORTS = {
-  group: ["@/features/*/*"],
-  message: "Import a feature through its index: @/features/<name>.",
+  group: ["@/features/*/*", "!@/features/*/server"],
+  message:
+    "Import a feature through @/features/<name>, or @/features/<name>/server for server-only code.",
 };
 
 const FEATURE_IMPORTS = {
@@ -34,6 +35,11 @@ const SHARED_COMPONENT_IMPORTS = {
 const SERVER_ONLY_IMPORTS = {
   group: ["server-only", "next/headers", "@/lib/api/request-from-server"],
   message: "src/components must work in client components; keep server-only code in features.",
+};
+
+const NEXT_LINK_IMPORTS = {
+  group: ["next/link"],
+  message: "Use AppLink from @/ui/app-link: it opens panels through the browser history.",
 };
 
 function restrictImports(...patterns) {
@@ -73,6 +79,9 @@ export default defineConfig(
       parserOptions: {
         tsconfigRootDir: import.meta.dirname,
       },
+    },
+    rules: {
+      "@typescript-eslint/no-deprecated": "error",
     },
   },
 
@@ -117,22 +126,37 @@ export default defineConfig(
   {
     files: ["apps/web/**/*.{ts,tsx}"],
     ignores: ["apps/web/src/ui/**", "apps/web/src/lib/**", "apps/web/src/components/**"],
-    rules: restrictImports(REACT_ARIA_IMPORTS, FEATURE_INTERNAL_IMPORTS),
+    rules: restrictImports(REACT_ARIA_IMPORTS, FEATURE_INTERNAL_IMPORTS, NEXT_LINK_IMPORTS),
   },
 
   {
     files: ["apps/web/src/lib/**/*.{ts,tsx}"],
-    rules: restrictImports(REACT_ARIA_IMPORTS, FEATURE_IMPORTS, SHARED_COMPONENT_IMPORTS),
+    rules: restrictImports(
+      REACT_ARIA_IMPORTS,
+      FEATURE_IMPORTS,
+      SHARED_COMPONENT_IMPORTS,
+      NEXT_LINK_IMPORTS,
+    ),
   },
 
   {
     files: ["apps/web/src/ui/**/*.{ts,tsx}"],
+    rules: restrictImports(FEATURE_IMPORTS, SHARED_COMPONENT_IMPORTS, NEXT_LINK_IMPORTS),
+  },
+
+  {
+    files: ["apps/web/src/ui/app-link/**/*.{ts,tsx}"],
     rules: restrictImports(FEATURE_IMPORTS, SHARED_COMPONENT_IMPORTS),
   },
 
   {
     files: ["apps/web/src/components/**/*.{ts,tsx}"],
-    rules: restrictImports(REACT_ARIA_IMPORTS, FEATURE_IMPORTS, SERVER_ONLY_IMPORTS),
+    rules: restrictImports(
+      REACT_ARIA_IMPORTS,
+      FEATURE_IMPORTS,
+      SERVER_ONLY_IMPORTS,
+      NEXT_LINK_IMPORTS,
+    ),
   },
 
   {

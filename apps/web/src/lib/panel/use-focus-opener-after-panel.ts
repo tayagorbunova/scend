@@ -1,14 +1,42 @@
-import { usePathname } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { isFocusLost } from "../is-focus-lost";
-
-export type FindPanelOpener = (panelPath: string) => HTMLElement | null;
+import { PANEL_PARAM, readPanel, writePanel } from "./panel";
 
 type Input = "keyboard" | "pointer";
 
-export function useFocusOpenerAfterPanel(isPanelOpen: boolean, findOpener: FindPanelOpener) {
-  const pathname = usePathname();
-  const panelPathRef = useRef<string | null>(null);
+const CREATING_PANELS = [
+  writePanel({ kind: "new-stamp" }),
+  writePanel({ kind: "wear", wear: { kind: "new" } }),
+];
+
+function findOpenerOf(panelValue: string) {
+  return document.querySelector<HTMLElement>(
+    `a[href$="?${PANEL_PARAM}=${CSS.escape(panelValue)}"]`,
+  );
+}
+
+function findPanelOpener(panelValue: string) {
+  const segments = panelValue.split("/");
+  const openedPanels = segments.map((_, index) =>
+    segments.slice(0, segments.length - index).join("/"),
+  );
+
+  for (const opened of [...openedPanels, ...CREATING_PANELS]) {
+    const opener = findOpenerOf(opened);
+
+    if (opener) {
+      return opener;
+    }
+  }
+
+  return null;
+}
+
+export function useFocusOpenerAfterPanel() {
+  const panelValue = useSearchParams().get(PANEL_PARAM);
+  const isPanelOpen = readPanel(panelValue) !== null;
+  const openPanelRef = useRef<string | null>(null);
   const lastInputRef = useRef<Input>("pointer");
 
   useEffect(() => {
@@ -31,18 +59,18 @@ export function useFocusOpenerAfterPanel(isPanelOpen: boolean, findOpener: FindP
 
   useEffect(() => {
     if (isPanelOpen) {
-      panelPathRef.current = pathname;
+      openPanelRef.current = panelValue;
       return;
     }
 
-    const panelPath = panelPathRef.current;
+    const closedPanel = openPanelRef.current;
 
-    panelPathRef.current = null;
+    openPanelRef.current = null;
 
-    if (!panelPath || !isFocusLost() || lastInputRef.current !== "keyboard") {
+    if (!closedPanel || !isFocusLost() || lastInputRef.current !== "keyboard") {
       return;
     }
 
-    findOpener(panelPath)?.focus();
-  }, [isPanelOpen, pathname, findOpener]);
+    findPanelOpener(closedPanel)?.focus();
+  }, [isPanelOpen, panelValue]);
 }

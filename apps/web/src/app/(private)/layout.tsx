@@ -1,5 +1,6 @@
 import { SiteHeader } from "@/components/site-header/site-header";
-import { ensureSessionUser, SessionWatcher } from "@/features/auth";
+import { SessionWatcher } from "@/features/auth";
+import { ensureSessionUser } from "@/features/auth/server";
 import { LeaveGuardProvider } from "@/lib/leave-guard/leave-guard";
 import "@/components/site-header/site-header-transitions.css";
 

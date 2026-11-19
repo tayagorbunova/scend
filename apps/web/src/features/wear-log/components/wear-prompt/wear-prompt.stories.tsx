@@ -1,11 +1,14 @@
-import { useSelectedLayoutSegment } from "@storybook/nextjs-vite/navigation.mock";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 import { WearPrompt } from "./wear-prompt";
 
+function atHistory(query: Record<string, string> = {}) {
+  return { nextjs: { navigation: { pathname: "/history", query } } };
+}
+
 const meta = {
   component: WearPrompt,
-  parameters: { controls: { disable: true }, nextjs: { appDirectory: true } },
+  parameters: { controls: { disable: true }, ...atHistory() },
   decorators: [
     (Story) => (
       <div style={{ maxWidth: "40rem" }}>
@@ -20,30 +23,22 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  beforeEach: () => {
-    useSelectedLayoutSegment.mockReturnValue("history");
-  },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "Log what you're wearing" })).toHaveAttribute(
       "href",
-      "/history/new",
+      "/history?panel=wear/new",
     );
   },
 };
 
 export const PanelOpen: Story = {
-  beforeEach: () => {
-    useSelectedLayoutSegment.mockReturnValue("(panel)");
-  },
+  parameters: atHistory({ panel: "wear/new" }),
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole("link")).not.toBeInTheDocument();
   },
 };
 
 export const NarrowestWidth: Story = {
-  beforeEach: () => {
-    useSelectedLayoutSegment.mockReturnValue("history");
-  },
   decorators: [
     (Story) => (
       <div style={{ width: "min(100%, 17rem)" }}>

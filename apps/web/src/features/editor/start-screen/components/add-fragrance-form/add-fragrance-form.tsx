@@ -4,7 +4,7 @@ import {
   type AddFragranceResult,
   type Concentration,
 } from "@scend/contracts";
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type SubmitEvent } from "react";
 import { Button } from "@/ui/button";
 import { Message } from "@/ui/message";
 import { Select } from "@/ui/select";
@@ -54,7 +54,7 @@ export function AddFragranceForm({ defaultName, onAdd }: AddFragranceFormProps) 
     }
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (add.isPending) {

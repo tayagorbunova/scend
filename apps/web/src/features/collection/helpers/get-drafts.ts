@@ -2,7 +2,7 @@ import "server-only";
 
 import type { StampList } from "@scend/contracts";
 import { cache } from "react";
-import { requestForSessionUser } from "@/features/auth";
+import { requestForSessionUser } from "@/features/auth/server";
 
 const ENVELOPE_DRAFT_COUNT = 6;
 

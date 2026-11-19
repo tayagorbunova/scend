@@ -1,10 +1,11 @@
 "use client";
 
 import type { Stamp } from "@scend/contracts";
-import Link from "next/link";
 import { useId, type CSSProperties } from "react";
 import { StampThumbnail } from "@/components/stamp-thumbnail/stamp-thumbnail";
+import { usePageHref } from "@/lib/panel/use-panel";
 import { COLLECTION_ROUTE } from "@/lib/routes";
+import { AppLink } from "@/ui/app-link";
 import { FOLDER_TRANSITION } from "../folder-transition/folder-transition";
 import styles from "./folder-envelope.module.css";
 
@@ -116,17 +117,18 @@ export function FolderEnvelope({
     "--folder-envelope-transition-name": transitionName,
     "--folder-envelope-tint": tint,
   } as CSSProperties;
-  let linkHref = href;
+  const pageHref = usePageHref();
+  let linkHref = pageHref(href);
   let current: "page" | undefined;
 
   if (isOpen) {
-    linkHref = COLLECTION_ROUTE;
+    linkHref = pageHref(COLLECTION_ROUTE);
     current = "page";
   }
 
   return (
     <div className={styles.envelope} style={style}>
-      <Link
+      <AppLink
         href={linkHref}
         transitionTypes={[FOLDER_TRANSITION]}
         className={styles.body}
@@ -136,7 +138,7 @@ export function FolderEnvelope({
         <span className={styles.label}>
           <span className={styles.name}>{name}</span> {total}
         </span>
-      </Link>
+      </AppLink>
     </div>
   );
 }

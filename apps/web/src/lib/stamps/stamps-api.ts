@@ -1,0 +1,12 @@
+import type { Stamp, StampList } from "@scend/contracts";
+import { requestFromBrowser } from "@/lib/api/request-from-browser";
+
+export function getStamp(id: Stamp["id"], signal: AbortSignal) {
+  return requestFromBrowser<Stamp>(`/stamps/${encodeURIComponent(id)}`, { signal });
+}
+
+export async function listSavedStamps(signal: AbortSignal) {
+  const { items } = await requestFromBrowser<StampList>("/stamps?status=saved", { signal });
+
+  return items;
+}
