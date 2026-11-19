@@ -1,6 +1,7 @@
-/* No hover tilt while a stamp is being dragged. */
+/* No hover tilt while a stamp is being dragged, nor on the one that just landed. */
 .so-root[data-dragging="true"] .so-item,
-.so-root[data-dragging="true"] .so-handle {
+.so-root[data-dragging="true"] .so-handle,
+.so-handle[data-hover-paused="true"] {
   rotate: none;
 }
 
@@ -27,7 +28,7 @@
 }
 
 .so-preview,
-.so-lifted {
+.so-lifted-frame {
   width: var(--collection-stamp-width, 10rem);
 }
 

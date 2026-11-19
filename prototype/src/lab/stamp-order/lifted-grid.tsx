@@ -16,7 +16,7 @@ import { rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useS
 import { CSS } from "@dnd-kit/utilities";
 import type { Stamp } from "@scend/contracts";
 import Link from "next/link";
-import { useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { getTiltDirection } from "@/features/collection/get-tilt-direction";
 import { getSlotStyle } from "@/features/collection/stamp-grid";
 import { StampThumbnail } from "@/features/collection/stamp-thumbnail";
@@ -38,10 +38,11 @@ type SortableStampProps = {
   stamp: Stamp;
   index: number;
   slideMs: number;
+  isHoverPaused: boolean;
   onClick: (event: MouseEvent<HTMLAnchorElement>) => void;
 };
 
-function SortableStamp({ stamp, index, slideMs, onClick }: SortableStampProps) {
+function SortableStamp({ stamp, index, slideMs, isHoverPaused, onClick }: SortableStampProps) {
   const markNearViewport = useNearViewportMarker();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: stamp.id,
@@ -64,6 +65,7 @@ function SortableStamp({ stamp, index, slideMs, onClick }: SortableStampProps) {
         className={`${gridStyles.link} ${tiltStyles.tilt} so-handle`}
         style={{ "--collection-stamp-name": `collection-stamp-${stamp.id}` } as CSSProperties}
         data-tilt={getTiltDirection(stamp.id)}
+        data-hover-paused={isHoverPaused}
         onClick={onClick}
         {...attributes}
         {...listeners}
@@ -79,6 +81,8 @@ function SortableStamp({ stamp, index, slideMs, onClick }: SortableStampProps) {
 export function LiftedGrid({ stamps: saved, values, onOrder }: OrderGridProps) {
   const slideMs = Number(values.slide);
   const [activeId, setActiveId] = useState<Stamp["id"] | null>(null);
+  // The stamp that just landed stays straight under the pointer until the pointer leaves it.
+  const [restingId, setRestingId] = useState<Stamp["id"] | null>(null);
   // The click that ends a drag mustn't open the stamp.
   const justDragged = useRef(false);
   const sensors = useSensors(
@@ -120,6 +124,7 @@ export function LiftedGrid({ stamps: saved, values, onOrder }: OrderGridProps) {
   }
 
   function stopDragging() {
+    setRestingId(activeId);
     setActiveId(null);
     // The click comes right after the release, before this runs.
     setTimeout(() => {
@@ -142,6 +147,12 @@ export function LiftedGrid({ stamps: saved, values, onOrder }: OrderGridProps) {
     onOrder(ordered, stamps);
   }
 
+  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+    if (restingId && !(event.target as Element).closest(`[${STAMP_ID_ATTRIBUTE}="${restingId}"]`)) {
+      setRestingId(null);
+    }
+  }
+
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     if (justDragged.current) {
       event.preventDefault();
@@ -153,6 +164,7 @@ export function LiftedGrid({ stamps: saved, values, onOrder }: OrderGridProps) {
       className="so-root"
       data-dragging={activeId !== null}
       style={{ "--so-gap-opacity": values.gap } as CSSProperties}
+      onPointerMove={handlePointerMove}
     >
       <DndContext
         sensors={sensors}
@@ -164,23 +176,33 @@ export function LiftedGrid({ stamps: saved, values, onOrder }: OrderGridProps) {
         <SortableContext items={stamps.map((stamp) => stamp.id)} strategy={rectSortingStrategy}>
           <ul className={gridStyles.grid}>
             {stamps.map((stamp, index) => (
-              <SortableStamp key={stamp.id} stamp={stamp} index={index} slideMs={slideMs} onClick={handleClick} />
+              <SortableStamp
+                key={stamp.id}
+                stamp={stamp}
+                index={index}
+                slideMs={slideMs}
+                isHoverPaused={stamp.id === restingId}
+                onClick={handleClick}
+              />
             ))}
           </ul>
         </SortableContext>
         <DragOverlay dropAnimation={dropAnimation}>
           {active ? (
-            <div
-              className="so-lifted"
-              style={
-                {
-                  scale: String(values.lift),
-                  "--tilt-direction": getTiltDirection(active.id) === "left" ? -1 : 1,
-                  "--so-straighten": `${values.straighten}ms`,
-                } as CSSProperties
-              }
-            >
-              <StampThumbnail stamp={active} />
+            // dnd-kit lands the drop on its first child's box, so the lift's scale goes on the inner one.
+            <div className="so-lifted-frame">
+              <div
+                className="so-lifted"
+                style={
+                  {
+                    scale: String(values.lift),
+                    "--tilt-direction": getTiltDirection(active.id) === "left" ? -1 : 1,
+                    "--so-straighten": `${values.straighten}ms`,
+                  } as CSSProperties
+                }
+              >
+                <StampThumbnail stamp={active} />
+              </div>
             </div>
           ) : null}
         </DragOverlay>
