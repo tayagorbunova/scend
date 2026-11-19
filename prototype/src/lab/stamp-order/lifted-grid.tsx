@@ -23,7 +23,6 @@ import { useNearViewportMarker } from "@/features/collection/use-near-viewport-m
 import gridStyles from "@/features/collection/stamp-grid.module.css";
 import tiltStyles from "@/features/collection/stamp-tilt.module.css";
 import { FRAGRANCE_ROUTE } from "@/lib/routes";
-import type { Values } from "../types";
 import { moveStamp } from "./use-save-order";
 import { SLIDE_EASING, STAMP_ID_ATTRIBUTE } from "./use-slide";
 import type { OrderGridProps } from "./order-grid";
@@ -33,10 +32,6 @@ import "./stamp-order.css";
 const MOUSE_DRAG_DISTANCE_PX = 4;
 // A finger may wobble this much during the hold before the page scrolls instead.
 const TOUCH_TOLERANCE_PX = 6;
-
-function getTilt(values: Values, id: Stamp["id"]) {
-  return Number(values.tilt) * (getTiltDirection(id) === "left" ? -1 : 1);
-}
 
 type SortableStampProps = {
   stamp: Stamp;
@@ -78,7 +73,8 @@ function SortableStamp({ stamp, index, slideMs, onClick }: SortableStampProps) {
   );
 }
 
-// dnd-kit's drag: the stamp lifts off the page, tilts and follows the pointer, and the others slide aside.
+// dnd-kit's drag: the stamp lifts off the page, straightens out of its hover tilt and follows the pointer, and the others
+// slide aside.
 export function LiftedGrid({ stamps: saved, values, onOrder }: OrderGridProps) {
   const slideMs = Number(values.slide);
   const [activeId, setActiveId] = useState<Stamp["id"] | null>(null);
@@ -172,7 +168,13 @@ export function LiftedGrid({ stamps: saved, values, onOrder }: OrderGridProps) {
           {active ? (
             <div
               className="so-lifted"
-              style={{ scale: String(values.lift), rotate: `${getTilt(values, active.id)}deg` } as CSSProperties}
+              style={
+                {
+                  scale: String(values.lift),
+                  "--tilt-direction": getTiltDirection(active.id) === "left" ? -1 : 1,
+                  "--so-straighten": `${values.straighten}ms`,
+                } as CSSProperties
+              }
             >
               <StampThumbnail stamp={active} />
             </div>

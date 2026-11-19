@@ -26,7 +26,7 @@ export const stampOrder: Exploration = {
           slide: SLIDE,
           gap: GAP,
           lift: { kind: "range", label: "Lift", min: 1, max: 1.3, step: 0.01, unit: "×", default: 1.08 },
-          tilt: { kind: "range", label: "Tilt", min: 0, max: 12, step: 1, unit: "deg", default: 4 },
+          straighten: { kind: "range", label: "Straighten", min: 0, max: 800, step: 20, unit: "ms", default: 280 },
           hold: { kind: "range", label: "Phone hold", min: 100, max: 600, step: 25, unit: "ms", default: 300 },
         },
       },

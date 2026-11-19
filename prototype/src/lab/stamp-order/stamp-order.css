@@ -32,19 +32,28 @@
 }
 
 .so-lifted {
+  --so-from-rotate: 0deg;
+
   cursor: grabbing;
   transform-origin: 50% 60%;
 }
 
+/* A mouse picks the stamp up mid hover tilt (stamp-tilt.module.css), so it straightens from there. */
+@media (hover: hover) {
+  .so-lifted {
+    --so-from-rotate: calc(4deg * var(--tilt-direction));
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .so-lifted {
-    animation: so-lift 180ms cubic-bezier(0.2, 0, 0, 1);
+    animation: so-lift var(--so-straighten) cubic-bezier(0.2, 0, 0, 1);
   }
 }
 
 @keyframes so-lift {
   from {
     scale: 1;
-    rotate: 0deg;
+    rotate: var(--so-from-rotate);
   }
 }
