@@ -1,3 +1,8 @@
+.so-grid-area {
+  display: grid;
+  gap: var(--space-4);
+}
+
 /* No hover tilt while a stamp is being dragged, nor on the one that just landed. */
 .so-root[data-dragging="true"] .so-handle,
 .so-handle[data-hover-paused="true"] {
@@ -24,6 +29,11 @@
 
 .so-lifted-frame {
   width: var(--collection-stamp-width, 10rem);
+}
+
+.so-lifted-frame[data-keyboard="true"] .so-lifted {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .so-lifted {
