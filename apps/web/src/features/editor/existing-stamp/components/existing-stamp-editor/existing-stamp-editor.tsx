@@ -3,7 +3,7 @@
 import type { Stamp } from "@scend/contracts";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { editedStampQuery } from "@/lib/stamps/stamp-queries";
-import { PageTitle } from "@/components/page-title/page-title";
+import { DocumentTitle } from "@/components/document-title/document-title";
 import { EditorScreen } from "../../../components/editor-screen/editor-screen";
 import { EditorProvider } from "../../../state/editor-provider";
 import { createEditorState } from "../../../helpers/editor-artwork";
@@ -17,7 +17,7 @@ export function ExistingStampEditor({ id }: ExistingStampEditorProps) {
 
   return (
     <>
-      <PageTitle>{stamp.fragrance.name}</PageTitle>
+      <DocumentTitle>{stamp.fragrance.name}</DocumentTitle>
       <EditorProvider key={stamp.id} createInitialState={() => createEditorState(stamp)}>
         <EditorScreen editedStamp={{ kind: "existing", stamp }} />
       </EditorProvider>

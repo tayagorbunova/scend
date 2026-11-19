@@ -5,7 +5,7 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useId } from "react";
 import { useNavigate } from "@/lib/navigation/use-navigate";
 import { savedStampsQuery } from "@/lib/stamps/stamp-queries";
-import { PageTitle } from "@/components/page-title/page-title";
+import { DocumentTitle } from "@/components/document-title/document-title";
 import { Button } from "@/ui/button";
 import { ButtonLink } from "@/ui/button-link";
 import { isNotFoundError } from "@/lib/api/api-error";
@@ -53,7 +53,7 @@ export function EditWearPanel({ wearId, returnHref }: EditWearPanelProps) {
   if (wear.isSuccess) {
     return (
       <>
-        <PageTitle>Edit wear</PageTitle>
+        <DocumentTitle>Edit wear</DocumentTitle>
         <WearForm
           mode={{
             kind: "edit",
@@ -95,7 +95,7 @@ export function EditWearPanel({ wearId, returnHref }: EditWearPanelProps) {
 
   return (
     <section aria-labelledby={headingId}>
-      <PageTitle>Edit wear</PageTitle>
+      <DocumentTitle>Edit wear</DocumentTitle>
       <WearPanelHeader headingId={headingId} title="Edit wear" onClose={() => leave(returnHref)} />
       {content}
     </section>

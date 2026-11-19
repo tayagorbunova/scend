@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePanelHref } from "@/lib/panel/use-panel";
 import { Button } from "@/ui/button";
 import { ButtonLink } from "@/ui/button-link";
-import { PageTitle } from "@/components/page-title/page-title";
+import { DocumentTitle } from "@/components/document-title/document-title";
 import styles from "./panel-error.module.css";
 
 type PanelErrorProps = {
@@ -21,7 +21,7 @@ export function PanelError({ onRetry }: PanelErrorProps) {
 
   return (
     <div className={styles.error}>
-      <PageTitle>Something went wrong</PageTitle>
+      <DocumentTitle>Something went wrong</DocumentTitle>
       <h1 ref={headingRef} className={styles.title} tabIndex={-1}>
         This couldn’t be opened
       </h1>

@@ -2,7 +2,7 @@
 
 import { Button } from "@/ui/button";
 import { Message } from "@/ui/message";
-import { PageTitle } from "@/components/page-title/page-title";
+import { DocumentTitle } from "@/components/document-title/document-title";
 import styles from "./error.module.css";
 
 type ErrorPageProps = {
@@ -12,7 +12,7 @@ type ErrorPageProps = {
 export default function ErrorPage({ retry }: ErrorPageProps) {
   return (
     <main className={styles.page}>
-      <PageTitle>Something went wrong</PageTitle>
+      <DocumentTitle>Something went wrong</DocumentTitle>
       <Message kind="alert">Something went wrong. Please try again.</Message>
       <Button onPress={retry}>Try again</Button>
     </main>

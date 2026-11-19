@@ -2,7 +2,7 @@
 
 import type { Fragrance } from "@scend/contracts";
 import { useState } from "react";
-import { PageTitle } from "@/components/page-title/page-title";
+import { DocumentTitle } from "@/components/document-title/document-title";
 import { usePhotoUpload } from "../../../photos/hooks/use-photo-upload";
 import { StartScreen } from "../../../start-screen/components/start-screen/start-screen";
 import { StartingStampEditor } from "../starting-stamp-editor/starting-stamp-editor";
@@ -27,7 +27,7 @@ export function NewStamp() {
 
   return (
     <>
-      <PageTitle>Create a Scend</PageTitle>
+      <DocumentTitle>Create a Scend</DocumentTitle>
       {screen}
     </>
   );

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePanelHref } from "@/lib/panel/use-panel";
 import { ButtonLink } from "@/ui/button-link";
-import { PageTitle } from "@/components/page-title/page-title";
+import { DocumentTitle } from "@/components/document-title/document-title";
 import styles from "./stamp-not-found.module.css";
 
 export function StampNotFound() {
@@ -16,7 +16,7 @@ export function StampNotFound() {
 
   return (
     <div className={styles.notFound}>
-      <PageTitle>Stamp not found</PageTitle>
+      <DocumentTitle>Stamp not found</DocumentTitle>
       <h1 ref={headingRef} className={styles.title} tabIndex={-1}>
         This stamp doesn’t exist
       </h1>

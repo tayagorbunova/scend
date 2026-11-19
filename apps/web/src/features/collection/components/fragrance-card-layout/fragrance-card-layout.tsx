@@ -5,7 +5,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
 import type { FragranceView } from "@/lib/panel/panel";
 import { stampQuery } from "@/lib/stamps/stamp-queries";
-import { PageTitle } from "@/components/page-title/page-title";
+import { DocumentTitle } from "@/components/document-title/document-title";
 import { FragranceCard } from "../fragrance-card/fragrance-card";
 import { FragranceCardTabs } from "../fragrance-card-tabs/fragrance-card-tabs";
 import { PanelContentTransition } from "../panel-content-transition/panel-content-transition";
@@ -20,7 +20,7 @@ export function FragranceCardLayout({ id, view, children }: FragranceCardLayoutP
 
   return (
     <PanelContentTransition>
-      <PageTitle>{stamp.fragrance.name}</PageTitle>
+      <DocumentTitle>{stamp.fragrance.name}</DocumentTitle>
       <FragranceCard stamp={stamp}>
         <FragranceCardTabs fragranceId={stamp.id} view={view}>
           {children}

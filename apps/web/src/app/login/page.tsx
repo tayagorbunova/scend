@@ -1,10 +1,10 @@
 import { LoginPage } from "@/features/auth/server";
-import { PageTitle } from "@/components/page-title/page-title";
+import { DocumentTitle } from "@/components/document-title/document-title";
 
 export default function Login() {
   return (
     <>
-      <PageTitle>Sign in</PageTitle>
+      <DocumentTitle>Sign in</DocumentTitle>
       <LoginPage />
     </>
   );

@@ -6,7 +6,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useNavigate } from "@/lib/navigation/use-navigate";
 import { savedStampsQuery } from "@/lib/stamps/stamp-queries";
-import { PageTitle } from "@/components/page-title/page-title";
+import { DocumentTitle } from "@/components/document-title/document-title";
 import { useRecentWears } from "../../hooks/use-recent-wears";
 import { useWearWrite } from "../../hooks/use-wear-write";
 import { WearForm } from "../wear-form/wear-form";
@@ -46,7 +46,7 @@ export function NewWearPanel({ pickedStampIds = [], returnHref }: NewWearPanelPr
   if (isPending) {
     return (
       <section aria-labelledby={headingId}>
-        <PageTitle>New wear</PageTitle>
+        <DocumentTitle>New wear</DocumentTitle>
         <WearPanelHeader
           headingId={headingId}
           title="New wear"
@@ -59,7 +59,7 @@ export function NewWearPanel({ pickedStampIds = [], returnHref }: NewWearPanelPr
 
   return (
     <>
-      <PageTitle>New wear</PageTitle>
+      <DocumentTitle>New wear</DocumentTitle>
       <WearForm
         mode={{ kind: "new" }}
         initialDraft={initialDraft}
