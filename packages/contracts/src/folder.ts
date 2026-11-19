@@ -24,7 +24,7 @@ export const folderSchema = z.object({
 export const folderSummarySchema = z.object({
   ...folderFields,
   total: z.number().int().nonnegative(),
-  latestStamps: z.array(stampSchema),
+  previewStamps: z.array(stampSchema),
 });
 
 export const folderSummaryListSchema = z.object({

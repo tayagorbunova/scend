@@ -20,6 +20,7 @@ const ENDPOINTS = [
   { method: "post", path: "/stamps" },
   { method: "patch", path: "/stamps/00000000-0000-4000-8000-000000000000" },
   { method: "delete", path: "/stamps/00000000-0000-4000-8000-000000000000" },
+  { method: "put", path: "/stamps/00000000-0000-4000-8000-000000000000/position" },
   { method: "get", path: "/stamps/00000000-0000-4000-8000-000000000000/diary-entries" },
   { method: "post", path: "/stamps/00000000-0000-4000-8000-000000000000/diary-entries" },
   {
@@ -39,6 +40,10 @@ const ENDPOINTS = [
   { method: "get", path: "/folders/00000000-0000-4000-8000-000000000002" },
   { method: "post", path: "/folders" },
   { method: "put", path: "/folders/00000000-0000-4000-8000-000000000002" },
+  {
+    method: "put",
+    path: "/folders/00000000-0000-4000-8000-000000000002/stamps/00000000-0000-4000-8000-000000000000/position",
+  },
   { method: "delete", path: "/folders/00000000-0000-4000-8000-000000000002" },
 ] as const;
 

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, integer, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { users } from "../auth/auth.schema.ts";
 import { stamps } from "./stamps.schema.ts";
 
@@ -30,11 +30,11 @@ export const folderStamps = pgTable(
     stampId: uuid("stamp_id")
       .notNull()
       .references(() => stamps.id, { onDelete: "cascade" }),
-    addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow(),
+    position: integer("position").notNull(),
   },
   (table) => [
     primaryKey({ columns: [table.folderId, table.stampId] }),
     index("folder_stamps_stamp_id_idx").on(table.stampId),
-    index("folder_stamps_folder_id_added_at_idx").on(table.folderId, table.addedAt.desc()),
+    index("folder_stamps_folder_id_position_idx").on(table.folderId, table.position),
   ],
 );

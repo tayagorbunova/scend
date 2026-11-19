@@ -17,7 +17,7 @@
   view-transition-class: collection-folder-slot var(--collection-column);
 }
 
-.grid[data-hover-paused="true"] .link:not(:focus-visible) {
+.link[data-hover-paused="true"]:not(:focus-visible) {
   rotate: none;
   transition: none;
 }

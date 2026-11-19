@@ -7,6 +7,8 @@ export default defineConfig({
     projects: [
       {
         plugins: [storybookTest()],
+        // Stories never send requests, but the browser API client needs an address to load.
+        define: { "process.env.NEXT_PUBLIC_API_URL": JSON.stringify("http://localhost:3001") },
         test: {
           name: "storybook",
           browser: {

@@ -1,0 +1,1 @@
+ALTER TABLE "folder_stamps" DROP COLUMN "added_at";

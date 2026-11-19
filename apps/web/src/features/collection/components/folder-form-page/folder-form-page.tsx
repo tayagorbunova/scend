@@ -13,14 +13,7 @@ async function loadTarget(target: FolderFormPageProps["target"]): Promise<Folder
     return target;
   }
 
-  const [folder, folders] = await Promise.all([getFolder(target.id), getFolders()]);
-  const summary = folders.items.find((item) => item.id === folder.id);
-
-  return {
-    kind: "edit",
-    folder,
-    latestStampIds: summary?.latestStamps.map((stamp) => stamp.id) ?? [],
-  };
+  return { kind: "edit", folder: await getFolder(target.id) };
 }
 
 export async function FolderFormPage({ target }: FolderFormPageProps) {

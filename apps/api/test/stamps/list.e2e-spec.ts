@@ -23,7 +23,7 @@ describe("listing stamps", () => {
     await app.close();
   });
 
-  it("lists only your saved stamps, most recently changed first", async () => {
+  it("lists only your saved stamps, newest saved first", async () => {
     const user = await signUpTestUser(app);
     const otherUser = await signUpTestUser(app);
     const older = await createStamp(user, "saved");

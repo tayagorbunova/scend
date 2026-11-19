@@ -98,7 +98,7 @@ export function Shelf({ drafts, folders, making }: ShelfProps) {
             <FolderEnvelope
               name={folder.name}
               total={folder.total}
-              stamps={folder.latestStamps}
+              stamps={folder.previewStamps}
               href={getFolderHref(folder.id)}
               transitionName={`collection-folder-${folder.id}`}
               tint={toPastel(folder.color)}
