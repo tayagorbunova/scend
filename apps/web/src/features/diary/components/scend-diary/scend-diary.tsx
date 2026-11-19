@@ -1,11 +1,11 @@
 "use client";
 
 import type { DiaryEntry as Entry, Stamp } from "@scend/contracts";
-import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 import { useLeaveGuard } from "@/lib/leave-guard/leave-guard";
-import { COLLECTION_ROUTE } from "@/lib/routes";
+import { useNavigate } from "@/lib/navigation/use-navigate";
+import { stampQuery } from "@/lib/stamps/stamp-queries";
 import { useUnsavedChangesWarning } from "@/lib/leave-guard/use-unsaved-changes-warning";
 import { VisuallyHidden } from "@/ui/visually-hidden";
 import { diaryEntriesQuery } from "../../helpers/diary-entries-query";
@@ -25,7 +25,6 @@ import styles from "./scend-diary.module.css";
 
 type ScendDiaryProps = {
   stampId: Stamp["id"];
-  fragranceName: Stamp["fragrance"]["name"];
 };
 
 // Two frames, so React Aria's own focus restore for closing overlays and pressed buttons runs first.
@@ -33,8 +32,9 @@ function focusSoon(getElement: () => HTMLElement | null | undefined) {
   void afterTwoFrames().then(() => getElement()?.focus());
 }
 
-export function ScendDiary({ stampId, fragranceName }: ScendDiaryProps) {
-  const router = useRouter();
+export function ScendDiary({ stampId }: ScendDiaryProps) {
+  const navigate = useNavigate();
+  const fragranceName = useSuspenseQuery(stampQuery(stampId)).data.fragrance.name;
   const headingId = useId();
   const entries = useQuery(diaryEntriesQuery(stampId));
   const write = useDiaryWrite(stampId);
@@ -80,7 +80,7 @@ export function ScendDiary({ stampId, fragranceName }: ScendDiaryProps) {
   }, [editedId]);
 
   useUnsavedChangesWarning(isDirty);
-  useLeaveGuard((href) => {
+  useLeaveGuard("panel", (href) => {
     if (!isDirty) {
       return false;
     }
@@ -193,7 +193,10 @@ export function ScendDiary({ stampId, fragranceName }: ScendDiaryProps) {
     setDraft(EMPTY_DRAFT);
     editing.discard();
     setLeaveHref(null);
-    router.push(leaveHref ?? COLLECTION_ROUTE);
+
+    if (leaveHref) {
+      navigate(leaveHref);
+    }
   }
 
   function removeNewPhoto(key: DraftPhoto["key"]) {

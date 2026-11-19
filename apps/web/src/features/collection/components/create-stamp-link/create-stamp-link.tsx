@@ -1,9 +1,11 @@
+"use client";
+
 import { STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
-import Link from "next/link";
 import { ViewTransition, type CSSProperties } from "react";
 import { StampEdge } from "@/components/stamp-edge/stamp-edge";
-import { EDITOR_ROUTE } from "@/lib/routes";
+import { usePanelHref } from "@/lib/panel/use-panel";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
+import { AppLink } from "@/ui/app-link";
 import styles from "./create-stamp-link.module.css";
 import tiltStyles from "../../styles/stamp-tilt.module.css";
 
@@ -14,10 +16,12 @@ const ASPECT_RATIO_STYLE = {
 } as CSSProperties;
 
 export function CreateStampLink() {
+  const panelHref = usePanelHref();
+
   return (
     <ViewTransition enter="collection-create-in" exit="collection-create-out" default="none">
-      <Link
-        href={EDITOR_ROUTE}
+      <AppLink
+        href={panelHref({ kind: "new-stamp" })}
         className={`${tiltStyles.tilt} ${styles.createStampLink}`}
         style={ASPECT_RATIO_STYLE}
       >
@@ -35,7 +39,7 @@ export function CreateStampLink() {
           <path d="M12 4v16M4 12h16" />
         </svg>
         Create a Scend
-      </Link>
+      </AppLink>
     </ViewTransition>
   );
 }

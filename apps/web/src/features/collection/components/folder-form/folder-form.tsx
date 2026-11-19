@@ -7,6 +7,8 @@ import { useEffect, useRef, useState } from "react";
 import { getApiErrorMessage } from "@/lib/api/get-api-error-message";
 import { useRequestFocusAfterNavigation } from "@/lib/focus-after-navigation";
 import { useLeaveGuard } from "@/lib/leave-guard/leave-guard";
+import { useNavigate } from "@/lib/navigation/use-navigate";
+import { usePageHref } from "@/lib/panel/use-panel";
 import { useUnsavedChangesWarning } from "@/lib/leave-guard/use-unsaved-changes-warning";
 import { COLLECTION_ROUTE } from "@/lib/routes";
 import { searchStamps } from "@/lib/search-stamps";
@@ -64,6 +66,8 @@ function hasSameStamps(pickedIds: Stamp["id"][], folder: Folder) {
 
 export function FolderForm({ target, savedStamps, drafts, folders }: FolderFormProps) {
   const router = useRouter();
+  const navigate = useNavigate();
+  const pageHref = usePageHref();
   const nameRef = useRef<HTMLInputElement>(null);
   const requestFocus = useRequestFocusAfterNavigation();
   const savedFolder = target.kind === "edit" ? target.folder : null;
@@ -87,7 +91,7 @@ export function FolderForm({ target, savedStamps, drafts, folders }: FolderFormP
 
     requestFocus(FOLDER_TITLE_FOCUS);
 
-    router.push(getFolderHref(folder.id), { transitionTypes: [transitionType] });
+    navigate(pageHref(getFolderHref(folder.id)), { transitionTypes: [transitionType] });
     router.refresh();
   }
 
@@ -144,7 +148,7 @@ export function FolderForm({ target, savedStamps, drafts, folders }: FolderFormP
 
   useUnsavedChangesWarning(hasChanges && !isLocked);
 
-  useLeaveGuard((href) => {
+  useLeaveGuard("page", (href) => {
     if (!hasChanges || isLocked) {
       return false;
     }
@@ -182,12 +186,12 @@ export function FolderForm({ target, savedStamps, drafts, folders }: FolderFormP
       requestFocus(FOLDER_TITLE_FOCUS);
     }
 
-    router.push(href, { transitionTypes: [MAKING_TRANSITION] });
+    navigate(pageHref(href), { transitionTypes: [MAKING_TRANSITION] });
   }
 
   function discard() {
     if (leaveHref) {
-      router.push(leaveHref, { transitionTypes: [MAKING_TRANSITION] });
+      navigate(leaveHref, { transitionTypes: [MAKING_TRANSITION] });
     }
   }
 

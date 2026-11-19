@@ -2,8 +2,11 @@
 
 import { getLocalTimeZone, today } from "@internationalized/date";
 import type { Stamp, WriteWearRequest } from "@scend/contracts";
-import { useRouter } from "next/navigation";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
+import { useNavigate } from "@/lib/navigation/use-navigate";
+import { savedStampsQuery } from "@/lib/stamps/stamp-queries";
+import { PageTitle } from "@/components/page-title/page-title";
 import { useRecentWears } from "../../hooks/use-recent-wears";
 import { useWearWrite } from "../../hooks/use-wear-write";
 import { WearForm } from "../wear-form/wear-form";
@@ -11,7 +14,6 @@ import { WearPanelHeader } from "../wear-panel-header/wear-panel-header";
 import { WearPanelSkeleton } from "../wear-panel-skeleton/wear-panel-skeleton";
 
 type NewWearPanelProps = {
-  stamps: Stamp[];
   pickedStampIds?: Stamp["id"][];
   returnHref: string;
 };
@@ -29,24 +31,26 @@ function createEmptyDraft(stampIds: Stamp["id"][]): WriteWearRequest {
   };
 }
 
-export function NewWearPanel({ stamps, pickedStampIds = [], returnHref }: NewWearPanelProps) {
-  const router = useRouter();
+export function NewWearPanel({ pickedStampIds = [], returnHref }: NewWearPanelProps) {
+  const navigate = useNavigate();
+  const stamps = useSuspenseQuery(savedStampsQuery()).data;
   const headingId = useId();
   const { isPending, recentStampIds, isFirstWear } = useRecentWears();
   const { write, mutate } = useWearWrite();
   const [initialDraft] = useState(() => createEmptyDraft(pickedStampIds));
 
   function save(request: WriteWearRequest) {
-    mutate({ kind: "post", request }, { onSuccess: () => router.push(returnHref) });
+    mutate({ kind: "post", request }, { onSuccess: () => navigate(returnHref) });
   }
 
   if (isPending) {
     return (
       <section aria-labelledby={headingId}>
+        <PageTitle>New wear</PageTitle>
         <WearPanelHeader
           headingId={headingId}
           title="New wear"
-          onClose={() => router.push(returnHref)}
+          onClose={() => navigate(returnHref)}
         />
         <WearPanelSkeleton />
       </section>
@@ -54,16 +58,19 @@ export function NewWearPanel({ stamps, pickedStampIds = [], returnHref }: NewWea
   }
 
   return (
-    <WearForm
-      mode={{ kind: "new" }}
-      initialDraft={initialDraft}
-      stamps={stamps}
-      recentStampIds={recentStampIds}
-      hasHints={isFirstWear}
-      write={write}
-      returnHref={returnHref}
-      onSave={save}
-      onLeave={(href) => router.push(href)}
-    />
+    <>
+      <PageTitle>New wear</PageTitle>
+      <WearForm
+        mode={{ kind: "new" }}
+        initialDraft={initialDraft}
+        stamps={stamps}
+        recentStampIds={recentStampIds}
+        hasHints={isFirstWear}
+        write={write}
+        returnHref={returnHref}
+        onSave={save}
+        onLeave={(href) => navigate(href)}
+      />
+    </>
   );
 }

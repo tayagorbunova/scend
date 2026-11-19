@@ -1,9 +1,5 @@
-import type { Metadata } from "next";
-
-export const metadata: Metadata = {
-  title: "Scend of the day",
-};
+import { PageTitle } from "@/components/page-title/page-title";
 
 export default function History() {
-  return null;
+  return <PageTitle>Scend of the day</PageTitle>;
 }

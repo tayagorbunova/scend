@@ -1,7 +1,8 @@
 import type { Wear, WriteWearRequest } from "@scend/contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { getApiErrorMessage } from "@/lib/api/get-api-error-message";
-import { isWearNotFound, wearQuery } from "../helpers/wear-query";
+import { isNotFoundError } from "@/lib/api/api-error";
+import { wearQuery } from "../helpers/wear-query";
 import { deleteWear, postWear, putWear } from "../helpers/wears-api";
 import { wearsQuery } from "../helpers/wears-query";
 import type { WearFormWrite } from "../types/wear-form-write";
@@ -24,7 +25,7 @@ async function deleteIfPresent(id: Wear["id"]) {
   try {
     await deleteWear(id);
   } catch (error) {
-    if (!(error instanceof Error && isWearNotFound(error))) {
+    if (!isNotFoundError(error)) {
       throw error;
     }
   }

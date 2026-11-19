@@ -2,6 +2,7 @@
 
 import type { Fragrance } from "@scend/contracts";
 import { useState } from "react";
+import { PageTitle } from "@/components/page-title/page-title";
 import { usePhotoUpload } from "../../../photos/hooks/use-photo-upload";
 import { StartScreen } from "../../../start-screen/components/start-screen/start-screen";
 import { StartingStampEditor } from "../starting-stamp-editor/starting-stamp-editor";
@@ -9,21 +10,25 @@ import { StartingStampEditor } from "../starting-stamp-editor/starting-stamp-edi
 export function NewStamp() {
   const upload = usePhotoUpload();
   const [fragrance, setFragrance] = useState<Fragrance | null>(null);
-
-  if (fragrance && upload.isSuccess) {
-    return <StartingStampEditor fragrance={fragrance} photo={upload.data} />;
-  }
-
-  if (fragrance && upload.isIdle) {
-    return <StartingStampEditor fragrance={fragrance} photo={null} />;
-  }
-
-  return (
+  let screen = (
     <StartScreen
       upload={upload}
       isWaitingForPhoto={fragrance !== null}
       onContinue={setFragrance}
       onCancelWaiting={() => setFragrance(null)}
     />
+  );
+
+  if (fragrance && upload.isSuccess) {
+    screen = <StartingStampEditor fragrance={fragrance} photo={upload.data} />;
+  } else if (fragrance && upload.isIdle) {
+    screen = <StartingStampEditor fragrance={fragrance} photo={null} />;
+  }
+
+  return (
+    <>
+      <PageTitle>Create a Scend</PageTitle>
+      {screen}
+    </>
   );
 }

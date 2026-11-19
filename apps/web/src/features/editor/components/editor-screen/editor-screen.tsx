@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { usePanelReturnHref } from "@/lib/panel/panel-return";
+import { usePanelHref } from "@/lib/panel/use-panel";
 import { IconButtonLink } from "@/ui/icon-button-link";
 import { CloseIcon } from "@/ui/icons";
 import { StampCanvas } from "../../canvas/components/stamp-canvas/stamp-canvas";
@@ -10,7 +10,7 @@ import { isSameArtwork } from "./is-same-artwork";
 import { SaveActions } from "../../saving/components/save-actions/save-actions";
 import { useStampWrite } from "../../saving/hooks/use-stamp-write";
 import { getArtworkFields, getOpenedArtwork } from "../../helpers/editor-artwork";
-import { getCloseHref, getFragrance } from "../../helpers/edited-stamp";
+import { getClosePanel, getFragrance } from "../../helpers/edited-stamp";
 import type { EditedStamp } from "../../types/edited-stamp";
 import { useEditorActions, useEditorStore } from "../../state/editor-provider";
 import { selectIsEditingText } from "../../state/editor-selectors";
@@ -26,7 +26,7 @@ export function EditorScreen({ editedStamp }: EditorScreenProps) {
   const photoUpload = usePhotoUpload(placePhoto);
   const { canvasRef, write } = useStampWrite();
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const returnHref = usePanelReturnHref();
+  const panelHref = usePanelHref();
   const fragrance = getFragrance(editedStamp);
   const artwork = getArtworkFields(state);
   const isLocked = write.isPending || write.isSuccess;
@@ -51,7 +51,7 @@ export function EditorScreen({ editedStamp }: EditorScreenProps) {
         <p className={styles.brand}>{fragrance.brand.name}</p>
       </div>
       <div className={styles.close}>
-        <IconButtonLink href={getCloseHref(editedStamp, returnHref)} label="Close">
+        <IconButtonLink href={panelHref(getClosePanel(editedStamp))} label="Close">
           <CloseIcon />
         </IconButtonLink>
       </div>

@@ -1,11 +1,7 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getEnvelopeDrafts } from "@/features/collection";
+import { getEnvelopeDrafts } from "@/features/collection/server";
 import { COLLECTION_ROUTE } from "@/lib/routes";
-
-export const metadata: Metadata = {
-  title: "Drafts",
-};
+import { PageTitle } from "@/components/page-title/page-title";
 
 export default async function Drafts() {
   const { total } = await getEnvelopeDrafts();
@@ -14,5 +10,5 @@ export default async function Drafts() {
     redirect(COLLECTION_ROUTE);
   }
 
-  return null;
+  return <PageTitle>Drafts</PageTitle>;
 }

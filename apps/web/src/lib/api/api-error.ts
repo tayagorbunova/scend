@@ -10,3 +10,9 @@ export class ApiError extends Error {
     this.code = code;
   }
 }
+
+const NOT_FOUND_STATUSES = new Set([400, 404]);
+
+export function isNotFoundError(error: unknown) {
+  return error instanceof ApiError && NOT_FOUND_STATUSES.has(error.status);
+}

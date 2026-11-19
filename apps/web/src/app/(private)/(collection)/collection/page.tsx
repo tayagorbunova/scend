@@ -1,9 +1,5 @@
-import type { Metadata } from "next";
-
-export const metadata: Metadata = {
-  title: "Your collection",
-};
+import { PageTitle } from "@/components/page-title/page-title";
 
 export default function Collection() {
-  return null;
+  return <PageTitle>Your collection</PageTitle>;
 }

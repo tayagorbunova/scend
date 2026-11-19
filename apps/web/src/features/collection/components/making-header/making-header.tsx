@@ -9,8 +9,7 @@ import { countStamps } from "../../helpers/count-stamps";
 import { toPastel } from "../../helpers/to-pastel";
 import headerStyles from "../../styles/folder-header.module.css";
 import styles from "./making-header.module.css";
-
-const IME_KEY_CODE = 229;
+import { isComposingKey } from "@/lib/is-composing-key";
 
 const COLOR_PRESETS = [
   { id: "#ffffff", label: "White" },
@@ -94,7 +93,7 @@ export function MakingHeader({
   }, [isAsking]);
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.nativeEvent.isComposing || event.keyCode === IME_KEY_CODE) {
+    if (isComposingKey(event)) {
       return;
     }
 

@@ -9,6 +9,10 @@
   padding: var(--space-6);
 }
 
+.page[data-panel-width="wide"] {
+  --history-panel-width: 51rem;
+}
+
 .headerSpace {
   display: none;
 }

@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
-import { LoginPage } from "@/features/auth";
-
-export const metadata: Metadata = {
-  title: "Sign in",
-};
+import { LoginPage } from "@/features/auth/server";
+import { PageTitle } from "@/components/page-title/page-title";
 
 export default function Login() {
-  return <LoginPage />;
+  return (
+    <>
+      <PageTitle>Sign in</PageTitle>
+      <LoginPage />
+    </>
+  );
 }

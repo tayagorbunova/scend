@@ -53,8 +53,8 @@ Database constraint errors are mapped to these codes centrally, never surfacing 
 
 ## Web
 
-- **Folders.** `src/app/` contains routing files only (`page`, `layout`, `error`), each rendering a feature. Code lives in `src/features/<feature>/`, and each feature exposes an `index.ts` as its public API. `src/ui/` is the design system; `src/components/` holds app components shared by several features, such as the stamp thumbnail; `src/lib/` holds cross-cutting code such as the API clients and the route constants.
-- **Import rules,** enforced by ESLint: only `src/ui` imports `react-aria-components`; features import other features only through their `index.ts`; `src/ui`, `src/lib` and `src/components` never import features; `src/ui` and `src/lib` never import `src/components`; `src/components` imports no server-only code, so client components can use it.
+- **Folders.** `src/app/` contains routing files only (`page`, `layout`, `error`), each rendering a feature. Code lives in `src/features/<feature>/`, and each feature exposes an `index.ts` as its public API, plus a `server.ts` for server-only code, so client code can import the index without pulling in server modules. `src/ui/` is the design system; `src/components/` holds app components shared by several features, such as the stamp thumbnail; `src/lib/` holds cross-cutting code such as the API clients and the route constants.
+- **Import rules,** enforced by ESLint: only `src/ui` imports `react-aria-components`; features import other features only through their `index.ts` or `server.ts`; `src/ui`, `src/lib` and `src/components` never import features; `src/ui` and `src/lib` never import `src/components`; `src/components` imports no server-only code, so client components can use it.
 
 ## Stack
 

@@ -1,12 +1,15 @@
 "use client";
 
 import type { Stamp, Wear, WriteWearRequest } from "@scend/contracts";
-import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useId } from "react";
+import { useNavigate } from "@/lib/navigation/use-navigate";
+import { savedStampsQuery } from "@/lib/stamps/stamp-queries";
+import { PageTitle } from "@/components/page-title/page-title";
 import { Button } from "@/ui/button";
 import { ButtonLink } from "@/ui/button-link";
-import { isWearNotFound, wearQuery } from "../../helpers/wear-query";
+import { isNotFoundError } from "@/lib/api/api-error";
+import { wearQuery } from "../../helpers/wear-query";
 import { useRecentWears } from "../../hooks/use-recent-wears";
 import { useWearWrite } from "../../hooks/use-wear-write";
 import { WearForm } from "../wear-form/wear-form";
@@ -16,7 +19,6 @@ import { WearPanelSkeleton } from "../wear-panel-skeleton/wear-panel-skeleton";
 
 type EditWearPanelProps = {
   wearId: Wear["id"];
-  stamps: Stamp[];
   returnHref: string;
 };
 
@@ -35,8 +37,9 @@ function toDraft(wear: Wear, stamps: Stamp[]): WriteWearRequest {
   };
 }
 
-export function EditWearPanel({ wearId, stamps, returnHref }: EditWearPanelProps) {
-  const router = useRouter();
+export function EditWearPanel({ wearId, returnHref }: EditWearPanelProps) {
+  const navigate = useNavigate();
+  const stamps = useSuspenseQuery(savedStampsQuery()).data;
   const headingId = useId();
   const wear = useQuery(wearQuery(wearId));
   const { recentStampIds } = useRecentWears();
@@ -44,32 +47,35 @@ export function EditWearPanel({ wearId, stamps, returnHref }: EditWearPanelProps
   let content = <WearPanelSkeleton />;
 
   function leave(href: string) {
-    router.push(href);
+    navigate(href);
   }
 
   if (wear.isSuccess) {
     return (
-      <WearForm
-        mode={{
-          kind: "edit",
-          onDelete: () =>
-            mutate({ kind: "delete", id: wearId }, { onSuccess: () => leave(returnHref) }),
-        }}
-        initialDraft={toDraft(wear.data, stamps)}
-        stamps={stamps}
-        recentStampIds={recentStampIds}
-        hasHints={false}
-        write={write}
-        returnHref={returnHref}
-        onSave={(request) =>
-          mutate({ kind: "save", id: wearId, request }, { onSuccess: () => leave(returnHref) })
-        }
-        onLeave={leave}
-      />
+      <>
+        <PageTitle>Edit wear</PageTitle>
+        <WearForm
+          mode={{
+            kind: "edit",
+            onDelete: () =>
+              mutate({ kind: "delete", id: wearId }, { onSuccess: () => leave(returnHref) }),
+          }}
+          initialDraft={toDraft(wear.data, stamps)}
+          stamps={stamps}
+          recentStampIds={recentStampIds}
+          hasHints={false}
+          write={write}
+          returnHref={returnHref}
+          onSave={(request) =>
+            mutate({ kind: "save", id: wearId, request }, { onSuccess: () => leave(returnHref) })
+          }
+          onLeave={leave}
+        />
+      </>
     );
   }
 
-  if (wear.isError && isWearNotFound(wear.error)) {
+  if (wear.isError && isNotFoundError(wear.error)) {
     content = (
       <WearPanelMessage
         title="This wear can't be found."
@@ -89,6 +95,7 @@ export function EditWearPanel({ wearId, stamps, returnHref }: EditWearPanelProps
 
   return (
     <section aria-labelledby={headingId}>
+      <PageTitle>Edit wear</PageTitle>
       <WearPanelHeader headingId={headingId} title="Edit wear" onClose={() => leave(returnHref)} />
       {content}
     </section>

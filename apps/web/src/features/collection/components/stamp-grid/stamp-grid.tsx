@@ -1,9 +1,10 @@
 "use client";
 
 import type { Stamp } from "@scend/contracts";
-import Link from "next/link";
 import type { CSSProperties } from "react";
-import { getStampHref } from "@/lib/get-stamp-href";
+import { getStampPanel } from "@/lib/panel/panel";
+import { usePanelHref } from "@/lib/panel/use-panel";
+import { AppLink } from "@/ui/app-link";
 import { getTiltDirection } from "@/lib/get-tilt-direction";
 import { StampThumbnail } from "@/components/stamp-thumbnail/stamp-thumbnail";
 import { useHoverPausedAfterNavigation } from "./use-hover-paused-after-navigation";
@@ -26,21 +27,21 @@ function getTransitionNameStyle(id: Stamp["id"], index: number) {
 export function StampGrid({ stamps }: StampGridProps) {
   const markNearViewport = useNearViewportMarker();
   const isHoverPaused = useHoverPausedAfterNavigation();
+  const panelHref = usePanelHref();
 
   return (
     <ul className={`${columnStyles.grid} ${styles.grid}`} data-hover-paused={isHoverPaused}>
       {stamps.map((stamp, index) => (
         <li key={stamp.id} className={columnStyles.item}>
-          <Link
+          <AppLink
             ref={markNearViewport}
-            href={getStampHref(stamp)}
-            prefetch
+            href={panelHref(getStampPanel(stamp))}
             className={`${styles.link} ${tiltStyles.tilt}`}
             style={getTransitionNameStyle(stamp.id, index)}
             data-tilt={getTiltDirection(stamp.id)}
           >
             <StampThumbnail stamp={stamp} />
-          </Link>
+          </AppLink>
         </li>
       ))}
     </ul>

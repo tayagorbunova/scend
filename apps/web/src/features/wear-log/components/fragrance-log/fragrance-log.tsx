@@ -2,7 +2,8 @@
 
 import { getLocalTimeZone, today } from "@internationalized/date";
 import type { Stamp } from "@scend/contracts";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { savedStampsQuery } from "@/lib/stamps/stamp-queries";
 import { getMoreStatus } from "../../helpers/get-more-status";
 import { groupByPeriod } from "../../helpers/group-by-period";
 import { isWornOn } from "../../helpers/is-worn-on";
@@ -11,10 +12,10 @@ import { FragranceLogView } from "../fragrance-log-view/fragrance-log-view";
 
 type FragranceLogProps = {
   fragranceId: Stamp["id"];
-  stamps: Stamp[];
 };
 
-export function FragranceLog({ fragranceId, stamps }: FragranceLogProps) {
+export function FragranceLog({ fragranceId }: FragranceLogProps) {
+  const stamps = useSuspenseQuery(savedStampsQuery()).data;
   const query = useInfiniteQuery(wearsQuery(fragranceId));
 
   if (query.status === "pending") {

@@ -4,7 +4,7 @@ import { WEAR_STAMPS_MAX, type Stamp } from "@scend/contracts";
 import { useId, useState } from "react";
 import { StampThumbnail } from "@/components/stamp-thumbnail/stamp-thumbnail";
 import { getTiltDirection } from "@/lib/get-tilt-direction";
-import { EDITOR_ROUTE } from "@/lib/routes";
+import { usePanelHref } from "@/lib/panel/use-panel";
 import { Button } from "@/ui/button";
 import { ButtonLink } from "@/ui/button-link";
 import { SearchField } from "@/ui/search-field";
@@ -43,6 +43,7 @@ export function FragrancePicker({
   onDone,
 }: FragrancePickerProps) {
   const recentHeadingId = useId();
+  const panelHref = usePanelHref();
   const [query, setQuery] = useState("");
   const trimmedQuery = query.trim();
   const isFull = selectedIds.length >= WEAR_STAMPS_MAX;
@@ -84,7 +85,7 @@ export function FragrancePicker({
           <p className={styles.noticeText}>
             Make a stamp for a fragrance first, then log wearing it.
           </p>
-          <ButtonLink href={EDITOR_ROUTE}>Create a Scend</ButtonLink>
+          <ButtonLink href={panelHref({ kind: "new-stamp" })}>Create a Scend</ButtonLink>
         </div>
         {doneButton}
       </div>

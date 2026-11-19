@@ -1,3 +1,5 @@
+import { PageTitle } from "@/components/page-title/page-title";
+
 export default function NotFound() {
-  return null;
+  return <PageTitle>Folder not found</PageTitle>;
 }

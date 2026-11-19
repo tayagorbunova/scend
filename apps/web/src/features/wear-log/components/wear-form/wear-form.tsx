@@ -103,7 +103,7 @@ export function WearForm({
   }
 
   useUnsavedChangesWarning(isChanged);
-  useLeaveGuard((href) => {
+  useLeaveGuard("panel", (href) => {
     if (!isChanged || isPending) {
       return false;
     }

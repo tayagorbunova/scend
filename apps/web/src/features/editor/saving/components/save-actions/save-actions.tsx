@@ -1,17 +1,18 @@
 import type { StampStatus } from "@scend/contracts";
-import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { useLeaveGuard } from "@/lib/leave-guard/leave-guard";
+import { useNavigate } from "@/lib/navigation/use-navigate";
+import { usePanelHref } from "@/lib/panel/use-panel";
 import { IconButton } from "@/ui/icon-button";
 import { CheckIcon } from "@/ui/icons";
 import { Message } from "@/ui/message";
 import type { EditedStamp } from "../../../types/edited-stamp";
 import type { EditorArtwork } from "../../../helpers/editor-artwork";
-import { getSaveHref } from "../../../helpers/edited-stamp";
+import { getClosePanel } from "../../../helpers/edited-stamp";
 import { DeleteStampButton } from "../delete-stamp-button/delete-stamp-button";
 import { getStampWriteErrorMessage } from "../../helpers/stamp-write-messages";
 import { UnsavedChangesPanel } from "../unsaved-changes-panel/unsaved-changes-panel";
-import type { StampWriteMutation } from "../../hooks/use-stamp-write";
+import type { StampDestination, StampWriteMutation } from "../../hooks/use-stamp-write";
 import { useUnsavedChangesWarning } from "@/lib/leave-guard/use-unsaved-changes-warning";
 import styles from "./save-actions.module.css";
 
@@ -32,7 +33,8 @@ export function SaveActions({
   isUploadingPhoto,
   write,
 }: SaveActionsProps) {
-  const router = useRouter();
+  const navigate = useNavigate();
+  const panelHref = usePanelHref();
   const saveButtonRef = useRef<HTMLButtonElement>(null);
   const [leaveTarget, setLeaveTarget] = useState<string | null>(null);
   const isLocked = write.isPending || write.isSuccess;
@@ -70,9 +72,9 @@ export function SaveActions({
     return true;
   }
 
-  useLeaveGuard(requestLeave);
+  useLeaveGuard("panel", requestLeave);
 
-  function save(status: StampStatus, destination: string) {
+  function save(status: StampStatus, destination: StampDestination) {
     if (isLocked) {
       return;
     }
@@ -88,25 +90,23 @@ export function SaveActions({
   }
 
   function handleSave() {
-    const saveHref = getSaveHref(editedStamp);
-
     if (isSavedStamp && !hasUnsavedChanges) {
-      router.push(saveHref);
+      navigate(panelHref(getClosePanel(editedStamp)));
       return;
     }
 
-    save("saved", saveHref);
+    save("saved", { kind: "card" });
   }
 
   function handleDiscard() {
     if (leaveTarget) {
-      router.push(leaveTarget);
+      navigate(leaveTarget);
     }
   }
 
   function handleSaveAndLeave() {
     if (leaveTarget) {
-      save(leaveStatus, leaveTarget);
+      save(leaveStatus, { kind: "href", href: leaveTarget });
     }
   }
 

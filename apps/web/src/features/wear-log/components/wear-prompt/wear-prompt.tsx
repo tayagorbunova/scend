@@ -1,20 +1,20 @@
 "use client";
 
-import { usePanelMode } from "@/lib/panel/use-panel-mode";
-import { HISTORY_ROUTE } from "@/lib/routes";
+import { usePanel, usePanelHref } from "@/lib/panel/use-panel";
 import { IconButtonLink } from "@/ui/icon-button-link";
 import { PlusIcon } from "@/ui/icons";
 import styles from "./wear-prompt.module.css";
 
 export function WearPrompt() {
-  const { mode } = usePanelMode();
+  const panel = usePanel();
+  const panelHref = usePanelHref();
 
   return (
     <div className={styles.prompt}>
       <h2 className={styles.question}>What are you wearing today?</h2>
-      {mode === "page" && (
+      {!panel && (
         <IconButtonLink
-          href={`${HISTORY_ROUTE}/new`}
+          href={panelHref({ kind: "wear", wear: { kind: "new" } })}
           label="Log what you're wearing"
           variant="brand"
         >

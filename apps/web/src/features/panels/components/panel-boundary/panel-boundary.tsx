@@ -1,0 +1,68 @@
+"use client";
+
+import { QueryErrorResetBoundary } from "@tanstack/react-query";
+import { Component, startTransition, type PropsWithChildren, type ReactNode } from "react";
+import { StampNotFound } from "@/features/editor";
+import { isNotFoundError } from "@/lib/api/api-error";
+import { PanelError } from "../panel-error/panel-error";
+
+type PanelBoundaryProps = PropsWithChildren<{
+  panelValue: string;
+}>;
+
+type CatchingBoundaryProps = PanelBoundaryProps & {
+  resetQueries: () => void;
+};
+
+type CatchingBoundaryState = {
+  error: Error | null;
+};
+
+class CatchingBoundary extends Component<CatchingBoundaryProps, CatchingBoundaryState> {
+  state: CatchingBoundaryState = { error: null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  componentDidMount() {
+    if (this.state.error && !isNotFoundError(this.state.error)) {
+      this.retry();
+    }
+  }
+
+  componentDidUpdate(previousProps: CatchingBoundaryProps) {
+    if (this.state.error && previousProps.panelValue !== this.props.panelValue) {
+      this.retry();
+    }
+  }
+
+  retry = () => {
+    this.props.resetQueries();
+    startTransition(() => this.setState({ error: null }));
+  };
+
+  render(): ReactNode {
+    if (!this.state.error) {
+      return this.props.children;
+    }
+
+    if (isNotFoundError(this.state.error)) {
+      return <StampNotFound />;
+    }
+
+    return <PanelError onRetry={this.retry} />;
+  }
+}
+
+export function PanelBoundary({ panelValue, children }: PanelBoundaryProps) {
+  return (
+    <QueryErrorResetBoundary>
+      {({ reset }) => (
+        <CatchingBoundary panelValue={panelValue} resetQueries={reset}>
+          {children}
+        </CatchingBoundary>
+      )}
+    </QueryErrorResetBoundary>
+  );
+}

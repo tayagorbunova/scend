@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRef } from "react";
 import { useFocusWhenRequested } from "@/lib/focus-after-navigation";
+import { usePageHref } from "@/lib/panel/use-panel";
 import { NEW_FOLDER_ROUTE } from "@/lib/routes";
+import { AppLink } from "@/ui/app-link";
 import { MAKING_TRANSITION } from "../folder-transition/folder-transition";
 import styles from "./new-folder-link.module.css";
 
@@ -26,14 +27,15 @@ export const NEW_FOLDER_FOCUS = "new-folder";
 
 export function NewFolderLink() {
   const linkRef = useRef<HTMLAnchorElement>(null);
+  const pageHref = usePageHref();
 
   useFocusWhenRequested(NEW_FOLDER_FOCUS, linkRef);
 
   return (
     <div className={styles.tile}>
-      <Link
+      <AppLink
         ref={linkRef}
-        href={NEW_FOLDER_ROUTE}
+        href={pageHref(NEW_FOLDER_ROUTE)}
         transitionTypes={[MAKING_TRANSITION]}
         className={styles.link}
       >
@@ -59,7 +61,7 @@ export function NewFolderLink() {
           </svg>
         </span>
         <span className={styles.label}>New folder</span>
-      </Link>
+      </AppLink>
     </div>
   );
 }

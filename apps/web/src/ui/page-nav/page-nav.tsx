@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "react-aria-components";
-import { renderNextLink } from "../next-link";
+import { renderAppLink } from "../app-link";
 import styles from "./page-nav.module.css";
 
 type Page<Id extends string> = {
@@ -47,7 +47,7 @@ export function PageNav<Id extends string>({ label, pages, currentId }: PageNavP
               href={page.href}
               className={styles.link}
               aria-current={page.id === currentId && "page"}
-              render={renderNextLink}
+              render={renderAppLink}
             >
               <span className={styles.mark} aria-hidden="true">
                 <svg

@@ -1,11 +1,8 @@
-import { getFolderMetadata } from "@/features/collection";
+import { getFolderTitle } from "@/features/collection/server";
+import { PageTitle } from "@/components/page-title/page-title";
 
-export async function generateMetadata({ params }: PageProps<"/collection/folders/[id]">) {
+export default async function Folder({ params }: PageProps<"/collection/folders/[id]">) {
   const { id } = await params;
 
-  return getFolderMetadata(id);
-}
-
-export default function Folder() {
-  return null;
+  return <PageTitle>{await getFolderTitle(id)}</PageTitle>;
 }

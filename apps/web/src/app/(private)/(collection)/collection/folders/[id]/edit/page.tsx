@@ -1,11 +1,8 @@
-import { getEditFolderMetadata } from "@/features/collection";
+import { getEditFolderTitle } from "@/features/collection/server";
+import { PageTitle } from "@/components/page-title/page-title";
 
-export async function generateMetadata({ params }: PageProps<"/collection/folders/[id]/edit">) {
+export default async function EditFolder({ params }: PageProps<"/collection/folders/[id]/edit">) {
   const { id } = await params;
 
-  return getEditFolderMetadata(id);
-}
-
-export default function EditFolder() {
-  return null;
+  return <PageTitle>{await getEditFolderTitle(id)}</PageTitle>;
 }

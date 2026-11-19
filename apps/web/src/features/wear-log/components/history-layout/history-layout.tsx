@@ -1,9 +1,9 @@
 import type { PropsWithChildren } from "react";
-import { ensureSessionUser } from "@/features/auth";
-import { getSavedStamps } from "@/features/collection";
+import { ensureSessionUser } from "@/features/auth/server";
+import { getSavedStamps } from "@/features/collection/server";
 import { PANEL_ATTRIBUTE } from "@/lib/panel/panel-attribute";
 import { VisuallyHidden } from "@/ui/visually-hidden";
-import { HistoryShell } from "../history-shell/history-shell";
+import { PanelPage } from "@/components/panel-page/panel-page";
 import { WearHistory } from "../wear-history/wear-history";
 import { WearPrompt } from "../wear-prompt/wear-prompt";
 import styles from "../../styles/history-layout.module.css";
@@ -13,7 +13,7 @@ export async function HistoryLayout({ children }: PropsWithChildren) {
   const [, stamps] = await Promise.all([ensureSessionUser(), getSavedStamps()]);
 
   return (
-    <HistoryShell>
+    <PanelPage className={styles.page}>
       <div className={styles.headerSpace} aria-hidden="true" />
       <main className={styles.main}>
         <h1 className={styles.title}>
@@ -25,6 +25,6 @@ export async function HistoryLayout({ children }: PropsWithChildren) {
       <div className={styles.aside} {...{ [PANEL_ATTRIBUTE]: true }}>
         {children}
       </div>
-    </HistoryShell>
+    </PanelPage>
   );
 }

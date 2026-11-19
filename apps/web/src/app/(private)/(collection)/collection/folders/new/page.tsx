@@ -1,9 +1,5 @@
-import type { Metadata } from "next";
-
-export const metadata: Metadata = {
-  title: "New folder",
-};
+import { PageTitle } from "@/components/page-title/page-title";
 
 export default function NewFolder() {
-  return null;
+  return <PageTitle>New folder</PageTitle>;
 }

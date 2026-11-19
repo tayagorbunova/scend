@@ -1,32 +1,32 @@
 "use client";
 
 import type { Stamp } from "@scend/contracts";
-import { usePathname, useRouter } from "next/navigation";
 import { startTransition, useOptimistic, type PropsWithChildren } from "react";
 import { useCanLeave } from "@/lib/leave-guard/leave-guard";
-import { fragranceLogPath, fragrancePath } from "@/lib/routes";
+import { useNavigate } from "@/lib/navigation/use-navigate";
+import type { FragranceView } from "@/lib/panel/panel";
+import { usePanelHref } from "@/lib/panel/use-panel";
 import { IndexTabs, type IndexTabOption } from "@/ui/index-tabs";
 import styles from "./fragrance-card-tabs.module.css";
 
-type TabId = "diary" | "log";
-
-const TABS: IndexTabOption<TabId>[] = [
+const TABS: IndexTabOption<FragranceView>[] = [
   { id: "diary", label: "Diary" },
   { id: "log", label: "Log" },
 ];
 
 type FragranceCardTabsProps = PropsWithChildren<{
   fragranceId: Stamp["id"];
+  view: FragranceView;
 }>;
 
-export function FragranceCardTabs({ fragranceId, children }: FragranceCardTabsProps) {
-  const router = useRouter();
+export function FragranceCardTabs({ fragranceId, view, children }: FragranceCardTabsProps) {
+  const navigate = useNavigate();
+  const panelHref = usePanelHref();
   const canLeave = useCanLeave();
-  const tabAtAddress: TabId = usePathname() === fragranceLogPath(fragranceId) ? "log" : "diary";
-  const [selected, setSelected] = useOptimistic(tabAtAddress);
+  const [selected, setSelected] = useOptimistic(view);
 
-  function select(tab: TabId) {
-    const href = tab === "log" ? fragranceLogPath(fragranceId) : fragrancePath(fragranceId);
+  function select(tab: FragranceView) {
+    const href = panelHref({ kind: "fragrance", id: fragranceId, view: tab });
 
     if (!canLeave(href)) {
       return;
@@ -34,7 +34,7 @@ export function FragranceCardTabs({ fragranceId, children }: FragranceCardTabsPr
 
     startTransition(() => {
       setSelected(tab);
-      router.replace(href, { scroll: false });
+      navigate(href, { history: "replace" });
     });
   }
 

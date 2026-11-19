@@ -1,4 +1,5 @@
-import { getEnvelopeDrafts, getFolders, SavedStampGrid, Shelf } from "@/features/collection";
+import { Shelf } from "@/features/collection";
+import { getEnvelopeDrafts, getFolders, SavedStampGrid } from "@/features/collection/server";
 
 export default async function Grid() {
   const [drafts, folders] = await Promise.all([getEnvelopeDrafts(), getFolders()]);

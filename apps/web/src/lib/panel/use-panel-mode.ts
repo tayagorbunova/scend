@@ -1,34 +1,38 @@
-import { usePathname, useSelectedLayoutSegment } from "next/navigation";
 import { useState } from "react";
-
-const PANEL_SEGMENT = "(panel)";
+import { useLocationKey } from "@/lib/navigation/use-location-key";
+import { getPanelWidth } from "./panel";
+import { usePanel } from "./use-panel";
 
 type PanelMode = "page" | "panel";
 
 type LastNavigation = {
-  pathname: string;
+  location: string;
   mode: PanelMode;
   previousMode: PanelMode;
 };
 
 export function usePanelMode() {
-  const pathname = usePathname();
-  const segment = useSelectedLayoutSegment();
+  const panel = usePanel();
+  const location = useLocationKey();
   let mode: PanelMode = "page";
 
-  if (segment === PANEL_SEGMENT) {
+  if (panel) {
     mode = "panel";
   }
 
   const [lastNavigation, setLastNavigation] = useState<LastNavigation>({
-    pathname,
+    location,
     mode,
     previousMode: mode,
   });
 
-  if (lastNavigation.pathname !== pathname) {
-    setLastNavigation({ pathname, mode, previousMode: lastNavigation.mode });
+  if (lastNavigation.location !== location) {
+    setLastNavigation({ location, mode, previousMode: lastNavigation.mode });
   }
 
-  return { mode, previousMode: lastNavigation.previousMode };
+  return {
+    mode,
+    previousMode: lastNavigation.previousMode,
+    width: panel ? getPanelWidth(panel) : undefined,
+  };
 }

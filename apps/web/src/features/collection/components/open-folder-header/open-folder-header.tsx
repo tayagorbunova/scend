@@ -5,6 +5,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { getApiErrorMessage } from "@/lib/api/get-api-error-message";
+import { useNavigate } from "@/lib/navigation/use-navigate";
+import { usePageHref } from "@/lib/panel/use-panel";
 import { COLLECTION_ROUTE } from "@/lib/routes";
 import { Button } from "@/ui/button";
 import { ButtonLink } from "@/ui/button-link";
@@ -26,11 +28,13 @@ type OpenFolderHeaderProps = Pick<Folder, "id" | "name"> & {
 
 export function OpenFolderHeader({ id, name, total }: OpenFolderHeaderProps) {
   const router = useRouter();
+  const navigate = useNavigate();
+  const pageHref = usePageHref();
   const [isAskingToDelete, setAskingToDelete] = useState(false);
 
   function handleDeleted() {
     document.querySelector<HTMLElement>(FIRST_REMAINING_ENVELOPE)?.focus();
-    router.push(COLLECTION_ROUTE, { transitionTypes: [FOLDER_TRANSITION] });
+    navigate(pageHref(COLLECTION_ROUTE), { transitionTypes: [FOLDER_TRANSITION] });
     router.refresh();
   }
 
@@ -67,7 +71,7 @@ export function OpenFolderHeader({ id, name, total }: OpenFolderHeaderProps) {
       <ButtonLink
         key="first"
         variant="quiet"
-        href={getEditFolderHref(id)}
+        href={pageHref(getEditFolderHref(id))}
         transitionTypes={[MAKING_TRANSITION]}
       >
         Edit
