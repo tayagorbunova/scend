@@ -5,7 +5,7 @@ import { useId, type CSSProperties } from "react";
 import { StampThumbnail } from "@/components/stamp-thumbnail/stamp-thumbnail";
 import { usePageHref } from "@/lib/panel/use-panel";
 import { COLLECTION_ROUTE } from "@/lib/routes";
-import { AppLink } from "@/ui/app-link";
+import { AppLink, useLinkStatus } from "@/ui/app-link";
 import { FOLDER_TRANSITION } from "../folder-transition/folder-transition";
 import styles from "./folder-envelope.module.css";
 
@@ -66,11 +66,17 @@ function FrostedPaper({ path, className }: FrostedPaperProps) {
   );
 }
 
-type EnvelopeFrameProps = Pick<FolderEnvelopeProps, "stamps">;
+type EnvelopeFrameProps = Pick<FolderEnvelopeProps, "stamps" | "isOpen"> & {
+  isPending: boolean;
+};
 
-function EnvelopeFrame({ stamps }: EnvelopeFrameProps) {
+function EnvelopeFrame({ stamps, isOpen, isPending }: EnvelopeFrameProps) {
   return (
-    <span className={styles.frame}>
+    <span
+      className={styles.frame}
+      data-open={isOpen || undefined}
+      data-pending={isPending || undefined}
+    >
       <span className={styles.drawingBox}>
         <svg className={styles.drawing} viewBox={VIEW_BOX} aria-hidden="true">
           <path className={styles.edge} d={BODY} />
@@ -104,6 +110,15 @@ function EnvelopeFrame({ stamps }: EnvelopeFrameProps) {
   );
 }
 
+type LinkedEnvelopeFrameProps = Pick<FolderEnvelopeProps, "stamps" | "isOpen">;
+
+function LinkedEnvelopeFrame({ stamps, isOpen }: LinkedEnvelopeFrameProps) {
+  const { pending } = useLinkStatus();
+  const isOpenAfterClick = isOpen !== pending;
+
+  return <EnvelopeFrame stamps={stamps} isOpen={isOpenAfterClick} isPending={pending} />;
+}
+
 export function FolderEnvelope({
   name,
   total,
@@ -134,7 +149,7 @@ export function FolderEnvelope({
         className={styles.body}
         aria-current={current}
       >
-        <EnvelopeFrame stamps={stamps} />
+        <LinkedEnvelopeFrame stamps={stamps} isOpen={isOpen} />
         <span className={styles.label}>
           <span className={styles.name}>{name}</span> {total}
         </span>
@@ -157,7 +172,7 @@ export function MakingEnvelope({ name, total, stamps, tint, isNew }: MakingEnvel
       data-new={isNew || undefined}
     >
       <div className={styles.body}>
-        <EnvelopeFrame stamps={stamps} />
+        <EnvelopeFrame stamps={stamps} isOpen={false} isPending={false} />
         <span className={styles.label}>
           <span className={styles.name}>{name}</span>
           <span className={styles.count}>{total}</span>

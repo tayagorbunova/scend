@@ -1,9 +1,11 @@
 "use client";
 
 import type { Stamp } from "@scend/contracts";
+import { useQueryClient } from "@tanstack/react-query";
 import type { CSSProperties } from "react";
 import { getStampPanel } from "@/lib/panel/panel";
 import { usePanelHref } from "@/lib/panel/use-panel";
+import { seedStamp } from "@/lib/stamps/stamp-queries";
 import { AppLink } from "@/ui/app-link";
 import { getTiltDirection } from "@/lib/get-tilt-direction";
 import { StampThumbnail } from "@/components/stamp-thumbnail/stamp-thumbnail";
@@ -28,6 +30,7 @@ export function StampGrid({ stamps }: StampGridProps) {
   const markNearViewport = useNearViewportMarker();
   const isHoverPaused = useHoverPausedAfterNavigation();
   const panelHref = usePanelHref();
+  const queryClient = useQueryClient();
 
   return (
     <ul className={`${columnStyles.grid} ${styles.grid}`} data-hover-paused={isHoverPaused}>
@@ -39,6 +42,7 @@ export function StampGrid({ stamps }: StampGridProps) {
             className={`${styles.link} ${tiltStyles.tilt}`}
             style={getTransitionNameStyle(stamp.id, index)}
             data-tilt={getTiltDirection(stamp.id)}
+            onClick={() => seedStamp(queryClient, stamp)}
           >
             <StampThumbnail stamp={stamp} />
           </AppLink>
