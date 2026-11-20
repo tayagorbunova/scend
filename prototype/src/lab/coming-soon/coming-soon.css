@@ -1,0 +1,449 @@
+.cs {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-6);
+  min-height: 100dvh;
+  padding: var(--space-12) var(--space-4) var(--space-16);
+  overflow: hidden;
+  background: var(--color-background);
+  color: var(--color-text);
+  text-align: center;
+}
+
+.cs-headline {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  text-wrap: balance;
+}
+
+.cs-body {
+  max-width: 26rem;
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
+
+.cs-label {
+  color: var(--color-text-muted);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+}
+
+.cs-stamp {
+  display: block;
+  aspect-ratio: 840 / 1200;
+  filter: var(--stamp-outline);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@keyframes cs-rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+@keyframes cs-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Postmark */
+
+.cs-postmark__art {
+  position: relative;
+  width: var(--cs-size);
+  margin-block-end: var(--space-10);
+}
+
+.cs-postmark__stamp {
+  rotate: 4deg;
+}
+
+.cs-postmark__mark {
+  position: absolute;
+  inset-block-end: -8%;
+  inset-inline-start: 40%;
+  width: calc(var(--cs-size) * 1.35);
+  color: var(--cs-ink);
+  mix-blend-mode: multiply;
+  opacity: 0.85;
+  rotate: var(--cs-tilt);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cs--postmark .cs-postmark__stamp {
+    animation: cs-rise var(--duration-long) var(--easing-out) both;
+  }
+
+  .cs--postmark .cs-postmark__mark {
+    animation: cs-press 220ms var(--easing-out) var(--cs-delay) both;
+  }
+
+  .cs--postmark .cs-headline,
+  .cs--postmark .cs-label {
+    animation: cs-fade var(--duration-long) var(--easing-out) calc(var(--cs-delay) + 200ms) both;
+  }
+}
+
+@keyframes cs-press {
+  from {
+    opacity: 0;
+    scale: 1.25;
+  }
+}
+
+/* Envelope */
+
+.cs-envelope {
+  position: relative;
+  width: min(30rem, 100%);
+  margin-block-start: var(--space-16);
+  rotate: var(--cs-tilt);
+}
+
+.cs-envelope__stamps {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.cs-envelope__stamp {
+  width: 30%;
+  margin-inline: -3%;
+  translate: 0 -48%;
+  rotate: var(--cs-rotate);
+}
+
+.cs-envelope__front {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  overflow: visible;
+}
+
+.cs-envelope__front rect {
+  fill: var(--cs-paper);
+}
+
+.cs-envelope__fold {
+  fill: none;
+  stroke: rgb(255 255 255 / 70%);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.cs-envelope__seal {
+  position: absolute;
+  inset-block-start: 56%;
+  inset-inline-start: 50%;
+  width: 2.75rem;
+  translate: -50% -50%;
+  rotate: -4deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cs-envelope {
+    animation: cs-rise var(--duration-long) var(--easing-out) both;
+  }
+
+  .cs-envelope__stamp {
+    animation: cs-peek var(--duration-long) var(--easing-out)
+      calc(var(--duration-medium) + var(--cs-index) * 90ms) both;
+  }
+
+  .cs--envelope .cs-headline,
+  .cs--envelope .cs-label {
+    animation: cs-fade var(--duration-long) var(--easing-out) 500ms both;
+  }
+}
+
+@keyframes cs-peek {
+  from {
+    translate: 0 10%;
+  }
+}
+
+/* Scatter */
+
+.cs-scatter__stamp {
+  position: absolute;
+  inset-block-start: var(--cs-top);
+  inset-inline-start: var(--cs-left);
+  width: var(--cs-size);
+  translate: -50% -50%;
+  rotate: var(--cs-rotate);
+}
+
+.cs-scatter__centre {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+}
+
+.cs-scatter__title {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+
+.cs-scatter__wordmark {
+  display: block;
+  width: min(var(--cs-wordmark), 80vw);
+}
+
+@media (width < 40rem) {
+  .cs-scatter__stamp {
+    width: calc(var(--cs-size) * 0.6);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cs-scatter__stamp {
+    animation:
+      cs-drop var(--duration-long) var(--easing-out) calc(var(--cs-index) * 70ms) both,
+      cs-drift calc(5s + var(--cs-index) * 0.7s) var(--easing-in-out) calc(var(--cs-index) * -1.3s) infinite alternate;
+  }
+
+  .cs-scatter__centre {
+    animation: cs-fade var(--duration-slow) var(--easing-out) 300ms both;
+  }
+}
+
+@keyframes cs-drop {
+  from {
+    opacity: 0;
+    scale: 1.08;
+  }
+}
+
+@keyframes cs-drift {
+  to {
+    transform: translateY(var(--cs-drift)) rotate(1.5deg);
+  }
+}
+
+/* Sheet */
+
+.cs--sheet {
+  grid-auto-flow: column;
+  align-items: center;
+  gap: var(--space-16);
+  text-align: start;
+}
+
+.cs-sheet__text {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  max-width: 24rem;
+}
+
+.cs-sheet__text .cs-headline {
+  margin-block-start: var(--space-8);
+  font-size: 2.25rem;
+}
+
+.cs-sheet {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-6);
+  border: var(--border-width-thin) solid var(--blush-300);
+  border-radius: 2px;
+  background: var(--blush-50);
+}
+
+.cs-sheet__margin {
+  font-size: 0.625rem;
+}
+
+.cs-sheet__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cs-columns), 6.5rem);
+  gap: var(--cs-gap);
+}
+
+.cs-sheet__slot {
+  position: relative;
+  aspect-ratio: 420 / 600;
+}
+
+.cs-sheet__blank {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.cs-sheet__blank path {
+  fill: var(--blush-75);
+  stroke: var(--blush-300);
+  stroke-width: var(--border-width-thin);
+  vector-effect: non-scaling-stroke;
+}
+
+.cs-sheet__stamp {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  scale: 0.96;
+  transition:
+    opacity var(--duration-medium) var(--easing-out),
+    scale var(--duration-medium) var(--easing-out);
+}
+
+.cs-sheet__slot[data-printed] .cs-sheet__stamp {
+  opacity: 1;
+  scale: 1;
+}
+
+@media (width < 56rem) {
+  .cs--sheet {
+    grid-auto-flow: row;
+    justify-items: center;
+    gap: var(--space-10);
+  }
+
+  .cs-sheet__grid {
+    grid-template-columns: repeat(var(--cs-columns), minmax(0, 6.5rem));
+  }
+}
+
+/* Postcard */
+
+.cs--postcard {
+  gap: var(--space-8);
+}
+
+.cs-postcard {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  width: min(46rem, 100%);
+  aspect-ratio: 3 / 2;
+  padding: var(--space-8);
+  border: var(--border-width-thin) solid var(--blush-300);
+  border-radius: 4px;
+  background: var(--cs-paper);
+  rotate: var(--cs-tilt);
+  text-align: start;
+}
+
+.cs-postcard__message {
+  display: grid;
+  align-content: center;
+  gap: var(--space-6);
+  padding-inline-end: var(--space-8);
+  border-inline-end: var(--border-width-thin) solid var(--blush-300);
+}
+
+.cs-postcard__headline {
+  font-family: "Fraunces", serif;
+  font-size: var(--cs-headline);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.cs-postcard__signature {
+  color: var(--color-text-accent);
+  font-family: "Fraunces", serif;
+  font-size: var(--font-size-lg);
+  font-style: italic;
+}
+
+.cs-postcard__address {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding-inline-start: var(--space-8);
+}
+
+.cs-postcard__corner {
+  position: relative;
+  justify-self: end;
+  width: 6.5rem;
+}
+
+.cs-postcard__stamp {
+  width: 100%;
+  rotate: 3deg;
+}
+
+.cs-postcard__postmark {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 30%;
+  inset-inline-end: 45%;
+  width: 11rem;
+  color: var(--neutral-800);
+  mix-blend-mode: multiply;
+  opacity: 0.7;
+  rotate: -10deg;
+}
+
+.cs-postcard__lines {
+  display: grid;
+  align-content: end;
+  gap: var(--space-4);
+  list-style: none;
+  font-family: "Fraunces", serif;
+  font-size: var(--font-size-lg);
+  font-style: italic;
+}
+
+.cs-postcard__lines li {
+  padding-block-end: var(--space-1);
+  border-block-end: var(--border-width-thin) solid var(--blush-300);
+}
+
+@media (width < 40rem) {
+  .cs-postcard {
+    grid-template-columns: 1fr;
+    aspect-ratio: auto;
+    gap: var(--space-8);
+    padding: var(--space-6);
+  }
+
+  .cs-postcard__message {
+    order: 1;
+    padding: var(--space-6) 0 0;
+    border-inline-end: 0;
+    border-block-start: var(--border-width-thin) solid var(--blush-300);
+  }
+
+  .cs-postcard__address {
+    gap: var(--space-6);
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cs-postcard {
+    animation: cs-rise var(--duration-long) var(--easing-out) both;
+  }
+
+  .cs-postcard__postmark {
+    animation: cs-press 220ms var(--easing-out) 700ms both;
+  }
+}
+
+@media (width < 40rem) {
+  .cs-scatter__stamp:nth-child(3),
+  .cs-scatter__stamp:nth-child(4),
+  .cs-scatter__stamp:nth-child(10) {
+    display: none;
+  }
+}

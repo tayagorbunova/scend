@@ -1,9 +1,10 @@
 import { wearLogCard } from "./wear-log-card/definition.ts";
 import { example } from "./example/definition.ts";
 import { stampBorder } from "./stamp-border/definition.ts";
+import { comingSoon } from "./coming-soon/definition.ts";
 import type { Controls, Exploration, Stage, State, Version } from "./types.ts";
 
-export const EXPLORATIONS: Exploration[] = [example, wearLogCard, stampBorder];
+export const EXPLORATIONS: Exploration[] = [example, wearLogCard, stampBorder, comingSoon];
 
 export function findExploration(id: string) {
   const exploration = EXPLORATIONS.find((candidate) => candidate.id === id);
