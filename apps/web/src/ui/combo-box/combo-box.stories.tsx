@@ -67,10 +67,7 @@ const meta = {
   parameters: {
     a11y: {
       config: {
-        rules: [
-          { id: "target-size", enabled: true },
-          { id: "label-content-name-mismatch", enabled: false },
-        ],
+        rules: [{ id: "target-size", enabled: true }],
       },
     },
     controls: {

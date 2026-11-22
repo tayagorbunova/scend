@@ -3,6 +3,7 @@
 import type { DiaryEntry as Entry, Stamp } from "@scend/contracts";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useLeaveGuard } from "@/lib/leave-guard/leave-guard";
 import { useNavigate } from "@/lib/navigation/use-navigate";
 import { stampQuery } from "@/lib/stamps/stamp-queries";
@@ -27,8 +28,9 @@ type ScendDiaryProps = {
   stampId: Stamp["id"];
 };
 
-function focusSoon(getElement: () => HTMLElement | null | undefined) {
-  void afterTwoFrames().then(() => getElement()?.focus());
+function updateThenFocus(update: () => void, getElement: () => HTMLElement | null | undefined) {
+  flushSync(update);
+  getElement()?.focus();
 }
 
 export function ScendDiary({ stampId }: ScendDiaryProps) {
@@ -50,7 +52,7 @@ export function ScendDiary({ stampId }: ScendDiaryProps) {
   const editing = useEntryEditing({
     composerRef: editComposerRef,
     onStart: write.reset,
-    onClosed: (entry) => focusSoon(() => editButtonRefs.current.get(entry.id)),
+    onClosed: (entry) => editButtonRefs.current.get(entry.id)?.focus(),
   });
   const isDirty = hasContent(draft) || editing.isChanged;
   const leaveDraftKind = editing.isChanged ? "edit" : "new";
@@ -117,9 +119,13 @@ export function ScendDiary({ stampId }: ScendDiaryProps) {
       {
         onSuccess: () => {
           releasePreviews(draft.photos);
-          setDraft(EMPTY_DRAFT);
-          setAnnouncement("Entry posted");
-          focusSoon(() => newComposerRef.current?.querySelector("textarea"));
+          updateThenFocus(
+            () => {
+              setDraft(EMPTY_DRAFT);
+              setAnnouncement("Entry posted");
+            },
+            () => newComposerRef.current?.querySelector("textarea"),
+          );
         },
       },
     );
@@ -142,8 +148,7 @@ export function ScendDiary({ stampId }: ScendDiaryProps) {
   }
 
   function keepEditing() {
-    editing.keepEditing();
-    focusSoon(() => editComposerRef.current?.querySelector("textarea"));
+    updateThenFocus(editing.keepEditing, () => editComposerRef.current?.querySelector("textarea"));
   }
 
   function askToDelete(id: Entry["id"]) {
@@ -160,9 +165,13 @@ export function ScendDiary({ stampId }: ScendDiaryProps) {
       { kind: "delete", id },
       {
         onSuccess: () => {
-          setConfirmingDeleteId(null);
-          setAnnouncement("Entry deleted");
-          focusSoon(() => headingRef.current);
+          updateThenFocus(
+            () => {
+              setConfirmingDeleteId(null);
+              setAnnouncement("Entry deleted");
+            },
+            () => headingRef.current,
+          );
         },
       },
     );
@@ -183,8 +192,10 @@ export function ScendDiary({ stampId }: ScendDiaryProps) {
   }
 
   function keepWriting() {
-    setLeaveHref(null);
-    focusSoon(() => leaveComposerRef.current?.querySelector("textarea"));
+    updateThenFocus(
+      () => setLeaveHref(null),
+      () => leaveComposerRef.current?.querySelector("textarea"),
+    );
   }
 
   function discardAndLeave() {

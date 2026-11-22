@@ -11,6 +11,7 @@ import type {
   StampBorder,
   StampText,
 } from "../types/editor-state";
+import type { EditResult } from "../types/edit-result";
 import type { ElementTransform } from "../types/element-transform";
 import type { PhotoSize } from "../types/photo-size";
 import { getSelectedTarget, selectIsEditingText } from "./editor-selectors";
@@ -19,9 +20,8 @@ export type EditorActions = {
   select: (target: EditorTarget) => void;
   clearSelection: () => void;
   startEditing: (id: StampText["id"]) => void;
-  stopEditing: () => void;
+  finishEditing: (edit: EditResult) => void;
   addText: (id: StampText["id"]) => void;
-  changeText: (id: StampText["id"], text: StampText["text"]) => void;
   setTextColor: (id: StampText["id"], color: StampText["fill"]) => void;
   deleteText: (id: StampText["id"]) => void;
   moveSelection: (dx: number, dy: number) => void;
@@ -135,11 +135,19 @@ export function createEditorStore(initialState: EditorState) {
             }
           }),
 
-        stopEditing: () =>
+        finishEditing: (edit) =>
           set((state) => {
-            if (state.interaction.kind === "text") {
-              state.interaction.isEditing = false;
+            if (state.interaction.kind !== "text" || !state.interaction.isEditing) {
+              return;
             }
+
+            const item = findText(state, state.interaction.id);
+
+            if (item && edit.result === "save") {
+              item.text = edit.text;
+            }
+
+            state.interaction.isEditing = false;
           }),
 
         addText: (id) =>
@@ -150,15 +158,6 @@ export function createEditorStore(initialState: EditorState) {
 
             state.texts.push({ ...NEW_TEXT, id });
             state.interaction = { kind: "text", id, isEditing: false };
-          }),
-
-        changeText: (id, text) =>
-          set((state) => {
-            const item = findText(state, id);
-
-            if (item) {
-              item.text = text;
-            }
           }),
 
         setTextColor: (id, color) =>

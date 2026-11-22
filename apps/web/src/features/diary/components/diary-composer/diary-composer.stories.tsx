@@ -27,8 +27,7 @@ function readyPhotos(count: number): DraftPhoto[] {
     status: "ready",
     key: photo.id,
     previewUrl: photo.url,
-    width: photo.width,
-    height: photo.height,
+    size: { width: photo.width, height: photo.height },
     photo,
   }));
 }

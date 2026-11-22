@@ -9,7 +9,6 @@ import {
   ListBox,
   ListBoxItem,
   Popover,
-  Text,
   type Key,
 } from "react-aria-components";
 import { Badge, type BadgeTone } from "../badge";
@@ -142,14 +141,15 @@ export function ComboBox({
                 {({ isSelected }) => (
                   <>
                     <span className={`${popoverStyles.optionText} ${styles.optionText}`}>
-                      <Text slot="label">
+                      <span>
                         {option.label}
                         {option.badge && <VisuallyHidden>, {option.badge.label}</VisuallyHidden>}
-                      </Text>
+                      </span>
                       {option.description && (
-                        <Text slot="description" className={popoverStyles.optionDescription}>
+                        <span className={popoverStyles.optionDescription}>
+                          <VisuallyHidden>, </VisuallyHidden>
                           {option.description}
-                        </Text>
+                        </span>
                       )}
                     </span>
                     {option.badge && (

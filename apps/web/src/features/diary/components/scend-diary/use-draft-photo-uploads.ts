@@ -6,8 +6,6 @@ import { getPhotoUploadMessage } from "./diary-messages";
 
 type UploadingPhoto = Extract<DraftPhoto, { status: "uploading" }>;
 
-const UNREADABLE_SIZE = { width: 1, height: 1 };
-
 async function measurePhoto(file: File) {
   try {
     const bitmap = await createImageBitmap(file);
@@ -17,7 +15,7 @@ async function measurePhoto(file: File) {
 
     return size;
   } catch {
-    return UNREADABLE_SIZE;
+    return null;
   }
 }
 
@@ -26,13 +24,13 @@ async function toUploadingPhoto(file: File): Promise<UploadingPhoto> {
     status: "uploading",
     key: crypto.randomUUID(),
     previewUrl: URL.createObjectURL(file),
-    ...(await measurePhoto(file)),
+    size: await measurePhoto(file),
     file,
   };
 }
 
-function toPreview({ key, previewUrl, width, height }: DraftPhoto): DraftPhotoPreview {
-  return { key, previewUrl, width, height };
+function toPreview({ key, previewUrl, size }: DraftPhoto): DraftPhotoPreview {
+  return { key, previewUrl, size };
 }
 
 export function useDraftPhotoUploads(setDraft: Dispatch<SetStateAction<Draft>>) {

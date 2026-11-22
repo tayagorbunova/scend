@@ -1,5 +1,6 @@
 import type { DiaryEntry as Entry } from "@scend/contracts";
 import { useEffect, useRef, useState, type RefObject, type SetStateAction } from "react";
+import { flushSync } from "react-dom";
 import { draftFromEntry, isSameAsEntry, releasePreviews } from "../../helpers/drafts";
 import type { Draft, DraftPhoto } from "../../types/draft";
 import { transitionsFinished } from "./transitions";
@@ -72,7 +73,7 @@ export function useEntryEditing({ composerRef, onStart, onClosed }: EntryEditing
     if (next) {
       open(next);
     } else {
-      setEdit(null);
+      flushSync(() => setEdit(null));
 
       if (closed) {
         onClosed(closed.entry);

@@ -34,7 +34,7 @@
     "knip": "^6.41.0",
     "prettier": "^3.9.10",
     "stylelint": "^17.16.0",
-    "taya-dev-standards": "github:tayagorbunova/taya-dev-standards#v0.3.0",
+    "taya-dev-standards": "github:tayagorbunova/taya-dev-standards#v0.3.1",
     "typescript": "catalog:"
   }
 }

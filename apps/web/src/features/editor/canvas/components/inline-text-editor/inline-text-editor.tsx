@@ -9,11 +9,12 @@ import {
 } from "react";
 import { fraunces } from "@/styles/fonts";
 import { TEXT_BOX_WIDTH, TEXT_LINE_HEIGHT, TEXT_PADDING } from "../../../constants/text-box";
+import type { EditResult } from "../../../types/edit-result";
 import type { StampText } from "../../../types/editor-state";
 import styles from "./inline-text-editor.module.css";
 import { isComposingKey } from "@/lib/is-composing-key";
 
-export type EditFinish = ({ result: "save"; text: StampText["text"] } | { result: "cancel" }) & {
+export type EditFinish = EditResult & {
   via: "keyboard" | "blur";
 };
 
@@ -40,7 +41,6 @@ function getTextStyle(text: StampText) {
 export function InlineTextEditor({ text, instructionsId, onFinish }: InlineTextEditorProps) {
   const [draft, setDraft] = useState(text.text);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const isFinishedRef = useRef(false);
 
   useEffect(() => {
     const input = inputRef.current;
@@ -62,15 +62,6 @@ export function InlineTextEditor({ text, instructionsId, onFinish }: InlineTextE
     input.style.height = `${Math.max(input.scrollHeight, minHeight)}px`;
   }, [draft, text.fontSize]);
 
-  function finish(result: EditFinish) {
-    if (isFinishedRef.current) {
-      return;
-    }
-
-    isFinishedRef.current = true;
-    onFinish(result);
-  }
-
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (isComposingKey(event)) {
       return;
@@ -78,13 +69,13 @@ export function InlineTextEditor({ text, instructionsId, onFinish }: InlineTextE
 
     if (event.key === "Escape") {
       event.preventDefault();
-      finish({ result: "cancel", via: "keyboard" });
+      onFinish({ result: "cancel", via: "keyboard" });
       return;
     }
 
     if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
       event.preventDefault();
-      finish({ result: "save", text: draft, via: "keyboard" });
+      onFinish({ result: "save", text: draft, via: "keyboard" });
     }
   }
 
@@ -99,7 +90,7 @@ export function InlineTextEditor({ text, instructionsId, onFinish }: InlineTextE
       maxLength={MAX_TEXT_LENGTH}
       spellCheck={false}
       onChange={(event) => setDraft(event.target.value)}
-      onBlur={() => finish({ result: "save", text: draft, via: "blur" })}
+      onBlur={() => onFinish({ result: "save", text: draft, via: "blur" })}
       onKeyDown={handleKeyDown}
     />
   );

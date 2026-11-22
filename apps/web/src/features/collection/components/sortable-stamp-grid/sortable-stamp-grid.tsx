@@ -22,15 +22,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { Stamp } from "@scend/contracts";
-import {
-  useId,
-  useRef,
-  useState,
-  type CSSProperties,
-  type DragEvent,
-  type MouseEvent,
-  type PointerEvent,
-} from "react";
+import { useId, useState, type CSSProperties, type DragEvent, type PointerEvent } from "react";
 import { StampThumbnail } from "@/components/stamp-thumbnail/stamp-thumbnail";
 import { getTiltDirection } from "@/lib/get-tilt-direction";
 import { Message } from "@/ui/message";
@@ -73,21 +65,13 @@ type SortableStampProps = {
   isHoverPaused: boolean;
   isDisabled: boolean;
   slideMs: number;
-  onClick: (event: MouseEvent<HTMLAnchorElement>) => void;
 };
 
 function preventNativeDrag(event: DragEvent) {
   event.preventDefault();
 }
 
-function SortableStamp({
-  stamp,
-  index,
-  isHoverPaused,
-  isDisabled,
-  slideMs,
-  onClick,
-}: SortableStampProps) {
+function SortableStamp({ stamp, index, isHoverPaused, isDisabled, slideMs }: SortableStampProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: stamp.id,
     disabled: isDisabled,
@@ -109,7 +93,6 @@ function SortableStamp({
         className={styles.handle}
         draggable={false}
         onDragStart={preventNativeDrag}
-        onClick={onClick}
         {...attributes}
         {...listeners}
         role={undefined}
@@ -146,7 +129,6 @@ export function SortableStampGrid({
   const slideMs = prefersReducedMotion ? 0 : SLIDE_MS;
   const [drag, setDrag] = useState<{ id: Stamp["id"]; isKeyboard: boolean } | null>(null);
   const [restingId, setRestingId] = useState<Stamp["id"] | null>(null);
-  const justDragged = useRef(false);
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: MOUSE_DRAG_DISTANCE_PX } }),
     useSensor(TouchSensor, {
@@ -180,7 +162,6 @@ export function SortableStampGrid({
       };
 
   function handleDragStart(event: DragStartEvent) {
-    justDragged.current = true;
     setDrag({
       id: String(event.active.id),
       isKeyboard: event.activatorEvent instanceof KeyboardEvent,
@@ -191,9 +172,6 @@ export function SortableStampGrid({
   function stopDragging() {
     setRestingId(drag?.id ?? null);
     setDrag(null);
-    setTimeout(() => {
-      justDragged.current = false;
-    });
   }
 
   function handleDragEnd(event: DragEndEvent) {
@@ -203,12 +181,6 @@ export function SortableStampGrid({
 
     if (ordered) {
       onMove(String(event.active.id), ordered);
-    }
-  }
-
-  function handleClick(event: MouseEvent<HTMLAnchorElement>) {
-    if (justDragged.current) {
-      event.preventDefault();
     }
   }
 
@@ -266,7 +238,6 @@ export function SortableStampGrid({
                 }
                 isDisabled={isSaving}
                 slideMs={slideMs}
-                onClick={handleClick}
               />
             ))}
           </ul>

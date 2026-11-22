@@ -43,9 +43,30 @@ describe("selection and editing", () => {
 
     expect(store.getState().interaction).toEqual({ kind: "text", id: TEXT.id, isEditing: true });
 
-    actions.stopEditing();
+    actions.finishEditing({ result: "cancel" });
 
     expect(store.getState().interaction).toEqual({ kind: "text", id: TEXT.id, isEditing: false });
+  });
+
+  it("saves the edited text when an edit finishes with a save", () => {
+    const store = createStore("with photo");
+    const { actions } = store.getState();
+
+    actions.startEditing(TEXT.id);
+    actions.finishEditing({ result: "save", text: "Santal 33" });
+
+    expect(store.getState().texts[0]?.text).toBe("Santal 33");
+  });
+
+  it("keeps a cancelled edit cancelled when the editor's blur saves after it", () => {
+    const store = createStore("with photo");
+    const { actions } = store.getState();
+
+    actions.startEditing(TEXT.id);
+    actions.finishEditing({ result: "cancel" });
+    actions.finishEditing({ result: "save", text: "Santal 33" });
+
+    expect(store.getState().texts[0]?.text).toBe("Le Labo");
   });
 
   it("keeps the edited text selected when the canvas is pressed, so the editor's blur can save it", () => {
@@ -102,14 +123,13 @@ describe("texts", () => {
     expect(store.getState().interaction).toEqual({ kind: "none" });
   });
 
-  it("changes a text's content and colour", () => {
+  it("changes a text's colour", () => {
     const store = createStore("without photo");
     const { actions } = store.getState();
 
-    actions.changeText(TEXT.id, "Santal 33");
     actions.setTextColor(TEXT.id, "#000000");
 
-    expect(store.getState().texts[0]).toMatchObject({ text: "Santal 33", fill: "#000000" });
+    expect(store.getState().texts[0]?.fill).toBe("#000000");
   });
 });
 
