@@ -63,7 +63,6 @@ export function AddFragranceForm({ defaultName, onAdd }: AddFragranceFormProps) 
 
     const formData = new FormData(event.currentTarget);
 
-    // A mutate callback doesn't run once the form has closed, so a late add can't replace the user's pick: https://tanstack.com/query/v5/docs/framework/react/guides/mutations#mutation-side-effects
     add.mutate(
       {
         brandName: readField(formData, "brandName"),

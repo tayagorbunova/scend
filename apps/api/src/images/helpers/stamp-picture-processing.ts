@@ -10,7 +10,6 @@ import type { EncodedImage } from "./photo-processing.ts";
 
 const PICTURE_WIDTH = STAMP_WIDTH * STAMP_EXPORT_SCALE;
 const PICTURE_HEIGHT = STAMP_HEIGHT * STAMP_EXPORT_SCALE;
-// Against decompression bombs: sharp's own default allows about 268 megapixels.
 export const MAX_STAMP_PICTURE_PIXELS = 2 * PICTURE_WIDTH * PICTURE_HEIGHT;
 const STAMP_PICTURE_QUALITY = 80;
 const STAMP_PICTURE_FORMATS = new Set(["png", "webp"]);

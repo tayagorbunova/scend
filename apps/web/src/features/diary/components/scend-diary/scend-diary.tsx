@@ -27,7 +27,6 @@ type ScendDiaryProps = {
   stampId: Stamp["id"];
 };
 
-// Two frames, so React Aria's own focus restore for closing overlays and pressed buttons runs first.
 function focusSoon(getElement: () => HTMLElement | null | undefined) {
   void afterTwoFrames().then(() => getElement()?.focus());
 }

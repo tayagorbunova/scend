@@ -17,7 +17,6 @@
 }
 
 .periodTitle[data-near-viewport] {
-  /* CSS Modules rename identifiers in view-transition-* values, but not inside custom properties. */
   --wear-period-list-transition-class: wear-log-shift;
 
   view-transition-name: var(--wear-period-list-name);

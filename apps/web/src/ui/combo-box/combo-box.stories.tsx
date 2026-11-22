@@ -65,7 +65,6 @@ function SearchableComboBox(args: SearchableComboBoxProps) {
 const meta = {
   component: ComboBox,
   parameters: {
-    // axe's label-in-name rule counts an option's description as part of its label.
     a11y: {
       config: {
         rules: [

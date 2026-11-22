@@ -1,6 +1,5 @@
 .thumbnail {
   --loading-pulse-duration: 1.4s;
-  /* Pulsing from the first frame looked like flicker on fast connections. */
   --loading-pulse-delay: 400ms;
   --loading-pulse-opacity: 0.62;
 
@@ -37,7 +36,6 @@
   visibility: hidden;
 }
 
-/* Opacity, not visibility, so the alt text still names the link. */
 .thumbnail[data-status="failed"] .picture {
   opacity: 0;
 }

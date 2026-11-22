@@ -40,7 +40,6 @@ function getTextStyle(text: StampText) {
 export function InlineTextEditor({ text, instructionsId, onFinish }: InlineTextEditorProps) {
   const [draft, setDraft] = useState(text.text);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  // Moving focus back to the canvas blurs the textarea, which would finish a second time.
   const isFinishedRef = useRef(false);
 
   useEffect(() => {

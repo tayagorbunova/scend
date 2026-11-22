@@ -47,7 +47,6 @@
   opacity: 0;
 }
 
-/* The logo stays in px so that large text doesn't push the stamp over the wordmark. */
 .wordmark {
   position: relative;
   width: 96px;

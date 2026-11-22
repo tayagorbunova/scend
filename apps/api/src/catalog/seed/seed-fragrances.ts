@@ -3,7 +3,6 @@ import { CONCENTRATIONS, FRAGRANCE_TEXT_MAX_LENGTH } from "@scend/contracts";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { z } from "zod";
-// Node runs this file without a build, and its type stripping can't handle the decorators in the config index.
 import { parseDatabaseUrl } from "../../config/config.ts";
 import { normalizeSearchText } from "../helpers/normalize-search-text.ts";
 import {

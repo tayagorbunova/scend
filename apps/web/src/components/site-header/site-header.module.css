@@ -1,5 +1,4 @@
 .siteHeader {
-  /* CSS Modules rename identifiers in view-transition-* values, but not inside custom properties. */
   --site-header-transition-name: site-header;
 
   display: flex;
@@ -10,8 +9,6 @@
   padding: var(--space-6) var(--space-6) 0;
   view-transition-name: var(--site-header-transition-name);
 }
-
-/* The nav's links pad their focus ring; pulling the nav back lines its dashes up with the logo. */
 
 .nav {
   min-width: 0;
@@ -34,8 +31,6 @@
     overscroll-behavior: contain;
     pointer-events: none;
   }
-
-  /* Clicks on the header's empty space reach the page below, so they still close an open panel. */
 
   .siteHeader > * {
     pointer-events: auto;

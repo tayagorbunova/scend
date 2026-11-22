@@ -102,7 +102,6 @@ function SortableStamp({
       data-gap={isDragging}
       {...{ [STAMP_ID_ATTRIBUTE]: stamp.id }}
     >
-      {/* dnd-kit makes its handle a "button"; the stamp stays a link that the instructions describe. */}
       <StampLink
         stamp={stamp}
         index={index}
@@ -142,7 +141,6 @@ export function SortableStampGrid({
   onMove,
 }: SortableStampGridProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
-  // dnd-kit's own ids count up separately on the server and in the browser, so the instructions' id must come from React.
   const dndId = useId();
   const isHoverPausedAfterNavigation = useHoverPausedAfterNavigation();
   const slideMs = prefersReducedMotion ? 0 : SLIDE_MS;
@@ -193,7 +191,6 @@ export function SortableStampGrid({
   function stopDragging() {
     setRestingId(drag?.id ?? null);
     setDrag(null);
-    // The click comes right after the release, before this runs.
     setTimeout(() => {
       justDragged.current = false;
     });
@@ -231,7 +228,6 @@ export function SortableStampGrid({
   }
 
   if (active) {
-    // dnd-kit lands the drop on its first child's box, so the lift's scale goes on the one inside.
     lifted = (
       <div className={styles.liftedFrame} data-keyboard={drag?.isKeyboard}>
         <div className={styles.lifted} {...{ [LIFTED_ATTRIBUTE]: true }}>

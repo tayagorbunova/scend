@@ -16,7 +16,6 @@ function transitionName(isNamed: boolean, property: string, name: string) {
   return isNamed ? ({ [property]: name } as CSSProperties) : undefined;
 }
 
-// Named transitions belong to History's own page; elsewhere they'd animate apart from their panel.
 export function WearPeriodList({ periods, transitions, renderWear }: WearPeriodListProps) {
   const markNearViewport = useNearViewportMarker();
   const isNamed = transitions === "named";

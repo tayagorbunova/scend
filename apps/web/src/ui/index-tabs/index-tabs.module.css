@@ -1,15 +1,9 @@
-/*
- * A parent can lift the tab list out of the flow and stand it on an edge, as the fragrance card does
- * on its band: --index-tabs-list-position, --index-tabs-edge (the edge's distance from the top of the
- * positioned ancestor) and --index-tabs-list-padding.
- */
 .tabs {
   --index-tabs-height: 2.25rem;
   --index-tabs-tab-padding: 1.25rem;
   --index-tabs-drop: 0.625rem;
   --index-tabs-lift: 4px;
   --index-tabs-radius: var(--radius-xs);
-  /* Mixed in OKLab: in OKLCH, white's hue of 0 would pull a coloured background toward pink. */
   --index-tabs-paper: color-mix(in oklab, var(--color-surface) 55%, transparent);
 
   display: flex;

@@ -39,7 +39,6 @@
   padding-inline: var(--space-6);
 }
 
-/* Keeps the text clear of the part of the stamp below the band; further down, text runs full width. */
 .header::before {
   content: "";
   float: right;
@@ -58,7 +57,6 @@
   overflow-wrap: break-word;
 }
 
-/* The heading takes focus from code to anchor the panel; it isn't a control, so it draws no ring. */
 .name:focus-visible {
   outline: var(--focus-ring-width) solid transparent;
 }
@@ -85,7 +83,6 @@
   overflow-wrap: break-word;
 }
 
-/* After the heading in the DOM, so Tab from the focused heading reaches it first. */
 .nav {
   position: absolute;
   top: var(--space-4);

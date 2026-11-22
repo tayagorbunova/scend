@@ -8,7 +8,6 @@ import type { ApiPath } from "@/lib/api/request";
 import { requestFromServer } from "@/lib/api/request-from-server";
 import { LOGIN_ROUTE } from "@/lib/routes";
 
-// Server components can't pass a refreshed session cookie on to the browser, so only the browser refreshes it.
 const SESSION_PATH = "/api/auth/get-session?disableRefresh=true";
 
 const UNAUTHORIZED_STATUS = 401;

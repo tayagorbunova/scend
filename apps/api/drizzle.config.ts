@@ -6,7 +6,6 @@ export default defineConfig({
   schema: "./src/**/*.schema.ts",
   out: "./drizzle",
   dbCredentials: {
-    // A getter so knip can load this file to find the schema without the environment.
     get url() {
       return parseDatabaseUrl(process.env);
     },

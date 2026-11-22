@@ -6,7 +6,6 @@ import { createTestApp } from "../support/create-test-app.ts";
 import { WEB_ORIGIN } from "../support/test-environment.ts";
 
 const SIGN_IN_ATTEMPTS = 10;
-// More than Better Auth's default limit of 100 requests per 10 seconds for routes without their own rule.
 const SESSION_CHECKS = 150;
 
 describe("rate limits", () => {

@@ -158,7 +158,6 @@ export function deleteStamp(user: TestUser, id: string) {
   return user.agent.delete(`/stamps/${id}`).set("Origin", WEB_ORIGIN);
 }
 
-// Lists every stamp the user has, saved and drafts, for checks that don't care about status.
 export async function listAllStamps(user: TestUser) {
   const lists = await Promise.all(
     STAMP_STATUSES.map(async (status) => {

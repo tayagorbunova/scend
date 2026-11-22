@@ -159,7 +159,6 @@
     }
   }
 
-  /* A keyboard press keeps focus-visible, so only pointer presses sink. */
   .button[data-pressed]:not([data-focus-visible]) {
     transform: translateY(1px);
     transition-duration: var(--duration-quick);

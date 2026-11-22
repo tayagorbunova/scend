@@ -6,7 +6,6 @@ import { getPhotoUploadMessage } from "./diary-messages";
 
 type UploadingPhoto = Extract<DraftPhoto, { status: "uploading" }>;
 
-// A file the browser can't decode still needs a preview box; the upload then fails with its own message.
 const UNREADABLE_SIZE = { width: 1, height: 1 };
 
 async function measurePhoto(file: File) {

@@ -1,6 +1,6 @@
 # Scend working agreement
 
-Scend's own rules. The user's shared standards in `~/personal/taya-dev-standards` load in every project and apply here too; where they conflict, these win. Rules for one part of the app are in `.claude/rules/` and load when you work on its files. `ARCHITECTURE.md` describes how the apps fit together.
+Scend's own rules. The user's shared standards in `~/personal/taya-dev-standards` load in every project and apply here too; where they conflict, these win. Rules for one part of the app are in `.claude/rules/` and load when you work on its files. `ARCHITECTURE.md` describes how the apps fit together. `docs/decisions.md` holds the non-obvious decisions behind specific files, since the code has no comments: read the entries for the files you change.
 
 ## Code
 

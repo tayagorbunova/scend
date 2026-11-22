@@ -12,7 +12,6 @@ function sendError(response: ServerResponse, status: number, body: ApiErrorBody)
   response.end(JSON.stringify(body));
 }
 
-// Better Auth's node adapter reads request bodies with no size limit, so the size is checked here first.
 function rejectUncheckedBody(request: IncomingMessage, response: ServerResponse) {
   const declaredLength = request.headers["content-length"];
 

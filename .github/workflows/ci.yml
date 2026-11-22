@@ -9,7 +9,6 @@ permissions:
   contents: read
 
 concurrency:
-  # Unique per push to main, because GitHub cancels a queued run when a newer one joins its group
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
@@ -28,7 +27,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - run: pnpm format:check
-      # Before lint: it generates Next's route types that type-aware lint rules read
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm knip
@@ -60,7 +58,6 @@ jobs:
           node-version-file: .nvmrc
       - run: pnpm install --frozen-lockfile
 
-      # Not cached: Playwright says restoring takes about as long as downloading (https://playwright.dev/docs/ci)
       - run: pnpm exec playwright install --with-deps chromium
         working-directory: apps/web
       - run: pnpm test

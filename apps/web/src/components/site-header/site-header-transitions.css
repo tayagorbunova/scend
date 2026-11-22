@@ -1,5 +1,3 @@
-/* The header stays on screen and animates live while the page under it changes. */
-
 ::view-transition-group(site-header),
 ::view-transition-new(site-header) {
   animation: none;

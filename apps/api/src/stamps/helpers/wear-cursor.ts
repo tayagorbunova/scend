@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-// createdAt travels as Postgres text so its microseconds survive; a JS Date would round them away.
 const cursorSchema = z.object({
   wornOn: z.iso.date(),
   createdAt: z.string().min(1).max(64),

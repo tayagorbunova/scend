@@ -30,7 +30,6 @@ export function useImage(
       setLoaded({ src, image: null, status: "error" });
     };
 
-    // Without CORS, the canvas becomes tainted and can't be exported.
     image.crossOrigin = "anonymous";
     image.src = src;
 

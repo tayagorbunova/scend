@@ -3,7 +3,6 @@ import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import { CrackedPictureIcon } from "@/ui/icons";
 import styles from "./failed-stamp-picture.module.css";
 
-// Measured: at 15% the error red keeps 4.5:1 on every stamp colour down to #2b2b2b.
 const STAMP_TINT_PERCENT = 15;
 
 type FailedStampPictureProps = {
