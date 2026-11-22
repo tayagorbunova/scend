@@ -80,7 +80,6 @@
       transform var(--duration-fast) var(--easing-out-strong);
   }
 
-  /* A keyboard press keeps focus-visible, so only pointer presses sink. */
   .iconButton[data-pressed]:not([data-focus-visible]) {
     transform: translateY(1px);
     transition-duration: var(--duration-quick);

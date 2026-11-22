@@ -15,7 +15,6 @@ export async function lockSavedStamps(
     return;
   }
 
-  // A move renumbers all saved stamps under this lock; taking it first keeps the two from deadlocking.
   await lockCollectionOrder(tx, userId);
 
   const rows = await tx

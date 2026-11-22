@@ -1,0 +1,100 @@
+# Decisions
+
+Non-obvious decisions behind the code, moved here from code comments on 21 November 2026. Code has no comments, so a decision the code can't show gets an entry here, under the file it applies to.
+
+## API
+
+### Auth
+
+- `src/auth/create-auth.ts`, `disableOriginCheck: false`: Better Auth turns its origin check off when `NODE_ENV` is "test" or `TEST` is set, so it's set explicitly.
+- `src/auth/mount-auth.ts`, `rejectUncheckedBody`: Better Auth's node adapter reads request bodies with no size limit, so the size is checked before the request reaches it.
+- `src/configure-app.ts`: Better Auth reads the raw request body, so JSON parsing is added after its routes are mounted.
+- `test/auth/session.e2e-spec.ts`: Better Auth allows 3 sign-ups per 10 seconds from one IP, and every test request comes from 127.0.0.1.
+- `test/auth/rate-limits.e2e-spec.ts`, `SESSION_CHECKS = 150`: more than Better Auth's default limit of 100 requests per 10 seconds for routes without their own rule.
+
+### Images
+
+- `MAX_PHOTO_PIXELS` (`photo-processing.ts`) and `MAX_STAMP_PICTURE_PIXELS` (`stamp-picture-processing.ts`) guard against decompression bombs. sharp's own default allows about 268 megapixels.
+- `CUTOUT_QUALITY = 80` (`photo-processing.ts`), measured: WebP at 80 is 32–44% smaller for 0.1–0.2 s, while re-encoding Photoroom's PNG costs 0.7–1.4 s more.
+- `DIARY_PHOTO_SIDE = 1600` (`photo-processing.ts`): a diary photo can span the 51 rem panel, about 1600 device pixels on a 2× screen.
+- `cutout-warning.ts`, measured: real bottles kept 11–43% of the photo and a blank wall 97%, which sets `NEARLY_EMPTY_SHARE` and `BARELY_CHANGED_SHARE`. Good cutouts scored up to 0.5 and failed ones 1.0, which sets `UNCERTAIN_SCORE = 0.7`.
+- `test/images/photos.e2e-spec.ts`, simultaneous uploads: saving a usage row checks its user row, so locking the user row holds every upload right after its limit check.
+
+### Stamps
+
+- Lock order: a move renumbers all saved stamps under `lockCollectionOrder`. Every transaction that also locks stamp rows takes that lock first, so the two can't deadlock. This applies in `lock-saved-stamps.ts`, in `StampsService.updateStamp`, and in `StampsService.saveChanges` when the status changes.
+- `wear-cursor.ts`: `createdAt` travels as Postgres text so its microseconds survive. A JS `Date` would round them away.
+
+## Web
+
+### Auth
+
+- `features/auth/helpers/server-session.ts`, `disableRefresh=true`: server components can't pass a refreshed session cookie on to the browser, so only the browser refreshes it.
+
+### Data fetching
+
+- `lib/query/get-query-client.ts`: one client per browser tab, in a module variable. A client kept in state would be thrown away if the first render suspends.
+- `lib/stamps/stamp-queries.ts`, `EDITED_STAMP_GC_TIME = 1000`: React Query raises `gcTime` to at least 1000 ms for suspending queries (`@tanstack/react-query`, `build/modern/suspense.js`). A shorter time would drop a copy handed over from the server before the editor reads it.
+- `dropEditedStampsWhenClosed` sets a key default rather than a query option, because a query handed over from the server takes its key's defaults.
+- `STAMP_STALE_TIME` stays well under the two hours stamp picture links are signed for (`SIGNED_URL_LIFETIME_SECONDS` in `apps/api/src/storage/storage.service.ts`).
+- `seedStamp` writes the list's copy with `updatedAt: 0`, which marks it stale: the panel shows it at once and refetches behind it.
+- `features/wear-log/helpers/wears-query.ts`: one fragrance's wears sit under the `["wears"]` key too, so a write that refreshes every wear refreshes them as well.
+
+### Collection
+
+- `sortable-stamp-grid.tsx`: dnd-kit makes its handle a "button", so the stamp stays a link, and the screen reader instructions describe it.
+- `sortable-stamp-grid.tsx`, `useId` for dnd-kit's id: dnd-kit's own ids count up separately on the server and in the browser, so the instructions' id must come from React.
+- `sortable-stamp-grid.tsx`, lifted stamp: dnd-kit lands the drop on its first child's box, so the lift's scale goes on the element inside.
+- `stamp-thumbnail.tsx`, the `"unknown"` status never hides the picture: before hydration a cached image may already be painted.
+- `stamp-thumbnail.module.css`: a failed picture is hidden with opacity, not visibility, so its alt text still names the link.
+- `stamp-thumbnail.module.css`, `--loading-pulse-delay: 400ms`: pulsing from the first frame looked like flicker on fast connections.
+- `fragrance-card.module.css`, `.header::before`: a float that keeps the text clear of the part of the stamp below the band. Further down, the text runs full width.
+- `fragrance-card.module.css`, `.nav` comes after the heading in the DOM, so Tab from the focused heading reaches it first.
+- `folder-envelope.module.css`, `filter: opacity(1)`: makes the element a [backdrop root](https://drafts.fxtf.org/filter-effects-2/#BackdropRoot), so the frost blurs the same with or without a view-transition name.
+
+### Editor
+
+- `caption-handle.tsx`, `SELECTION_BLUE`: Konva Transformer's default anchor colour, so the grip matches the selection box.
+- `use-image.ts`, `crossOrigin = "anonymous"`: without CORS the canvas becomes tainted and can't be exported.
+- `cache-node.ts`: filters only apply to cached nodes, and the cache must stay sharp under the node's own scale and the 2× export. Noise regrains every cached pixel on each slider step, so no node's cache is allowed to outgrow the whole stamp's.
+- `use-editor-font.ts`: [canvas text doesn't redraw when a font arrives](https://konvajs.org/docs/sandbox/Custom_Font.html), so the editor waits for the font. Only the first family is loaded, because the family list also names next/font's `local(Arial)` fallback and `load()` rejects if any face fails.
+- `add-fragrance-form.tsx`: the success handler is passed to `mutate`, because [a mutate callback doesn't run once the form has closed](https://tanstack.com/query/v5/docs/framework/react/guides/mutations#mutation-side-effects), so a late add can't replace the user's pick.
+- `failed-stamp-picture.tsx`, `STAMP_TINT_PERCENT = 15`, measured: at 15% the error red keeps 4.5:1 contrast on every stamp colour down to `#2b2b2b`.
+
+### Diary
+
+- `scend-diary.tsx` (`updateThenFocus`) and `use-entry-editing.ts` (before `onClosed`) apply the state change with `flushSync`, then move focus. React Aria only restores focus to a closed popover's trigger when focus has fallen to the page body, so focus moved straight after the change stays where it was put.
+- `photo-grid.tsx`, `FLEX_GROW_SCALE = 100`: [flex hands out only part of the free space](https://www.w3.org/TR/css-flexbox-1/#flex-grow-property) when the grow values add up to less than 1.
+
+### Wear log
+
+- `group-by-period.ts`: calendar periods, because they never overlap, unlike rolling ones such as "Last 30 days". Period keys become view transition names, which can't contain spaces.
+- `wear-period-list.tsx`: named transitions are used only on History's own page. Elsewhere they'd animate apart from their panel.
+- `fragrance-log-view.stories.tsx` and `wear-history-view.stories.tsx`, `STORY_NOW`: a fixed Thursday, so every kind of period heading shows whatever today's date is.
+- `ticket.module.css`: a ticket with a stub on the right, its paper a light blend of white into the page. It has no outline until a parent sets `--ticket-ink` and `--ticket-outline-width`, for example to show focus. A parent can set `--ticket-white` to blend in more white, as the fragrance card's blank ticket does.
+- `ticket.module.css`, `.outline`: two layers. `::after` is the paper and `::before` a ring around it. The paper is inset by the ring's width, with half-circle notches that much wider, so the ring follows the notches. The perforation's slits are painted on the paper.
+- `ticket.module.css`, forced colours: the paper is painted the page colour, which hides the ticket, so it gets a thin outline.
+- `wear-entry.module.css`, `--stamp-pile-size` (6.35 rem narrow, 6.7 rem wide): the approved ticket design had 6 rem stamps with 1 rem and 1.5 rem padding. The ticket now has 0.75 rem and 1 rem padding, and the stamp grows into the height the smaller padding frees, so every ticket keeps the approved height. Stamps are 0.7 as wide as tall.
+- `ticket-link.module.css`: focus redraws the ticket's own outline, so the link keeps a transparent outline for forced colours. Firefox before 121 has no `:has()`, so it can't redraw the ticket, and the link draws the ring instead.
+
+### Shared UI and layout
+
+- Panel headings (`fragrance-card`, `editor-screen`, `stamp-not-found`, `start-screen`, `panel-error`): the heading takes focus from code to anchor the panel. It isn't a control, so its focus outline is transparent.
+- View transition names and classes set through custom properties (`site-header`, `wear-period-list`, `wear-prompt`): CSS Modules rename identifiers in `view-transition-*` values, but not inside custom properties.
+- `site-header-transitions.css`: the header gets no view transition animation, so it stays on screen and animates live while the page under it changes.
+- `site-header.module.css`, `.nav` negative margin: the nav's links pad their focus ring, and pulling the nav back lines its dashes up with the logo.
+- `site-header.module.css`, `pointer-events`: clicks on the header's empty space reach the page below, so they still close an open panel.
+- `login-layout.module.css`, the logo's `.wordmark` and `.stamp` widths stay in px, so large text doesn't push the stamp over the wordmark.
+- `button.module.css` and `icon-button.module.css`: a keyboard press keeps `focus-visible`, so only pointer presses sink.
+- `index-tabs.module.css`: a parent can lift the tab list out of the flow and stand it on an edge, as the fragrance card does on its band, with `--index-tabs-list-position`, `--index-tabs-edge` (the edge's distance from the top of the positioned ancestor) and `--index-tabs-list-padding`.
+- `index-tabs.module.css`, `--index-tabs-paper` mixes in OKLab: in OKLCH, white's hue of 0 would pull a coloured background toward pink.
+- `page-nav.module.css`: other pages show a short flat dash. The current page's dash is wider, bent into a wave, and pushes its label right. Arriving, the line widens and pushes the label at once, then bends into a wave. Leaving, the wave flattens first, then the line shrinks back and the label returns.
+- `slider.module.css`, `transform-origin: 0 0`: React Aria centres the thumb with an inline `translate(-50%, -50%)`, which runs before the scale.
+
+## Tooling
+
+- `apps/api/drizzle.config.ts` reads the database URL through a getter, so the environment is read only when a command needs the database. knip loads the file from the repo root without `DATABASE_URL` to find the schema files, and a plain value would make that load fail.
+- `apps/web/vitest.config.ts`: the Storybook project defines `NEXT_PUBLIC_API_URL`. Stories never send requests, but the browser API client checks the address when it loads.
+- CI concurrency group: unique per push to main, because GitHub cancels a queued run when a newer one joins its group.
+- CI runs `typecheck` before `lint`, because typecheck generates Next's route types that type-aware lint rules read.
+- CI doesn't cache Playwright's browsers: [Playwright says](https://playwright.dev/docs/ci) restoring takes about as long as downloading.

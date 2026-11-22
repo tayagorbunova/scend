@@ -6,7 +6,6 @@ import { createSignUpBody } from "./auth-requests.ts";
 import { createTestApp } from "../support/create-test-app.ts";
 import { WEB_ORIGIN } from "../support/test-environment.ts";
 
-// Better Auth allows 3 sign-ups per 10 seconds from one IP, and every request here comes from 127.0.0.1.
 describe("sign-up", () => {
   let app: NestExpressApplication;
 

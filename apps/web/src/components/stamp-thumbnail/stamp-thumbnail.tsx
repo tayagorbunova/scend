@@ -15,7 +15,6 @@ import { getStampLabel } from "./get-stamp-label";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import styles from "./stamp-thumbnail.module.css";
 
-// "unknown" never hides the picture: before hydration a cached image may already be painted.
 type ThumbnailStatus = "unknown" | "loading" | "loaded" | "failed";
 
 type StampThumbnailProps = {

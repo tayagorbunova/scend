@@ -18,10 +18,6 @@
   }
 }
 
-/*
- * The stamp grows into the space the ticket's smaller padding leaves on narrow tickets, so every
- * ticket keeps the height it had with 1rem and 1.5rem padding. Stamps are 0.7 as wide as tall.
- */
 .layout {
   --stamp-pile-size: 6.35rem;
 

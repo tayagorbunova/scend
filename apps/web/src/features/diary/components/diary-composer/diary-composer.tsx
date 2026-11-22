@@ -16,6 +16,7 @@ import styles from "./diary-composer.module.css";
 
 const TOO_MANY_PHOTOS_MESSAGE = `An entry can hold up to ${DIARY_PHOTOS_MAX} photos. Remove some to continue.`;
 const PHOTOS_LABEL = "Photos in this entry";
+const SQUARE = { width: 1, height: 1 };
 
 function focusAtEnd(textarea: HTMLTextAreaElement) {
   textarea.focus();
@@ -140,8 +141,7 @@ export function DiaryComposer(props: DiaryComposerProps) {
       const gridPhotos = draft.photos.map((photo) => ({
         id: photo.key,
         url: photo.previewUrl,
-        width: photo.width,
-        height: photo.height,
+        ...(photo.size ?? SQUARE),
       }));
 
       return (
@@ -166,8 +166,7 @@ export function DiaryComposer(props: DiaryComposerProps) {
               className={styles.preview}
               src={photo.previewUrl}
               alt={`Photo ${index + 1}`}
-              width={photo.width}
-              height={photo.height}
+              {...(photo.size ?? SQUARE)}
               unoptimized
             />
             {renderPhotoControls(photo, index, { place: "thumbnail" })}

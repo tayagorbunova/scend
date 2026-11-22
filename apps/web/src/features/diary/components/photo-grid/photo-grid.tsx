@@ -6,7 +6,6 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import { arrangePhotoRows } from "./arrange-photo-rows";
 import styles from "./photo-grid.module.css";
 
-// Flex hands out only part of the free space when the grow values add up to less than 1: https://www.w3.org/TR/css-flexbox-1/#flex-grow-property
 const FLEX_GROW_SCALE = 100;
 
 type GridPhoto = {

@@ -1,5 +1,4 @@
 .prompt {
-  /* CSS Modules rename identifiers in view-transition-* values, but not inside custom properties. */
   --wear-prompt-transition-name: wear-log-prompt;
   --wear-prompt-transition-class: wear-log-shift;
 

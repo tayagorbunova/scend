@@ -8,7 +8,6 @@ export function getQueryClient() {
     return new QueryClient();
   }
 
-  // One client per browser tab: a client kept in state would be thrown away if the first render suspends.
   if (!browserQueryClient) {
     browserQueryClient = new QueryClient();
     dropEditedStampsWhenClosed(browserQueryClient);

@@ -3,8 +3,7 @@ import type { DiaryPhoto } from "@scend/contracts";
 export type DraftPhotoPreview = {
   key: string;
   previewUrl: string;
-  width: number;
-  height: number;
+  size: Pick<DiaryPhoto, "width" | "height"> | null;
 };
 
 export type DraftPhoto =

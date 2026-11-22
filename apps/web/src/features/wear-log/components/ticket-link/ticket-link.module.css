@@ -7,7 +7,6 @@
   --ticket-outline-width: var(--focus-ring-width);
 }
 
-/* Focus redraws the ticket's own outline, so the link keeps a transparent one for forced colours. */
 .link {
   position: absolute;
   inset: 0;
@@ -19,7 +18,6 @@
   outline-offset: 0;
 }
 
-/* Firefox before 121 has no :has(), so it can't redraw the ticket; the link draws the ring instead. */
 @supports not selector(:has(*)) {
   .link:focus-visible {
     outline-color: var(--color-focus-ring);

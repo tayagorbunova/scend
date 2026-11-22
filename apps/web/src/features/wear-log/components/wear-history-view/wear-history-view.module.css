@@ -9,7 +9,6 @@
   gap: var(--space-4);
 }
 
-/* Holds the first heading's place while loading, so the list doesn't jump when it arrives. */
 .skeletonTitle {
   width: 5rem;
   border-radius: var(--radius-sm);
@@ -47,7 +46,6 @@
   }
 }
 
-/* What replaces the skeleton fades in, like the collection's stamps, instead of cutting in. */
 @media (prefers-reduced-motion: no-preference) {
   .notice {
     animation: appear var(--duration-medium) var(--easing-out);

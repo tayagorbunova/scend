@@ -20,7 +20,6 @@ import { VisuallyHidden } from "@/ui/visually-hidden";
 import { exportStampPicture } from "../../../saving/helpers/export-stamp-picture";
 import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
 import { selectIsEditingText, selectSelectedText } from "../../../state/editor-selectors";
-import type { StampText } from "../../../types/editor-state";
 import { getContentTransform } from "../../../helpers/border-layout";
 import { CanvasBackground } from "../canvas-background/canvas-background";
 import { CanvasBorder } from "../canvas-border/canvas-border";
@@ -102,12 +101,8 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
     }
   }
 
-  function handleEditFinish(id: StampText["id"], finish: EditFinish) {
-    if (finish.result === "save") {
-      actions.changeText(id, finish.text);
-    }
-
-    actions.stopEditing();
+  function handleEditFinish(finish: EditFinish) {
+    actions.finishEditing(finish);
 
     if (finish.via === "keyboard") {
       canvasRef.current?.focus({ preventScroll: true });
@@ -233,7 +228,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
               key={editingText.id}
               text={editingText}
               instructionsId={inlineInstructionsId}
-              onFinish={(finish) => handleEditFinish(editingText.id, finish)}
+              onFinish={handleEditFinish}
             />
           </div>
         )}

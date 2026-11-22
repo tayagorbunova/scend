@@ -417,7 +417,6 @@ describe("uploading a photo", () => {
       const client = new Client({ connectionString: TEST_DATABASE_URL });
       await client.connect();
 
-      // Saving a usage row checks its user row, so locking it holds every upload after its limit check.
       await client.query("begin");
       await client.query("select 1 from users where id = $1 for update", [user.id]);
       const uploads = Promise.all(

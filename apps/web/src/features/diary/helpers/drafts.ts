@@ -10,8 +10,7 @@ export function draftFromEntry(entry: DiaryEntry): Draft {
       status: "ready",
       key: photo.id,
       previewUrl: photo.url,
-      width: photo.width,
-      height: photo.height,
+      size: { width: photo.width, height: photo.height },
       photo,
     })),
   };

@@ -300,7 +300,6 @@ export class StampsService {
   ) {
     try {
       return await this.database.db.transaction(async (tx) => {
-        // Taken before the stamp's row, as a move takes it before the rows it renumbers.
         if (changes.status !== undefined) {
           await lockCollectionOrder(tx, userId);
         }

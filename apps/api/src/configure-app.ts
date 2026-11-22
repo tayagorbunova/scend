@@ -16,7 +16,6 @@ export function configureApp(app: NestExpressApplication) {
 
   mountAuth(app);
 
-  // Better Auth reads the raw request body, so JSON parsing starts after its routes.
   app.useBodyParser("json");
 
   app.useGlobalPipes(new StandardSchemaValidationPipe());

@@ -21,7 +21,6 @@ const STAMPS_BY_ID = new Map<Stamp["id"], Stamp>(
   [...STORY_STAMPS, LONG_NAME, OTHER_SCRIPT].map((stamp) => [stamp.id, stamp]),
 );
 
-// A fixed Thursday, so every kind of heading shows whatever the date is.
 const STORY_NOW = new Date(2026, 10, 12, 12);
 
 function periods(wears: Wear[]) {

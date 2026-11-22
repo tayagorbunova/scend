@@ -16,8 +16,6 @@ function startOfWeek(now: Date) {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysSinceMonday);
 }
 
-// Calendar periods never overlap, unlike rolling ones such as "Last 30 days".
-// Keys become view transition names, which can't contain spaces.
 function findPeriod(wornOn: Wear["wornOn"], now: Date): Omit<WearPeriod, "wears"> {
   const date = parseWornOn(wornOn);
 

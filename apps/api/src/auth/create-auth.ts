@@ -65,7 +65,6 @@ export function createAuth(config: Config, db: Database) {
       updateAge: SESSION_UPDATE_INTERVAL_SECONDS,
     },
     advanced: {
-      // Better Auth turns the origin check off when NODE_ENV is "test" or TEST is set.
       disableOriginCheck: false,
       database: { generateId: "uuid" },
       ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },

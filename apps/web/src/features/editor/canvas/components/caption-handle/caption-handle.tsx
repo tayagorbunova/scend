@@ -11,7 +11,6 @@ import type { StampBorder } from "../../../types/editor-state";
 
 const GRIP = { width: 32, height: 8, hitWidth: 48, hitHeight: 16 };
 
-// Konva Transformer's default anchor colour, so the grip matches the selection box.
 const SELECTION_BLUE = "rgb(0, 161, 255)";
 
 type CaptionHandleProps = {

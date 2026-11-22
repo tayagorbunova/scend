@@ -5,11 +5,9 @@ import type { LoadStatus } from "../helpers/load-status";
 export function useEditorFont() {
   const [status, setStatus] = useState<LoadStatus>("loading");
 
-  // Canvas text doesn't redraw when a font arrives: https://konvajs.org/docs/sandbox/Custom_Font.html
   useEffect(() => {
     let isCancelled = false;
 
-    // The family list also names next/font's local(Arial) fallback, and load() rejects if any face fails.
     const [family] = fraunces.style.fontFamily.split(",");
 
     document.fonts
