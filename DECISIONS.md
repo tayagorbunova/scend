@@ -4,6 +4,12 @@ Non-obvious decisions behind the code, moved here from code comments on 21 Novem
 
 ## API
 
+### App
+
+- `src/main.ts`, `KEEP_ALIVE_TIMEOUT_MS = 65_000`: Node closes idle connections after 5 s, and a load balancer that keeps them longer (AWS ALB: 60 s) sometimes reuses a closed one and answers 502. `HEADERS_TIMEOUT_MS` must stay above it. Source: [Nest deployment docs](https://docs.nestjs.com/deployment).
+- `src/main.ts`, `bufferLogs`: the logger's format comes from the parsed config, which exists only after the app is created, so startup lines are held until the logger is set.
+- `src/health/health.module.ts`, `GRACEFUL_SHUTDOWN_MS`: after SIGTERM, terminus answers 503 on `/ready` for this long before Nest closes, so the host stops sending traffic first. 2 s is the NestJS skill's checked value, until the host is chosen. Each of those 503s is logged as an error by the global filter.
+
 ### Auth
 
 - `src/auth/create-auth.ts`, `disableOriginCheck: false`: Better Auth turns its origin check off when `NODE_ENV` is "test" or `TEST` is set, so it's set explicitly.
@@ -18,6 +24,7 @@ Non-obvious decisions behind the code, moved here from code comments on 21 Novem
 - `CUTOUT_QUALITY = 80` (`photo-processing.ts`), measured: WebP at 80 is 32–44% smaller for 0.1–0.2 s, while re-encoding Photoroom's PNG costs 0.7–1.4 s more.
 - `DIARY_PHOTO_SIDE = 1600` (`photo-processing.ts`): a diary photo can span the 51 rem panel, about 1600 device pixels on a 2× screen.
 - `cutout-warning.ts`, measured: real bottles kept 11–43% of the photo and a blank wall 97%, which sets `NEARLY_EMPTY_SHARE` and `BARELY_CHANGED_SHARE`. Good cutouts scored up to 0.5 and failed ones 1.0, which sets `UNCERTAIN_SCORE = 0.7`.
+- `cutout-warning.ts`, `countKeptPixels` lets sharp count so the event loop stays free: a JavaScript loop over a 2048 × 2048 alpha channel blocked it for about 28 ms, sharp for about 1.5 ms. sharp's `stats()` reads the input image, not the processed one, so the threshold runs in its own pass first.
 - `test/images/photos.e2e-spec.ts`, simultaneous uploads: saving a usage row checks its user row, so locking the user row holds every upload right after its limit check.
 
 ### Stamps

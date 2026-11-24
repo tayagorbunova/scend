@@ -58,6 +58,9 @@ const configSchema = z
   .transform((environment) => ({
     port: environment.PORT,
     webOrigin: environment.WEB_ORIGIN,
+    logs: {
+      json: environment.NODE_ENV === "production",
+    },
     database: {
       url: environment.DATABASE_URL,
     },
