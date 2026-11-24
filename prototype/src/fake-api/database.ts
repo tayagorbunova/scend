@@ -17,9 +17,24 @@ export type FakeDatabase = {
   wears: Wear[];
   diaryEntries: StoredDiaryEntry[];
   folders: StoredFolder[];
+  // The order the person dragged their saved stamps into; stamps not in it come first, newest first.
+  stampOrder?: Stamp["id"][];
 };
 
-export type StoredFolder = Pick<Folder, "id" | "name" | "color"> & { stampIds: Stamp["id"][]; createdAt: string };
+export type StoredFolder = Pick<Folder, "id" | "name" | "color"> & {
+  stampIds: Stamp["id"][];
+  createdAt: string;
+  order?: Stamp["id"][];
+};
+
+// Stamps keep their order from `order`; ones it doesn't list stay first, in the order they came.
+export function applyOrder<T extends { id: Stamp["id"] }>(items: T[], order: Stamp["id"][] | undefined) {
+  if (!order) {
+    return items;
+  }
+
+  return items.toSorted((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+}
 
 // URLs are found on each read: an uploaded photo's from the image store, a drawn starting photo's from its name.
 export type StoredDiaryPhoto = Omit<DiaryPhoto, "url"> & { drawing: string | null };

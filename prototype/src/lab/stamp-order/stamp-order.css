@@ -1,0 +1,64 @@
+.so-grid-area {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* No hover tilt while a stamp is being dragged, nor on the one that just landed. */
+.so-root[data-dragging="true"] .so-handle,
+.so-handle[data-hover-paused="true"] {
+  rotate: none;
+}
+
+/* The dragged stamp's own place shows where it will land. */
+.so-item[data-gap="true"] {
+  opacity: var(--so-gap-opacity);
+}
+
+.so-item,
+.so-handle {
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* dnd-kit does the dragging, so the browser's own link and image drag stays off. */
+.so-handle,
+.so-handle img {
+  -webkit-user-drag: none;
+}
+
+.so-lifted-frame {
+  width: var(--collection-stamp-width, 10rem);
+}
+
+.so-lifted-frame[data-keyboard="true"] .so-lifted {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.so-lifted {
+  --so-from-rotate: 0deg;
+
+  cursor: grabbing;
+  transform-origin: 50% 60%;
+}
+
+/* A mouse picks the stamp up mid hover tilt (stamp-tilt.module.css), so it straightens from there. */
+@media (hover: hover) {
+  .so-lifted {
+    --so-from-rotate: calc(4deg * var(--tilt-direction));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .so-lifted {
+    animation: so-lift var(--so-straighten) cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+
+@keyframes so-lift {
+  from {
+    scale: 1;
+    rotate: var(--so-from-rotate);
+  }
+}

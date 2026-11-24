@@ -1,8 +1,9 @@
 import type { Folder, FolderSummary, FolderSummaryList, Stamp, StampList, WriteFolderRequest } from "@scend/contracts";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
-import { StampGrid } from "@/features/collection/stamp-grid";
+import { OrderGrid } from "@/lab/stamp-order/order-grid";
+import { useExploration } from "@/lab/use-exploration";
 import { requestFromBrowser } from "@/lib/api/request-from-browser";
 import { Button } from "@/ui/button";
 import { DraftGrid } from "./draft-grid";
@@ -95,12 +96,19 @@ export function FolderShelf({ saved }: { saved: Stamp[] }) {
     .filter((stamp) => stamp.status === "draft")
     .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const [openId, setOpenId] = useState<string | null>(null);
+  const orderState = useExploration("stamp-order").current;
+  const firstFilledFolderId = folders.find((folder) => folder.total > 0)?.id ?? null;
   const [making, setMaking] = useState<Making | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [isWriting, setIsWriting] = useState(false);
   // Where the person tried to go while making or editing a folder with unsaved changes.
   const [leaving, setLeaving] = useState<{ kind: "open"; id: string } | { kind: "new" } | null>(null);
   const openFolder = useOpenFolder(openId);
+
+  // The stamp order's "In a folder" state opens the first folder with stamps.
+  useEffect(() => {
+    setOpenId(orderState === "folder" ? firstFilledFolderId : null);
+  }, [orderState, firstFilledFolderId]);
 
   // A name typed, a stamp picked or a colour chosen; for an edit, anything different from the saved folder.
   function hasChanges(current: Making) {
@@ -315,7 +323,7 @@ export function FolderShelf({ saved }: { saved: Stamp[] }) {
     }
 
     if (openId === null) {
-      return <StampGrid stamps={saved} />;
+      return <OrderGrid stamps={saved} folderId={null} />;
     }
 
     if (!openFolder) {
@@ -325,7 +333,7 @@ export function FolderShelf({ saved }: { saved: Stamp[] }) {
     return openFolder.stamps.length === 0 ? (
       <EmptyFolder name={openFolder.name} onAddStamps={() => startEditing(openFolder)} />
     ) : (
-      <StampGrid stamps={openFolder.stamps} />
+      <OrderGrid stamps={openFolder.stamps} folderId={openFolder.id} />
     );
   }
 
