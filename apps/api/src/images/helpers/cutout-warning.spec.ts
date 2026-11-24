@@ -94,6 +94,18 @@ describe("getCutoutWarning", () => {
       warning: "nearly_empty",
     },
     {
+      case: "a cutout at alpha 127",
+      cutout: { width: 400, height: 600, subjectOpacity: 127 / 255 },
+      uncertaintyScore: 0,
+      warning: "nearly_empty",
+    },
+    {
+      case: "a cutout at alpha 128",
+      cutout: { width: 400, height: 600, subjectOpacity: 128 / 255 },
+      uncertaintyScore: 0,
+      warning: "barely_changed",
+    },
+    {
       case: "just under 90% of the photo kept",
       cutout: { width: 400, height: 539 },
       uncertaintyScore: 0,

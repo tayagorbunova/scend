@@ -117,6 +117,19 @@ describe("parseConfig", () => {
       }),
     ).toThrow("BETTER_AUTH_URL");
   });
+
+  it("writes JSON logs only in production, where the host collects them", () => {
+    const local = parseConfig(ENVIRONMENT);
+    const production = parseConfig({
+      ...ENVIRONMENT,
+      NODE_ENV: "production",
+      BETTER_AUTH_URL: "https://api.scend.app",
+      WEB_ORIGIN: "https://scend.app",
+    });
+
+    expect(local.logs).toEqual({ json: false });
+    expect(production.logs).toEqual({ json: true });
+  });
 });
 
 describe("parseDatabaseUrl", () => {

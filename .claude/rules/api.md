@@ -13,5 +13,5 @@ paths:
 
 ## Tests
 
-- Every endpoint has tests. The session guard and the CSRF check are covered once for all endpoints in one table-driven test. Endpoint tests cover their own rules, status and error codes, and parse each response with its contract schema.
+- Every endpoint has tests. The session guard and the CSRF check are covered once for all endpoints in one table-driven test. A route that needs no session is marked `@Public()` and has its own test that it answers without one. Endpoint tests cover their own rules, status and error codes, and parse each response with its contract schema.
 - Pure logic with real edge cases gets unit tests.
