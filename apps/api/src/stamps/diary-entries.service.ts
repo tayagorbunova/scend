@@ -1,10 +1,12 @@
 import { HttpStatus, Injectable } from "@nestjs/common";
 import type { DiaryEntry, Stamp, WriteDiaryEntryRequest } from "@scend/contracts";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
-import type { SessionUser } from "../auth/index.ts";
-import { DatabaseService, type DatabaseTransaction } from "../database/index.ts";
-import { ApiException, findUniqueViolation } from "../errors/index.ts";
-import { ImagesService } from "../images/index.ts";
+import type { SessionUser } from "../auth/session-user.ts";
+import { DatabaseService } from "../database/database.service.ts";
+import type { DatabaseTransaction } from "../database/database-types.ts";
+import { ApiException } from "../errors/api.exception.ts";
+import { findUniqueViolation } from "../errors/find-postgres-error.ts";
+import { ImagesService } from "../images/images.service.ts";
 import {
   DIARY_PHOTO_IMAGE_ID_UNIQUE,
   diaryEntries,

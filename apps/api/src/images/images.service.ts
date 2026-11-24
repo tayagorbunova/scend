@@ -9,11 +9,15 @@ import {
   type UploadPhotoRequest,
 } from "@scend/contracts";
 import { and, eq, gt, inArray, sql } from "drizzle-orm";
-import type { SessionUser } from "../auth/index.ts";
-import { BackgroundRemover, type BackgroundRemovalResult } from "../background-removal/index.ts";
-import { DatabaseService, type DatabaseTransaction } from "../database/index.ts";
-import { ApiException } from "../errors/index.ts";
-import { StorageService } from "../storage/index.ts";
+import type { SessionUser } from "../auth/session-user.ts";
+import {
+  BackgroundRemover,
+  type BackgroundRemovalResult,
+} from "../background-removal/background-remover.ts";
+import { DatabaseService } from "../database/database.service.ts";
+import type { DatabaseTransaction } from "../database/database-types.ts";
+import { ApiException } from "../errors/api.exception.ts";
+import { StorageService } from "../storage/storage.service.ts";
 import { getCutoutWarning } from "./helpers/cutout-warning.ts";
 import { cutoutUsage, images } from "./images.schema.ts";
 import {

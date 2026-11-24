@@ -1,9 +1,9 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { Test } from "@nestjs/testing";
 import { AppModule } from "../../src/app.module.ts";
-import { BackgroundRemover } from "../../src/background-removal/index.ts";
+import { BackgroundRemover } from "../../src/background-removal/background-remover.ts";
 import { APP_OPTIONS, configureApp } from "../../src/configure-app.ts";
-import { StorageService } from "../../src/storage/index.ts";
+import { StorageService } from "../../src/storage/storage.service.ts";
 import { FakeBackgroundRemover } from "./fake-background-remover.ts";
 import { FakeStorage } from "./fake-storage.ts";
 

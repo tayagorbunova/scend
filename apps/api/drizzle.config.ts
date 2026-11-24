@@ -1,5 +1,5 @@
 import { defineConfig } from "drizzle-kit";
-import { parseDatabaseUrl } from "./src/config/standalone.ts";
+import { parseDatabaseUrl } from "./src/config/config.ts";
 
 export default defineConfig({
   dialect: "postgresql",

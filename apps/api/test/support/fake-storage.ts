@@ -1,4 +1,4 @@
-import type { StorageService } from "../../src/storage/index.ts";
+import type { StorageService } from "../../src/storage/storage.service.ts";
 
 type StoredFile = {
   body: Buffer;

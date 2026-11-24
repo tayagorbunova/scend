@@ -5,7 +5,7 @@ Scend's own rules. The user's shared standards in `~/personal/taya-dev-standards
 ## Code
 
 - ESLint and Prettier enforce formatting, braces, ternaries, file names, import boundaries and cycles, declaration order and element ids, so those rules aren't repeated here.
-- Feature code lives in its feature folder and is used from outside only through the folder's `index.ts`, plus a `server.ts` for server-only code (data fetchers, server components), so client code can import `index.ts` without pulling in server modules. Export only what is used outside the folder.
+- In the web app, feature code lives in its feature folder and is used from outside only through the folder's `index.ts`, plus a `server.ts` for server-only code (data fetchers, server components), so client code can import `index.ts` without pulling in server modules. Export only what is used outside the folder.
 - Code with a shared responsibility moves to a shared folder instead of being reached across features.
 - Shapes that cross the API boundary are Zod schemas in `@scend/contracts`, defined once when the feature is built and imported by both apps. UI-only and server-only types stay with their owners. Shared types never replace runtime validation at the API.
 

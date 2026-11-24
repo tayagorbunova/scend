@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import { CONFIG, type Config } from "../config/index.ts";
+import { CONFIG, type Config } from "../config/config.ts";
 
 export type PreparedPhoto = {
   data: Buffer;

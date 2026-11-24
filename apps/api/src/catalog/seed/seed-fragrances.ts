@@ -3,7 +3,7 @@ import { CONCENTRATIONS, FRAGRANCE_TEXT_MAX_LENGTH } from "@scend/contracts";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { z } from "zod";
-import { parseDatabaseUrl } from "../../config/standalone.ts";
+import { parseDatabaseUrl } from "../../config/config.ts";
 import { normalizeSearchText } from "../helpers/normalize-search-text.ts";
 import {
   upsertSharedFragrances,

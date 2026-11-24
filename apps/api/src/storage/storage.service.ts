@@ -7,7 +7,7 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { CONFIG, type Config } from "../config/index.ts";
+import { CONFIG, type Config } from "../config/config.ts";
 
 const SIGNED_URL_LIFETIME_SECONDS = 2 * 60 * 60;
 const CACHE_CONTROL = "private, max-age=3600";

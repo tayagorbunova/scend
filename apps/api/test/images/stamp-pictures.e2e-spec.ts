@@ -12,8 +12,8 @@ import {
 import { eq } from "drizzle-orm";
 import sharp from "sharp";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { DatabaseService } from "../../src/database/index.ts";
-import { cutoutUsage } from "../../src/images/index.ts";
+import { DatabaseService } from "../../src/database/database.service.ts";
+import { cutoutUsage } from "../../src/images/images.schema.ts";
 import { createTestApp } from "../support/create-test-app.ts";
 import { FakeBackgroundRemover } from "../support/fake-background-remover.ts";
 import { FakeStorage } from "../support/fake-storage.ts";

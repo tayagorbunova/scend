@@ -1,7 +1,8 @@
 import { Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
-import { CONFIG, type Config } from "../config/index.ts";
-import { DatabaseModule, DatabaseService } from "../database/index.ts";
+import { CONFIG, type Config } from "../config/config.ts";
+import { DatabaseModule } from "../database/database.module.ts";
+import { DatabaseService } from "../database/database.service.ts";
 import { AUTH, createAuth } from "./create-auth.ts";
 import { SessionGuard } from "./session.guard.ts";
 

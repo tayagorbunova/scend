@@ -3,7 +3,7 @@ import type {
   BackgroundRemovalResult,
   BackgroundRemover,
   PreparedPhoto,
-} from "../../src/background-removal/index.ts";
+} from "../../src/background-removal/background-remover.ts";
 
 const SUBJECT_COLOR = { r: 196, g: 120, b: 72, alpha: 1 };
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };

@@ -1,7 +1,7 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { CLIENT_IP_HEADER } from "../../src/auth/index.ts";
+import { CLIENT_IP_HEADER } from "../../src/auth/create-auth.ts";
 import { createTestApp } from "../support/create-test-app.ts";
 import { WEB_ORIGIN } from "../support/test-environment.ts";
 

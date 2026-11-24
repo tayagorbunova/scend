@@ -2,7 +2,7 @@ import { HttpStatus, Inject, Injectable } from "@nestjs/common";
 import type { CanActivate, ExecutionContext } from "@nestjs/common";
 import { fromNodeHeaders } from "better-auth/node";
 import type { ServerResponse } from "node:http";
-import { ApiException } from "../errors/index.ts";
+import { ApiException } from "../errors/api.exception.ts";
 import { AUTH, type Auth } from "./create-auth.ts";
 import type { RequestWithUser } from "./session-user.ts";
 
