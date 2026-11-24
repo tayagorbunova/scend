@@ -1,5 +1,5 @@
 import { HttpStatus } from "@nestjs/common";
-import type { ApiException } from "../../errors/index.ts";
+import type { ApiException } from "../../errors/api.exception.ts";
 
 export const AFTER_STAMP_UNAVAILABLE_ERROR: ConstructorParameters<typeof ApiException> = [
   HttpStatus.BAD_REQUEST,

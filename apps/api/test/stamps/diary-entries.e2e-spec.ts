@@ -8,8 +8,8 @@ import {
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { DatabaseService } from "../../src/database/index.ts";
-import { images } from "../../src/images/index.ts";
+import { DatabaseService } from "../../src/database/database.service.ts";
+import { images } from "../../src/images/images.schema.ts";
 import { createTestApp } from "../support/create-test-app.ts";
 import { FakeStorage } from "../support/fake-storage.ts";
 import {

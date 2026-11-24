@@ -13,11 +13,13 @@ import type {
   UpdateStampRequest,
 } from "@scend/contracts";
 import { and, asc, desc, eq, inArray, min, sql } from "drizzle-orm";
-import type { SessionUser } from "../auth/index.ts";
-import { CatalogService } from "../catalog/index.ts";
-import { DatabaseService, type DatabaseTransaction } from "../database/index.ts";
-import { ApiException, findUniqueViolation } from "../errors/index.ts";
-import { ImagesService, type StampImagesCheck } from "../images/index.ts";
+import type { SessionUser } from "../auth/session-user.ts";
+import { CatalogService } from "../catalog/catalog.service.ts";
+import { DatabaseService } from "../database/database.service.ts";
+import type { DatabaseTransaction } from "../database/database-types.ts";
+import { ApiException } from "../errors/api.exception.ts";
+import { findUniqueViolation } from "../errors/find-postgres-error.ts";
+import { ImagesService, type StampImagesCheck } from "../images/images.service.ts";
 import { DiaryEntriesService } from "./diary-entries.service.ts";
 import { lockCollectionOrder } from "./helpers/lock-collection-order.ts";
 import { AFTER_STAMP_UNAVAILABLE_ERROR, placeAfter } from "./helpers/place-after.ts";

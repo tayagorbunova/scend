@@ -15,7 +15,8 @@ import {
   type UploadPhotoRequest,
   type UploadedStampPicture,
 } from "@scend/contracts";
-import { CurrentUser, type SessionUser } from "../auth/index.ts";
+import { CurrentUser } from "../auth/current-user.decorator.ts";
+import type { SessionUser } from "../auth/session-user.ts";
 import { ImagesService } from "./images.service.ts";
 
 type IncomingFile = {

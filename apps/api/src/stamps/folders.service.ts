@@ -7,9 +7,10 @@ import type {
   WriteFolderRequest,
 } from "@scend/contracts";
 import { and, asc, count, eq, inArray, lte, min, notInArray, sql } from "drizzle-orm";
-import type { SessionUser } from "../auth/index.ts";
-import { DatabaseService, type DatabaseTransaction } from "../database/index.ts";
-import { ApiException } from "../errors/index.ts";
+import type { SessionUser } from "../auth/session-user.ts";
+import { DatabaseService } from "../database/database.service.ts";
+import type { DatabaseTransaction } from "../database/database-types.ts";
+import { ApiException } from "../errors/api.exception.ts";
 import { folders, folderStamps } from "./folders.schema.ts";
 import { lockSavedStamps } from "./helpers/lock-saved-stamps.ts";
 import { AFTER_STAMP_UNAVAILABLE_ERROR, placeAfter } from "./helpers/place-after.ts";

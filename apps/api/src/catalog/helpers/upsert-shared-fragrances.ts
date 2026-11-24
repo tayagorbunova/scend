@@ -1,4 +1,4 @@
-import type { Database } from "../../database/index.ts";
+import type { Database } from "../../database/database-types.ts";
 import { brands, fragrances } from "../catalog.schema.ts";
 import { toBrandValues, toFragranceValues, type FragranceDetails } from "./catalog-rows.ts";
 

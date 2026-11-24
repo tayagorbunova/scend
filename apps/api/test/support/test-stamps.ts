@@ -17,8 +17,8 @@ import {
 } from "@scend/contracts";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
-import { upsertSharedFragrances } from "../../src/catalog/index.ts";
-import { DatabaseService } from "../../src/database/index.ts";
+import { upsertSharedFragrances } from "../../src/catalog/helpers/upsert-shared-fragrances.ts";
+import { DatabaseService } from "../../src/database/database.service.ts";
 import { WEB_ORIGIN } from "./test-environment.ts";
 import type { TestUser } from "./test-users.ts";
 

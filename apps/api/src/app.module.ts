@@ -1,11 +1,11 @@
 import { Module } from "@nestjs/common";
-import { AuthModule } from "./auth/index.ts";
-import { CatalogModule } from "./catalog/index.ts";
-import { ConfigModule } from "./config/index.ts";
-import { DatabaseModule } from "./database/index.ts";
-import { ErrorsModule } from "./errors/index.ts";
-import { ImagesModule } from "./images/index.ts";
-import { StampsModule } from "./stamps/index.ts";
+import { AuthModule } from "./auth/auth.module.ts";
+import { CatalogModule } from "./catalog/catalog.module.ts";
+import { ConfigModule } from "./config/config.module.ts";
+import { DatabaseModule } from "./database/database.module.ts";
+import { ErrorsModule } from "./errors/errors.module.ts";
+import { ImagesModule } from "./images/images.module.ts";
+import { StampsModule } from "./stamps/stamps.module.ts";
 
 @Module({
   imports: [

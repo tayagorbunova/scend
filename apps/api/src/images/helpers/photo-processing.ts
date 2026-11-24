@@ -1,6 +1,6 @@
 import { MAX_PHOTO_SIDE } from "@scend/contracts";
 import sharp, { type Metadata } from "sharp";
-import type { PreparedPhoto } from "../../background-removal/index.ts";
+import type { PreparedPhoto } from "../../background-removal/background-remover.ts";
 
 export const MAX_PHOTO_PIXELS = 64_000_000;
 const PREPARED_PHOTO_QUALITY = 90;

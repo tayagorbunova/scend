@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
-import { CatalogModule } from "../catalog/index.ts";
-import { DatabaseModule } from "../database/index.ts";
-import { ImagesModule } from "../images/index.ts";
+import { CatalogModule } from "../catalog/catalog.module.ts";
+import { DatabaseModule } from "../database/database.module.ts";
+import { ImagesModule } from "../images/images.module.ts";
 import { DiaryEntriesController } from "./diary-entries.controller.ts";
 import { DiaryEntriesService } from "./diary-entries.service.ts";
 import { FoldersController } from "./folders.controller.ts";

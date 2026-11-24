@@ -6,8 +6,8 @@ import {
   type Fragrance,
 } from "@scend/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { upsertSharedFragrances } from "../../src/catalog/index.ts";
-import { DatabaseService } from "../../src/database/index.ts";
+import { upsertSharedFragrances } from "../../src/catalog/helpers/upsert-shared-fragrances.ts";
+import { DatabaseService } from "../../src/database/database.service.ts";
 import { createTestApp } from "../support/create-test-app.ts";
 import { WEB_ORIGIN } from "../support/test-environment.ts";
 import {

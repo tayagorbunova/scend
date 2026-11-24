@@ -2,8 +2,8 @@ import { NAME_MAX_LENGTH, PASSWORD_LENGTH } from "@scend/contracts";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import type { Config } from "../config/index.ts";
-import type { Database } from "../database/index.ts";
+import type { Config } from "../config/config.ts";
+import type { Database } from "../database/database-types.ts";
 import { accounts, sessions, users, verifications } from "./auth.schema.ts";
 
 const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 7;

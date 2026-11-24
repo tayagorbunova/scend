@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { DatabaseModule } from "../database/index.ts";
+import { DatabaseModule } from "../database/database.module.ts";
 import { CatalogService } from "./catalog.service.ts";
 
 @Module({

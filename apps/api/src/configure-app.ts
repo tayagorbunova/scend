@@ -1,7 +1,7 @@
 import { StandardSchemaValidationPipe, type NestApplicationOptions } from "@nestjs/common";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { mountAuth } from "./auth/index.ts";
-import { CONFIG, type Config } from "./config/index.ts";
+import { mountAuth } from "./auth/mount-auth.ts";
+import { CONFIG, type Config } from "./config/config.ts";
 
 export const APP_OPTIONS: NestApplicationOptions = { bodyParser: false };
 

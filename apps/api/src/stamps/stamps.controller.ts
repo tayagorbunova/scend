@@ -32,7 +32,8 @@ import {
   type UpdateStampRequest,
 } from "@scend/contracts";
 import type { ServerResponse } from "node:http";
-import { CurrentUser, type SessionUser } from "../auth/index.ts";
+import { CurrentUser } from "../auth/current-user.decorator.ts";
+import type { SessionUser } from "../auth/session-user.ts";
 import { StampsService } from "./stamps.service.ts";
 
 @Controller("stamps")

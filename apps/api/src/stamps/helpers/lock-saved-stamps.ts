@@ -1,7 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
-import type { SessionUser } from "../../auth/index.ts";
-import type { DatabaseTransaction } from "../../database/index.ts";
-import { ApiException } from "../../errors/index.ts";
+import type { SessionUser } from "../../auth/session-user.ts";
+import type { DatabaseTransaction } from "../../database/database-types.ts";
+import { ApiException } from "../../errors/api.exception.ts";
 import { stamps } from "../stamps.schema.ts";
 import { lockCollectionOrder } from "./lock-collection-order.ts";
 

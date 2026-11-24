@@ -18,7 +18,8 @@ import {
   type Stamp,
   type WriteDiaryEntryRequest,
 } from "@scend/contracts";
-import { CurrentUser, type SessionUser } from "../auth/index.ts";
+import { CurrentUser } from "../auth/current-user.decorator.ts";
+import type { SessionUser } from "../auth/session-user.ts";
 import { DiaryEntriesService } from "./diary-entries.service.ts";
 
 @Controller("stamps/:stampId/diary-entries")

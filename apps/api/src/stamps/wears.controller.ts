@@ -20,7 +20,8 @@ import {
   type WearPage,
   type WriteWearRequest,
 } from "@scend/contracts";
-import { CurrentUser, type SessionUser } from "../auth/index.ts";
+import { CurrentUser } from "../auth/current-user.decorator.ts";
+import type { SessionUser } from "../auth/session-user.ts";
 import { WearsService } from "./wears.service.ts";
 
 @Controller()

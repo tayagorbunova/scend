@@ -3,8 +3,8 @@ import { apiErrorSchema, DAILY_CUTOUT_LIMIT, stampSchema, type Stamp } from "@sc
 import { eq } from "drizzle-orm";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { DatabaseService } from "../../src/database/index.ts";
-import { cutoutUsage, images } from "../../src/images/index.ts";
+import { DatabaseService } from "../../src/database/database.service.ts";
+import { cutoutUsage, images } from "../../src/images/images.schema.ts";
 import { createTestApp } from "../support/create-test-app.ts";
 import { FakeStorage } from "../support/fake-storage.ts";
 import { WEB_ORIGIN } from "../support/test-environment.ts";
