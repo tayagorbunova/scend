@@ -46,14 +46,6 @@ function oklabLightness(hex: string) {
   return 0.2104542553 * Math.cbrt(l) + 0.793617785 * Math.cbrt(m) - 0.0040720468 * Math.cbrt(s);
 }
 
-function bandColour(values: Values, stamp: LabStamp, isLight: boolean) {
-  if (!isLight) {
-    return `color-mix(in srgb, ${stamp.background} 30%, var(--color-surface))`;
-  }
-
-  return values.band === "Paper" ? "var(--color-surface-paper)" : "var(--color-surface)";
-}
-
 function useWebTokens() {
   useEffect(() => {
     const style = document.createElement("style");
@@ -185,7 +177,7 @@ function Card({ stamp, values, look, show, initialTab = "diary", initialDeletion
   const [tab, setTab] = useState<Tab>(initialTab);
   const isLight = look !== "today" && oklabLightness(stamp.background) >= Number(values.threshold);
   const cardStyle = {
-    "--fragrance-card-band-colour": bandColour(values, stamp, isLight),
+    "--fragrance-card-band-source": stamp.background,
     "--fragrance-card-stamp-ratio": STAMP_HEIGHT / STAMP_WIDTH,
   } as CSSProperties;
 
@@ -242,7 +234,7 @@ function CompareWithToday({ values }: { values: Values }) {
           <Card stamp={stamp} values={values} look="today" />
         </section>,
         <section key={`${stamp.name} ruled`} className="ca-stress__case">
-          <h2 className="ca-stress__label">{stamp.name} · Ruled</h2>
+          <h2 className="ca-stress__label">{stamp.name} · with outlines</h2>
           <Card stamp={stamp} values={values} />
         </section>,
       ])}

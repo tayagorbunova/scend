@@ -8,7 +8,6 @@ export const cardActions: Exploration = {
     kind: "states",
     controls: {
       threshold: { kind: "range", label: "Light from", min: 0.7, max: 0.98, step: 0.01, unit: "", default: 0.8 },
-      band: { kind: "choice", label: "Band", options: ["White", "Paper"], default: "White" },
     },
     states: [
       { id: "default", name: "Default" },

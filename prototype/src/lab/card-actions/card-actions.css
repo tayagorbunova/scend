@@ -147,9 +147,9 @@
 }
 
 .ca-card[data-light] .ca-key {
-  --ca-key-paper: var(--color-action-secondary);
-  --ca-key-paper-hover: var(--color-action-secondary-hover);
   --ca-key-ring: var(--color-focus-ring);
+
+  border-color: var(--color-border-divider);
 }
 
 .ca-key[data-hovered],
@@ -201,12 +201,6 @@
 
 .ca-card[data-light] [role="tab"]:not([data-selected])::before {
   bottom: calc(var(--index-tabs-drop) + var(--border-width-thin));
-  background: var(--color-action-secondary);
-}
-
-.ca-card[data-light] [role="tab"][data-hovered]:not([data-selected])::before,
-.ca-card[data-light][data-show="hover"] [role="tab"]:not([data-selected])::before {
-  background: var(--color-action-secondary-hover);
 }
 
 @media (prefers-reduced-motion: no-preference) {
