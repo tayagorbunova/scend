@@ -1,0 +1,340 @@
+/* Page surroundings */
+
+:root {
+  --bs-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.bs {
+  --font-fraunces: "Fraunces";
+
+  display: grid;
+  gap: var(--space-6);
+  max-width: 60rem;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: var(--space-8) var(--space-4) 7rem;
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+.bs-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.bs-header h1 {
+  flex: 1;
+  font-size: var(--font-size-xl);
+}
+
+.bs-header__actions,
+.bs-card__actions,
+.bs-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.bs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: var(--space-4);
+}
+
+.bs-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.bs-card h2 {
+  font-size: var(--font-size-md);
+}
+
+.bs-card p {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.bs-card__actions {
+  justify-content: flex-end;
+  margin-block-start: var(--space-3);
+}
+
+.bs-editor {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-paper);
+}
+
+/* Ticket: sentence-case mono on slightly rounded keys that sink on press */
+
+.bs-button,
+.bs-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--bs-height);
+  border: var(--border-width-thin) solid transparent;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--bs-hover) ease,
+    border-color var(--bs-hover) ease,
+    color var(--bs-hover) ease,
+    transform 160ms var(--bs-ease-out),
+    text-decoration-color var(--bs-hover) ease;
+}
+
+.bs-button {
+  --spinner-size: 1em;
+
+  padding: 0 calc(var(--bs-height) * 0.42);
+  border-radius: var(--bs-radius);
+  font-family: var(--font-family-mono);
+  font-size: var(--bs-text);
+  font-weight: var(--font-weight-regular);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.bs-button--sm {
+  height: calc(var(--bs-height) - 0.5rem);
+  padding-inline: calc(var(--bs-height) * 0.32);
+}
+
+.bs-icon {
+  width: var(--bs-height);
+  padding: 0;
+  border-radius: var(--bs-radius);
+  font-size: 1rem;
+}
+
+.bs-icon svg {
+  width: 1em;
+  height: 1em;
+}
+
+.bs-button[data-pressed],
+.bs-icon[data-pressed] {
+  transition-duration: var(--bs-hover), var(--bs-hover), var(--bs-hover), 100ms, var(--bs-hover);
+}
+
+.bs-button[data-focus-visible],
+.bs-icon[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-border-accent);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.bs-button[data-disabled] {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}
+
+.bs-button[data-pending] {
+  cursor: progress;
+}
+
+.bs-button__label {
+  transition:
+    opacity 200ms ease,
+    filter 200ms ease;
+}
+
+.bs-button[data-pending] .bs-button__label {
+  opacity: 0;
+  filter: blur(2px);
+}
+
+.bs-button__spinner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition:
+    opacity 200ms ease,
+    scale 200ms var(--bs-ease-out);
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+/* Faster than the app's 1 s turn: a quicker spinner makes the wait feel shorter */
+.bs-button__spinner > * {
+  animation-duration: 0.7s;
+}
+
+/* Colours */
+
+.bs-button--primary {
+  background: var(--color-action-primary);
+  color: var(--color-text-inverse);
+}
+
+.bs-button--primary[data-hovered],
+.bs-button--primary[data-pressed] {
+  background: var(--neutral-1000);
+}
+
+.bs-button--quiet,
+.bs-button--danger {
+  padding-inline: var(--space-2);
+}
+
+.bs-icon--ghost[data-hovered],
+.bs-icon--tertiary[data-hovered] {
+  color: var(--color-text-accent);
+}
+
+.bs-button--danger {
+  color: var(--red-600);
+}
+
+.bs-button--danger[data-hovered],
+.bs-button--danger[data-pressed] {
+  color: var(--red-700);
+}
+
+.bs-button--quiet {
+  color: var(--color-text-muted);
+}
+
+.bs-button--quiet[data-hovered],
+.bs-button--quiet[data-pressed] {
+  color: var(--color-text);
+}
+
+.bs-icon--brand {
+  background: var(--color-action-brand);
+  color: var(--color-text-inverse);
+}
+
+.bs-icon--brand[data-hovered],
+.bs-icon--brand[data-pressed] {
+  background: var(--pink-600);
+}
+
+.bs-icon--danger {
+  color: var(--red-600);
+}
+
+.bs-icon--ghost {
+  color: var(--color-text-label);
+}
+
+/* Secondary: a light paper key */
+
+.bs-button--secondary {
+  background: var(--blush-100);
+}
+
+.bs-button--secondary[data-hovered],
+.bs-button--secondary[data-pressed] {
+  background: var(--blush-200);
+}
+
+/* Text: mono text with a soft underline */
+
+.bs-button--text {
+  padding-inline: var(--space-2);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.bs-button--text[data-hovered],
+.bs-button--text[data-pressed] {
+  color: var(--color-text-accent);
+  text-decoration-color: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bs-button[data-pressed],
+  .bs-icon[data-pressed] {
+    transform: translateY(var(--bs-sink));
+  }
+}
+
+/* Create a Scend: a copy of the editor's start screen, laid out like the side panel */
+
+.bs-create {
+  display: grid;
+  grid-template-areas:
+    "title close"
+    "content content";
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-6);
+  width: min(100%, 36rem);
+  min-height: 46rem;
+  padding: var(--space-6);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.bs-create__title {
+  grid-area: title;
+  padding: var(--space-2);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+}
+
+.bs-create__close {
+  grid-area: close;
+}
+
+.bs-create__content {
+  grid-area: content;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  width: min(100%, 18rem);
+}
+
+.bs-create__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.bs-create__continue {
+  display: flex;
+  justify-content: center;
+}
+
+/* The panel's close cross: a thin line icon in a muted colour */
+
+.bs-create__close .bs-icon {
+  color: var(--color-text-muted);
+  font-size: var(--bs-crossSize);
+}
+
+.bs-create__close .bs-icon[data-hovered] {
+  color: var(--color-text-accent);
+}
+
+.bs-thin-cross path {
+  stroke: currentColor;
+  stroke-width: var(--bs-crossStroke);
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
