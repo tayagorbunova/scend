@@ -3,7 +3,7 @@
 import { STAMP_HEIGHT, STAMP_WIDTH, type Stamp } from "@scend/contracts";
 import { useEffect, useId, useRef, type CSSProperties } from "react";
 import { COLLECTION_ROUTE, EDITOR_ROUTE } from "@/lib/routes";
-import { CardTabs } from "@/lab/wear-log-card/card-tabs";
+import { CardTabs } from "./card-tabs";
 import { IconButtonLink } from "@/ui/icon-button-link";
 import { ArrowLeftIcon, PencilIcon } from "@/ui/icons";
 import { StampThumbnail } from "./stamp-thumbnail";

@@ -1,9 +1,8 @@
-import { Suspense, type CSSProperties } from "react";
+import { Suspense } from "react";
 import { Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import type { Stamp } from "@scend/contracts";
 import { ButtonLink } from "@/ui/button-link";
 import { ScendDiary } from "@/features/diary/scend-diary";
-import { useExploration } from "../use-exploration";
 import { DayGroup, WearItem } from "@/features/wear-log/parts";
 import { LoadMore, NEW_WEAR_PATH, groupByDay, useStampsById, useWearLog } from "@/features/wear-log/shared";
 import "@/features/wear-log/wear-log.css";
@@ -37,18 +36,8 @@ function WearLogTab({ stamp }: CardTabsProps) {
 }
 
 export function CardTabs({ stamp }: CardTabsProps) {
-  const { current, values, key } = useExploration("wear-log-card");
-  const style = {
-    "--tabs-dash": `${values.dash ?? 1}rem`,
-    "--tabs-active-dash": `${values.activeDash ?? 2}rem`,
-    "--tabs-gap": `${values.gap ?? 1.5}rem`,
-    "--tabs-line": `${values.thickness ?? 2}px`,
-    "--tabs-size": `${values.size ?? 0.875}rem`,
-    "--tabs-radius": `${values.radius ?? 24}px`,
-  } as CSSProperties;
-
   return (
-    <Tabs key={key} className="card-tabs" data-style={current} data-fill={values.fill} style={style}>
+    <Tabs className="card-tabs">
       <TabList className="card-tabs__list" aria-label="Fragrance sections">
         <Tab id="wear-log" className="card-tabs__tab">
           Wear log
