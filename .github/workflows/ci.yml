@@ -32,12 +32,12 @@ jobs:
       - run: pnpm knip
 
   api-tests:
-    name: API tests (${{ matrix.workers }} workers)
+    name: API tests (workers ${{ matrix.order }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        workers: [1, 2, 3, 4]
+        order: ["1 2 3 4", "4 3 2 1"]
     services:
       db:
         image: postgres:18
@@ -62,17 +62,12 @@ jobs:
           node-version-file: .nvmrc
       - run: pnpm install --frozen-lockfile
 
-      - run: nproc
-      - run: pnpm test --maxWorkers=${{ matrix.workers }}
+      - run: for workers in ${{ matrix.order }}; do pnpm test --maxWorkers=$workers; done
         working-directory: apps/api
 
   web-tests:
-    name: Web tests (${{ matrix.workers }} workers)
+    name: Web tests
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        workers: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -85,7 +80,7 @@ jobs:
 
       - run: pnpm exec playwright install --with-deps --only-shell chromium
         working-directory: apps/web
-      - run: pnpm test --maxWorkers=${{ matrix.workers }}
+      - run: pnpm test
         working-directory: apps/web
 
   build:
