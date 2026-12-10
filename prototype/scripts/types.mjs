@@ -7,7 +7,6 @@ const PROTOTYPE = fileURLToPath(new URL("..", import.meta.url));
 const PROTOTYPE_SRC = path.join(PROTOTYPE, "src");
 const APP_SRC = path.join(PROTOTYPE, "../apps/web/src");
 const MERGED = path.join(PROTOTYPE, ".typecheck");
-const APP_ONLY = [path.join(APP_SRC, "app")];
 
 function listSourceFiles(folder) {
   return readdirSync(folder, { recursive: true, withFileTypes: true })
@@ -29,10 +28,7 @@ function toRealPath(line) {
 }
 
 rmSync(MERGED, { recursive: true, force: true });
-cpSync(APP_SRC, path.join(MERGED, "src"), {
-  recursive: true,
-  filter: (source) => !APP_ONLY.some((folder) => source === folder || source.startsWith(folder + path.sep)),
-});
+cpSync(APP_SRC, path.join(MERGED, "src"), { recursive: true });
 cpSync(PROTOTYPE_SRC, path.join(MERGED, "src"), { recursive: true });
 
 writeFileSync(
@@ -43,7 +39,7 @@ writeFileSync(
       rootDirs: [],
       paths: {
         "@/*": ["./src/*"],
-        "@scend/contracts": ["./src/contracts/index.ts"],
+        "server-only": ["./src/shims/server-only.ts"],
         "next/link": ["./src/shims/next-link.tsx"],
         "next/navigation": ["./src/shims/next-navigation.ts"],
         "next/image": ["./src/shims/next-image.tsx"],

@@ -4,9 +4,11 @@ import type {
   CreateStampRequest,
   Fragrance,
   FragranceSearchResultList,
+  MoveStampRequest,
   Stamp,
   StampArtwork,
   StampList,
+  StampStatus,
   UpdateStampRequest,
 } from "@scend/contracts";
 import { ApiError } from "@/lib/api/api-error";
@@ -14,6 +16,27 @@ import { readDatabase, readImage, writeDatabase, type StoredStamp } from "./data
 import { addFragrance, findFragrance, searchFragrances } from "./fragrances";
 import { getImageUrl } from "./image-urls";
 import { deleteImages, getUploadedPhotoIds } from "./images";
+
+function findFirstPosition(stamps: StoredStamp[]) {
+  const positions = stamps.flatMap((stamp) => (stamp.position === null ? [] : [stamp.position]));
+
+  return Math.min(1, ...positions) - 1;
+}
+
+function compareInCollection(a: StoredStamp, b: StoredStamp) {
+  return (a.position ?? 0) - (b.position ?? 0) || a.id.localeCompare(b.id);
+}
+
+function compareNewestFirst(a: StoredStamp, b: StoredStamp) {
+  return b.updatedAt.localeCompare(a.updatedAt) || b.id.localeCompare(a.id);
+}
+
+export function placeAfter(ids: string[], id: string, afterId: string | null) {
+  const rest = ids.filter((candidate) => candidate !== id);
+  const index = afterId === null ? 0 : rest.indexOf(afterId) + 1;
+
+  return [...rest.slice(0, index), id, ...rest.slice(index)];
+}
 
 function getImageIds(stamp: Pick<StoredStamp, "pictureImageId" | "photoImageId">) {
   return [stamp.pictureImageId, stamp.photoImageId].filter((id): id is string => id !== null);
@@ -84,7 +107,11 @@ async function findStampsByFragranceId() {
         id: stamp.id,
         status: stamp.status,
         thumbnailUrl: await getImageUrl(stamp.pictureImageId),
-        design: { backgroundColor: stamp.design.backgroundColor, texts: stamp.design.texts },
+        design: {
+          backgroundColor: stamp.design.backgroundColor,
+          border: stamp.design.border,
+          texts: stamp.design.texts,
+        },
       };
 
       return [stamp.fragrance.id, existing] as const;
@@ -112,16 +139,52 @@ export async function addFragranceForStamp(
   request: AddFragranceRequest,
 ): Promise<AddFragranceResult> {
   const { outcome, fragrance } = await addFragrance(request);
+
+  if (outcome === "added") {
+    return { outcome, fragrance, stamp: null };
+  }
+
   const stampsByFragranceId = await findStampsByFragranceId();
 
   return { outcome, fragrance, stamp: stampsByFragranceId.get(fragrance.id) ?? null };
 }
 
-export async function listStamps(): Promise<StampList> {
+// Saved stamps come in collection order, drafts newest first, as the real API lists them.
+export async function listStamps(status: StampStatus, limit: number | null = null): Promise<StampList> {
   const database = await readDatabase();
-  const newestFirst = [...database.stamps].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const listed = database.stamps
+    .filter((stamp) => stamp.status === status)
+    .sort(status === "saved" ? compareInCollection : compareNewestFirst);
+  const shown = limit === null ? listed : listed.slice(0, limit);
 
-  return { items: await Promise.all(newestFirst.map(toStamp)) };
+  return { items: await Promise.all(shown.map(toStamp)), total: listed.length };
+}
+
+export async function moveStamp(id: Stamp["id"], { afterId }: MoveStampRequest) {
+  const database = await readDatabase();
+  const ids = database.stamps
+    .filter((stamp) => stamp.status === "saved")
+    .sort(compareInCollection)
+    .map((stamp) => stamp.id);
+
+  if (!ids.includes(id)) {
+    throw new ApiError(404, "STAMP_NOT_FOUND");
+  }
+
+  if (afterId !== null && (afterId === id || !ids.includes(afterId))) {
+    throw new ApiError(400, "AFTER_STAMP_UNAVAILABLE");
+  }
+
+  const ordered = placeAfter(ids, id, afterId);
+
+  await writeDatabase({
+    ...database,
+    stamps: database.stamps.map((stamp) =>
+      stamp.status === "saved" ? { ...stamp, position: ordered.indexOf(stamp.id) } : stamp,
+    ),
+  });
+
+  return undefined;
 }
 
 export async function getStamp(id: Stamp["id"]) {
@@ -155,6 +218,7 @@ export async function createStamp(request: CreateStampRequest) {
     fragrance,
     pictureImageId: request.artwork.pictureImageId,
     photoImageId: request.artwork.photoImageId,
+    position: request.status === "saved" ? findFirstPosition(database.stamps) : null,
     createdAt: now,
     updatedAt: now,
   };
@@ -168,8 +232,12 @@ export async function updateStamp(id: Stamp["id"], changes: UpdateStampRequest) 
   const { database, stamp } = await findStoredStamp(id);
   let updated: StoredStamp = { ...stamp, updatedAt: new Date().toISOString() };
 
-  if (changes.status) {
-    updated = { ...updated, status: changes.status };
+  if (changes.status === "draft") {
+    updated = { ...updated, status: "draft", position: null };
+  }
+
+  if (changes.status === "saved" && stamp.status === "draft") {
+    updated = { ...updated, status: "saved", position: findFirstPosition(database.stamps) };
   }
 
   if (changes.artwork) {

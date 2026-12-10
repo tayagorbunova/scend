@@ -15,7 +15,7 @@ export default defineConfig({
   resolve: {
     dedupe: Object.keys(packageJson.dependencies),
     alias: [
-      { find: "@scend/contracts", replacement: fromSrc("contracts/index.ts") },
+      { find: "server-only", replacement: fromSrc("shims/server-only.ts") },
       { find: "next/link", replacement: fromSrc("shims/next-link.tsx") },
       { find: "next/navigation", replacement: fromSrc("shims/next-navigation.ts") },
       { find: "next/image", replacement: fromSrc("shims/next-image.tsx") },

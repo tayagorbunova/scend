@@ -72,6 +72,13 @@ export function saveSeedPlugin(): Plugin {
   return {
     name: "scend-prototype-save-seed",
     apply: "serve",
+    // The seed is read only when a browser is seeded, so saving it must not hot-reload the running page:
+    // that re-runs the app's context modules and breaks their providers.
+    handleHotUpdate({ file }) {
+      if (file.startsWith(SEED_DIR)) {
+        return [];
+      }
+    },
     configureServer(server) {
       server.middlewares.use("/__prototype/save-seed", (request, response) => {
         if (request.method !== "POST") {

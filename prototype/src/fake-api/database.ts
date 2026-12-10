@@ -1,15 +1,33 @@
-import type { DiaryEntry, DiaryPhoto, Folder, Fragrance, Stamp, StampArtwork } from "@scend/contracts";
+import type {
+  DiaryEntry,
+  DiaryPhoto,
+  Folder,
+  Fragrance,
+  Stamp,
+  StampArtwork,
+  StampDesign,
+  Wear,
+} from "@scend/contracts";
 import { clear, createStore, del, get, set } from "idb-keyval";
-import type { Wear } from "@/features/wear-log/wear";
 import { STARTING_DIARY_ENTRIES } from "./starting-diary-entries";
 import { STARTING_FOLDERS } from "./starting-folders";
-import { buildStartingWears } from "./starting-wears";
+import { buildStartingWears, upgradeStartingWearId } from "./starting-wears";
 
 export type StoredStamp = Pick<
   Stamp,
   "id" | "status" | "design" | "fragrance" | "createdAt" | "updatedAt"
 > &
-  Pick<StampArtwork, "pictureImageId" | "photoImageId">;
+  Pick<StampArtwork, "pictureImageId" | "photoImageId"> & {
+    // Saved stamps' place in the collection, lowest first, as the real API keeps it.
+    position: number | null;
+  };
+
+// A stamp stored before designs had borders and photo placement, or before the collection had an order.
+type OlderStamp = Omit<StoredStamp, "design" | "position"> & {
+  design: Omit<StampDesign, "border" | "photoPlacement"> &
+    Partial<Pick<StampDesign, "border" | "photoPlacement">> & { photo?: StampDesign["photoPlacement"] };
+  position?: StoredStamp["position"];
+};
 
 export type FakeDatabase = {
   stamps: StoredStamp[];
@@ -40,17 +58,40 @@ export async function hasDatabase() {
   return (await get(DATABASE_KEY, store)) !== undefined;
 }
 
+function upgradeStamps(stamps: OlderStamp[]): StoredStamp[] {
+  const unplacedIds = stamps
+    .filter((stamp) => stamp.status === "saved" && stamp.position === undefined)
+    .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+    .map((stamp) => stamp.id);
+
+  return stamps.map(({ design: { photo, ...design }, ...stamp }) => ({
+    ...stamp,
+    design: { ...design, border: design.border ?? null, photoPlacement: design.photoPlacement ?? photo ?? null },
+    position: stamp.position ?? (stamp.status === "saved" ? unplacedIds.indexOf(stamp.id) : null),
+  }));
+}
+
+// Occasions stored before they were spelled as the contract spells them, such as "at home".
+function upgradeWear(wear: Wear): Wear {
+  return {
+    ...wear,
+    id: upgradeStartingWearId(wear.id),
+    occasions: wear.occasions.map((occasion) => occasion.replaceAll(" ", "-") as Wear["occasions"][number]),
+  };
+}
+
+type StoredDatabase = Partial<Omit<FakeDatabase, "stamps"> & { stamps: OlderStamp[] }>;
+
 // Browsers seeded before wears, diary entries and folders were stored get the starting ones.
 export async function readDatabase(): Promise<FakeDatabase> {
-  const stored = await get<Partial<FakeDatabase>>(DATABASE_KEY, store);
+  const stored = (await get<StoredDatabase>(DATABASE_KEY, store)) ?? {};
 
   return {
-    stamps: [],
-    privateFragrances: [],
-    wears: buildStartingWears(),
-    diaryEntries: STARTING_DIARY_ENTRIES,
-    folders: STARTING_FOLDERS,
-    ...stored,
+    privateFragrances: stored.privateFragrances ?? [],
+    stamps: upgradeStamps(stored.stamps ?? []),
+    wears: stored.wears?.map(upgradeWear) ?? buildStartingWears(),
+    diaryEntries: stored.diaryEntries ?? STARTING_DIARY_ENTRIES,
+    folders: stored.folders ?? STARTING_FOLDERS,
   };
 }
 

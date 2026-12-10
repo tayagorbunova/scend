@@ -14,6 +14,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@internationalized/date": "^3.12.4",
+    "@scend/contracts": "workspace:*",
     "@tanstack/react-query": "^5.104.4",
     "idb-keyval": "6.3.0",
     "immer": "11.1.18",

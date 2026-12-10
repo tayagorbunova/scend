@@ -1,7 +1,0 @@
-.picture {
-  width: 12rem;
-}
-
-.picture[data-status="draft"] {
-  opacity: 0.6;
-}
