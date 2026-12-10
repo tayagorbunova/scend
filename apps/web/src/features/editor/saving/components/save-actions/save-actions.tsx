@@ -1,16 +1,17 @@
-import type { StampStatus } from "@scend/contracts";
+import type { Stamp, StampStatus } from "@scend/contracts";
 import { useRef, useState } from "react";
 import { useLeaveGuard } from "@/lib/leave-guard/leave-guard";
 import { useNavigate } from "@/lib/navigation/use-navigate";
 import { usePanelHref } from "@/lib/panel/use-panel";
+import type { StampDeletion } from "@/lib/stamps/use-stamp-deletion";
 import { IconButton } from "@/ui/icon-button";
 import { CheckIcon } from "@/ui/icons";
 import { Message } from "@/ui/message";
+import { DeleteStampButton } from "@/components/delete-stamp-button/delete-stamp-button";
 import type { EditedStamp } from "../../../types/edited-stamp";
 import type { EditorArtwork } from "../../../helpers/editor-artwork";
 import { getClosePanel } from "../../../helpers/edited-stamp";
-import { DeleteStampButton } from "../delete-stamp-button/delete-stamp-button";
-import { getStampWriteErrorMessage } from "../../helpers/stamp-write-messages";
+import { getStampSaveErrorMessage } from "../../helpers/stamp-save-messages";
 import { UnsavedChangesPanel } from "../unsaved-changes-panel/unsaved-changes-panel";
 import type { StampDestination, StampWriteMutation } from "../../hooks/use-stamp-write";
 import { useUnsavedChangesWarning } from "@/lib/leave-guard/use-unsaved-changes-warning";
@@ -45,7 +46,7 @@ export function SaveActions({
   let leaveSaveLabel = "Save as draft";
 
   if (write.error && write.variables?.kind === "save") {
-    saveErrorMessage = getStampWriteErrorMessage(write.error, write.variables);
+    saveErrorMessage = getStampSaveErrorMessage(write.error);
   }
 
   if (isSavedStamp) {
@@ -89,6 +90,22 @@ export function SaveActions({
     });
   }
 
+  function getDeletion(id: Stamp["id"]): StampDeletion {
+    function deleteStamp() {
+      if (!isLocked) {
+        write.mutate({ kind: "delete", id });
+      }
+    }
+
+    return {
+      isLocked,
+      isDeleting: isLocked && write.variables?.kind === "delete",
+      error: write.variables?.kind === "delete" ? write.error : null,
+      deleteStamp,
+      clearError: write.reset,
+    };
+  }
+
   function handleSave() {
     if (isSavedStamp && !hasUnsavedChanges) {
       navigate(panelHref(getClosePanel(editedStamp)));
@@ -114,7 +131,12 @@ export function SaveActions({
     <div className={styles.actions}>
       {saveErrorMessage && !leaveTarget && <Message kind="alert">{saveErrorMessage}</Message>}
       {editedStamp.kind === "existing" && (
-        <DeleteStampButton id={editedStamp.stamp.id} write={write} isLocked={isLocked} />
+        <DeleteStampButton
+          id={editedStamp.stamp.id}
+          deletion={getDeletion(editedStamp.stamp.id)}
+          variant="plain"
+          placement="left bottom"
+        />
       )}
       <IconButton
         ref={saveButtonRef}

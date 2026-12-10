@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import type { ComponentProps } from "react";
 import { expect } from "storybook/test";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
+import { withQueryClient } from "@/lib/story-query-client";
 import { FragranceCard } from "./fragrance-card";
 
 type CardStamp = ComponentProps<typeof FragranceCard>["stamp"];
@@ -74,6 +75,17 @@ const COCO = createStamp("Coco Mademoiselle", "Chanel", "eau_de_parfum", "#e0458
 
 const STATES: { label: string; stamp: CardStamp; width?: string }[] = [
   { label: "Default", stamp: COCO },
+  { label: "White stamp", stamp: createStamp("Blanche", "Byredo", "eau_de_parfum", "#ffffff") },
+  { label: "Cream stamp", stamp: createStamp("Gypsy Water", "Byredo", "eau_de_parfum", "#f3ead8") },
+  {
+    label: "Pale pink stamp",
+    stamp: createStamp("Delina", "Parfums de Marly", "eau_de_parfum", "#f4d6e1"),
+  },
+  {
+    label: "Pink stamp just under light",
+    stamp: createStamp("Rose Prick", "Tom Ford", "eau_de_parfum", "#e9a5bd"),
+  },
+  { label: "Navy stamp", stamp: createStamp("Sauvage", "Dior", "eau_de_toilette", "#2e3d78") },
   {
     label: "No concentration",
     stamp: createStamp("Wood Sage & Sea Salt", "Jo Malone London", "unknown", "#5f8f5b"),
@@ -107,6 +119,7 @@ const meta = {
         <Story />
       </div>
     ),
+    withQueryClient(),
   ],
 } satisfies Meta<typeof FragranceCard>;
 
@@ -130,13 +143,13 @@ export const States: Story = {
   ),
 };
 
-export const TabReachesCloseFirst: Story = {
+export const TabReachesBackFirst: Story = {
   tags: TEST_ONLY,
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("heading", { name: "Coco Mademoiselle" })).toHaveFocus();
 
     await userEvent.tab();
 
-    await expect(canvas.getByRole("link", { name: "Close" })).toHaveFocus();
+    await expect(canvas.getByRole("link", { name: "Back to collection" })).toHaveFocus();
   },
 };

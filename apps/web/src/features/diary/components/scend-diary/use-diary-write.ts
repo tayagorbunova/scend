@@ -2,7 +2,7 @@ import type { DiaryEntry, Stamp, WriteDiaryEntryRequest } from "@scend/contracts
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api/api-error";
 import { deleteDiaryEntry, postDiaryEntry, putDiaryEntry } from "../../helpers/diary-api";
-import { diaryEntriesQuery } from "../../helpers/diary-entries-query";
+import { diaryEntriesQuery } from "@/lib/diary/diary-queries";
 import { preloadPhotos } from "../../helpers/preload-photos";
 
 export type DiaryWrite =

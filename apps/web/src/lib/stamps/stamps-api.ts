@@ -17,3 +17,7 @@ export function moveStamp(id: Stamp["id"], request: MoveStampRequest) {
     json: request,
   });
 }
+
+export function deleteStamp(id: Stamp["id"]) {
+  return requestFromBrowser<undefined>(`/stamps/${encodeURIComponent(id)}`, { method: "DELETE" });
+}

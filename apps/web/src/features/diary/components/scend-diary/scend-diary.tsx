@@ -9,7 +9,7 @@ import { useNavigate } from "@/lib/navigation/use-navigate";
 import { stampQuery } from "@/lib/stamps/stamp-queries";
 import { useUnsavedChangesWarning } from "@/lib/leave-guard/use-unsaved-changes-warning";
 import { VisuallyHidden } from "@/ui/visually-hidden";
-import { diaryEntriesQuery } from "../../helpers/diary-entries-query";
+import { diaryEntriesQuery } from "@/lib/diary/diary-queries";
 import { EMPTY_DRAFT, hasContent, releasePreviews, toWriteRequest } from "../../helpers/drafts";
 import type { DraftPhoto } from "../../types/draft";
 import { DiaryComposer } from "../diary-composer/diary-composer";

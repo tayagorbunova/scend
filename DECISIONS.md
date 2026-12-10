@@ -57,6 +57,9 @@ Non-obvious decisions behind the code, moved here from code comments on 21 Novem
 - `stamp-thumbnail.module.css`, `--loading-pulse-delay: 400ms`: pulsing from the first frame looked like flicker on fast connections.
 - `fragrance-card.module.css`, `.header::before`: a float that keeps the text clear of the part of the stamp below the band. Further down, the text runs full width.
 - `fragrance-card.module.css`, `.nav` comes after the heading in the DOM, so Tab from the focused heading reaches it first.
+- `fragrance-card.tsx`, the card owns its deletion, not the layout: deleting removes the stamp's query while the card is still open, and the layout reads that query with `useSuspenseQuery`. A layout render at that moment would suspend and fetch the deleted stamp again. The card's children come from the layout, so the delete's progress re-renders only the card's own header.
+- `is-light-colour.ts`, `LIGHT_FROM = 0.8`: picked by eye in the card-actions prototype. From there the band's tint is too close to the page to show where the band ends, so the card draws its edges.
+- `fragrance-card.module.css`, `--fragrance-card-ring`: a pink focus ring is hard to see on a coloured band, so the keys and tabs take the text colour there. Light bands keep pink. The nav holds only the keys, so it sets `--color-focus-ring` itself. The tabs get `--index-tabs-ring` instead, because their panel holds the diary and the log, which keep pink.
 - `folder-envelope.module.css`, `filter: opacity(1)`: makes the element a [backdrop root](https://drafts.fxtf.org/filter-effects-2/#BackdropRoot), so the frost blurs the same with or without a view-transition name.
 
 ### Editor
@@ -96,8 +99,12 @@ Non-obvious decisions behind the code, moved here from code comments on 21 Novem
 - `site-header.module.css`, `pointer-events`: clicks on the header's empty space reach the page below, so they still close an open panel.
 - `login-layout.module.css`, the logo's `.wordmark` and `.stamp` widths stay in px, so large text doesn't push the stamp over the wordmark.
 - `button.module.css` and `icon-button.module.css`: a keyboard press keeps `focus-visible`, so only pointer presses sink.
-- `index-tabs.module.css`: a parent can lift the tab list out of the flow and stand it on an edge, as the fragrance card does on its band, with `--index-tabs-list-position`, `--index-tabs-edge` (the edge's distance from the top of the positioned ancestor) and `--index-tabs-list-padding`.
-- `index-tabs.module.css`, `--index-tabs-paper` mixes in OKLab: in OKLCH, white's hue of 0 would pull a coloured background toward pink.
+- `index-tabs.module.css`: a parent can lift the tab list out of the flow and stand it on an edge, as the fragrance card does on its band, with `--index-tabs-list-position`, `--index-tabs-edge` (the edge's distance from the top of the positioned ancestor) and `--index-tabs-list-padding`. It can also set what lies behind the tabs (`--index-tabs-backdrop`), outline them (`--index-tabs-outline`) and recolour their focus ring (`--index-tabs-ring`).
+- `icon-button.module.css`: a parent can outline the paper looks with `--icon-button-edge`, as the fragrance card does on light stamps.
+- `index-tabs.module.css`, `--index-tabs-paper` mixes in sRGB with `--index-tabs-backdrop`: the paper is solid, so a line under the tab row, like the light fragrance card's band edge, doesn't show through it. Browsers blend translucent colours in sRGB, so the solid paper matches the translucent paper it replaces. Mixing in OKLCH would pull a coloured backdrop toward pink, because white's hue is 0.
+- `index-tabs.module.css`, `.list` `clip-path`: an unselected tab drops below the edge its row stands on, and the clip hides that part. The focus ring is drawn on the tab's paper so it follows the rounded corners, and the clip opens it at the edge. The clip leaves room for the ring above and beside the row.
+- `icon-button.module.css`, `.key::after`: the 30 px key's hit area grows to the 44 px control height, but only by `--space-1` on each side, so the hit areas of keys spaced `--space-2` apart touch without overlapping.
+- `delete-stamp-button.stories.tsx`, the accessibility scan skips `[data-live-announcer]`: React Aria announces a pending button through a live region that names the button by its id for 7 seconds. The Deleting story's announcement outlives that story, and the next story's scan would find it naming a button that's gone.
 - `page-nav.module.css`: other pages show a short flat dash. The current page's dash is wider, bent into a wave, and pushes its label right. Arriving, the line widens and pushes the label at once, then bends into a wave. Leaving, the wave flattens first, then the line shrinks back and the label returns.
 - `slider.module.css`, `transform-origin: 0 0`: React Aria centres the thumb with an inline `translate(-50%, -50%)`, which runs before the scale.
 

@@ -47,6 +47,13 @@ export function savedStampsQuery() {
   });
 }
 
+export function refreshSavedStamps(queryClient: QueryClient) {
+  return queryClient.invalidateQueries({
+    queryKey: savedStampsQuery().queryKey,
+    refetchType: "all",
+  });
+}
+
 export function dropEditedStampsWhenClosed(queryClient: QueryClient) {
   queryClient.setQueryDefaults(EDITED_STAMPS_QUERY_KEY, { gcTime: EDITED_STAMP_GC_TIME });
 }

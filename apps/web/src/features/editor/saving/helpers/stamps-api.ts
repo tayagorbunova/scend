@@ -23,7 +23,3 @@ export function createStamp(request: CreateStampRequest) {
 export function updateStamp(id: Stamp["id"], request: UpdateStampRequest) {
   return requestFromBrowser<Stamp>(`/stamps/${id}`, { method: "PATCH", json: request });
 }
-
-export function deleteStamp(id: Stamp["id"]) {
-  return requestFromBrowser<undefined>(`/stamps/${id}`, { method: "DELETE" });
-}

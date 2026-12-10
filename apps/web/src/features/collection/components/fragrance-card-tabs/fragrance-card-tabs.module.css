@@ -2,6 +2,9 @@
   --index-tabs-list-position: absolute;
   --index-tabs-edge: var(--fragrance-card-band-height);
   --index-tabs-list-padding: var(--space-6);
+  --index-tabs-backdrop: var(--fragrance-card-band-colour);
+  --index-tabs-outline: var(--fragrance-card-edge);
+  --index-tabs-ring: var(--fragrance-card-ring);
 
   display: flex;
   flex-direction: column;
