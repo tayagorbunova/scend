@@ -195,27 +195,17 @@
   border-bottom: 0;
 }
 
+.ca-card[data-light] [role="tablist"] {
+  --ca-ring-reach: calc(-1 * (var(--focus-ring-width) + var(--focus-ring-offset)));
+
+  clip-path: inset(var(--ca-ring-reach) var(--ca-ring-reach) 0 var(--ca-ring-reach));
+}
+
 .ca-card[data-light] [role="tab"]:not([data-selected])::before {
-  bottom: var(--index-tabs-drop);
   background: color-mix(in srgb, var(--color-surface) 55%, var(--fragrance-card-band-colour));
 }
 
-.ca-card[data-light] [role="tab"][data-hovered]:not([data-selected])::before,
-.ca-card[data-light][data-show="hover"] [role="tab"]:not([data-selected])::before {
-  bottom: calc(var(--index-tabs-drop) - var(--ca-tab-rise));
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .ca-card[data-light] [role="tab"]::before {
-    transition:
-      background-color var(--duration-medium) var(--easing-out),
-      bottom var(--duration-medium) var(--easing-out);
-  }
-
-  .ca-card[data-light] [role="tab"][data-hovered]:not([data-selected])::before {
-    transition-duration: var(--duration-fast);
-  }
-
   .ca-key {
     transition:
       background-color var(--duration-quick) ease,
