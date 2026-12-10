@@ -1,0 +1,22 @@
+.inlineButton {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-2xs);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: var(--border-width-thin);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.inlineButton[data-hovered],
+.inlineButton[data-pressed] {
+  text-decoration-thickness: var(--border-width-medium);
+}
+
+.inlineButton[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}

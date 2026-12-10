@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { CheckIcon } from "../icons";
+import { BinIcon, CheckIcon } from "../icons";
 import { IconButton } from "./icon-button";
 
 const meta = {
@@ -14,8 +14,11 @@ const meta = {
     isPending: false,
   },
   argTypes: {
-    variant: { control: "inline-radio", options: ["tertiary", "brand", "danger", "ghost"] },
-    size: { control: "inline-radio", options: ["md", "sm"] },
+    variant: {
+      control: "inline-radio",
+      options: ["tertiary", "brand", "danger", "ghost", "overlay"],
+    },
+    size: { control: "inline-radio", options: ["md", "sm", "xs"] },
     isDisabled: { control: "boolean" },
     isPending: { control: "boolean" },
   },
@@ -26,6 +29,15 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const TEST_ONLY = ["!dev"];
+
+const OVERLAY_BACKDROP = {
+  display: "grid",
+  placeItems: "center",
+  width: "4rem",
+  height: "4rem",
+  borderRadius: "var(--radius-xs)",
+  background: "linear-gradient(#f4845f, #8fb8d9)",
+};
 
 export const Playground: Story = {};
 
@@ -57,6 +69,24 @@ export const States: Story = {
       <IconButton label="Save" variant="ghost" size="sm">
         <CheckIcon />
       </IconButton>
+      <IconButton label="Save" size="xs">
+        <CheckIcon />
+      </IconButton>
+      <div style={OVERLAY_BACKDROP}>
+        <IconButton label="Remove photo" variant="overlay" size="xs">
+          <BinIcon />
+        </IconButton>
+      </div>
+      <div style={{ ...OVERLAY_BACKDROP, background: "var(--color-surface)" }}>
+        <IconButton label="Remove photo" variant="overlay" size="xs">
+          <BinIcon />
+        </IconButton>
+      </div>
+      <div style={OVERLAY_BACKDROP}>
+        <IconButton label="Remove photo" variant="overlay" size="xs" isDisabled>
+          <BinIcon />
+        </IconButton>
+      </div>
     </div>
   ),
 };
@@ -117,6 +147,22 @@ export const GhostFocusVisible: Story = {
 export const SmallFocusVisible: Story = {
   tags: TEST_ONLY,
   args: { size: "sm" },
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
+  },
+};
+
+export const OverlayHovered: Story = {
+  tags: TEST_ONLY,
+  args: { variant: "overlay", size: "xs", label: "Remove photo", children: <BinIcon /> },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.hover(canvas.getByRole("button"));
+  },
+};
+
+export const OverlayFocusVisible: Story = {
+  tags: TEST_ONLY,
+  args: { variant: "overlay", size: "xs", label: "Remove photo", children: <BinIcon /> },
   play: async ({ userEvent }) => {
     await userEvent.tab();
   },

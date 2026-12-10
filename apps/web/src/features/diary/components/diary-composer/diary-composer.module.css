@@ -1,11 +1,13 @@
 .composer {
-  --diary-composer-ring-room: var(--space-3);
-  --diary-composer-icon-inset: calc((var(--size-control-md) - var(--font-size-lg)) / 2);
+  --diary-composer-ring-room: calc(var(--focus-ring-width) + var(--focus-ring-offset));
+  --diary-composer-icon-inset: calc((var(--size-control-sm) - var(--font-size-md)) / 2);
   --diary-composer-veil: color-mix(in oklch, var(--color-surface) 50%, transparent);
+  --diary-composer-thumbnail-height: 6rem;
 
   display: flex;
   flex-direction: column;
   min-width: 0;
+  overflow: visible clip;
   padding-bottom: var(--space-2);
 }
 
@@ -38,10 +40,16 @@
   outline: var(--focus-ring-width) solid transparent;
 }
 
+@media (forced-colors: active) {
+  .input:focus-visible {
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+}
+
 .photos {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4) var(--space-2);
+  gap: var(--space-2);
   margin: 0;
   padding: var(--space-2) 0;
   list-style: none;
@@ -49,13 +57,14 @@
 
 .thumbnail {
   position: relative;
-  height: 4rem;
+  height: var(--diary-composer-thumbnail-height);
 }
 
 .preview {
   display: block;
   width: auto;
-  max-width: 8rem;
+  min-width: calc(var(--diary-composer-thumbnail-height) / 2);
+  max-width: calc(var(--diary-composer-thumbnail-height) * 1.5);
   height: 100%;
   border-radius: var(--radius-xs);
   object-fit: cover;
@@ -87,16 +96,11 @@
   height: 1.25rem;
 }
 
-.remove {
-  position: absolute;
-  top: calc(-1 * var(--space-2));
-  right: calc(-1 * var(--space-2));
-}
-
+.remove,
 .gridRemove {
   position: absolute;
-  top: var(--space-1);
-  right: var(--space-1);
+  top: var(--space-1-5);
+  right: var(--space-1-5);
 }
 
 .edit:not([data-open]) .gridRemove,
@@ -111,39 +115,32 @@
   gap: var(--space-2);
 }
 
-.problem {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
 .toolbar {
   display: grid;
   grid-template-rows: 0fr;
   visibility: hidden;
-  opacity: 0;
 }
 
 .composer[data-open] .toolbar {
   grid-template-rows: 1fr;
   visibility: visible;
-  opacity: 1;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: var(--space-2);
   min-height: 0;
-  overflow: hidden;
-  margin: calc(-1 * var(--diary-composer-ring-room)) calc(-1 * var(--diary-composer-ring-room))
-    calc(-1 * (var(--diary-composer-ring-room) + var(--space-2)))
-    calc(-1 * (var(--diary-composer-ring-room) + var(--diary-composer-icon-inset)));
-  padding: var(--diary-composer-ring-room);
+  margin-bottom: calc(var(--diary-composer-ring-room) - var(--space-2));
+  margin-left: calc(-1 * var(--diary-composer-icon-inset));
   pointer-events: none;
+}
+
+.new .actions::before {
+  content: "";
+  flex-basis: 100%;
+  height: var(--space-1);
 }
 
 .composer[data-open] .actions > * {
@@ -159,9 +156,7 @@
 .buttons {
   display: flex;
   gap: var(--space-2);
-  margin-top: calc(
-    var(--size-control-md) - var(--diary-composer-icon-inset) - var(--size-button-sm)
-  );
+  margin-bottom: var(--diary-composer-icon-inset);
   margin-left: auto;
 }
 
@@ -179,10 +174,6 @@
     border-bottom-color: var(--color-focus-ring);
     box-shadow: 0 var(--border-width-thin) 0 0 var(--color-focus-ring);
   }
-}
-
-.new[data-open] .input {
-  min-height: calc(2lh + 2 * var(--space-2));
 }
 
 .edit:not([data-open]) {
@@ -206,24 +197,19 @@
   .composer {
     transition:
       padding-bottom var(--duration-medium) var(--easing-standard),
-      border-color var(--duration-medium) var(--easing-standard);
-  }
-
-  .new .input {
-    transition: min-height var(--duration-medium) var(--easing-standard);
+      border-color var(--duration-medium) var(--easing-standard),
+      box-shadow var(--duration-medium) var(--easing-standard);
   }
 
   .toolbar {
     transition:
       grid-template-rows var(--duration-medium) var(--easing-standard),
-      opacity var(--duration-fast) var(--easing-standard),
-      visibility 0s linear var(--duration-fast);
+      visibility 0s linear var(--duration-medium);
   }
 
   .composer[data-open] .toolbar {
     transition:
       grid-template-rows var(--duration-medium) var(--easing-standard),
-      opacity var(--duration-medium) var(--easing-standard),
       visibility 0s;
   }
 

@@ -9,7 +9,8 @@ export type DraftPhotoPreview = {
 export type DraftPhoto =
   | (DraftPhotoPreview & { status: "uploading"; file: File })
   | (DraftPhotoPreview & { status: "ready"; photo: DiaryPhoto })
-  | (DraftPhotoPreview & { status: "failed"; file: File; message: string });
+  | (DraftPhotoPreview & { status: "failed"; file: File })
+  | (DraftPhotoPreview & { status: "rejected"; message: string });
 
 export type Draft = {
   text: string;

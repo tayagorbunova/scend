@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import type { Dispatch, SetStateAction } from "react";
 import { uploadDiaryPhoto } from "../../helpers/diary-api";
 import type { Draft, DraftPhoto, DraftPhotoPreview } from "../../types/draft";
-import { getPhotoUploadMessage } from "./diary-messages";
+import { getPhotoRejectionMessage } from "./diary-messages";
 
 type UploadingPhoto = Extract<DraftPhoto, { status: "uploading" }>;
 
@@ -51,12 +51,13 @@ export function useDraftPhotoUploads(setDraft: Dispatch<SetStateAction<Draft>>) 
         photo: await upload.mutateAsync(photo.file),
       });
     } catch (error) {
-      replacePhoto({
-        ...toPreview(photo),
-        status: "failed",
-        file: photo.file,
-        message: getPhotoUploadMessage(error),
-      });
+      const rejection = getPhotoRejectionMessage(error);
+
+      if (rejection === null) {
+        replacePhoto({ ...toPreview(photo), status: "failed", file: photo.file });
+      } else {
+        replacePhoto({ ...toPreview(photo), status: "rejected", message: rejection });
+      }
     }
   }
 

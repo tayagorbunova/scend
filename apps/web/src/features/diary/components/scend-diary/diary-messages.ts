@@ -1,4 +1,4 @@
-import { getApiErrorMessage } from "@/lib/api/get-api-error-message";
+import { findApiErrorMessage, getApiErrorMessage } from "@/lib/api/get-api-error-message";
 import { DiaryPhotoTooBigError } from "../../helpers/diary-api";
 import type { DiaryWrite } from "./use-diary-write";
 
@@ -11,8 +11,6 @@ const PHOTO_UPLOAD_MESSAGES = {
   TOO_MANY_PIXELS: PHOTO_TOO_BIG_MESSAGE,
   TOO_LARGE: PHOTO_TOO_BIG_MESSAGE,
 };
-
-const PHOTO_UPLOAD_FALLBACK = "A photo didn't upload. Try again or remove it.";
 
 const WRITE_MESSAGES = {
   STAMP_NOT_FOUND: "This stamp no longer exists. It may have been deleted in another tab.",
@@ -27,16 +25,16 @@ const WRITE_FALLBACKS: Record<DiaryWrite["kind"], string> = {
   delete: "Couldn't delete this entry. Please try again.",
 };
 
-export function getPhotoUploadMessage(error: unknown) {
+export function getPhotoRejectionMessage(error: unknown) {
   if (error instanceof DiaryPhotoTooBigError) {
     return PHOTO_TOO_BIG_MESSAGE;
   }
 
   if (!(error instanceof Error)) {
-    return PHOTO_UPLOAD_FALLBACK;
+    return null;
   }
 
-  return getApiErrorMessage(error, PHOTO_UPLOAD_MESSAGES, PHOTO_UPLOAD_FALLBACK);
+  return findApiErrorMessage(error, PHOTO_UPLOAD_MESSAGES);
 }
 
 export function getDiaryWriteMessage(error: Error, write: DiaryWrite) {
