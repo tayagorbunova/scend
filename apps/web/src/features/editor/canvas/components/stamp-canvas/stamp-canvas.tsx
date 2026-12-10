@@ -209,7 +209,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
             </Layer>
           </Stage>
         )}
-        {scale !== null && state.border && (
+        {scale !== null && (
           <span className={styles.edge}>
             <StampEdge />
           </span>

@@ -1,5 +1,5 @@
 .screen {
-  --side-toolbar-width: calc(var(--size-control-md) + 2 * var(--space-1));
+  --side-toolbar-width: calc(var(--size-button-md) + 2 * var(--space-1));
 
   display: grid;
   grid-template-areas:
