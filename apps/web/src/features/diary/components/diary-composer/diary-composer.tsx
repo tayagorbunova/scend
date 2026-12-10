@@ -249,14 +249,14 @@ export function DiaryComposer(props: DiaryComposerProps) {
           </IconFileButton>
           {isUploading && <span className={styles.hint}>Uploading…</span>}
           <span className={styles.buttons}>
+            <Button size="sm" isPending={isPending} isDisabled={!canSubmit} onPress={onSubmit}>
+              {submitLabel}
+            </Button>
             {props.mode === "edit" && (
               <Button variant="secondary" size="sm" isDisabled={isPending} onPress={props.onCancel}>
                 Cancel
               </Button>
             )}
-            <Button size="sm" isPending={isPending} isDisabled={!canSubmit} onPress={onSubmit}>
-              {submitLabel}
-            </Button>
           </span>
         </div>
       </div>
