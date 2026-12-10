@@ -181,7 +181,12 @@
   color: var(--color-text-muted);
 }
 
-.ca-card[data-show="focus"] [role="tab"]:not([data-selected]) {
+.ca-card [role="tab"][data-focus-visible] {
+  outline-style: none;
+}
+
+.ca-card [role="tab"][data-focus-visible]::before,
+.ca-card[data-show="focus"] [role="tab"]:not([data-selected])::before {
   outline: var(--focus-ring-width) solid var(--color-focus-ring);
   outline-offset: var(--focus-ring-offset);
 }
@@ -195,7 +200,7 @@
   border-bottom: 0;
 }
 
-.ca-card[data-light] [role="tablist"] {
+.ca-card [role="tablist"] {
   --ca-ring-reach: calc(-1 * (var(--focus-ring-width) + var(--focus-ring-offset)));
 
   clip-path: inset(var(--ca-ring-reach) var(--ca-ring-reach) 0 var(--ca-ring-reach));
