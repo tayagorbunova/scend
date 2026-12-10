@@ -6,8 +6,8 @@ import { IconButton } from "@/ui/icon-button";
 import { AlertIcon, ImageIcon } from "@/ui/icons";
 import { Message } from "@/ui/message";
 import { Spinner } from "@/ui/spinner";
-import { PhotoThumbnails } from "@/lab/diary-photos/photo-thumbnails";
 import { PhotoGrid } from "./photo-grid";
+import { PhotoThumbnails } from "./photo-thumbnails";
 import { hasContent, type Draft, type DraftPhoto, type LocalPhoto, type WriteStatus } from "./draft";
 
 async function readPhoto(file: File): Promise<LocalPhoto> {
@@ -125,6 +125,7 @@ export function DiaryComposer({
 
   function removePhoto(id: DraftPhoto["id"]) {
     setDraft((current) => ({ ...current, photos: current.photos.filter((photo) => photo.id !== id) }));
+    textareaRef.current?.focus();
   }
 
   function handleBlur(event: FocusEvent<HTMLDivElement>) {
