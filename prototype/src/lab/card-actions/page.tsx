@@ -39,10 +39,6 @@ const STAMPS: LabStamp[] = [
   { name: "Shalimar", brand: "Guerlain", concentration: "Eau de Parfum", background: "#2e3d78", ink: "#ffffff", photo: blueColumn },
 ];
 
-const DEFAULT_LIGHT_FROM = 0.88;
-
-const BLUSH = { "Blush 100": "var(--blush-100)", "Blush 200": "var(--blush-200)", "Blush 300": "var(--blush-300)" };
-
 function oklabLightness(hex: string) {
   const [r, g, b] = [1, 3, 5].map((start) => {
     const channel = parseInt(hex.slice(start, start + 2), 16) / 255;
@@ -55,21 +51,9 @@ function oklabLightness(hex: string) {
   return 0.2104542553 * Math.cbrt(l) + 0.793617785 * Math.cbrt(m) - 0.0040720468 * Math.cbrt(s);
 }
 
-function mixWithWhite(hex: string, percent: number) {
-  return `color-mix(in srgb, ${hex} ${percent}%, var(--color-surface))`;
-}
-
-function bandColour(version: string, values: Values, stamp: LabStamp, isLight: boolean) {
-  if (version === "blush-floor") {
-    return `color-mix(in srgb, ${stamp.background} ${values.mix}%, ${BLUSH[values.base as keyof typeof BLUSH]})`;
-  }
-
+function bandColour(values: Values, stamp: LabStamp, isLight: boolean) {
   if (!isLight) {
-    return mixWithWhite(stamp.background, 30);
-  }
-
-  if (version === "stamp-ink") {
-    return oklabLightness(stamp.ink) >= DEFAULT_LIGHT_FROM ? "var(--blush-200)" : mixWithWhite(stamp.ink, Number(values.inkMix));
+    return `color-mix(in srgb, ${stamp.background} 30%, var(--color-surface))`;
   }
 
   return values.band === "Paper" ? "var(--color-surface-paper)" : "var(--color-surface)";
@@ -122,16 +106,14 @@ function PaperKeys() {
 
 type CardProps = {
   stamp: LabStamp;
-  version: string;
   values: Values;
 };
 
-function Card({ stamp, version, values }: CardProps) {
+function Card({ stamp, values }: CardProps) {
   const [tab, setTab] = useState<Tab>("diary");
-  const lightFrom = typeof values.threshold === "number" ? values.threshold : DEFAULT_LIGHT_FROM;
-  const isLight = oklabLightness(stamp.background) >= lightFrom;
+  const isLight = oklabLightness(stamp.background) >= Number(values.threshold);
   const cardStyle = {
-    "--fragrance-card-band-colour": bandColour(version, values, stamp, isLight),
+    "--fragrance-card-band-colour": bandColour(values, stamp, isLight),
     "--fragrance-card-stamp-ratio": STAMP_HEIGHT / STAMP_WIDTH,
   } as CSSProperties;
 
@@ -140,7 +122,6 @@ function Card({ stamp, version, values }: CardProps) {
       <article
         className={`${cardStyles.card} ca-card`}
         style={cardStyle}
-        data-version={version}
         data-light={isLight ? "" : undefined}
         aria-label={stamp.name}
       >
@@ -166,7 +147,7 @@ function Card({ stamp, version, values }: CardProps) {
 }
 
 export default function CardActionsPage() {
-  const { current, values, key } = useExploration("card-actions");
+  const { values, key } = useExploration("card-actions");
 
   useWebTokens();
 
@@ -174,7 +155,7 @@ export default function CardActionsPage() {
     <main className="ca-page">
       <div key={key} className="ca-grid">
         {STAMPS.map((stamp) => (
-          <Card key={stamp.name} stamp={stamp} version={current} values={values} />
+          <Card key={stamp.name} stamp={stamp} values={values} />
         ))}
       </div>
     </main>

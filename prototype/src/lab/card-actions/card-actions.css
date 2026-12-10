@@ -95,28 +95,28 @@
   transition-duration: var(--duration-quick);
 }
 
-.ca-card[data-version="ruled"][data-light] .ca-band {
+.ca-card[data-light] .ca-band {
   border-bottom: var(--border-width-thin) solid var(--color-border-divider);
 }
 
-.ca-card[data-version="ruled"][data-light] .ca-key {
+.ca-card[data-light] .ca-key {
   background: var(--color-action-secondary);
 }
 
-.ca-card[data-version="ruled"][data-light] .ca-key:hover {
+.ca-card[data-light] .ca-key:hover {
   background: var(--color-action-secondary-hover);
 }
 
-.ca-card[data-version="ruled"][data-light] [role="tab"]::before {
+.ca-card[data-light] [role="tab"]::before {
   border: var(--border-width-thin) solid var(--color-border-divider);
   border-bottom: 0;
 }
 
-.ca-card[data-version="ruled"][data-light] [role="tab"]:not([data-selected])::before {
+.ca-card[data-light] [role="tab"]:not([data-selected])::before {
   bottom: calc(var(--index-tabs-drop) + var(--border-width-thin));
   background: var(--color-action-secondary);
 }
 
-.ca-card[data-version="ruled"][data-light] [role="tab"][data-hovered]:not([data-selected])::before {
+.ca-card[data-light] [role="tab"][data-hovered]:not([data-selected])::before {
   background: var(--color-action-secondary-hover);
 }
