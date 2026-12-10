@@ -1,6 +1,6 @@
 # Scend prototype
 
-A sandbox copy of the Scend web app for trying design and feature ideas. It looks and behaves like `apps/web`, but everything under the screens is fake: there's no API, database, background removal or real sign-in. Ideas that work here get built properly in `apps/web`.
+A sandbox for trying design and feature ideas on the Scend web app. It runs the app's own screens, components and styles from `apps/web/src`, but everything under them is fake: there's no API, database, background removal or real sign-in. Ideas that work here get built properly in `apps/web`.
 
 ## Running it
 
@@ -8,7 +8,7 @@ A sandbox copy of the Scend web app for trying design and feature ideas. It look
 
 Then open http://localhost:3100. Any email and password sign you in.
 
-Type-check with `pnpm --dir prototype exec tsc -p tsconfig.json`.
+Type-check with `pnpm --dir prototype types`.
 
 ## What's fake
 
@@ -31,10 +31,10 @@ Explorations show versions of a piece one at a time, switched with the flip bar 
 
 ### Adding an exploration
 
-- Something the app already has: explore it on its real replica screen. The screen calls `useExploration("<id>")` and renders the current version.
+- Something the app already has: explore it on its real screen. Copy each app file the exploration changes to the same path in `prototype/src`, and change the copy: the screen calls `useExploration("<id>")` and renders the current version. Copy only what you change, since a copy no longer follows the app.
 - Something new, or a pure effect: give it a lab page at `/lab/<id>` with realistic surroundings.
 - `src/lab/example/` is the template: `definition.ts` (data) and, for lab pages, `page.tsx`. Add the definition to `src/lab/registry.ts`. Render the current version with `key={key}` from `useExploration`, so Replay works.
-- A replica exploration's definition uses `place: { kind: "replica", path: "<a real route>" }`; for a dynamic route use an id that exists in the seed data. The version components live in `src/lab/<id>/`, and the screen imports them and calls `useExploration("<id>")`.
+- A replica exploration's definition uses `place: { kind: "replica", path: "<a real route>" }`. Panels open with `?panel=`, as in the app: `/collection?panel=editor` for a new stamp, `/collection?panel=editor/<stamp id>` or `/collection?panel=fragrance/<stamp id>`. Use ids that exist in the seed data. The version components live in `src/lab/<id>/`, and the screen imports them and calls `useExploration("<id>")`.
 - A lab page's folder name must equal the exploration id, and `page.tsx` default-exports the page.
 - `definition.ts` and `registry.ts` are read by Node in the check script: only `import type`, explicit `.ts` paths, no `@/` aliases, no components or `.tsx` imports.
 - Each exploration gets its own `prototype/<id>` branch.
@@ -48,4 +48,13 @@ Explorations show versions of a piece one at a time, switched with the flip bar 
 
 ## How it's built
 
-`src/` mirrors `apps/web/src`, so copied files keep their imports. Vite aliases `@scend/contracts` to `src/contracts` and `next/link`, `next/navigation` and `next/image` to React Router stand-ins in `src/shims`. `src/lib/api/request-from-browser.ts` sends every request to `src/fake-api` instead of the network. `src/app` holds the route tree.
+The prototype reads the app's code. `app-overlay-plugin.ts` resolves every `@/` and relative import in `prototype/src` first and in `apps/web/src` second, so a file here replaces the app's file at the same path, and everything else is the app's own. The prototype keeps its own files only where the app needs a server:
+
+- `src/fake-api` and `src/lib/api/request-from-*.ts`: requests go to the fake API in the browser instead of the network. The fake API follows `@scend/contracts`, which the prototype imports like the app does.
+- `src/features/auth/helpers/auth-client.ts`: fake sign-in.
+- `src/styles/fonts.ts`: loads the app's font files without `next/font`.
+- `src/app`: the routes. They use the app's route files where those run in a browser, with stand-ins at the same paths for the root layout and the async ones.
+- The app's server components, the ones `server.ts` files export: browser versions that load the same data through `src/fake-server/use-server-data.ts`. `router.refresh()` reloads it. `redirect()` and `notFound()` throw signals that `src/fake-server/server-boundary.tsx` turns into a redirect or the not-found page.
+- `src/shims`: stand-ins for `next/link`, `next/navigation`, `next/image` and `server-only`, which `vite.config.ts` aliases.
+
+`pnpm --dir prototype types` checks what the browser runs: it copies `apps/web/src` and then `prototype/src` into `.typecheck/`, checks the prototype's files there, and reports errors at their real paths.

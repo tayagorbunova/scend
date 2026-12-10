@@ -9,9 +9,10 @@
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "types": ["vite/client"],
+    "rootDirs": ["./src", "../apps/web/src"],
     "paths": {
-      "@/*": ["./src/*"],
-      "@scend/contracts": ["./src/contracts/index.ts"],
+      "@/*": ["./src/*", "../apps/web/src/*"],
+      "server-only": ["./src/shims/server-only.ts"],
       "next/link": ["./src/shims/next-link.tsx"],
       "next/navigation": ["./src/shims/next-navigation.ts"],
       "next/image": ["./src/shims/next-image.tsx"]

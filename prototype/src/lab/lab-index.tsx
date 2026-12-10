@@ -1,5 +1,6 @@
 import { Link } from "react-router";
-import { LAB_ROUTE } from "@/lib/routes";
+import { DocumentTitle } from "@/components/document-title/document-title";
+import { LAB_ROUTE } from "./lab-route";
 import { EXPLORATIONS, stageOptions } from "./registry";
 import type { Exploration } from "./types";
 import "./lab.css";
@@ -20,6 +21,7 @@ function describe(exploration: Exploration) {
 export function LabIndex() {
   return (
     <main className="lab-index" data-lab-chrome>
+      <DocumentTitle>Lab</DocumentTitle>
       <h1>Lab</h1>
       {EXPLORATIONS.length === 0 && <p>No explorations yet.</p>}
       <ul>

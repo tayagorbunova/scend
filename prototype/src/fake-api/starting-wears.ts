@@ -1,6 +1,17 @@
-import { MOODS, OCCASIONS, TEMPERATURES, TIMES_OF_DAY, WEATHER } from "@/features/wear-log/options";
-import type { Mood, Occasion, Temperature, TimeOfDay, Weather } from "@/features/wear-log/options";
-import { daysAgo, type Wear } from "@/features/wear-log/wear";
+import { getLocalTimeZone, today } from "@internationalized/date";
+import {
+  MOODS,
+  OCCASIONS,
+  TEMPERATURES,
+  TIMES_OF_DAY,
+  WEATHER,
+  type Mood,
+  type Occasion,
+  type Temperature,
+  type TimeOfDay,
+  type Wear,
+  type Weather,
+} from "@scend/contracts";
 
 export const STAMP = {
   coco: "8f50a1c4-684b-49ad-8aaa-066898fa3ff2",
@@ -30,19 +41,19 @@ const SEEDS: Seed[] = [
   [0, [STAMP.coco], "work", ["energetic"], ["sunny"], "cool", "morning"],
   [1, [STAMP.baccarat, STAMP.oud], "date", ["romantic", "confident"], ["cloudy"], "mild", "evening", "Layered for dinner at Rua da Rosa. Got asked what I was wearing twice."],
   [1, [STAMP.bleu], "work", ["tired"], ["rainy", "windy"], "cold", "morning", "Needed something fresh for the 9am."],
-  [2, [STAMP.woodSage], "at home", ["calm"], ["rainy"], "cool", "afternoon"],
+  [2, [STAMP.woodSage], "at-home", ["calm"], ["rainy"], "cool", "afternoon"],
   [3, [STAMP.jadore], "casual", ["happy"], ["sunny"], "warm", "afternoon"],
-  [4, [STAMP.n5], "special occasion", ["confident"], ["cloudy"], "cool", "evening", "Mum's birthday."],
+  [4, [STAMP.n5], "special-occasion", ["confident"], ["cloudy"], "cool", "evening", "Mum's birthday."],
   [4, [STAMP.lime], "sport", ["energetic"], ["sunny", "windy"], "mild", "morning"],
-  [5, [STAMP.coco, STAMP.lime, STAMP.baccarat, STAMP.n5, STAMP.oud], "night out", ["energetic"], ["humid"], "warm", "night", "Testing a five-way layer. Too much!"],
+  [5, [STAMP.coco, STAMP.lime, STAMP.baccarat, STAMP.n5, STAMP.oud], "night-out", ["energetic"], ["humid"], "warm", "night", "Testing a five-way layer. Too much!"],
   [6, [STAMP.coco], "work", ["pensive"], ["foggy"], "cold", "morning"],
-  [7, [STAMP.oud, STAMP.n5], "night out", ["confident"], ["cloudy", "humid"], "warm", "night"],
+  [7, [STAMP.oud, STAMP.n5], "night-out", ["confident"], ["cloudy", "humid"], "warm", "night"],
   [7, [STAMP.jadore], "casual", ["happy"], ["sunny"], "warm", "afternoon"],
   [7, [STAMP.lime], "sport", ["energetic"], ["sunny"], "mild", "morning"],
   [8, [STAMP.woodSage], "travel", ["calm"], ["sunny"], "warm", "morning", "Airport. It lasted the whole flight."],
   [9, [STAMP.bleu], null, [], [], null, null],
   [10, [STAMP.jadore, STAMP.coco], "casual", ["happy", "romantic"], ["sunny"], "hot", "afternoon"],
-  [12, [STAMP.lime], "at home", ["tired"], ["rainy"], "mild", null],
+  [12, [STAMP.lime], "at-home", ["tired"], ["rainy"], "mild", null],
   [13, [STAMP.baccarat], "work", ["confident"], ["snowy"], "freezing", "morning"],
 ];
 
@@ -76,18 +87,30 @@ function olderSeeds(): Seed[] {
   return seeds;
 }
 
+const OLD_ID_PREFIX = "wear-";
+
+// Starting wears keep the same ids in every browser.
+function startingWearId(index: number) {
+  return `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`;
+}
+
+// Browsers seeded before wear ids were UUIDs stored "wear-<index>", which the app's panel links reject.
+export function upgradeStartingWearId(id: Wear["id"]) {
+  return id.startsWith(OLD_ID_PREFIX) ? startingWearId(Number(id.slice(OLD_ID_PREFIX.length))) : id;
+}
+
 function list<T>(value: T | null) {
   return value === null ? [] : [value];
 }
 
 function toWear([days, stampIds, occasion, moods, weather, temperature, timeOfDay, note]: Seed, index: number): Wear {
-  const wornOn = daysAgo(days);
+  const wornOn = today(getLocalTimeZone()).subtract({ days }).toString();
   const createdAt = new Date(
     new Date(`${wornOn}T00:00:00`).getTime() + (timeOfDay ? HOURS[timeOfDay] : 12) * 3_600_000 + index,
   ).toISOString();
 
   return {
-    id: `wear-${index}`,
+    id: startingWearId(index),
     wornOn,
     stampIds,
     occasions: list(occasion),

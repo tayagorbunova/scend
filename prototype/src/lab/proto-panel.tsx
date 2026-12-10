@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { saveStartingCollection } from "@/fake-api/save-starting-collection";
 import { resetDemoData } from "@/fake-api/seed";
-import { COLLECTION_ROUTE, LAB_ROUTE } from "@/lib/routes";
+import { COLLECTION_ROUTE } from "@/lib/routes";
+import { LAB_ROUTE } from "./lab-route";
 import "./proto-panel.css";
 
 export function ProtoPanel() {

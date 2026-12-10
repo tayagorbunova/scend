@@ -1,8 +1,6 @@
-import type { Wear, WearPage, WriteWearRequest } from "@/features/wear-log/wear";
+import { WEARS_PAGE_SIZE, type Stamp, type Wear, type WearPage, type WriteWearRequest } from "@scend/contracts";
 import { ApiError } from "@/lib/api/api-error";
 import { readDatabase, writeDatabase } from "./database";
-
-const PAGE_SIZE = 30;
 
 function compareNewestFirst(a: Wear, b: Wear) {
   if (a.wornOn !== b.wornOn) {
@@ -23,11 +21,19 @@ async function readVisibleWears() {
   return { database, wears };
 }
 
-export async function listWears(cursor: string | null): Promise<WearPage> {
+// The cursor is the next page's offset: callers treat it as opaque, as they do the real API's.
+export async function listWears(cursor: string | null, stampId: Stamp["id"] | null): Promise<WearPage> {
   const { wears } = await readVisibleWears();
-  const sorted = wears.sort(compareNewestFirst);
+  const sorted = wears
+    .filter((wear) => stampId === null || wear.stampIds.includes(stampId))
+    .sort(compareNewestFirst);
   const start = cursor === null ? 0 : Number(cursor);
-  const end = start + PAGE_SIZE;
+
+  if (!Number.isInteger(start) || start < 0) {
+    throw new ApiError(400, "INVALID_REQUEST");
+  }
+
+  const end = start + WEARS_PAGE_SIZE;
 
   return { items: sorted.slice(start, end), nextCursor: end < sorted.length ? String(end) : null };
 }

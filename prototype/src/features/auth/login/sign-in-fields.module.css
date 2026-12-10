@@ -1,6 +1,0 @@
-.fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  width: min(100%, var(--size-field-max-width));
-}

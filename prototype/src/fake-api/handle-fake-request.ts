@@ -1,22 +1,27 @@
-import type {
-  AddFragranceRequest,
-  CreateStampRequest,
-  UpdateStampRequest,
-  WriteDiaryEntryRequest,
-  WriteFolderRequest,
+import {
+  stampListLimitSchema,
+  stampStatusSchema,
+  type AddFragranceRequest,
+  type CreateStampRequest,
+  type MoveStampRequest,
+  type UpdateStampRequest,
+  type WriteDiaryEntryRequest,
+  type WriteFolderRequest,
+  type WriteWearRequest,
 } from "@scend/contracts";
-import type { WriteWearRequest } from "@/features/wear-log/wear";
 import { ApiError } from "@/lib/api/api-error";
-import { createFolder, deleteFolder, getFolder, listFolders, updateFolder } from "./folders";
+import { createFolder, deleteFolder, getFolder, listFolders, moveFolderStamp, updateFolder } from "./folders";
 import { createDiaryEntry, deleteDiaryEntry, listDiaryEntries, updateDiaryEntry } from "./diary";
 import { readUploadedFile, storeDiaryPhoto, storePhoto, storeStampPicture } from "./images";
 import { ensureSeeded } from "./seed";
+import { readSession } from "./session";
 import {
   addFragranceForStamp,
   createStamp,
   deleteStamp,
   getStamp,
   listStamps,
+  moveStamp,
   searchFragrancesForStamp,
   updateStamp,
 } from "./stamps";
@@ -51,7 +56,32 @@ const WRITE_DELAY_MS = 400;
 const UPLOAD_DELAY_MS = 900;
 const INSUFFICIENT_STORAGE = 507;
 
+function parseQuery<T>(schema: { safeParse: (value: unknown) => { success: true; data: T } | { success: false } }, value: unknown) {
+  const parsed = schema.safeParse(value);
+
+  if (!parsed.success) {
+    throw new ApiError(400, "INVALID_REQUEST");
+  }
+
+  return parsed.data;
+}
+
+function listStampsFor(url: URL) {
+  const limit = url.searchParams.get("limit");
+
+  return listStamps(
+    parseQuery(stampStatusSchema, url.searchParams.get("status")),
+    limit === null ? null : parseQuery(stampListLimitSchema, limit),
+  );
+}
+
 const ROUTES: FakeRoute[] = [
+  {
+    method: "GET",
+    path: /^\/api\/auth\/get-session$/,
+    delayMs: READ_DELAY_MS,
+    handle: async () => readSession(),
+  },
   { method: "GET", path: /^\/folders$/, delayMs: READ_DELAY_MS, handle: () => listFolders() },
   { method: "GET", path: /^\/folders\/([^/]+)$/, delayMs: READ_DELAY_MS, handle: ({ id }) => getFolder(id) },
   {
@@ -68,10 +98,16 @@ const ROUTES: FakeRoute[] = [
   },
   { method: "DELETE", path: /^\/folders\/([^/]+)$/, delayMs: WRITE_DELAY_MS, handle: ({ id }) => deleteFolder(id) },
   {
+    method: "PUT",
+    path: /^\/folders\/([^/]+)\/stamps\/([^/]+)\/position$/,
+    delayMs: WRITE_DELAY_MS,
+    handle: ({ id, childId, json }) => moveFolderStamp(id, childId, json as MoveStampRequest),
+  },
+  {
     method: "GET",
     path: /^\/wears$/,
     delayMs: SEARCH_DELAY_MS,
-    handle: ({ url }) => listWears(url.searchParams.get("cursor")),
+    handle: ({ url }) => listWears(url.searchParams.get("cursor"), url.searchParams.get("stampId")),
   },
   { method: "GET", path: /^\/wears\/([^/]+)$/, delayMs: READ_DELAY_MS, handle: ({ id }) => getWear(id) },
   {
@@ -111,7 +147,13 @@ const ROUTES: FakeRoute[] = [
     delayMs: WRITE_DELAY_MS,
     handle: ({ id, childId }) => deleteDiaryEntry(id, childId),
   },
-  { method: "GET", path: /^\/stamps$/, delayMs: READ_DELAY_MS, handle: () => listStamps() },
+  { method: "GET", path: /^\/stamps$/, delayMs: READ_DELAY_MS, handle: ({ url }) => listStampsFor(url) },
+  {
+    method: "PUT",
+    path: /^\/stamps\/([^/]+)\/position$/,
+    delayMs: WRITE_DELAY_MS,
+    handle: ({ id, json }) => moveStamp(id, json as MoveStampRequest),
+  },
   {
     method: "GET",
     path: /^\/stamps\/fragrance-search$/,

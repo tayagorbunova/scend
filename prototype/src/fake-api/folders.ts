@@ -3,24 +3,30 @@ import {
   type Folder,
   type FolderSummary,
   type FolderSummaryList,
+  type MoveStampRequest,
   type Stamp,
   type WriteFolderRequest,
 } from "@scend/contracts";
 import { ApiError } from "@/lib/api/api-error";
 import { readDatabase, writeDatabase, type StoredFolder } from "./database";
-import { listStamps } from "./stamps";
+import { listStamps, placeAfter } from "./stamps";
 
-const LATEST_STAMPS_COUNT = 6;
+const PREVIEW_STAMPS_COUNT = 6;
 
-// Like the real API, a folder shows only saved stamps, newest first: deleted stamps and drafts drop out.
 async function readSavedStamps() {
-  const { items } = await listStamps();
-
-  return items.filter((stamp) => stamp.status === "saved");
+  return (await listStamps("saved")).items;
 }
 
+// Like the real API, a folder keeps its own order and shows only saved stamps: deleted stamps and drafts drop out.
 function folderStamps(folder: StoredFolder, saved: Stamp[]) {
-  return saved.filter((stamp) => folder.stampIds.includes(stamp.id));
+  const savedById = new Map(saved.map((stamp) => [stamp.id, stamp]));
+
+  return folder.stampIds.flatMap((id) => savedById.get(id) ?? []);
+}
+
+// Stamps added to a folder go first, in collection order.
+function inCollectionOrder(ids: Stamp["id"][], saved: Stamp[]) {
+  return saved.map((stamp) => stamp.id).filter((id) => ids.includes(id));
 }
 
 async function findStoredFolder(id: Folder["id"]) {
@@ -67,7 +73,7 @@ export async function listFolders(): Promise<FolderSummaryList> {
         name: folder.name,
         color: folder.color,
         total: stamps.length,
-        latestStamps: stamps.slice(0, LATEST_STAMPS_COUNT),
+        previewStamps: stamps.slice(0, PREVIEW_STAMPS_COUNT),
       };
     });
 
@@ -83,7 +89,12 @@ export async function getFolder(id: Folder["id"]) {
 export async function createFolder(body: WriteFolderRequest) {
   const request = await parseWriteRequest(body);
   const database = await readDatabase();
-  const folder: StoredFolder = { id: crypto.randomUUID(), ...request, createdAt: new Date().toISOString() };
+  const folder: StoredFolder = {
+    id: crypto.randomUUID(),
+    ...request,
+    stampIds: inCollectionOrder(request.stampIds, await readSavedStamps()),
+    createdAt: new Date().toISOString(),
+  };
 
   await writeDatabase({ ...database, folders: [...database.folders, folder] });
 
@@ -93,7 +104,11 @@ export async function createFolder(body: WriteFolderRequest) {
 export async function updateFolder(id: Folder["id"], body: WriteFolderRequest) {
   const request = await parseWriteRequest(body);
   const { database, folder } = await findStoredFolder(id);
-  const updated: StoredFolder = { ...folder, ...request };
+  const saved = await readSavedStamps();
+  const savedIds = new Set(saved.map((stamp) => stamp.id));
+  const kept = folder.stampIds.filter((stampId) => request.stampIds.includes(stampId) || !savedIds.has(stampId));
+  const added = request.stampIds.filter((stampId) => !folder.stampIds.includes(stampId));
+  const updated: StoredFolder = { ...folder, ...request, stampIds: [...inCollectionOrder(added, saved), ...kept] };
 
   await writeDatabase({
     ...database,
@@ -101,6 +116,29 @@ export async function updateFolder(id: Folder["id"], body: WriteFolderRequest) {
   });
 
   return toFolder(updated);
+}
+
+export async function moveFolderStamp(id: Folder["id"], stampId: Stamp["id"], { afterId }: MoveStampRequest) {
+  const { database, folder } = await findStoredFolder(id);
+  const ids = folderStamps(folder, await readSavedStamps()).map((stamp) => stamp.id);
+
+  if (!ids.includes(stampId)) {
+    throw new ApiError(404, "STAMP_NOT_FOUND");
+  }
+
+  if (afterId !== null && (afterId === stampId || !ids.includes(afterId))) {
+    throw new ApiError(400, "AFTER_STAMP_UNAVAILABLE");
+  }
+
+  const hidden = folder.stampIds.filter((candidate) => !ids.includes(candidate));
+  const moved: StoredFolder = { ...folder, stampIds: [...placeAfter(ids, stampId, afterId), ...hidden] };
+
+  await writeDatabase({
+    ...database,
+    folders: database.folders.map((candidate) => (candidate.id === id ? moved : candidate)),
+  });
+
+  return undefined;
 }
 
 export async function deleteFolder(id: Folder["id"]) {
