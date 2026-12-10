@@ -146,8 +146,8 @@ importers:
         specifier: ^17.16.0
         version: 17.16.0(supports-color@7.2.0)(typescript@6.0.3)
       taya-dev-standards:
-        specifier: github:tayagorbunova/taya-dev-standards#v0.3.1
-        version: https://codeload.github.com/tayagorbunova/taya-dev-standards/tar.gz/5ff12a4dfc7f0e1af0627615a09ec211282c4136(@typescript-eslint/utils@8.71.2(eslint@10.14.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint-import-resolver-node@0.3.10(supports-color@7.2.0))(eslint@10.14.0(jiti@2.7.0)(supports-color@7.2.0))(prettier@3.9.10)(stylelint@17.16.0(supports-color@7.2.0)(typescript@6.0.3))(supports-color@7.2.0)(typescript@6.0.3)
+        specifier: github:tayagorbunova/taya-dev-standards#v0.3.2
+        version: https://codeload.github.com/tayagorbunova/taya-dev-standards/tar.gz/80f3cd9530c7973f1bf9f2c0ed188776a7d40364(@typescript-eslint/utils@8.71.2(eslint@10.14.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint-import-resolver-node@0.3.10(supports-color@7.2.0))(eslint@10.14.0(jiti@2.7.0)(supports-color@7.2.0))(prettier@3.9.10)(stylelint@17.16.0(supports-color@7.2.0)(typescript@6.0.3))(supports-color@7.2.0)(typescript@6.0.3)
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -5571,9 +5571,9 @@ packages:
     resolution: {integrity: sha512-9kY+CygyYM6j02t5YFHbNz2FN5QmYGv9zAjVp4lCDjlCw7amdckXlEt/bjMhUIfj4ThGRE4gCUH5+yGnNuPo5A==}
     engines: {node: '>=10.0.0'}
 
-  taya-dev-standards@https://codeload.github.com/tayagorbunova/taya-dev-standards/tar.gz/5ff12a4dfc7f0e1af0627615a09ec211282c4136:
-    resolution: {gitHosted: true, integrity: sha512-+pANa7OvZdfvqaMMAc5oum1tkLXrgcVo/M5i/7JPQswlWu/4ba1sUs++NpZ3i0XLV60SZRsEDbnSF6eIeEhwvg==, tarball: https://codeload.github.com/tayagorbunova/taya-dev-standards/tar.gz/5ff12a4dfc7f0e1af0627615a09ec211282c4136}
-    version: 0.3.1
+  taya-dev-standards@https://codeload.github.com/tayagorbunova/taya-dev-standards/tar.gz/80f3cd9530c7973f1bf9f2c0ed188776a7d40364:
+    resolution: {gitHosted: true, integrity: sha512-T08FP6TE+pJxXihGR41t+VxDDijmwHgYE+nPEAcZ3Mw/Jpma82JPZ5vF2aRvUo3u7TmQYXyP2uMm1q6Gxfh6Xw==, tarball: https://codeload.github.com/tayagorbunova/taya-dev-standards/tar.gz/80f3cd9530c7973f1bf9f2c0ed188776a7d40364}
+    version: 0.3.2
     peerDependencies:
       eslint: ^10.14.0
       prettier: ^3.9.10
@@ -11068,7 +11068,7 @@ snapshots:
       string-width: 4.2.3
       strip-ansi: 6.0.1
 
-  taya-dev-standards@https://codeload.github.com/tayagorbunova/taya-dev-standards/tar.gz/5ff12a4dfc7f0e1af0627615a09ec211282c4136(@typescript-eslint/utils@8.71.2(eslint@10.14.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint-import-resolver-node@0.3.10(supports-color@7.2.0))(eslint@10.14.0(jiti@2.7.0)(supports-color@7.2.0))(prettier@3.9.10)(stylelint@17.16.0(supports-color@7.2.0)(typescript@6.0.3))(supports-color@7.2.0)(typescript@6.0.3):
+  taya-dev-standards@https://codeload.github.com/tayagorbunova/taya-dev-standards/tar.gz/80f3cd9530c7973f1bf9f2c0ed188776a7d40364(@typescript-eslint/utils@8.71.2(eslint@10.14.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint-import-resolver-node@0.3.10(supports-color@7.2.0))(eslint@10.14.0(jiti@2.7.0)(supports-color@7.2.0))(prettier@3.9.10)(stylelint@17.16.0(supports-color@7.2.0)(typescript@6.0.3))(supports-color@7.2.0)(typescript@6.0.3):
     dependencies:
       '@eslint/js': 10.0.1(eslint@10.14.0(jiti@2.7.0)(supports-color@7.2.0))
       eslint: 10.14.0(jiti@2.7.0)(supports-color@7.2.0)
