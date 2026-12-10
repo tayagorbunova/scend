@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState, type ComponentProps } from "react";
-import { expect, fn, waitFor } from "storybook/test";
-import { createStoryPhotos } from "../../helpers/story-photos";
+import type { DiaryPhoto } from "@scend/contracts";
+import { expect, fn, waitFor, within } from "storybook/test";
+import { createStoryPhoto, createStoryPhotos } from "../../helpers/story-photos";
 import type { Draft, DraftPhoto } from "../../types/draft";
 import { DiaryComposer } from "./diary-composer";
 
@@ -21,32 +22,52 @@ const LONG_TEXT = [
 const OTHER_SCRIPTS =
   "عطر جميل جداً، يدوم طويلاً على الوشاح.\nНочь в Париже 🌸🍊✨\n東京で初めてつけた。";
 const FILE = new File([""], "photo.jpg", { type: "image/jpeg" });
+const PHOTO_TOO_LARGE = "This photo is too large. Please use a smaller one.";
+const HEIC_NOT_SUPPORTED = "HEIC photos aren't supported yet. Please use JPEG or PNG.";
 
-function readyPhotos(count: number): DraftPhoto[] {
-  return createStoryPhotos(count).map((photo) => ({
+function toReadyPhoto(photo: DiaryPhoto): DraftPhoto {
+  return {
     status: "ready",
     key: photo.id,
     previewUrl: photo.url,
     size: { width: photo.width, height: photo.height },
     photo,
-  }));
+  };
 }
 
-function withPhoto(status: "uploading" | "failed"): Draft {
+function readyPhotos(count: number): DraftPhoto[] {
+  return createStoryPhotos(count).map(toReadyPhoto);
+}
+
+function withPhoto(status: "uploading" | "failed" | "rejected"): Draft {
   const [ready, other] = readyPhotos(2);
-  const photo: DraftPhoto =
-    status === "uploading"
-      ? { ...other!, status, key: "uploading", file: FILE }
-      : {
-          ...other!,
-          status,
-          key: "failed",
-          file: FILE,
-          message: "A photo didn't upload. Try again or remove it.",
-        };
+  const photos: Record<typeof status, DraftPhoto> = {
+    uploading: { ...other!, status: "uploading", key: "uploading", file: FILE },
+    failed: { ...other!, status: "failed", key: "failed", file: FILE },
+    rejected: { ...other!, status: "rejected", key: "rejected", message: PHOTO_TOO_LARGE },
+  };
 
-  return { text: WRITING, photos: [ready!, photo] };
+  return { text: WRITING, photos: [ready!, photos[status]] };
 }
+
+function withMixedFailures(): Draft {
+  const [tooLarge, heic, failed] = readyPhotos(3);
+
+  return {
+    text: WRITING,
+    photos: [
+      { ...tooLarge!, status: "rejected", key: "too-large", message: PHOTO_TOO_LARGE },
+      { ...heic!, status: "rejected", key: "heic", message: HEIC_NOT_SUPPORTED },
+      { ...failed!, status: "failed", key: "failed", file: FILE },
+    ],
+  };
+}
+
+const EXTREME_SHAPES = [
+  createStoryPhoto(0, 4000, 1000),
+  createStoryPhoto(1, 1000, 3000),
+  createStoryPhoto(2, 24, 24),
+].map(toReadyPhoto);
 
 const BASE: NewProps = {
   mode: "new",
@@ -82,6 +103,12 @@ const STATES: { label: string; props: ComposerProps; width?: string }[] = [
   { label: "Photos only", props: { ...BASE, draft: { text: "", photos: readyPhotos(2) } } },
   { label: "Photo uploading", props: { ...BASE, draft: withPhoto("uploading") } },
   { label: "Photo failed", props: { ...BASE, draft: withPhoto("failed") } },
+  { label: "Photo rejected", props: { ...BASE, draft: withPhoto("rejected") } },
+  { label: "Two rejected and one failed", props: { ...BASE, draft: withMixedFailures() } },
+  {
+    label: "Panorama, tall and tiny photos",
+    props: { ...BASE, draft: { text: "", photos: EXTREME_SHAPES } },
+  },
   { label: "Many photos", props: { ...BASE, draft: { text: WRITING, photos: readyPhotos(8) } } },
   {
     label: "Over the photo limit",
@@ -106,6 +133,7 @@ const STATES: { label: string; props: ComposerProps; width?: string }[] = [
   { label: "Edit emptied", props: { ...EDIT, draft: { text: "", photos: [] } } },
   { label: "Edit, photo uploading", props: { ...EDIT, draft: withPhoto("uploading") } },
   { label: "Edit, photo failed", props: { ...EDIT, draft: withPhoto("failed") } },
+  { label: "Edit, photo rejected", props: { ...EDIT, draft: withPhoto("rejected") } },
   {
     label: "Edit, many photos",
     props: { ...EDIT, draft: { text: WRITING, photos: readyPhotos(9) } },
@@ -200,6 +228,56 @@ export const PickingPhotosReturnsTheCursorToTheText: Story = {
 
     const field = canvas.getByRole<HTMLTextAreaElement>("textbox", { name: "New diary entry" });
 
+    await expect(field).toHaveFocus();
+    await expect(field.selectionStart).toBe(WRITING.length);
+  },
+};
+
+export const TryAgainInTheMessageRetriesTheUpload: Story = {
+  tags: TEST_ONLY,
+  args: { draft: withPhoto("failed") },
+  play: async ({ args, canvas, userEvent }) => {
+    const message = canvas.getByRole("alert");
+
+    await userEvent.click(within(message).getByRole("button", { name: "Try again" }));
+
+    await expect(args.onRetryPhotos).toHaveBeenCalledOnce();
+  },
+};
+
+export const ARejectedPhotoOffersNoRetryBecauseItWouldFailAgain: Story = {
+  tags: TEST_ONLY,
+  args: { draft: withPhoto("rejected") },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("alert")).toHaveTextContent(PHOTO_TOO_LARGE);
+    await expect(canvas.queryByRole("button", { name: "Try again" })).toBeNull();
+  },
+};
+
+function NewWithFailedPhoto() {
+  const [draft, setDraft] = useState<Draft>(withPhoto("failed"));
+
+  function retryPhotos() {
+    setDraft((current) => ({
+      ...current,
+      photos: current.photos.map((photo): DraftPhoto =>
+        photo.status === "failed" ? { ...photo, status: "uploading" } : photo,
+      ),
+    }));
+  }
+
+  return <DiaryComposer {...BASE} draft={draft} onRetryPhotos={retryPhotos} />;
+}
+
+export const TryingAgainReturnsTheCursorToTheText: Story = {
+  tags: TEST_ONLY,
+  render: () => <NewWithFailedPhoto />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
+
+    const field = canvas.getByRole<HTMLTextAreaElement>("textbox", { name: "New diary entry" });
+
+    await expect(canvas.queryByRole("button", { name: "Try again" })).toBeNull();
     await expect(field).toHaveFocus();
     await expect(field.selectionStart).toBe(WRITING.length);
   },

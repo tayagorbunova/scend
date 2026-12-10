@@ -72,6 +72,9 @@ Non-obvious decisions behind the code, moved here from code comments on 21 Novem
 
 - `scend-diary.tsx` (`updateThenFocus`) and `use-entry-editing.ts` (before `onClosed`) apply the state change with `flushSync`, then move focus. React Aria only restores focus to a closed popover's trigger when focus has fallen to the page body, so focus moved straight after the change stays where it was put.
 - `photo-grid.tsx`, `FLEX_GROW_SCALE = 100`: [flex hands out only part of the free space](https://www.w3.org/TR/css-flexbox-1/#flex-grow-property) when the grow values add up to less than 1.
+- `diary-composer.module.css`, `overflow: visible clip` on the composer: the photo button and Post don't fade. They sit still while the focus line slides down over them, so the composer clips its children at the line. `clip` on the y axis spares the composer's own border and shadow, which draw the line, and the x axis stays visible for focus rings.
+- `diary-composer.module.css`, `.actions`: the closed toolbar is a `0fr` grid row, which collapses fully only while `.actions`' vertical margins and padding add up to zero or less. The new-entry `::before` spacer adds the open composer's extra room inside that row, so the text field itself never grows.
+- `diary-composer.tsx`, the small Add photos button: at the medium size its focus ring would cross the focus line.
 
 ### Wear log
 

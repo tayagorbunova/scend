@@ -7,6 +7,7 @@ import { Button } from "@/ui/button";
 import { IconButton } from "@/ui/icon-button";
 import { IconFileButton } from "@/ui/icon-file-button";
 import { AlertIcon, BinIcon, ImageIcon } from "@/ui/icons";
+import { InlineButton } from "@/ui/inline-button";
 import { Message } from "@/ui/message";
 import { Spinner } from "@/ui/spinner";
 import { hasContent } from "../../helpers/drafts";
@@ -59,12 +60,23 @@ export function DiaryComposer(props: DiaryComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [isFocused, setIsFocused] = useState(false);
   const isUploading = draft.photos.some((photo) => photo.status === "uploading");
-  const failedPhoto = draft.photos.find((photo) => photo.status === "failed");
+  const hasFailedPhoto = draft.photos.some((photo) => photo.status === "failed");
+  const rejections = [
+    ...new Set(
+      draft.photos.flatMap((photo) => (photo.status === "rejected" ? [photo.message] : [])),
+    ),
+  ];
   const hasTooManyPhotos = draft.photos.length > DIARY_PHOTOS_MAX;
   const canSubmit =
-    hasContent(draft) && !isUploading && !failedPhoto && !hasTooManyPhotos && !isLocked;
+    hasContent(draft) &&
+    !isUploading &&
+    !hasFailedPhoto &&
+    rejections.length === 0 &&
+    !hasTooManyPhotos &&
+    !isLocked;
   const submitLabel = mode === "new" ? "Post" : "Save";
-  const hasMessages = Boolean(failedPhoto) || hasTooManyPhotos || errorMessage !== null;
+  const hasMessages =
+    hasFailedPhoto || rejections.length > 0 || hasTooManyPhotos || errorMessage !== null;
   const isOpen = props.mode === "edit" ? props.isOpen : isFocused || hasContent(draft);
 
   useEffect(() => {
@@ -85,6 +97,14 @@ export function DiaryComposer(props: DiaryComposerProps) {
 
   function handleRemovePhoto(key: DraftPhoto["key"]) {
     onRemovePhoto(key);
+
+    if (textareaRef.current) {
+      focusAtEnd(textareaRef.current);
+    }
+  }
+
+  function handleRetryPhotos() {
+    onRetryPhotos();
 
     if (textareaRef.current) {
       focusAtEnd(textareaRef.current);
@@ -113,7 +133,7 @@ export function DiaryComposer(props: DiaryComposerProps) {
             <Spinner label={`Uploading photo ${index + 1}`} />
           </span>
         )}
-        {photo.status === "failed" && (
+        {(photo.status === "failed" || photo.status === "rejected") && (
           <span className={`${styles.overlay} ${styles.failed}`}>
             <AlertIcon />
           </span>
@@ -121,7 +141,8 @@ export function DiaryComposer(props: DiaryComposerProps) {
         <span className={removeClassName}>
           <IconButton
             label={`Remove photo ${index + 1}`}
-            size="sm"
+            variant="overlay"
+            size="xs"
             isDisabled={isPending}
             onPress={() => handleRemovePhoto(photo.key)}
           >
@@ -199,14 +220,17 @@ export function DiaryComposer(props: DiaryComposerProps) {
       {renderPhotos()}
       {hasMessages && (
         <div className={styles.messages}>
-          {failedPhoto && (
-            <div className={styles.problem}>
-              <Message kind="alert">{failedPhoto.message}</Message>
-              <Button variant="text" onPress={onRetryPhotos}>
-                Try again
-              </Button>
-            </div>
+          {hasFailedPhoto && (
+            <Message kind="alert">
+              A photo didn&apos;t upload.{" "}
+              <InlineButton onPress={handleRetryPhotos}>Try again</InlineButton> or remove it.
+            </Message>
           )}
+          {rejections.map((rejection) => (
+            <Message key={rejection} kind="alert">
+              {rejection}
+            </Message>
+          ))}
           {hasTooManyPhotos && <Message kind="alert">{TOO_MANY_PHOTOS_MESSAGE}</Message>}
           {errorMessage && <Message kind="alert">{errorMessage}</Message>}
         </div>
@@ -216,6 +240,7 @@ export function DiaryComposer(props: DiaryComposerProps) {
           <IconFileButton
             label="Add photos"
             variant="ghost"
+            size="sm"
             acceptedFileTypes={PHOTO_TYPES}
             isDisabled={isPending || isLocked}
             onSelect={handleAddPhotos}
@@ -225,7 +250,7 @@ export function DiaryComposer(props: DiaryComposerProps) {
           {isUploading && <span className={styles.hint}>Uploading…</span>}
           <span className={styles.buttons}>
             {props.mode === "edit" && (
-              <Button variant="text" size="sm" isDisabled={isPending} onPress={props.onCancel}>
+              <Button variant="secondary" size="sm" isDisabled={isPending} onPress={props.onCancel}>
                 Cancel
               </Button>
             )}
