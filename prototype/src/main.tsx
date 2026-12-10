@@ -3,6 +3,11 @@ import { createRoot } from "react-dom/client";
 import { isSignal } from "./fake-server/signals";
 import { BrowserLocationRouter } from "./shims/browser-location";
 import { AppRoutes } from "./app/app-routes";
+import iconUrl from "./app/icon.svg?url";
+
+document.head.append(
+  Object.assign(document.createElement("link"), { rel: "icon", type: "image/svg+xml", href: iconUrl }),
+);
 
 const root = document.getElementById("root");
 
