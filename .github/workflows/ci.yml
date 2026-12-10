@@ -32,12 +32,8 @@ jobs:
       - run: pnpm knip
 
   api-tests:
-    name: API tests (workers ${{ matrix.order }})
+    name: API tests
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        order: ["1 2 3 4", "4 3 2 1"]
     services:
       db:
         image: postgres:18
@@ -62,7 +58,7 @@ jobs:
           node-version-file: .nvmrc
       - run: pnpm install --frozen-lockfile
 
-      - run: for workers in ${{ matrix.order }}; do pnpm test --maxWorkers=$workers; done
+      - run: pnpm test
         working-directory: apps/api
 
   web-tests:

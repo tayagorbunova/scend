@@ -115,3 +115,4 @@ Non-obvious decisions behind the code, moved here from code comments on 21 Novem
 - CI concurrency group: unique per push to main, because GitHub cancels a queued run when a newer one joins its group.
 - CI runs `typecheck` before `lint`, because typecheck generates Next's route types that type-aware lint rules read.
 - CI doesn't cache Playwright's browsers: [Playwright says](https://playwright.dev/docs/ci) restoring takes about as long as downloading.
+- CI runs API and web tests in separate jobs. A private repo's runner has 2 CPUs, so Vitest uses one worker, and both suites on one runner took over 3 minutes instead of about 2. More API workers measured no faster overall, because Checks takes longer, and they pushed the concurrency tests near Vitest's 5-second timeout (PR #59).
