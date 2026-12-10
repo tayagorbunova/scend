@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { BinIcon, CheckIcon } from "../icons";
+import { BinIcon, CheckIcon, PencilIcon } from "../icons";
 import { IconButton } from "./icon-button";
 
 const meta = {
@@ -16,9 +16,9 @@ const meta = {
   argTypes: {
     variant: {
       control: "inline-radio",
-      options: ["tertiary", "brand", "danger", "ghost", "overlay"],
+      options: ["tertiary", "brand", "danger", "ghost", "overlay", "paper", "paper-danger"],
     },
-    size: { control: "inline-radio", options: ["md", "sm", "xs"] },
+    size: { control: "inline-radio", options: ["md", "sm", "xs", "key"] },
     isDisabled: { control: "boolean" },
     isPending: { control: "boolean" },
   },
@@ -37,6 +37,13 @@ const OVERLAY_BACKDROP = {
   height: "4rem",
   borderRadius: "var(--radius-xs)",
   background: "linear-gradient(#f4845f, #8fb8d9)",
+};
+
+const PAPER_BACKDROP = {
+  display: "flex",
+  gap: "0.5rem",
+  padding: "1rem",
+  background: "#f6c7dc",
 };
 
 export const Playground: Story = {};
@@ -84,6 +91,17 @@ export const States: Story = {
       </div>
       <div style={OVERLAY_BACKDROP}>
         <IconButton label="Remove photo" variant="overlay" size="xs" isDisabled>
+          <BinIcon />
+        </IconButton>
+      </div>
+      <div style={PAPER_BACKDROP}>
+        <IconButton label="Edit stamp" variant="paper" size="key">
+          <PencilIcon />
+        </IconButton>
+        <IconButton label="Delete stamp" variant="paper-danger" size="key">
+          <BinIcon />
+        </IconButton>
+        <IconButton label="Delete stamp" variant="paper-danger" size="key" isDisabled>
           <BinIcon />
         </IconButton>
       </div>
@@ -163,6 +181,22 @@ export const OverlayHovered: Story = {
 export const OverlayFocusVisible: Story = {
   tags: TEST_ONLY,
   args: { variant: "overlay", size: "xs", label: "Remove photo", children: <BinIcon /> },
+  play: async ({ userEvent }) => {
+    await userEvent.tab();
+  },
+};
+
+export const PaperHovered: Story = {
+  tags: TEST_ONLY,
+  args: { variant: "paper", size: "key", label: "Edit stamp", children: <PencilIcon /> },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.hover(canvas.getByRole("button"));
+  },
+};
+
+export const PaperFocusVisible: Story = {
+  tags: TEST_ONLY,
+  args: { variant: "paper-danger", size: "key", label: "Delete stamp", children: <BinIcon /> },
   play: async ({ userEvent }) => {
     await userEvent.tab();
   },

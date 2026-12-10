@@ -23,10 +23,11 @@ type ThumbnailStatus = "unknown" | "loading" | "loaded" | "failed";
 
 type StampThumbnailProps = {
   stamp: Pick<Stamp, "thumbnailUrl"> & { design: Pick<StampDesign, "backgroundColor" | "texts" | "border"> };
+  isOutlined?: boolean;
   onError?: () => void;
 };
 
-export function StampThumbnail({ stamp, onError }: StampThumbnailProps) {
+export function StampThumbnail({ stamp, isOutlined = false, onError }: StampThumbnailProps) {
   const [status, setStatus] = useState<ThumbnailStatus>("unknown");
   const pictureRef = useRef<HTMLImageElement>(null);
 
@@ -49,7 +50,7 @@ export function StampThumbnail({ stamp, onError }: StampThumbnailProps) {
     <span
       className={styles.thumbnail}
       data-status={status}
-      data-bordered={stamp.design.border ? "" : undefined}
+      data-bordered={stamp.design.border || isOutlined ? "" : undefined}
       style={ASPECT_RATIO_STYLE}
     >
       <svg

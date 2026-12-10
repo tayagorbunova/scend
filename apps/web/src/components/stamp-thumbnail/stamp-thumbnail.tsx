@@ -21,11 +21,17 @@ type StampThumbnailProps = {
   stamp: Pick<Stamp, "thumbnailUrl"> & {
     design: Pick<StampDesign, "backgroundColor" | "border" | "texts">;
   };
+  isOutlined?: boolean;
   fetchPriority?: ComponentProps<typeof Image>["fetchPriority"];
   onError?: () => void;
 };
 
-export function StampThumbnail({ stamp, fetchPriority, onError }: StampThumbnailProps) {
+export function StampThumbnail({
+  stamp,
+  isOutlined = false,
+  fetchPriority,
+  onError,
+}: StampThumbnailProps) {
   const [status, setStatus] = useState<ThumbnailStatus>("unknown");
   const pictureRef = useRef<HTMLImageElement>(null);
 
@@ -61,7 +67,7 @@ export function StampThumbnail({ stamp, fetchPriority, onError }: StampThumbnail
         onLoad={() => setStatus("loaded")}
         onError={handleError}
       />
-      {stamp.design.border && (
+      {(stamp.design.border || isOutlined) && (
         <span className={styles.edge}>
           <StampEdge />
         </span>

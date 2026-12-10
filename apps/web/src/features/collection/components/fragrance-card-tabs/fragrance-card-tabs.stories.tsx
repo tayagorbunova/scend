@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 import { LeaveGuardProvider } from "@/lib/leave-guard/leave-guard";
+import { withQueryClient } from "@/lib/story-query-client";
 import { STORY_STAMPS } from "@/lib/story-stamps";
 import { FragranceCard } from "../fragrance-card/fragrance-card";
 import { FragranceCardTabs } from "./fragrance-card-tabs";
@@ -25,6 +26,7 @@ const meta = {
         </div>
       </LeaveGuardProvider>
     ),
+    withQueryClient(),
   ],
 } satisfies Meta<typeof FragranceCardTabs>;
 
@@ -38,10 +40,11 @@ export const Diary: Story = {};
 
 export const Log: Story = { args: { view: "log" } };
 
-export const TabReachesTheOpenTabAfterEdit: Story = {
+export const TabReachesTheOpenTabAfterDelete: Story = {
   tags: TEST_ONLY,
   args: { view: "log" },
   play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
     await userEvent.tab();
     await userEvent.tab();
     await userEvent.tab();

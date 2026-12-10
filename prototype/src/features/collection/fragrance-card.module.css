@@ -7,6 +7,8 @@
   );
   --fragrance-card-stamp-width: 7.25rem;
   --fragrance-card-stamp-tilt: 4deg;
+  --fragrance-card-edge: transparent;
+  --fragrance-card-ring: var(--color-text);
 
   container: fragrance-card / inline-size;
   position: relative;
@@ -16,13 +18,23 @@
   padding-bottom: var(--space-6);
 }
 
+.card[data-light] {
+  --fragrance-card-edge: var(--blush-300);
+  --fragrance-card-ring: var(--color-focus-ring);
+}
+
 .band {
   height: var(--fragrance-card-band-height);
   background: var(--fragrance-card-band-colour);
 }
 
+.card[data-light] .band {
+  border-bottom: var(--border-width-thin) solid var(--fragrance-card-edge);
+}
+
 .stamp,
-.header {
+.header,
+.nav {
   --fragrance-card-stamp-size: min(var(--fragrance-card-stamp-width), 36cqi);
 }
 
@@ -89,7 +101,14 @@
 .nav {
   position: absolute;
   top: var(--space-4);
-  left: var(--space-4);
+  right: calc(var(--fragrance-card-stamp-size) + var(--space-6) + var(--space-4));
+  left: var(--space-6);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.actions {
   display: flex;
   gap: var(--space-2);
 }

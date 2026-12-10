@@ -1,0 +1,63 @@
+.key {
+  --key-size: 1.875rem;
+
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--key-size);
+  height: var(--key-size);
+  padding: 0;
+  border: var(--border-width-thin) solid var(--fragrance-card-edge, transparent);
+  border-radius: 0.25rem;
+  background: color-mix(in oklab, var(--color-surface) 55%, transparent);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-md);
+  cursor: pointer;
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: var(--focus-ring-offset);
+}
+
+.key::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--key-size) - var(--size-control-md)) / 2) calc(-1 * var(--space-1));
+}
+
+.key[data-tone="danger"] {
+  color: var(--color-action-danger);
+}
+
+.key[data-hovered],
+.key[data-pressed] {
+  background: var(--color-surface);
+}
+
+.key[data-focus-visible] {
+  outline-color: var(--fragrance-card-ring, var(--color-focus-ring));
+}
+
+.key[data-disabled] {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}
+
+.icon {
+  display: flex;
+  width: 1em;
+  height: 1em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .key {
+    transition:
+      background-color 120ms ease,
+      translate 120ms ease;
+  }
+
+  .key[data-pressed]:not([data-focus-visible]) {
+    translate: 0 1px;
+  }
+}

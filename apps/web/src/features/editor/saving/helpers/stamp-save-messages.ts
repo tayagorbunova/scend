@@ -1,6 +1,5 @@
 import { getApiErrorMessage } from "@/lib/api/get-api-error-message";
 import { PictureExportError } from "./export-stamp-picture";
-import type { StampWrite } from "../hooks/use-stamp-write";
 
 const SAVE_ERROR_MESSAGES = {
   STAMP_NOT_FOUND: "This stamp no longer exists. It may have been deleted in another tab.",
@@ -10,11 +9,7 @@ const SAVE_ERROR_MESSAGES = {
     "You already have a stamp for this fragrance. Open it from your collection to change it.",
 };
 
-export function getStampWriteErrorMessage(error: Error, write: StampWrite) {
-  if (write.kind === "delete") {
-    return getApiErrorMessage(error, {}, "Could not delete this stamp. Please try again.");
-  }
-
+export function getStampSaveErrorMessage(error: Error) {
   if (error instanceof PictureExportError) {
     return error.message;
   }

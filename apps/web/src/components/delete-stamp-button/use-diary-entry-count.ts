@@ -1,6 +1,6 @@
 import type { Stamp } from "@scend/contracts";
 import { useQuery } from "@tanstack/react-query";
-import { diaryEntriesQuery } from "../helpers/diary-entries-query";
+import { diaryEntriesQuery } from "@/lib/diary/diary-queries";
 
 export function useDiaryEntryCount(stampId: Stamp["id"], isEnabled: boolean) {
   const entries = useQuery({ ...diaryEntriesQuery(stampId), enabled: isEnabled });

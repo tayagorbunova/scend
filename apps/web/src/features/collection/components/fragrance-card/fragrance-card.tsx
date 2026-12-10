@@ -3,9 +3,12 @@
 import { STAMP_HEIGHT, STAMP_WIDTH, type Stamp } from "@scend/contracts";
 import { useEffect, useId, useRef, type CSSProperties, type PropsWithChildren } from "react";
 import { usePanelHref } from "@/lib/panel/use-panel";
+import { useStampDeletion } from "@/lib/stamps/use-stamp-deletion";
 import { IconButtonLink } from "@/ui/icon-button-link";
 import { ArrowLeftIcon, PencilIcon } from "@/ui/icons";
+import { DeleteStampButton } from "@/components/delete-stamp-button/delete-stamp-button";
 import { StampThumbnail } from "@/components/stamp-thumbnail/stamp-thumbnail";
+import { isLightColour } from "../../helpers/is-light-colour";
 import { CONCENTRATION_LABELS } from "./concentration-labels";
 import styles from "./fragrance-card.module.css";
 
@@ -18,6 +21,8 @@ export function FragranceCard({ stamp, children }: FragranceCardProps) {
   const headingId = useId();
   const panelHref = usePanelHref();
   const { concentration } = stamp.fragrance;
+  const isLight = isLightColour(stamp.design.backgroundColor);
+  const deletion = useStampDeletion(stamp.id);
   const style = {
     "--fragrance-card-band-source": stamp.design.backgroundColor,
     "--fragrance-card-stamp-ratio": STAMP_HEIGHT / STAMP_WIDTH,
@@ -28,10 +33,15 @@ export function FragranceCard({ stamp, children }: FragranceCardProps) {
   }, []);
 
   return (
-    <article className={styles.card} style={style} aria-labelledby={headingId}>
+    <article
+      className={styles.card}
+      style={style}
+      aria-labelledby={headingId}
+      data-light={isLight || undefined}
+    >
       <div className={styles.band} />
       <div className={styles.stamp}>
-        <StampThumbnail stamp={stamp} />
+        <StampThumbnail stamp={stamp} isOutlined={isLight} />
       </div>
       <header className={styles.header}>
         <h1 ref={headingRef} id={headingId} className={styles.name} tabIndex={-1}>
@@ -43,12 +53,32 @@ export function FragranceCard({ stamp, children }: FragranceCardProps) {
         </p>
       </header>
       <div className={styles.nav}>
-        <IconButtonLink href={panelHref(null)} label="Close">
+        <IconButtonLink
+          href={panelHref(null)}
+          label="Back to collection"
+          variant="paper"
+          size="key"
+          tooltipPlacement="bottom"
+        >
           <ArrowLeftIcon />
         </IconButtonLink>
-        <IconButtonLink href={panelHref({ kind: "stamp", id: stamp.id })} label="Edit stamp">
-          <PencilIcon />
-        </IconButtonLink>
+        <div className={styles.actions}>
+          <IconButtonLink
+            href={panelHref({ kind: "stamp", id: stamp.id })}
+            label="Edit stamp"
+            variant="paper"
+            size="key"
+            tooltipPlacement="bottom"
+          >
+            <PencilIcon />
+          </IconButtonLink>
+          <DeleteStampButton
+            id={stamp.id}
+            deletion={deletion}
+            variant="paper"
+            placement="bottom end"
+          />
+        </div>
       </div>
       {children}
     </article>

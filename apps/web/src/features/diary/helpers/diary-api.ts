@@ -1,13 +1,13 @@
 import {
   MAX_IMAGE_UPLOAD_BYTES,
   type DiaryEntry,
-  type DiaryEntryList,
   type DiaryPhoto,
   type Stamp,
   type WriteDiaryEntryRequest,
 } from "@scend/contracts";
 import type { ApiPath } from "@/lib/api/request";
 import { requestFromBrowser } from "@/lib/api/request-from-browser";
+import { diaryEntriesPath } from "@/lib/diary/diary-api";
 import { shrinkPhoto } from "@/lib/photos/shrink-photo";
 
 export class DiaryPhotoTooBigError extends Error {
@@ -17,20 +17,15 @@ export class DiaryPhotoTooBigError extends Error {
   }
 }
 
-function entriesPath(stampId: Stamp["id"]): ApiPath {
-  return `/stamps/${encodeURIComponent(stampId)}/diary-entries`;
-}
-
 function entryPath(stampId: Stamp["id"], id: DiaryEntry["id"]): ApiPath {
-  return `${entriesPath(stampId)}/${encodeURIComponent(id)}`;
-}
-
-export function listDiaryEntries(stampId: Stamp["id"], signal: AbortSignal) {
-  return requestFromBrowser<DiaryEntryList>(entriesPath(stampId), { signal });
+  return `${diaryEntriesPath(stampId)}/${encodeURIComponent(id)}`;
 }
 
 export function postDiaryEntry(stampId: Stamp["id"], request: WriteDiaryEntryRequest) {
-  return requestFromBrowser<DiaryEntry>(entriesPath(stampId), { method: "POST", json: request });
+  return requestFromBrowser<DiaryEntry>(diaryEntriesPath(stampId), {
+    method: "POST",
+    json: request,
+  });
 }
 
 export function putDiaryEntry(

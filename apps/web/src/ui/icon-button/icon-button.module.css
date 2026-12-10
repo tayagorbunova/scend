@@ -27,6 +27,20 @@
   font-size: var(--font-size-sm);
 }
 
+.key {
+  --icon-button-key-size: 1.875rem;
+
+  width: var(--icon-button-key-size);
+  height: var(--icon-button-key-size);
+}
+
+.key::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--icon-button-key-size) - var(--size-control-md)) / 2 - var(--border-width-thin))
+    calc(-1 * (var(--space-1) + var(--border-width-thin)));
+}
+
 .icon {
   display: flex;
   width: 1em;
@@ -78,6 +92,29 @@
 .danger[data-hovered],
 .danger[data-pressed] {
   color: var(--color-action-danger-pressed);
+}
+
+.paper,
+.paper-danger {
+  --icon-button-paper: color-mix(in oklab, var(--color-surface) 55%, transparent);
+
+  border-color: var(--icon-button-edge, transparent);
+  background: var(--icon-button-paper);
+}
+
+.paper {
+  color: var(--color-text);
+}
+
+.paper-danger {
+  color: var(--color-action-danger);
+}
+
+.paper[data-hovered],
+.paper[data-pressed],
+.paper-danger[data-hovered],
+.paper-danger[data-pressed] {
+  background: var(--color-surface);
 }
 
 .iconButton[data-focus-visible] {
