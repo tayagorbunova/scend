@@ -59,7 +59,7 @@ function PaperKeys({ values }: VersionProps) {
   const showWord = values.labels !== "Icons";
 
   return (
-    <nav className="ca-actions ca-keys" data-labels={values.labels} style={style}>
+    <nav className="ca-actions ca-keys" data-labels={values.labels} data-layout={values.layout} style={style}>
       <button type="button" className="ca-key ca-back" aria-label={showWord ? undefined : "Collection"}>
         {showIcon && <ArrowLeftIcon />}
         {showWord && "Collection"}
