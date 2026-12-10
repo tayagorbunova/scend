@@ -1,7 +1,12 @@
 import { STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
 import { useEffect, useState, type CSSProperties } from "react";
-import stampPicture from "@/fake-api/seed/images/ab3fdfc7-f4e4-4788-a2c7-7e75ccdcf251.webp";
+import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
 import { ArrowLeftIcon, BinIcon, PencilIcon } from "@/ui/icons";
+import amberSquare from "../../../sample-photos/amber-square.png";
+import blueColumn from "../../../sample-photos/blue-column.png";
+import greenApothecary from "../../../sample-photos/green-apothecary.png";
+import lavenderFacet from "../../../sample-photos/lavender-facet.png";
+import roseFlask from "../../../sample-photos/rose-flask.png";
 import cardStyles from "../../../../apps/web/src/features/collection/components/fragrance-card/fragrance-card.module.css";
 import tabsStyles from "../../../../apps/web/src/features/collection/components/fragrance-card-tabs/fragrance-card-tabs.module.css";
 import webGlobals from "../../../../apps/web/src/styles/globals.css?inline";
@@ -17,6 +22,59 @@ const TABS = [
 
 type Tab = (typeof TABS)[number]["id"];
 
+type LabStamp = {
+  name: string;
+  brand: string;
+  concentration: string;
+  background: string;
+  ink: string;
+  photo: string;
+};
+
+const STAMPS: LabStamp[] = [
+  { name: "Replica Jazz Club", brand: "Maison Margiela", concentration: "Eau de Toilette", background: "#ffffff", ink: "#2f6b2a", photo: greenApothecary },
+  { name: "Fleur de Peau", brand: "Diptyque", concentration: "Eau de Parfum", background: "#f3ead8", ink: "#8a5a2b", photo: amberSquare },
+  { name: "Rose Prick", brand: "Tom Ford", concentration: "Eau de Parfum", background: "#f4d6e1", ink: "#a3375f", photo: lavenderFacet },
+  { name: "Coco Mademoiselle", brand: "Chanel", concentration: "Eau de Parfum", background: "#e0458b", ink: "#ffffff", photo: roseFlask },
+  { name: "Shalimar", brand: "Guerlain", concentration: "Eau de Parfum", background: "#2e3d78", ink: "#ffffff", photo: blueColumn },
+];
+
+const DEFAULT_LIGHT_FROM = 0.88;
+
+const BLUSH = { "Blush 100": "var(--blush-100)", "Blush 200": "var(--blush-200)", "Blush 300": "var(--blush-300)" };
+
+function oklabLightness(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((start) => {
+    const channel = parseInt(hex.slice(start, start + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  const l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b;
+  const m = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b;
+  const s = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b;
+
+  return 0.2104542553 * Math.cbrt(l) + 0.793617785 * Math.cbrt(m) - 0.0040720468 * Math.cbrt(s);
+}
+
+function mixWithWhite(hex: string, percent: number) {
+  return `color-mix(in srgb, ${hex} ${percent}%, var(--color-surface))`;
+}
+
+function bandColour(version: string, values: Values, stamp: LabStamp, isLight: boolean) {
+  if (version === "blush-floor") {
+    return `color-mix(in srgb, ${stamp.background} ${values.mix}%, ${BLUSH[values.base as keyof typeof BLUSH]})`;
+  }
+
+  if (!isLight) {
+    return mixWithWhite(stamp.background, 30);
+  }
+
+  if (version === "stamp-ink") {
+    return oklabLightness(stamp.ink) >= DEFAULT_LIGHT_FROM ? "var(--blush-200)" : mixWithWhite(stamp.ink, Number(values.inkMix));
+  }
+
+  return values.band === "Paper" ? "var(--color-surface-paper)" : "var(--color-surface)";
+}
+
 function useWebTokens() {
   useEffect(() => {
     const style = document.createElement("style");
@@ -26,72 +84,98 @@ function useWebTokens() {
   }, []);
 }
 
-function PaperKeys({ values }: { values: Values }) {
-  const showIcon = values.labels !== "Words";
-  const showWord = values.labels !== "Icons";
-
+function StampDrawing({ stamp }: { stamp: LabStamp }) {
   return (
-    <nav className="ca-actions ca-keys" data-labels={values.labels} data-layout={values.layout}>
-      <button type="button" className="ca-key ca-back" aria-label={showWord ? undefined : "Collection"}>
-        {showIcon && <ArrowLeftIcon />}
-        {showWord && "Collection"}
+    <svg className="ca-stamp" viewBox={`0 0 ${STAMP_WIDTH} ${STAMP_HEIGHT}`} role="img" aria-label={`${stamp.brand} ${stamp.name} stamp`}>
+      <path d={STAMP_OUTLINE_PATH} fill={stamp.background} />
+      <image href={stamp.photo} x="80" y="140" width="260" height="390" />
+      <g fill={stamp.ink} style={{ fontFamily: "var(--font-family-serif)" }}>
+        <text x="32" y="62" fontSize="32">
+          {stamp.brand}
+        </text>
+        <text x="32" y="98" fontSize="24">
+          {stamp.name}
+        </text>
+        <text x="32" y="566" fontSize="20">
+          Oct 22, 2026
+        </text>
+      </g>
+    </svg>
+  );
+}
+
+function PaperKeys() {
+  return (
+    <nav className="ca-actions">
+      <button type="button" className="ca-key ca-back" aria-label="Collection">
+        <ArrowLeftIcon />
       </button>
-      <button type="button" className="ca-key" aria-label={showWord ? undefined : "Edit"}>
-        {showIcon && <PencilIcon />}
-        {showWord && "Edit"}
+      <button type="button" className="ca-key" aria-label="Edit">
+        <PencilIcon />
       </button>
-      <button type="button" className="ca-key ca-key--danger" aria-label={showWord ? undefined : "Delete"}>
-        {showIcon && <BinIcon />}
-        {showWord && "Delete"}
+      <button type="button" className="ca-key ca-key--danger" aria-label="Delete">
+        <BinIcon />
       </button>
     </nav>
   );
 }
 
-export default function CardActionsPage() {
-  const { values, key } = useExploration("card-actions");
+type CardProps = {
+  stamp: LabStamp;
+  version: string;
+  values: Values;
+};
+
+function Card({ stamp, version, values }: CardProps) {
   const [tab, setTab] = useState<Tab>("diary");
-  const panelStyle = {
-    "--ca-key-height": `${values.height}px`,
-    "--ca-key-paper": `${values.paper}%`,
-    "--ca-key-radius": `${values.radius}px`,
-    "--ca-tab-hover-paper": `${values.tabHover}%`,
-  } as CSSProperties;
+  const lightFrom = typeof values.threshold === "number" ? values.threshold : DEFAULT_LIGHT_FROM;
+  const isLight = oklabLightness(stamp.background) >= lightFrom;
   const cardStyle = {
-    "--fragrance-card-band-source": "#e0458b",
+    "--fragrance-card-band-colour": bandColour(version, values, stamp, isLight),
     "--fragrance-card-stamp-ratio": STAMP_HEIGHT / STAMP_WIDTH,
   } as CSSProperties;
+
+  return (
+    <div className="ca-panel">
+      <article
+        className={`${cardStyles.card} ca-card`}
+        style={cardStyle}
+        data-version={version}
+        data-light={isLight ? "" : undefined}
+        aria-label={stamp.name}
+      >
+        <div className={`${cardStyles.band} ca-band`} />
+        <div className={cardStyles.stamp}>
+          <StampDrawing stamp={stamp} />
+        </div>
+        <header className={cardStyles.header}>
+          <h1 className={cardStyles.name}>{stamp.name}</h1>
+          <p className={cardStyles.brand}>
+            {stamp.brand} · {stamp.concentration}
+          </p>
+        </header>
+        <PaperKeys />
+        <div className={tabsStyles.tabs}>
+          <IndexTabs label="Fragrance sections" options={[...TABS]} selectedId={tab} onSelect={setTab}>
+            <p className="ca-placeholder">Write about {stamp.name}…</p>
+          </IndexTabs>
+        </div>
+      </article>
+    </div>
+  );
+}
+
+export default function CardActionsPage() {
+  const { current, values, key } = useExploration("card-actions");
 
   useWebTokens();
 
   return (
     <main className="ca-page">
-      <div className="ca-panel" style={panelStyle}>
-        <article className={cardStyles.card} style={cardStyle} aria-label="Coco Mademoiselle">
-          <div className={cardStyles.band} />
-          <div className={cardStyles.stamp}>
-            <img className="ca-stamp" src={stampPicture} alt="Chanel Coco Mademoiselle stamp" />
-          </div>
-          <header className={cardStyles.header}>
-            <h1 className={cardStyles.name}>Coco Mademoiselle</h1>
-            <p className={cardStyles.brand}>Chanel · Eau de Parfum</p>
-          </header>
-          <PaperKeys key={key} values={values} />
-          <div className={tabsStyles.tabs}>
-            <IndexTabs label="Fragrance sections" options={[...TABS]} selectedId={tab} onSelect={setTab}>
-              <div className="ca-diary">
-                <article className="ca-entry">
-                  <p className="ca-entry__date">Dec 8</p>
-                  <p>Wore it to the gallery opening. The rose stayed close all evening and got softer, almost powdery, by the time I left.</p>
-                </article>
-                <article className="ca-entry">
-                  <p className="ca-entry__date">Nov 30</p>
-                  <p>First proper wear. Bright and a little sharp at the start, then it settled into something warm.</p>
-                </article>
-              </div>
-            </IndexTabs>
-          </div>
-        </article>
+      <div key={key} className="ca-grid">
+        {STAMPS.map((stamp) => (
+          <Card key={stamp.name} stamp={stamp} version={current} values={values} />
+        ))}
       </div>
     </main>
   );

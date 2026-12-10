@@ -1,16 +1,20 @@
 .ca-page {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
   min-height: 100dvh;
   padding: var(--space-6) var(--space-4) 6rem;
   background: var(--color-background);
   color: var(--color-text);
 }
 
+.ca-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr));
+  align-items: start;
+  gap: var(--space-6);
+  max-width: 92rem;
+  margin: 0 auto;
+}
+
 .ca-panel {
-  width: min(100%, 36rem);
-  min-height: 34rem;
   overflow: hidden;
   border-radius: var(--radius-2xs);
   background: var(--color-surface);
@@ -19,26 +23,16 @@
 .ca-stamp {
   display: block;
   width: 100%;
+  height: auto;
+}
+
+.ca-card[data-light] .ca-stamp {
   filter: var(--stamp-outline);
 }
 
-.ca-diary {
-  display: grid;
-  gap: var(--space-6);
-  padding: var(--space-6);
-  line-height: var(--line-height-normal);
-}
-
-.ca-entry {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.ca-entry__date {
+.ca-placeholder {
+  padding: var(--space-6) var(--space-6) 0;
   color: var(--color-text-muted);
-  font-family: var(--font-family-mono);
-  font-size: var(--font-size-xs);
-  text-transform: uppercase;
 }
 
 .ca-actions {
@@ -51,59 +45,32 @@
   gap: var(--space-2);
 }
 
-.ca-actions[data-layout="Split"] .ca-back {
+.ca-back {
   margin-right: auto;
 }
 
-.ca-actions[data-layout="Row"] .ca-back {
-  margin-right: var(--space-2);
-}
-
-:where(.ca-actions button) {
-  flex: none;
-  border: 0;
-  font: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.ca-actions button:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-focus-ring);
-  outline-offset: var(--focus-ring-offset);
-}
-
-.ca-actions svg {
-  flex: none;
-  width: 1rem;
-  height: 1rem;
-}
-
 .ca-key {
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.375rem;
-  min-width: var(--ca-key-height);
-  height: var(--ca-key-height);
-  padding: 0 0.625rem;
-  border-radius: var(--ca-key-radius);
-  background: color-mix(in oklab, var(--color-surface) var(--ca-key-paper), transparent);
+  width: 1.875rem;
+  height: 1.875rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-2xs);
+  background: color-mix(in oklab, var(--color-surface) 55%, transparent);
   color: var(--color-text);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  line-height: 1;
-  letter-spacing: 0.02em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--duration-quick) ease,
     translate var(--duration-fast) var(--easing-out-strong);
 }
 
-.ca-keys[data-labels="Icon + word"] .ca-key {
-  padding-left: 0.5rem;
-}
-
-.ca-keys[data-labels="Icons"] .ca-key {
-  padding: 0;
+.ca-key svg {
+  width: 1rem;
+  height: 1rem;
 }
 
 .ca-key:hover {
@@ -114,11 +81,42 @@
   translate: 0 1px;
 }
 
+.ca-key:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
 .ca-key--danger {
   color: var(--color-action-danger);
 }
 
-.ca-panel [role="tab"][data-hovered]:not([data-selected])::before {
-  background: color-mix(in oklab, var(--color-surface) var(--ca-tab-hover-paper), transparent);
+.ca-card [role="tab"][data-hovered]:not([data-selected])::before {
+  background: color-mix(in oklab, var(--color-surface) 70%, transparent);
   transition-duration: var(--duration-quick);
+}
+
+.ca-card[data-version="ruled"][data-light] .ca-band {
+  border-bottom: var(--border-width-thin) solid var(--color-border-divider);
+}
+
+.ca-card[data-version="ruled"][data-light] .ca-key {
+  background: var(--color-action-secondary);
+}
+
+.ca-card[data-version="ruled"][data-light] .ca-key:hover {
+  background: var(--color-action-secondary-hover);
+}
+
+.ca-card[data-version="ruled"][data-light] [role="tab"]::before {
+  border: var(--border-width-thin) solid var(--color-border-divider);
+  border-bottom: 0;
+}
+
+.ca-card[data-version="ruled"][data-light] [role="tab"]:not([data-selected])::before {
+  bottom: calc(var(--index-tabs-drop) + var(--border-width-thin));
+  background: var(--color-action-secondary);
+}
+
+.ca-card[data-version="ruled"][data-light] [role="tab"][data-hovered]:not([data-selected])::before {
+  background: var(--color-action-secondary-hover);
 }
