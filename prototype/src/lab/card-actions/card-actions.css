@@ -196,12 +196,13 @@
 }
 
 .ca-card[data-light] [role="tab"]:not([data-selected])::before {
-  bottom: calc(var(--index-tabs-drop) + var(--border-width-thin));
+  bottom: var(--index-tabs-drop);
+  background: color-mix(in srgb, var(--color-surface) 55%, var(--fragrance-card-band-colour));
 }
 
 .ca-card[data-light] [role="tab"][data-hovered]:not([data-selected])::before,
 .ca-card[data-light][data-show="hover"] [role="tab"]:not([data-selected])::before {
-  bottom: calc(var(--index-tabs-drop) - var(--ca-tab-rise) + var(--border-width-thin));
+  bottom: calc(var(--index-tabs-drop) - var(--ca-tab-rise));
 }
 
 @media (prefers-reduced-motion: no-preference) {
