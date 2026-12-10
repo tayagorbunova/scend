@@ -14,6 +14,37 @@
   margin: 0 auto;
 }
 
+.ca-grid--pairs {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+  max-width: 60rem;
+}
+
+.ca-today {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-6);
+  display: flex;
+  gap: var(--space-2);
+}
+
+.ca-today__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control-md);
+  height: var(--size-control-md);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-label);
+  font-size: var(--font-size-lg);
+}
+
+.ca-today__button svg {
+  width: 1em;
+  height: 1em;
+}
+
 .ca-stress {
   display: grid;
   gap: var(--space-8);

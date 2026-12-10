@@ -162,14 +162,28 @@ function PaperKeys({ entries, initialDeletion }: PaperKeysProps) {
 type CardProps = {
   stamp: LabStamp;
   values: Values;
+  look?: "today";
   show?: Show;
   initialTab?: Tab;
   initialDeletion?: Deletion;
 };
 
-function Card({ stamp, values, show, initialTab = "diary", initialDeletion = "idle" }: CardProps) {
+function TodayButtons() {
+  return (
+    <div className="ca-today">
+      <button type="button" className="ca-today__button" aria-label="Close">
+        <ArrowLeftIcon />
+      </button>
+      <button type="button" className="ca-today__button" aria-label="Edit stamp">
+        <PencilIcon />
+      </button>
+    </div>
+  );
+}
+
+function Card({ stamp, values, look, show, initialTab = "diary", initialDeletion = "idle" }: CardProps) {
   const [tab, setTab] = useState<Tab>(initialTab);
-  const isLight = oklabLightness(stamp.background) >= Number(values.threshold);
+  const isLight = look !== "today" && oklabLightness(stamp.background) >= Number(values.threshold);
   const cardStyle = {
     "--fragrance-card-band-colour": bandColour(values, stamp, isLight),
     "--fragrance-card-stamp-ratio": STAMP_HEIGHT / STAMP_WIDTH,
@@ -195,7 +209,7 @@ function Card({ stamp, values, show, initialTab = "diary", initialDeletion = "id
             {stamp.concentration && ` · ${stamp.concentration}`}
           </p>
         </header>
-        <PaperKeys entries={stamp.entries} initialDeletion={initialDeletion} />
+        {look === "today" ? <TodayButtons /> : <PaperKeys entries={stamp.entries} initialDeletion={initialDeletion} />}
         <div className={tabsStyles.tabs}>
           <IndexTabs label="Fragrance sections" options={[...TABS]} selectedId={tab} onSelect={setTab}>
             <p className="ca-placeholder">{tab === "diary" ? `Write about ${stamp.name}…` : "No wears logged yet."}</p>
@@ -219,12 +233,37 @@ function Stress({ values }: { values: Values }) {
   );
 }
 
+function CompareWithToday({ values }: { values: Values }) {
+  return (
+    <div className="ca-grid ca-grid--pairs">
+      {STAMPS.slice(1, 3).flatMap((stamp) => [
+        <section key={`${stamp.name} today`} className="ca-stress__case">
+          <h2 className="ca-stress__label">{stamp.name} · today in the app</h2>
+          <Card stamp={stamp} values={values} look="today" />
+        </section>,
+        <section key={`${stamp.name} ruled`} className="ca-stress__case">
+          <h2 className="ca-stress__label">{stamp.name} · Ruled</h2>
+          <Card stamp={stamp} values={values} />
+        </section>,
+      ])}
+    </div>
+  );
+}
+
 export default function CardActionsPage() {
   const { current, values, key } = useExploration("card-actions");
   const deletion = DELETIONS[current];
   const stamps = deletion ? STAMPS.slice(0, 1) : STAMPS;
 
   useWebTokens();
+
+  if (current === "today") {
+    return (
+      <main key={key} className="ca-page">
+        <CompareWithToday values={values} />
+      </main>
+    );
+  }
 
   if (current === "stress") {
     return (

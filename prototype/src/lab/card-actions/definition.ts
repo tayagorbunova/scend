@@ -20,6 +20,7 @@ export const cardActions: Exploration = {
       { id: "deleting", name: "Deleting" },
       { id: "error", name: "Delete failed" },
       { id: "stress", name: "Stress" },
+      { id: "today", name: "Compare with today" },
     ],
   },
 };
