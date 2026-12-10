@@ -8,6 +8,7 @@ export const cardActions: Exploration = {
     kind: "states",
     controls: {
       threshold: { kind: "range", label: "Light from", min: 0.7, max: 0.98, step: 0.01, unit: "", default: 0.8 },
+      tabRise: { kind: "range", label: "Tab rise", min: 1, max: 8, step: 1, unit: "px", default: 4 },
     },
     states: [
       { id: "default", name: "Default" },

@@ -175,14 +175,10 @@
   opacity: var(--opacity-disabled);
 }
 
-.ca-card [role="tab"][data-hovered]:not([data-selected])::before,
-.ca-card[data-show="hover"] [role="tab"]:not([data-selected])::before {
-  background: color-mix(in oklab, var(--color-surface) 70%, transparent);
-  transition-duration: var(--duration-quick);
-}
-
+.ca-card [role="tab"][data-hovered]:not([data-selected]),
 .ca-card[data-show="hover"] [role="tab"]:not([data-selected]) {
-  color: var(--color-text);
+  translate: 0 calc(var(--index-tabs-drop) - var(--ca-tab-rise));
+  color: var(--color-text-muted);
 }
 
 .ca-card[data-show="focus"] [role="tab"]:not([data-selected]) {
@@ -203,7 +199,22 @@
   bottom: calc(var(--index-tabs-drop) + var(--border-width-thin));
 }
 
+.ca-card[data-light] [role="tab"][data-hovered]:not([data-selected])::before,
+.ca-card[data-light][data-show="hover"] [role="tab"]:not([data-selected])::before {
+  bottom: calc(var(--index-tabs-drop) - var(--ca-tab-rise) + var(--border-width-thin));
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .ca-card[data-light] [role="tab"]::before {
+    transition:
+      background-color var(--duration-medium) var(--easing-out),
+      bottom var(--duration-medium) var(--easing-out);
+  }
+
+  .ca-card[data-light] [role="tab"][data-hovered]:not([data-selected])::before {
+    transition-duration: var(--duration-fast);
+  }
+
   .ca-key {
     transition:
       background-color var(--duration-quick) ease,

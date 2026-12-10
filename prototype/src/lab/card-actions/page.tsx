@@ -246,12 +246,13 @@ export default function CardActionsPage() {
   const { current, values, key } = useExploration("card-actions");
   const deletion = DELETIONS[current];
   const stamps = deletion ? STAMPS.slice(0, 1) : STAMPS;
+  const pageStyle = { "--ca-tab-rise": `${values.tabRise}px` } as CSSProperties;
 
   useWebTokens();
 
   if (current === "today") {
     return (
-      <main key={key} className="ca-page">
+      <main key={key} className="ca-page" style={pageStyle}>
         <CompareWithToday values={values} />
       </main>
     );
@@ -259,14 +260,14 @@ export default function CardActionsPage() {
 
   if (current === "stress") {
     return (
-      <main key={key} className="ca-page">
+      <main key={key} className="ca-page" style={pageStyle}>
         <Stress values={values} />
       </main>
     );
   }
 
   return (
-    <main key={key} className="ca-page">
+    <main key={key} className="ca-page" style={pageStyle}>
       <div className="ca-grid">
         {stamps.map((stamp) => (
           <Card
