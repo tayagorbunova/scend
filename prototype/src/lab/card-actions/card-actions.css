@@ -14,7 +14,33 @@
   margin: 0 auto;
 }
 
+.ca-stress {
+  display: grid;
+  gap: var(--space-8);
+  max-width: 36rem;
+  margin: 0 auto;
+}
+
+.ca-stress__case {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ca-stress__case[data-narrow] {
+  width: min(100%, 20rem);
+}
+
+.ca-stress__label {
+  color: var(--color-text-muted);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+  text-transform: uppercase;
+}
+
 .ca-panel {
+  min-width: 0;
   overflow: hidden;
   border-radius: var(--radius-2xs);
   background: var(--color-surface);
@@ -33,6 +59,8 @@
 .ca-placeholder {
   padding: var(--space-6) var(--space-6) 0;
   color: var(--color-text-muted);
+  line-height: var(--line-height-normal);
+  overflow-wrap: anywhere;
 }
 
 .ca-actions {
@@ -45,66 +73,94 @@
   gap: var(--space-2);
 }
 
-.ca-back {
+.ca-key--back {
   margin-right: auto;
 }
 
 .ca-key {
+  --ca-key-paper: color-mix(in oklab, var(--color-surface) 55%, transparent);
+  --ca-key-paper-hover: var(--color-surface);
+  --ca-key-ring: var(--color-text);
+  --ca-key-size: 1.875rem;
+
+  position: relative;
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.875rem;
-  height: 1.875rem;
+  width: var(--ca-key-size);
+  height: var(--ca-key-size);
   padding: 0;
-  border: 0;
+  border: var(--border-width-thin) solid transparent;
   border-radius: var(--radius-2xs);
-  background: color-mix(in oklab, var(--color-surface) 55%, transparent);
+  background: var(--ca-key-paper);
   color: var(--color-text);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--duration-quick) ease,
-    translate var(--duration-fast) var(--easing-out-strong);
 }
 
-.ca-key svg {
+.ca-key::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--ca-key-size) - var(--size-control-md)) / 2) calc(-1 * var(--space-1));
+}
+
+.ca-key__icon {
+  display: flex;
   width: 1rem;
   height: 1rem;
 }
 
-.ca-key:hover {
-  background: var(--color-surface);
-}
-
-.ca-key:active {
-  translate: 0 1px;
-}
-
-.ca-key:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-focus-ring);
-  outline-offset: var(--focus-ring-offset);
-}
-
-.ca-key--danger {
+.ca-key--delete {
   color: var(--color-action-danger);
 }
 
-.ca-card [role="tab"][data-hovered]:not([data-selected])::before {
+.ca-card[data-light] .ca-key {
+  --ca-key-paper: var(--color-action-secondary);
+  --ca-key-paper-hover: var(--color-action-secondary-hover);
+  --ca-key-ring: var(--color-focus-ring);
+}
+
+.ca-key[data-hovered],
+.ca-key[data-pressed],
+.ca-card[data-show="hover"] .ca-key,
+.ca-card[data-show="pressed"] .ca-key {
+  background: var(--ca-key-paper-hover);
+}
+
+.ca-key[data-pressed],
+.ca-card[data-show="pressed"] .ca-key {
+  translate: 0 1px;
+}
+
+.ca-key[data-focus-visible],
+.ca-card[data-show="focus"] .ca-key--edit {
+  outline: var(--focus-ring-width) solid var(--ca-key-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.ca-key[data-disabled] {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}
+
+.ca-card [role="tab"][data-hovered]:not([data-selected])::before,
+.ca-card[data-show="hover"] [role="tab"]:not([data-selected])::before {
   background: color-mix(in oklab, var(--color-surface) 70%, transparent);
   transition-duration: var(--duration-quick);
 }
 
+.ca-card[data-show="hover"] [role="tab"]:not([data-selected]) {
+  color: var(--color-text);
+}
+
+.ca-card[data-show="focus"] [role="tab"]:not([data-selected]) {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
 .ca-card[data-light] .ca-band {
   border-bottom: var(--border-width-thin) solid var(--color-border-divider);
-}
-
-.ca-card[data-light] .ca-key {
-  background: var(--color-action-secondary);
-}
-
-.ca-card[data-light] .ca-key:hover {
-  background: var(--color-action-secondary-hover);
 }
 
 .ca-card[data-light] [role="tab"]::before {
@@ -117,6 +173,15 @@
   background: var(--color-action-secondary);
 }
 
-.ca-card[data-light] [role="tab"][data-hovered]:not([data-selected])::before {
+.ca-card[data-light] [role="tab"][data-hovered]:not([data-selected])::before,
+.ca-card[data-light][data-show="hover"] [role="tab"]:not([data-selected])::before {
   background: var(--color-action-secondary-hover);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ca-key {
+    transition:
+      background-color var(--duration-quick) ease,
+      translate var(--duration-fast) var(--easing-out-strong);
+  }
 }

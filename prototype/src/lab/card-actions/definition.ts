@@ -5,16 +5,21 @@ export const cardActions: Exploration = {
   title: "Fragrance card header",
   place: { kind: "lab" },
   stage: {
-    kind: "versions",
-    versions: [
-      {
-        id: "ruled",
-        name: "Ruled",
-        controls: {
-          threshold: { kind: "range", label: "Light from", min: 0.7, max: 0.98, step: 0.01, unit: "", default: 0.88 },
-          band: { kind: "choice", label: "Band", options: ["White", "Paper"], default: "White" },
-        },
-      },
+    kind: "states",
+    controls: {
+      threshold: { kind: "range", label: "Light from", min: 0.7, max: 0.98, step: 0.01, unit: "", default: 0.8 },
+      band: { kind: "choice", label: "Band", options: ["White", "Paper"], default: "White" },
+    },
+    states: [
+      { id: "default", name: "Default" },
+      { id: "hover", name: "Hover" },
+      { id: "pressed", name: "Pressed" },
+      { id: "focus", name: "Focus" },
+      { id: "log", name: "Log tab" },
+      { id: "confirm", name: "Confirm delete" },
+      { id: "deleting", name: "Deleting" },
+      { id: "error", name: "Delete failed" },
+      { id: "stress", name: "Stress" },
     ],
   },
 };
