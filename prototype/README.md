@@ -33,7 +33,7 @@ Explorations show versions of a piece one at a time, switched with the flip bar 
 
 - Something the app already has: explore it on its real replica screen. The screen calls `useExploration("<id>")` and renders the current version.
 - Something new, or a pure effect: give it a lab page at `/lab/<id>` with realistic surroundings.
-- `src/lab/example/` is the template: `definition.ts` (data) and, for lab pages, `page.tsx`. Add the definition to `src/lab/registry.ts`. Render the current version with `key={key}` from `useExploration`, so Replay works.
+- An exploration is a folder in `src/lab/`: `definition.ts` (data) and, for lab pages, `page.tsx`. Add the definition to `src/lab/registry.ts`. Render the current version with `key={key}` from `useExploration`, so Replay works.
 - A replica exploration's definition uses `place: { kind: "replica", path: "<a real route>" }`; for a dynamic route use an id that exists in the seed data. The version components live in `src/lab/<id>/`, and the screen imports them and calls `useExploration("<id>")`.
 - A lab page's folder name must equal the exploration id, and `page.tsx` default-exports the page.
 - `definition.ts` and `registry.ts` are read by Node in the check script: only `import type`, explicit `.ts` paths, no `@/` aliases, no components or `.tsx` imports.

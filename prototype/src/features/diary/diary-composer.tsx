@@ -6,6 +6,7 @@ import { IconButton } from "@/ui/icon-button";
 import { AlertIcon, ImageIcon } from "@/ui/icons";
 import { Message } from "@/ui/message";
 import { Spinner } from "@/ui/spinner";
+import { PhotoThumbnails } from "@/lab/diary-photos/photo-thumbnails";
 import { PhotoGrid } from "./photo-grid";
 import { hasContent, type Draft, type DraftPhoto, type LocalPhoto, type WriteStatus } from "./draft";
 
@@ -178,43 +179,21 @@ export function DiaryComposer({
     </div>
   );
 
-  const photos = mode === "edit" ? photoGrid : draft.photos.length > 0 && (
-    <ul className="diary-composer__photos" aria-label="Photos in this entry">
-      {draft.photos.map((photo, index) => (
-        <li key={photo.key} className="diary-composer__thumb" data-status={photo.status}>
-          <img src={photo.url} alt={`Photo ${index + 1}`} />
-          {photo.status === "uploading" && (
-            <span className="diary-composer__thumb-overlay">
-              <Spinner label={`Uploading photo ${index + 1}`} />
-            </span>
-          )}
-          {photo.status === "failed" && (
-            <span className="diary-composer__thumb-overlay diary-composer__thumb-overlay--failed">
-              <AlertIcon />
-            </span>
-          )}
-          <button
-            type="button"
-            className="diary-composer__remove"
-            aria-label={`Remove photo ${index + 1}`}
-            disabled={isPending}
-            onClick={() => removePhoto(photo.id)}
-          >
-            <span aria-hidden="true">×</span>
-          </button>
-        </li>
-      ))}
-    </ul>
+  const photos = mode === "edit" ? photoGrid : (
+    <PhotoThumbnails photos={draft.photos} isPending={isPending} onRemove={removePhoto} />
   );
 
   const problems = (
     <>
       {hasFailedPhoto && (
         <div className="diary-composer__problem">
-          <Message kind="alert">A photo didn&apos;t upload. Try again or remove it.</Message>
-          <Button variant="text" onPress={retryFailed}>
-            Try again
-          </Button>
+          <Message kind="alert">
+            A photo didn&apos;t upload.{" "}
+            <button type="button" className="diary-composer__retry" onClick={retryFailed}>
+              Try again
+            </button>{" "}
+            or remove it.
+          </Message>
         </div>
       )}
       {status === "error" && (

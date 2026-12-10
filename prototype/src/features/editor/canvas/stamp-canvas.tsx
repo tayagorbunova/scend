@@ -15,10 +15,9 @@ import {
 } from "react";
 import { Group, Layer, Stage } from "react-konva";
 import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
-import { useExploration } from "@/lab/use-exploration";
-import { getContentTransform } from "@/lab/stamp-border/border-layout";
-import { CaptionHandle } from "@/lab/stamp-border/caption-handle";
-import { CanvasBorder } from "@/lab/stamp-border/canvas-border";
+import { getContentTransform } from "./border-layout";
+import { CaptionHandle } from "./caption-handle";
+import { CanvasBorder } from "./canvas-border";
 import { VisuallyHidden } from "@/ui/visually-hidden";
 import { exportStampPicture } from "../saving/export-stamp-picture";
 import { useEditorDispatch, useEditorState } from "../state/editor-provider";
@@ -76,7 +75,6 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
   const inlineInstructionsId = useId();
   const scale = useStampScale(canvasRef);
   const fontStatus = useEditorFont();
-  const borderExploration = useExploration("stamp-border");
   const content = getContentTransform(state.border);
   const contentPlacement = { x: content.x, y: content.y, scaleX: content.scale, scaleY: content.scale };
 
@@ -188,10 +186,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
                 </Group>
                 {state.border && (
                   <CanvasBorder
-                    key={borderExploration.key}
                     border={state.border}
-                    corner={Number(borderExploration.values.corner)}
-                    lineWidth={Number(borderExploration.values.lineWidth)}
                     noise={state.noise}
                     scale={scale}
                   />

@@ -1,0 +1,77 @@
+.card-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.card-tabs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) 1.5rem;
+  padding-inline: var(--space-6);
+}
+
+.card-tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  outline: none;
+}
+
+.card-tabs__tab[data-selected] {
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.card-tabs__tab[data-hovered] {
+  color: var(--color-text);
+}
+
+.card-tabs__tab[data-focus-visible] {
+  outline: var(--border-width-medium) solid var(--color-focus-ring);
+  outline-offset: var(--space-1);
+  border-radius: var(--space-1);
+}
+
+.card-tabs__panel {
+  outline: none;
+}
+
+.card-tabs .diary__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.card-tabs__tab::before {
+  content: "";
+  width: 1rem;
+  border-top: var(--border-width-thin) solid currentColor;
+}
+
+.card-tabs__tab[data-selected]::before {
+  width: 2rem;
+  border-top-width: var(--border-width-medium);
+}
+
+/* Wear log tab */
+
+.card-wears {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding-inline: var(--space-6);
+}
+
+.card-wears > .wl-day {
+  align-self: stretch;
+}

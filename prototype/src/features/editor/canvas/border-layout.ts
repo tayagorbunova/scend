@@ -48,7 +48,7 @@ export function getCaptionRatio(border: StampBorder, windowBottom: number) {
   return Math.max(ratio, CAPTION_RATIO.min);
 }
 
-export function getMaxCaptionRatio(border: StampBorder) {
+function getMaxCaptionRatio(border: StampBorder) {
   return getCaptionRatio(border, 0);
 }
 
