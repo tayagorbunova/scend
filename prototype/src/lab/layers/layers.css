@@ -3,12 +3,25 @@
   flex-direction: column;
   min-width: calc(15rem + 2 * var(--popover-inset));
   margin: 0 calc(-1 * var(--popover-inset)) calc(-1 * var(--space-4));
-  padding: 0;
-  list-style: none;
+}
+
+.lab-layers__list {
+  display: flex;
+  flex-direction: column;
+  max-height: min(20rem, 50dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+}
+
+.lab-layers__list[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: calc(-1 * var(--focus-ring-width));
 }
 
 .lab-layers__row {
   position: relative;
+  flex: none;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -22,30 +35,33 @@
   -webkit-touch-callout: none;
   transition:
     background-color var(--duration-quick) ease,
-    color var(--duration-quick) ease;
+    color var(--duration-quick) ease,
+    opacity var(--duration-quick) ease;
 }
 
-.lab-layers__row:last-child {
+.lab-layers__row:nth-last-child(1 of .lab-layers__row) {
   min-height: calc(var(--layers-row-height) + var(--space-1));
   padding-bottom: var(--space-1);
 }
 
-.lab-layers__row:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-focus-ring);
-  outline-offset: calc(-1 * var(--focus-ring-width));
+@media (hover: hover) {
+  .lab-layers__row[data-hovered] {
+    background: color-mix(in oklab, var(--color-surface-highlight) calc(var(--layers-tint) / 2), var(--color-surface));
+  }
 }
 
-.lab-layers__row:hover,
-.lab-layers__row[data-dragging] {
-  background: color-mix(in oklab, var(--color-surface-highlight) calc(var(--layers-tint) / 2), var(--color-surface));
-}
-
+.lab-layers__row[data-pressed],
 .lab-layers__row[data-selected] {
   background: color-mix(in oklab, var(--color-surface-highlight) var(--layers-tint), var(--color-surface));
 }
 
+.lab-layers__row[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
 .lab-layers__row[data-dragging] {
-  z-index: 1;
+  opacity: 0.4;
 }
 
 .lab-layers[data-text="Dark"] .lab-layers__row[data-selected] {
@@ -57,8 +73,29 @@
   color: var(--color-text-accent);
 }
 
-.lab-layers[data-dragging-list] .lab-layers__row {
-  cursor: grabbing;
+.lab-layers__drop {
+  position: relative;
+  flex: none;
+  height: 0;
+  outline: none;
+}
+
+.lab-layers__drop[data-drop-target]::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  top: -1px;
+  height: 2px;
+  background: var(--color-border-accent);
+}
+
+.lab-layers__preview {
+  width: 15rem;
+  min-height: var(--layers-row-height);
+  padding-bottom: 0;
+  background: var(--color-surface);
+  outline: var(--border-width-thin) solid var(--color-border-divider);
 }
 
 .lab-layers__lead {
@@ -93,6 +130,7 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -102,16 +140,40 @@
   padding: 0 var(--space-1);
   color: var(--color-text-placeholder);
   opacity: 0;
-  cursor: grab;
   transition: opacity var(--duration-quick) ease;
 }
 
 .lab-layers[data-grip="Always"] .lab-layers__grip,
-.lab-layers[data-grip="On hover"] .lab-layers__row:hover .lab-layers__grip,
-.lab-layers__row[data-dragging] .lab-layers__grip {
+.lab-layers[data-grip="On hover"] .lab-layers__row[data-hovered] .lab-layers__grip,
+.lab-layers[data-grip="On hover"] .lab-layers__row[data-focus-visible] .lab-layers__grip,
+.lab-layers__preview .lab-layers__grip {
   opacity: 1;
 }
 
-.lab-layers[data-grip="None"] .lab-layers__grip {
+@media (hover: none) {
+  .lab-layers[data-grip="On hover"] .lab-layers__grip {
+    opacity: 1;
+  }
+}
+
+.lab-layers[data-grip="None"] .lab-layers__grip,
+.lab-layers[data-single] .lab-layers__grip {
   display: none;
+}
+
+@media (forced-colors: active) {
+  .lab-layers__row[data-selected] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .lab-layers__row[data-selected] .lab-layers__lead,
+  .lab-layers__row[data-selected] .lab-layers__grip {
+    color: HighlightText;
+  }
+
+  .lab-layers__drop[data-drop-target]::after {
+    background: Highlight;
+  }
 }

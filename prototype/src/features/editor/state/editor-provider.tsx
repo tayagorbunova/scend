@@ -3,6 +3,8 @@
 import { createContext, use, useState, type PropsWithChildren } from "react";
 import { useStore } from "zustand";
 import { resolveLayerOrder, type LayerKey } from "../../../lab/layers/layer-order";
+import { applyLayerState } from "../../../lab/layers/layer-states";
+import { useExploration } from "../../../lab/use-exploration";
 import type { EditorState } from "../types/editor-state";
 import { createEditorStore, type EditorStore, type EditorStoreApi } from "./editor-store";
 
@@ -20,6 +22,16 @@ type EditorProviderProps = PropsWithChildren<{
 }>;
 
 export function EditorProvider({ createInitialState, children }: EditorProviderProps) {
+  const { current, key } = useExploration("layers");
+
+  return (
+    <LayerStateProvider key={key} createInitialState={() => applyLayerState(current, createInitialState())}>
+      {children}
+    </LayerStateProvider>
+  );
+}
+
+function LayerStateProvider({ createInitialState, children }: EditorProviderProps) {
   const [store] = useState(() => createEditorStore(createInitialState()));
   const [order, setOrder] = useState<LayerKey[] | null>(null);
 

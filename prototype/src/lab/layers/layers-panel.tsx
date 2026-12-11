@@ -1,18 +1,14 @@
-import {
-  closestCenter,
-  DndContext,
-  MouseSensor,
-  TouchSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-  type Modifier,
-} from "@dnd-kit/core";
-import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import { useState, type CSSProperties } from "react";
+import {
+  DropIndicator,
+  ListBox,
+  ListBoxItem,
+  useDragAndDrop,
+  type DroppableCollectionReorderEvent,
+  type Selection,
+} from "react-aria-components";
 import type { StampBorder } from "@/features/editor/types/editor-state";
-import { BorderIcon, CaptionBorderIcon, LineBorderIcon, TextIcon } from "@/ui/icons";
+import { BorderIcon, CaptionBorderIcon, CrackedPictureIcon, LineBorderIcon, TextIcon } from "@/ui/icons";
 import type { Values } from "../types";
 import type { LayerKey } from "./layer-order";
 import "./layers.css";
@@ -30,9 +26,9 @@ type LayersPanelProps = {
   onMove: (keys: LayerKey[]) => void;
 };
 
-const BORDER_ICONS = { frame: BorderIcon, caption: CaptionBorderIcon, line: LineBorderIcon };
+const LAYER_DRAG_TYPE = "application/x-scend-layer";
 
-const lockToVerticalAxis: Modifier = ({ transform }) => ({ ...transform, x: 0 });
+const BORDER_ICONS = { frame: BorderIcon, caption: CaptionBorderIcon, line: LineBorderIcon };
 
 function GripIcon() {
   return (
@@ -42,13 +38,27 @@ function GripIcon() {
   );
 }
 
-function Lead({ row }: { row: LayerRow }) {
-  if (row.kind === "photo") {
+function Thumbnail({ src }: { src: string }) {
+  const [hasFailed, setHasFailed] = useState(false);
+
+  if (hasFailed) {
     return (
-      <span className="lab-layers__lead lab-layers__thumb">
-        <img src={row.src} alt="" draggable={false} />
+      <span className="lab-layers__lead">
+        <CrackedPictureIcon />
       </span>
     );
+  }
+
+  return (
+    <span className="lab-layers__lead lab-layers__thumb">
+      <img src={src} alt="" draggable={false} onError={() => setHasFailed(true)} />
+    </span>
+  );
+}
+
+function Lead({ row }: { row: LayerRow }) {
+  if (row.kind === "photo") {
+    return <Thumbnail key={row.src} src={row.src} />;
   }
 
   const Icon = row.kind === "border" ? BORDER_ICONS[row.borderKind] : TextIcon;
@@ -60,89 +70,90 @@ function Lead({ row }: { row: LayerRow }) {
   );
 }
 
-type LayerItemProps = {
-  row: LayerRow;
-  isSelected: boolean;
-  onSelect: (row: LayerRow) => void;
-};
-
-function LayerItem({ row, isSelected, onSelect }: LayerItemProps) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: row.key,
-    transition: { duration: 200, easing: "cubic-bezier(0.2, 0, 0, 1)" },
-  });
-
+function RowContent({ row }: { row: LayerRow }) {
   return (
-    <li
-      ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
-      className="lab-layers__row"
-      data-kind={row.kind}
-      data-selected={isSelected || undefined}
-      data-dragging={isDragging || undefined}
-      onClick={() => onSelect(row)}
-      {...attributes}
-      {...listeners}
-      role="option"
-      aria-selected={isSelected}
-    >
+    <>
       <Lead row={row} />
-      <span className="lab-layers__label">{row.label}</span>
-      <span className="lab-layers__grip">
+      <span className="lab-layers__label" dir="auto">
+        {row.label}
+      </span>
+      <span className="lab-layers__grip" aria-hidden="true">
         <GripIcon />
       </span>
-    </li>
+    </>
   );
 }
 
 export function LayersPanel({ values, rows, selectedKey, onSelect, onMove }: LayersPanelProps) {
-  const [isDragging, setIsDragging] = useState(false);
-  const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 6 } }),
-  );
   const keys = rows.map((row) => row.key);
+  const { dragAndDropHooks } = useDragAndDrop({
+    getItems: (dragged) =>
+      [...dragged].map((key) => ({
+        "text/plain": rows.find((row) => row.key === key)?.label ?? "",
+        [LAYER_DRAG_TYPE]: String(key),
+      })),
+    renderDragPreview: renderPreview,
+    renderDropIndicator: (target) => <DropIndicator target={target} className="lab-layers__drop" />,
+    onReorder: handleReorder,
+  });
   const style = {
     "--layers-row-height": `${values.rowHeight}px`,
     "--layers-thumb": `${values.thumbnail}px`,
     "--layers-tint": `${values.tint}%`,
   } as CSSProperties;
 
-  function handleDragEnd(event: DragEndEvent) {
-    const from = keys.indexOf(event.active.id as LayerKey);
-    const to = event.over ? keys.indexOf(event.over.id as LayerKey) : -1;
+  function renderPreview(items: Record<string, string>[]) {
+    const row = rows.find((candidate) => candidate.key === items[0]?.[LAYER_DRAG_TYPE]);
 
-    setIsDragging(false);
+    return <div className="lab-layers__row lab-layers__preview">{row && <RowContent row={row} />}</div>;
+  }
 
-    if (from !== -1 && to !== -1 && from !== to) {
-      onMove(arrayMove(keys, from, to));
+  function handleReorder(event: DroppableCollectionReorderEvent) {
+    const moved = keys.filter((key) => event.keys.has(key));
+    const rest = keys.filter((key) => !event.keys.has(key));
+    const targetIndex = rest.indexOf(event.target.key as LayerKey);
+    const insertAt = event.target.dropPosition === "before" ? targetIndex : targetIndex + 1;
+
+    onMove(rest.toSpliced(insertAt, 0, ...moved));
+  }
+
+  function handleSelectionChange(selection: Selection) {
+    if (selection === "all") {
+      return;
+    }
+
+    const row = rows.find((candidate) => selection.has(candidate.key));
+
+    if (row) {
+      onSelect(row);
     }
   }
 
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCenter}
-      modifiers={[lockToVerticalAxis]}
-      onDragStart={() => setIsDragging(true)}
-      onDragEnd={handleDragEnd}
-      onDragCancel={() => setIsDragging(false)}
+    <div
+      className="lab-layers"
+      style={style}
+      data-text={values.text}
+      data-grip={values.grip}
+      data-single={rows.length === 1 || undefined}
     >
-      <SortableContext items={keys} strategy={verticalListSortingStrategy}>
-        <ul
-          className="lab-layers"
-          style={style}
-          data-text={values.text}
-          data-grip={values.grip}
-          data-dragging-list={isDragging || undefined}
-          role="listbox"
-          aria-label="Stamp layers"
-        >
-          {rows.map((row) => (
-            <LayerItem key={row.key} row={row} isSelected={row.key === selectedKey} onSelect={onSelect} />
-          ))}
-        </ul>
-      </SortableContext>
-    </DndContext>
+      <ListBox
+        aria-label="Stamp layers"
+        className="lab-layers__list"
+        items={rows}
+        selectionMode="single"
+        disallowEmptySelection
+        selectedKeys={selectedKey ? [selectedKey] : []}
+        dragAndDropHooks={dragAndDropHooks}
+        autoFocus="first"
+        onSelectionChange={handleSelectionChange}
+      >
+        {(row) => (
+          <ListBoxItem id={row.key} textValue={row.label} className="lab-layers__row">
+            <RowContent row={row} />
+          </ListBoxItem>
+        )}
+      </ListBox>
+    </div>
   );
 }

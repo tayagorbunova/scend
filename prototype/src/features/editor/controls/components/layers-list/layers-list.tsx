@@ -1,3 +1,4 @@
+import { Message } from "@/ui/message";
 import { photoKey, textKey, type LayerKey } from "../../../../../lab/layers/layer-order";
 import { LayersPanel, type LayerRow } from "../../../../../lab/layers/layers-panel";
 import { useExploration } from "../../../../../lab/use-exploration";
@@ -37,9 +38,10 @@ export function LayersList() {
       return { key: layer, kind: "photo", label: `Image ${photoIndex + 1}`, src: photo.url };
     }
 
-    const text = texts.find((candidate) => textKey(candidate.id) === layer);
+    const textIndex = texts.findIndex((candidate) => textKey(candidate.id) === layer);
+    const label = texts[textIndex]?.text.replace(/\s+/g, " ").trim();
 
-    return { key: layer, kind: "text", label: text?.text.replace(/\s+/g, " ").trim() || "Empty text" };
+    return { key: layer, kind: "text", label: label || `Empty text ${textIndex + 1}` };
   }
 
   function handleSelect(row: LayerRow) {
@@ -48,6 +50,10 @@ export function LayersList() {
     if (kind === "photo" || kind === "text") {
       select({ kind, id });
     }
+  }
+
+  if (order.length === 0) {
+    return <Message kind="note">No layers on this stamp yet.</Message>;
   }
 
   return (
