@@ -10,28 +10,28 @@ import { getKeyboardCommand, type KeyPress } from "./get-keyboard-command";
 const PHOTO_ID = "11111111-1111-4111-8111-111111111111";
 
 function createStore(interaction: EditorState["interaction"], { measured = true } = {}) {
-  const stamp: Pick<Stamp, "design" | "photo"> = {
+  const stamp: Pick<Stamp, "design" | "photos"> = {
     design: {
       backgroundColor: "#e0458b",
       noise: 0,
       border: null,
-      photoPlacement: { x: 210, y: 300, rotation: 0, scaleX: 1, scaleY: 1 },
+      photoPlacements: [{ x: 210, y: 300, rotation: 0, scaleX: 1, scaleY: 1 }],
       texts: [
         { ...NEW_TEXT, id: "brand" },
         { ...NEW_TEXT, id: "name" },
       ],
     },
-    photo: { id: PHOTO_ID, url: "https://storage.test/photo.webp" },
+    photos: [{ id: PHOTO_ID, url: "https://storage.test/photo.webp" }],
   };
   const state = createEditorState(stamp);
 
   return createEditorStore({
     ...state,
     interaction,
-    photo: state.photo && {
-      ...state.photo,
+    photos: state.photos.map((photo) => ({
+      ...photo,
       naturalSize: measured ? { width: 300, height: 600 } : null,
-    },
+    })),
   });
 }
 
@@ -52,7 +52,7 @@ function pressKey(store: EditorStoreApi, key: string, options: Partial<KeyPress>
   return command !== null;
 }
 
-const PHOTO_SELECTED = { kind: "photo" } as const;
+const PHOTO_SELECTED = { kind: "photo", id: PHOTO_ID } as const;
 const BRAND_SELECTED = { kind: "text", id: "brand", isEditing: false } as const;
 const NAME_SELECTED = { kind: "text", id: "name", isEditing: false } as const;
 
@@ -62,7 +62,7 @@ describe("getKeyboardCommand", () => {
       case: "Tab from nothing selects the photo",
       from: { kind: "none" } as const,
       shift: false,
-      target: { kind: "photo" },
+      target: { kind: "photo", id: PHOTO_ID },
     },
     {
       case: "Tab from the photo selects the first text",
@@ -80,7 +80,7 @@ describe("getKeyboardCommand", () => {
       case: "Shift+Tab from the first text selects the photo",
       from: BRAND_SELECTED,
       shift: true,
-      target: { kind: "photo" },
+      target: { kind: "photo", id: PHOTO_ID },
     },
   ])("$case", ({ from, shift, target }) => {
     const store = createStore(from);
@@ -116,7 +116,7 @@ describe("getKeyboardCommand", () => {
 
     pressKey(store, key);
 
-    expect(store.getState().photo?.placement).toMatchObject(placement);
+    expect(store.getState().photos[0]?.placement).toMatchObject(placement);
   });
 
   it("clears the selection with Escape", () => {
@@ -132,11 +132,11 @@ describe("getKeyboardCommand", () => {
 
     pressKey(store, "ü", { code: "BracketLeft" });
 
-    expect(store.getState().photo?.placement).toMatchObject({ rotation: -5 });
+    expect(store.getState().photos[0]?.placement).toMatchObject({ rotation: -5 });
 
     pressKey(store, "+", { code: "BracketRight" });
 
-    expect(store.getState().photo?.placement).toMatchObject({ rotation: 0, scaleX: 1 });
+    expect(store.getState().photos[0]?.placement).toMatchObject({ rotation: 0, scaleX: 1 });
   });
 
   it("edits the selected text with Enter and removes it with Delete or Backspace", () => {
@@ -155,11 +155,20 @@ describe("getKeyboardCommand", () => {
     }
   });
 
-  it("doesn't remove or edit the photo with text keys", () => {
+  it("removes the selected image with Delete or Backspace", () => {
+    for (const key of ["Delete", "Backspace"]) {
+      const store = createStore(PHOTO_SELECTED);
+
+      pressKey(store, key);
+
+      expect(store.getState().photos).toEqual([]);
+    }
+  });
+
+  it("doesn't edit the photo with Enter", () => {
     const store = createStore(PHOTO_SELECTED);
     const before = store.getState();
 
-    expect(pressKey(store, "Delete")).toBe(false);
     expect(pressKey(store, "Enter")).toBe(false);
     expect(store.getState()).toBe(before);
   });

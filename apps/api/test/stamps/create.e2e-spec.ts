@@ -3,9 +3,11 @@ import {
   addFragranceResultSchema,
   apiErrorSchema,
   MAX_PHOTO_SCALE,
+  MAX_PHOTOS,
   stampSchema,
   type Fragrance,
 } from "@scend/contracts";
+import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp } from "../support/create-test-app.ts";
 import { FakeStorage } from "../support/fake-storage.ts";
@@ -57,9 +59,9 @@ describe("creating a stamp", () => {
     await app.close();
   });
 
-  it("answers with the stamp, its fragrance and links to its thumbnail and photo", async () => {
+  it("answers with the stamp, its fragrance and links to its thumbnail and photos", async () => {
     const user = await signUpTestUser(app);
-    const request = await createStampRequest(user, sharedFragrance, { withPhoto: true });
+    const request = await createStampRequest(user, sharedFragrance, { photos: 1 });
 
     const response = await postStamp(user, request).expect(201);
     const stamp = stampSchema.parse(response.body);
@@ -72,23 +74,25 @@ describe("creating a stamp", () => {
       thumbnailUrl: await storage.createSignedReadUrl(
         `users/${user.id}/${request.artwork.pictureImageId}-thumbnail.webp`,
       ),
-      photo: {
-        id: request.artwork.photoImageId,
-        url: await storage.createSignedReadUrl(
-          `users/${user.id}/${request.artwork.photoImageId}.webp`,
-        ),
-      },
+      photos: [
+        {
+          id: request.artwork.photoImageIds[0],
+          url: await storage.createSignedReadUrl(
+            `users/${user.id}/${request.artwork.photoImageIds[0]}.webp`,
+          ),
+        },
+      ],
       createdAt: stamp.createdAt,
       updatedAt: stamp.createdAt,
     });
   });
 
-  it("answers no photo for a stamp without one", async () => {
+  it("answers no images for a stamp without any", async () => {
     const user = await signUpTestUser(app);
 
     const response = await postStamp(user, await createStampRequest(user, sharedFragrance));
 
-    expect(stampSchema.parse(response.body).photo).toBeNull();
+    expect(stampSchema.parse(response.body).photos).toEqual([]);
   });
 
   it("stores colours in lower case and ignores unknown fields, such as another user's id", async () => {
@@ -190,49 +194,81 @@ describe("creating a stamp", () => {
   it("answers 400 naming artwork.pictureImageId when it's missing", async () => {
     const user = await signUpTestUser(app);
     const request = await createStampRequest(user, sharedFragrance);
-    const { design, photoImageId } = request.artwork;
+    const { design, photoImageIds } = request.artwork;
 
     const response = await postStamp(user, {
       ...request,
-      artwork: { design, photoImageId },
+      artwork: { design, photoImageIds },
     }).expect(400);
 
     expect(apiErrorSchema.parse(response.body).message).toContain("artwork.pictureImageId");
   });
 
   it.each([
-    { case: "a photo without a place in the design", withPhotoId: true, withPlacement: false },
-    { case: "a place in the design without a photo", withPhotoId: false, withPlacement: true },
+    { case: "more images than places", photos: 2, photoPlacements: [PHOTO_PLACEMENT] },
+    {
+      case: "more places than images",
+      photos: 1,
+      photoPlacements: [PHOTO_PLACEMENT, PHOTO_PLACEMENT],
+    },
   ])(
-    "answers 400 naming artwork.photoImageId for $case",
-    async ({ withPhotoId, withPlacement }) => {
+    "answers 400 naming artwork.photoImageIds when the images and their places differ in number: $case",
+    async ({ photos, photoPlacements }) => {
       const user = await signUpTestUser(app);
-      const request = await createStampRequest(user, sharedFragrance, { withPhoto: true });
+      const request = await createStampRequest(user, sharedFragrance, { photos });
 
       const response = await postStamp(user, {
         ...request,
-        artwork: {
-          ...request.artwork,
-          photoImageId: withPhotoId ? request.artwork.photoImageId : null,
-          design: createDesign(withPlacement ? PHOTO_PLACEMENT : null),
-        },
+        artwork: { ...request.artwork, design: createDesign(photoPlacements) },
       }).expect(400);
 
-      expect(apiErrorSchema.parse(response.body).message).toContain("artwork.photoImageId");
+      expect(apiErrorSchema.parse(response.body).message).toContain("artwork.photoImageIds");
     },
   );
 
-  it("answers 400 naming artwork.design.photoPlacement for a photo scaled past the largest scale", async () => {
+  it("answers 400 naming artwork.photoImageIds to a fifth image, because a stamp holds four", async () => {
     const user = await signUpTestUser(app);
-    const request = await createStampRequest(user, sharedFragrance, { withPhoto: true });
+    const request = await createStampRequest(user, sharedFragrance);
+
+    const response = await postStamp(user, {
+      ...request,
+      artwork: {
+        ...request.artwork,
+        design: createDesign(Array.from({ length: MAX_PHOTOS + 1 }, () => PHOTO_PLACEMENT)),
+        photoImageIds: Array.from({ length: MAX_PHOTOS + 1 }, () => randomUUID()),
+      },
+    }).expect(400);
+
+    expect(apiErrorSchema.parse(response.body).message).toContain("artwork.photoImageIds");
+  });
+
+  it("answers 400 naming artwork.photoImageIds to the same image twice", async () => {
+    const user = await signUpTestUser(app);
+    const request = await createStampRequest(user, sharedFragrance);
+
+    const response = await postStamp(user, {
+      ...request,
+      artwork: {
+        ...request.artwork,
+        design: createDesign([PHOTO_PLACEMENT, PHOTO_PLACEMENT]),
+        photoImageIds: [MISSING_ID, MISSING_ID],
+      },
+    }).expect(400);
+
+    expect(apiErrorSchema.parse(response.body).message).toContain("artwork.photoImageIds");
+  });
+
+  it("answers 400 naming artwork.design.photoPlacements for a photo scaled past the largest scale", async () => {
+    const user = await signUpTestUser(app);
+    const request = await createStampRequest(user, sharedFragrance, { photos: 1 });
     const photo = { ...PHOTO_PLACEMENT, scaleX: MAX_PHOTO_SCALE + 1, scaleY: MAX_PHOTO_SCALE + 1 };
 
     const response = await postStamp(user, {
       ...request,
-      artwork: { ...request.artwork, design: createDesign(photo) },
+      artwork: { ...request.artwork, design: createDesign([photo]) },
     }).expect(400);
 
-    expect(apiErrorSchema.parse(response.body).message).toContain("artwork.design.photoPlacement");
+    expect(apiErrorSchema.parse(response.body).message).toContain("artwork.design.photoPlacements");
   });
 
   it("saves and returns a stamp's border", async () => {
@@ -317,23 +353,23 @@ describe("creating a stamp", () => {
         case: "someone else's photo",
         status: 409,
         code: "PHOTO_UNAVAILABLE",
-        change: async () => ({ photoImageId: await uploadPhoto(await signUpTestUser(app)) }),
+        change: async () => ({ photoImageIds: [await uploadPhoto(await signUpTestUser(app))] }),
       },
       {
         case: "a missing photo",
         status: 409,
         code: "PHOTO_UNAVAILABLE",
-        change: () => Promise.resolve({ photoImageId: MISSING_ID }),
+        change: () => Promise.resolve({ photoImageIds: [MISSING_ID] }),
       },
       {
         case: "a picture used as the photo",
         status: 400,
         code: "NOT_A_PHOTO",
-        change: async (user: TestUser) => ({ photoImageId: await uploadStampPicture(user) }),
+        change: async (user: TestUser) => ({ photoImageIds: [await uploadStampPicture(user)] }),
       },
     ])("answers $status to $case", async ({ status, code, change }) => {
       const user = await signUpTestUser(app);
-      const request = await createStampRequest(user, sharedFragrance, { withPhoto: true });
+      const request = await createStampRequest(user, sharedFragrance, { photos: 1 });
 
       const response = await postStamp(user, {
         ...request,
@@ -346,13 +382,11 @@ describe("creating a stamp", () => {
 
     it.each([
       { image: "picture", code: "PICTURE_IN_USE", field: "pictureImageId" },
-      { image: "photo", code: "PHOTO_IN_USE", field: "photoImageId" },
+      { image: "photo", code: "PHOTO_IN_USE", field: "photoImageIds" },
     ] as const)("answers 400 to a $image another stamp uses", async ({ code, field }) => {
       const user = await signUpTestUser(app);
-      const first = await createStampRequest(user, sharedFragrance, { withPhoto: true });
-      const second = await createStampRequest(user, await addOwnFragrance(user), {
-        withPhoto: true,
-      });
+      const first = await createStampRequest(user, sharedFragrance, { photos: 1 });
+      const second = await createStampRequest(user, await addOwnFragrance(user), { photos: 1 });
       await postStamp(user, first).expect(201);
 
       const response = await postStamp(user, {
@@ -365,14 +399,14 @@ describe("creating a stamp", () => {
 
     it.each([
       { image: "picture", code: "PICTURE_IN_USE", field: "pictureImageId" },
-      { image: "photo", code: "PHOTO_IN_USE", field: "photoImageId" },
+      { image: "photo", code: "PHOTO_IN_USE", field: "photoImageIds" },
     ] as const)(
       "lets only one of several simultaneous stamps take the same $image",
       async ({ code, field }) => {
         const user = await signUpTestUser(app);
         const requests = await Promise.all(
           Array.from({ length: SIMULTANEOUS_REQUESTS }, async () =>
-            createStampRequest(user, await addOwnFragrance(user), { withPhoto: true }),
+            createStampRequest(user, await addOwnFragrance(user), { photos: 1 }),
           ),
         );
         const sharedImage = { [field]: requests[0]?.artwork[field] };

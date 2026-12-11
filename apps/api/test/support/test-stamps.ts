@@ -96,36 +96,30 @@ export async function findSharedFragrance(app: NestExpressApplication, user: Tes
   return result.fragrance;
 }
 
-export function createDesign(photoPlacement: StampDesign["photoPlacement"] = null): StampDesign {
-  return { backgroundColor: "#e0458b", noise: 0, border: null, photoPlacement, texts: [] };
+export function createDesign(photoPlacements: StampDesign["photoPlacements"] = []): StampDesign {
+  return { backgroundColor: "#e0458b", noise: 0, border: null, photoPlacements, texts: [] };
 }
 
-export async function createArtwork(
-  user: TestUser,
-  { withPhoto = false } = {},
-): Promise<StampArtwork> {
+export async function createArtwork(user: TestUser, { photos = 0 } = {}): Promise<StampArtwork> {
   const pictureImageId = await uploadStampPicture(user);
-
-  if (!withPhoto) {
-    return { design: createDesign(), pictureImageId, photoImageId: null };
-  }
+  const photoImageIds = await Promise.all(Array.from({ length: photos }, () => uploadPhoto(user)));
 
   return {
-    design: createDesign(PHOTO_PLACEMENT),
+    design: createDesign(photoImageIds.map(() => PHOTO_PLACEMENT)),
     pictureImageId,
-    photoImageId: await uploadPhoto(user),
+    photoImageIds,
   };
 }
 
 export async function createStampRequest(
   user: TestUser,
   fragrance: Pick<Fragrance, "id">,
-  { withPhoto = false } = {},
+  { photos = 0 } = {},
 ): Promise<CreateStampRequest> {
   return {
     fragranceId: fragrance.id,
     status: "saved",
-    artwork: await createArtwork(user, { withPhoto }),
+    artwork: await createArtwork(user, { photos }),
   };
 }
 

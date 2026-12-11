@@ -9,11 +9,13 @@ type IconFileButtonProps = Pick<
   "label" | "variant" | "size" | "isDisabled" | "children"
 > & {
   acceptedFileTypes: readonly string[];
+  allowsMultiple?: boolean;
   onSelect: (files: File[]) => void;
 };
 
 export function IconFileButton({
   acceptedFileTypes,
+  allowsMultiple = false,
   onSelect,
   ...buttonProps
 }: IconFileButtonProps) {
@@ -24,7 +26,11 @@ export function IconFileButton({
   }
 
   return (
-    <FileTrigger acceptedFileTypes={[...acceptedFileTypes]} allowsMultiple onSelect={handleSelect}>
+    <FileTrigger
+      acceptedFileTypes={[...acceptedFileTypes]}
+      allowsMultiple={allowsMultiple}
+      onSelect={handleSelect}
+    >
       <IconButton {...buttonProps} />
     </FileTrigger>
   );

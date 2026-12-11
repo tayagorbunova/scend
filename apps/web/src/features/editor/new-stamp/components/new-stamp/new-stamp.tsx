@@ -8,7 +8,7 @@ import { StartScreen } from "../../../start-screen/components/start-screen/start
 import { StartingStampEditor } from "../starting-stamp-editor/starting-stamp-editor";
 
 export function NewStamp() {
-  const upload = usePhotoUpload();
+  const upload = usePhotoUpload({ defaultRemoveBackground: true });
   const [fragrance, setFragrance] = useState<Fragrance | null>(null);
   let screen = (
     <StartScreen

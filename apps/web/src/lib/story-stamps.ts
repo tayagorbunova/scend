@@ -27,7 +27,7 @@ export function createStoryStamp(
     backgroundColor,
     noise: 0,
     border: null,
-    photoPlacement: null,
+    photoPlacements: [],
     texts: [
       {
         id: "name",
@@ -48,7 +48,7 @@ export function createStoryStamp(
     status: "saved",
     design,
     thumbnailUrl: drawStampPicture(design),
-    photo: null,
+    photos: [],
     fragrance: {
       id: storyId("9c4d", index),
       name,

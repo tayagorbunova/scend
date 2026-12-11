@@ -20,10 +20,10 @@ const ARTWORK: EditorArtwork = {
     backgroundColor: "#e0458b",
     noise: 0.25,
     border: null,
-    photoPlacement: { x: 210, y: 300, rotation: 0, scaleX: 1, scaleY: 1 },
+    photoPlacements: [{ x: 210, y: 300, rotation: 0, scaleX: 1, scaleY: 1 }],
     texts: [BRAND],
   },
-  photoImageId: "9b2f6c1e-4a3d-4e8b-9f1a-2c7d5e8b3a41",
+  photoImageIds: ["9b2f6c1e-4a3d-4e8b-9f1a-2c7d5e8b3a41"],
 };
 
 function withTexts(texts: StampText[]): EditorArtwork {
@@ -37,10 +37,10 @@ describe("isSameArtwork", () => {
 
   it("ignores key order", () => {
     const reordered: EditorArtwork = {
-      photoImageId: ARTWORK.photoImageId,
+      photoImageIds: ARTWORK.photoImageIds,
       design: {
         texts: ARTWORK.design.texts.map(({ id, fill, ...rest }) => ({ fill, ...rest, id })),
-        photoPlacement: ARTWORK.design.photoPlacement,
+        photoPlacements: ARTWORK.design.photoPlacements,
         noise: ARTWORK.design.noise,
         border: ARTWORK.design.border,
         backgroundColor: ARTWORK.design.backgroundColor,
@@ -66,8 +66,8 @@ describe("isSameArtwork", () => {
   });
 
   it("notices a replaced or removed photo", () => {
-    const replaced = { ...ARTWORK, photoImageId: "0c3a7d2f-5b4e-4f9c-8a2b-3d8e6f9c4b52" };
-    const removed = { design: { ...ARTWORK.design, photoPlacement: null }, photoImageId: null };
+    const replaced = { ...ARTWORK, photoImageIds: ["0c3a7d2f-5b4e-4f9c-8a2b-3d8e6f9c4b52"] };
+    const removed = { design: { ...ARTWORK.design, photoPlacements: [] }, photoImageIds: [] };
 
     expect(isSameArtwork(ARTWORK, replaced)).toBe(false);
     expect(isSameArtwork(ARTWORK, removed)).toBe(false);

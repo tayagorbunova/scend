@@ -7,6 +7,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   timestamp,
   unique,
   uuid,
@@ -16,7 +17,7 @@ import { fragrances } from "../catalog/catalog.schema.ts";
 import { images } from "../images/images.schema.ts";
 
 export const PICTURE_IMAGE_ID_UNIQUE = "stamps_picture_image_id_unique";
-export const PHOTO_IMAGE_ID_UNIQUE = "stamps_photo_image_id_unique";
+export const PHOTO_IMAGE_ID_UNIQUE = "stamp_photos_image_id_unique";
 export const USER_ID_FRAGRANCE_ID_UNIQUE = "stamps_user_id_fragrance_id_unique";
 
 export const stampStatus = pgEnum("stamp_status", STAMP_STATUSES);
@@ -37,9 +38,6 @@ export const stamps = pgTable(
       .notNull()
       .unique(PICTURE_IMAGE_ID_UNIQUE)
       .references(() => images.id, { onDelete: "restrict" }),
-    photoImageId: uuid("photo_image_id")
-      .unique(PHOTO_IMAGE_ID_UNIQUE)
-      .references(() => images.id, { onDelete: "restrict" }),
     position: integer("position"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
@@ -56,9 +54,20 @@ export const stamps = pgTable(
       "stamps_position_only_when_saved",
       sql`(${table.status} = 'saved') = (${table.position} is not null)`,
     ),
-    check(
-      "stamps_photo_image_id_matches_design",
-      sql`${table.design} ? 'photoPlacement' and (${table.design} -> 'photoPlacement' = 'null'::jsonb) = (${table.photoImageId} is null)`,
-    ),
   ],
+);
+
+export const stampPhotos = pgTable(
+  "stamp_photos",
+  {
+    stampId: uuid("stamp_id")
+      .notNull()
+      .references(() => stamps.id, { onDelete: "cascade" }),
+    imageId: uuid("image_id")
+      .notNull()
+      .unique(PHOTO_IMAGE_ID_UNIQUE)
+      .references(() => images.id, { onDelete: "restrict" }),
+    position: integer("position").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.stampId, table.position] })],
 );

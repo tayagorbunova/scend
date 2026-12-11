@@ -242,6 +242,7 @@ export function DiaryComposer(props: DiaryComposerProps) {
             variant="ghost"
             size="sm"
             acceptedFileTypes={PHOTO_TYPES}
+            allowsMultiple
             isDisabled={isPending || isLocked}
             onSelect={handleAddPhotos}
           >

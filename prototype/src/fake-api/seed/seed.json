@@ -14,7 +14,9 @@
         "isPrivate": false
       },
       "pictureImageId": "ab3fdfc7-f4e4-4788-a2c7-7e75ccdcf251",
-      "photoImageId": "fb121153-a632-40c5-aabd-dc78ea77e47b",
+      "photoImageIds": [
+        "fb121153-a632-40c5-aabd-dc78ea77e47b"
+      ],
       "createdAt": "2026-10-22T13:23:54.309Z",
       "updatedAt": "2026-10-22T13:23:54.309Z",
       "position": 7,
@@ -22,13 +24,15 @@
         "backgroundColor": "#e0458b",
         "noise": 0.25,
         "border": null,
-        "photoPlacement": {
-          "x": 210,
-          "y": 300,
-          "scaleX": 1,
-          "scaleY": 1,
-          "rotation": 0
-        },
+        "photoPlacements": [
+          {
+            "x": 210,
+            "y": 300,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          }
+        ],
         "texts": [
           {
             "x": 32,
@@ -80,7 +84,9 @@
         "isPrivate": false
       },
       "pictureImageId": "d438ec83-2a1c-4c2c-b8f7-2f9575a523b9",
-      "photoImageId": "0c3c6d90-dff2-4e4a-91d8-d297e020371c",
+      "photoImageIds": [
+        "0c3c6d90-dff2-4e4a-91d8-d297e020371c"
+      ],
       "createdAt": "2026-10-22T13:24:51.118Z",
       "updatedAt": "2026-10-22T13:24:51.118Z",
       "position": 6,
@@ -88,13 +94,15 @@
         "backgroundColor": "#b5651d",
         "noise": 0.25,
         "border": null,
-        "photoPlacement": {
-          "x": 210,
-          "y": 300,
-          "scaleX": 1,
-          "scaleY": 1,
-          "rotation": 0
-        },
+        "photoPlacements": [
+          {
+            "x": 210,
+            "y": 300,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          }
+        ],
         "texts": [
           {
             "x": 32,
@@ -146,7 +154,9 @@
         "isPrivate": false
       },
       "pictureImageId": "4412f94e-9c5f-496f-8e0e-2a8a1420d5dc",
-      "photoImageId": "dc3fbacd-8ae2-435f-b2eb-c1d4f2fd8855",
+      "photoImageIds": [
+        "dc3fbacd-8ae2-435f-b2eb-c1d4f2fd8855"
+      ],
       "createdAt": "2026-10-22T13:25:06.905Z",
       "updatedAt": "2026-10-22T13:25:06.905Z",
       "position": 5,
@@ -154,13 +164,15 @@
         "backgroundColor": "#2b5ba8",
         "noise": 0.25,
         "border": null,
-        "photoPlacement": {
-          "x": 210,
-          "y": 300,
-          "scaleX": 1,
-          "scaleY": 1,
-          "rotation": 0
-        },
+        "photoPlacements": [
+          {
+            "x": 210,
+            "y": 300,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          }
+        ],
         "texts": [
           {
             "x": 32,
@@ -212,7 +224,9 @@
         "isPrivate": false
       },
       "pictureImageId": "d1286f2d-22ae-4b6d-aa8b-f3af494d5959",
-      "photoImageId": "bcd9c0bf-771f-4cd4-85fa-113e7eb373c3",
+      "photoImageIds": [
+        "bcd9c0bf-771f-4cd4-85fa-113e7eb373c3"
+      ],
       "createdAt": "2026-10-22T13:25:22.842Z",
       "updatedAt": "2026-10-22T13:25:22.842Z",
       "position": 4,
@@ -220,13 +234,15 @@
         "backgroundColor": "#5e8c61",
         "noise": 0.25,
         "border": null,
-        "photoPlacement": {
-          "x": 210,
-          "y": 300,
-          "scaleX": 1,
-          "scaleY": 1,
-          "rotation": 0
-        },
+        "photoPlacements": [
+          {
+            "x": 210,
+            "y": 300,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          }
+        ],
         "texts": [
           {
             "x": 32,
@@ -278,7 +294,9 @@
         "isPrivate": false
       },
       "pictureImageId": "22c1c523-b887-4583-a729-5029f7355b7c",
-      "photoImageId": "e7d995b3-a41a-4600-a6ae-de1bdcbd1dad",
+      "photoImageIds": [
+        "e7d995b3-a41a-4600-a6ae-de1bdcbd1dad"
+      ],
       "createdAt": "2026-10-22T13:25:35.779Z",
       "updatedAt": "2026-10-22T13:25:35.779Z",
       "position": 3,
@@ -286,13 +304,15 @@
         "backgroundColor": "#8e5bb5",
         "noise": 0.25,
         "border": null,
-        "photoPlacement": {
-          "x": 210,
-          "y": 300,
-          "scaleX": 1,
-          "scaleY": 1,
-          "rotation": 0
-        },
+        "photoPlacements": [
+          {
+            "x": 210,
+            "y": 300,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          }
+        ],
         "texts": [
           {
             "x": 32,
@@ -344,7 +364,9 @@
         "isPrivate": false
       },
       "pictureImageId": "99f26665-ca27-49a2-b8f2-5c8c90691571",
-      "photoImageId": "8d80d3db-e778-4698-a255-ff5820d192a3",
+      "photoImageIds": [
+        "8d80d3db-e778-4698-a255-ff5820d192a3"
+      ],
       "createdAt": "2026-10-22T13:25:56.576Z",
       "updatedAt": "2026-10-22T13:25:56.576Z",
       "position": 2,
@@ -352,13 +374,15 @@
         "backgroundColor": "#2a2a2e",
         "noise": 0.25,
         "border": null,
-        "photoPlacement": {
-          "x": 210,
-          "y": 300,
-          "scaleX": 1,
-          "scaleY": 1,
-          "rotation": 0
-        },
+        "photoPlacements": [
+          {
+            "x": 210,
+            "y": 300,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          }
+        ],
         "texts": [
           {
             "x": 32,
@@ -410,7 +434,9 @@
         "isPrivate": false
       },
       "pictureImageId": "7f2074d3-96d4-46fc-8b3b-01d5a23afb69",
-      "photoImageId": "7d983fad-fbb0-45a6-9afc-1c156f2ecaa4",
+      "photoImageIds": [
+        "7d983fad-fbb0-45a6-9afc-1c156f2ecaa4"
+      ],
       "createdAt": "2026-10-22T13:26:12.057Z",
       "updatedAt": "2026-10-22T13:26:12.057Z",
       "position": 1,
@@ -418,13 +444,15 @@
         "backgroundColor": "#e39a1c",
         "noise": 0.25,
         "border": null,
-        "photoPlacement": {
-          "x": 210,
-          "y": 300,
-          "scaleX": 1,
-          "scaleY": 1,
-          "rotation": 0
-        },
+        "photoPlacements": [
+          {
+            "x": 210,
+            "y": 300,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          }
+        ],
         "texts": [
           {
             "x": 32,
@@ -476,7 +504,9 @@
         "isPrivate": false
       },
       "pictureImageId": "8ee1fcdc-ce54-4571-ad92-2bb0ebfb06f8",
-      "photoImageId": "c740d320-3957-445e-829f-7a92c89dbea4",
+      "photoImageIds": [
+        "c740d320-3957-445e-829f-7a92c89dbea4"
+      ],
       "createdAt": "2026-10-22T13:26:26.572Z",
       "updatedAt": "2026-10-22T13:26:26.572Z",
       "position": 0,
@@ -484,13 +514,15 @@
         "backgroundColor": "#c93a4a",
         "noise": 0.25,
         "border": null,
-        "photoPlacement": {
-          "x": 210,
-          "y": 300,
-          "scaleX": 1,
-          "scaleY": 1,
-          "rotation": 0
-        },
+        "photoPlacements": [
+          {
+            "x": 210,
+            "y": 300,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          }
+        ],
         "texts": [
           {
             "x": 32,
@@ -542,7 +574,9 @@
         "isPrivate": false
       },
       "pictureImageId": "2ace9952-6e0b-40e6-b180-1908d4d02f5a",
-      "photoImageId": "db5e8248-50a7-4b5c-a14f-9498fe35b442",
+      "photoImageIds": [
+        "db5e8248-50a7-4b5c-a14f-9498fe35b442"
+      ],
       "createdAt": "2026-11-11T15:07:10.747Z",
       "updatedAt": "2026-11-11T15:07:10.747Z",
       "position": null,
@@ -550,13 +584,15 @@
         "backgroundColor": "#b8875a",
         "noise": 0.25,
         "border": null,
-        "photoPlacement": {
-          "x": 210,
-          "y": 300,
-          "scaleX": 1,
-          "scaleY": 1,
-          "rotation": 0
-        },
+        "photoPlacements": [
+          {
+            "x": 210,
+            "y": 300,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          }
+        ],
         "texts": [
           {
             "x": 32,
@@ -608,7 +644,9 @@
         "isPrivate": false
       },
       "pictureImageId": "37f6e348-762a-417a-8f96-7c62e53801e3",
-      "photoImageId": "3325277e-bc39-4589-b7b5-c455648c09ef",
+      "photoImageIds": [
+        "3325277e-bc39-4589-b7b5-c455648c09ef"
+      ],
       "createdAt": "2026-11-11T15:07:45.503Z",
       "updatedAt": "2026-11-11T15:07:45.503Z",
       "position": null,
@@ -616,13 +654,15 @@
         "backgroundColor": "#3d6f73",
         "noise": 0.25,
         "border": null,
-        "photoPlacement": {
-          "x": 210,
-          "y": 300,
-          "scaleX": 1,
-          "scaleY": 1,
-          "rotation": 0
-        },
+        "photoPlacements": [
+          {
+            "x": 210,
+            "y": 300,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          }
+        ],
         "texts": [
           {
             "x": 32,
@@ -674,7 +714,9 @@
         "isPrivate": false
       },
       "pictureImageId": "ff7def35-d2a4-4423-b679-1abdfb7cb031",
-      "photoImageId": "dd895293-b55b-4208-992e-5131a973eec7",
+      "photoImageIds": [
+        "dd895293-b55b-4208-992e-5131a973eec7"
+      ],
       "createdAt": "2026-11-11T15:08:04.856Z",
       "updatedAt": "2026-11-11T15:08:04.856Z",
       "position": null,
@@ -682,13 +724,15 @@
         "backgroundColor": "#6c8a47",
         "noise": 0.25,
         "border": null,
-        "photoPlacement": {
-          "x": 210,
-          "y": 300,
-          "scaleX": 1,
-          "scaleY": 1,
-          "rotation": 0
-        },
+        "photoPlacements": [
+          {
+            "x": 210,
+            "y": 300,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          }
+        ],
         "texts": [
           {
             "x": 32,
@@ -740,7 +784,9 @@
         "isPrivate": false
       },
       "pictureImageId": "f5ebe13f-38aa-45d8-988a-ee0a03546f83",
-      "photoImageId": "8a04c538-bedb-4590-a69e-0305036dffec",
+      "photoImageIds": [
+        "8a04c538-bedb-4590-a69e-0305036dffec"
+      ],
       "createdAt": "2026-11-11T15:08:24.103Z",
       "updatedAt": "2026-11-11T15:08:24.103Z",
       "position": null,
@@ -748,13 +794,15 @@
         "backgroundColor": "#2e3d78",
         "noise": 0.25,
         "border": null,
-        "photoPlacement": {
-          "x": 210,
-          "y": 300,
-          "scaleX": 1,
-          "scaleY": 1,
-          "rotation": 0
-        },
+        "photoPlacements": [
+          {
+            "x": 210,
+            "y": 300,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          }
+        ],
         "texts": [
           {
             "x": 32,
@@ -806,7 +854,9 @@
         "isPrivate": false
       },
       "pictureImageId": "cfcb45b8-5e1b-4463-ac85-1b0c47cc1c1e",
-      "photoImageId": "e8297ed1-235d-42f1-a023-5f4579cad7d6",
+      "photoImageIds": [
+        "e8297ed1-235d-42f1-a023-5f4579cad7d6"
+      ],
       "createdAt": "2026-11-11T15:08:43.308Z",
       "updatedAt": "2026-11-11T15:08:43.308Z",
       "position": null,
@@ -814,13 +864,15 @@
         "backgroundColor": "#c2566e",
         "noise": 0.25,
         "border": null,
-        "photoPlacement": {
-          "x": 210,
-          "y": 300,
-          "scaleX": 1,
-          "scaleY": 1,
-          "rotation": 0
-        },
+        "photoPlacements": [
+          {
+            "x": 210,
+            "y": 300,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          }
+        ],
         "texts": [
           {
             "x": 32,
@@ -872,7 +924,9 @@
         "isPrivate": false
       },
       "pictureImageId": "ea617bc0-be38-4e63-8a61-5aa098f4af51",
-      "photoImageId": "c7e5ecb7-de10-4fec-b446-4bf6714ffd7e",
+      "photoImageIds": [
+        "c7e5ecb7-de10-4fec-b446-4bf6714ffd7e"
+      ],
       "createdAt": "2026-11-11T15:51:11.037Z",
       "updatedAt": "2026-11-11T15:51:11.037Z",
       "position": null,
@@ -880,13 +934,15 @@
         "backgroundColor": "#d9a441",
         "noise": 0.25,
         "border": null,
-        "photoPlacement": {
-          "x": 210,
-          "y": 300,
-          "scaleX": 1,
-          "scaleY": 1,
-          "rotation": 0
-        },
+        "photoPlacements": [
+          {
+            "x": 210,
+            "y": 300,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          }
+        ],
         "texts": [
           {
             "x": 32,

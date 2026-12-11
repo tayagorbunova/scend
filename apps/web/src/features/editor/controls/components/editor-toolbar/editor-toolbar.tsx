@@ -8,8 +8,9 @@ import type { PhotoUpload } from "../../../photos/hooks/use-photo-upload";
 import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
 import { BorderControls } from "../border-controls/border-controls";
 import { EffectsControls } from "../effects-controls/effects-controls";
+import { AddImageButton } from "../add-image-button/add-image-button";
+import { ImagesControls } from "../images-controls/images-controls";
 import { LayersList } from "../layers-list/layers-list";
-import { PhotoControls } from "../photo-controls/photo-controls";
 
 type EditorToolbarProps = {
   photoUpload: PhotoUpload;
@@ -65,14 +66,15 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
       </IconButton>
       <PopoverTrigger
         triggerRef={toolbarRef}
-        title="Photo"
+        title="Images"
+        titleAction={<AddImageButton upload={photoUpload} />}
         trigger={
-          <IconButton variant="ghost" label="Photo" tooltipPlacement="top">
+          <IconButton variant="ghost" label="Images" tooltipPlacement="top">
             <ImageIcon />
           </IconButton>
         }
       >
-        <PhotoControls upload={photoUpload} />
+        <ImagesControls upload={photoUpload} />
       </PopoverTrigger>
     </Toolbar>
   );

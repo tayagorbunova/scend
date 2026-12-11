@@ -12,6 +12,10 @@
   color: var(--color-text-muted);
 }
 
+.status:empty {
+  position: absolute;
+}
+
 .alert {
   display: flex;
   gap: var(--space-2);

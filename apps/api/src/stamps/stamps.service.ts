@@ -28,11 +28,14 @@ import { WearsService } from "./wears.service.ts";
 import {
   PHOTO_IMAGE_ID_UNIQUE,
   PICTURE_IMAGE_ID_UNIQUE,
+  stampPhotos,
   stamps,
   USER_ID_FRAGRANCE_ID_UNIQUE,
 } from "./stamps.schema.ts";
 
 type StampRow = typeof stamps.$inferSelect;
+
+type StampPhotoRow = typeof stampPhotos.$inferSelect;
 
 type ApiErrorDetails = ConstructorParameters<typeof ApiException>;
 
@@ -40,6 +43,7 @@ type ImageCheckFailure = Exclude<StampImagesCheck["status"], "usable">;
 
 type StampDetails = {
   fragrancesById: Map<Fragrance["id"], Fragrance>;
+  photosByStampId: Map<StampRow["id"], StampPhotoRow[]>;
   urlsByImageId: Map<StampRow["pictureImageId"], string>;
 };
 
@@ -60,7 +64,7 @@ const IMAGE_CHECK_ERRORS: Record<ImageCheckFailure, ApiErrorDetails> = {
     "PHOTO_UNAVAILABLE",
     "This photo is no longer available",
   ],
-  photo_is_not_a_photo: [HttpStatus.BAD_REQUEST, "NOT_A_PHOTO", "photoImageId must be a photo"],
+  photo_is_not_a_photo: [HttpStatus.BAD_REQUEST, "NOT_A_PHOTO", "photoImageIds must be photos"],
 };
 
 const PICTURE_IN_USE_ERROR: ApiErrorDetails = [
@@ -99,32 +103,51 @@ function toUniqueViolationException(error: unknown) {
   return details ? new ApiException(...details) : undefined;
 }
 
-function toImageIds(row: StampRow) {
-  return row.photoImageId ? [row.pictureImageId, row.photoImageId] : [row.pictureImageId];
+function findPhotos(tx: DatabaseTransaction, stampIds: StampRow["id"][]) {
+  return tx
+    .select()
+    .from(stampPhotos)
+    .where(inArray(stampPhotos.stampId, stampIds))
+    .orderBy(asc(stampPhotos.position));
 }
 
-function toArtworkImageIds({ pictureImageId, photoImageId }: StampArtwork) {
-  return photoImageId ? [pictureImageId, photoImageId] : [pictureImageId];
+async function findImageIds(tx: DatabaseTransaction, stamp: StampRow) {
+  const photos = await findPhotos(tx, [stamp.id]);
+
+  return [stamp.pictureImageId, ...photos.map((photo) => photo.imageId)];
 }
 
-function findReplacedImageIds(previous: StampRow, updated: StampRow) {
-  const keptImageIds = toImageIds(updated);
-
-  return toImageIds(previous).filter((imageId) => !keptImageIds.includes(imageId));
-}
-
-function toStampPhoto(row: StampRow, { urlsByImageId }: StampDetails): Stamp["photo"] {
-  if (row.photoImageId === null) {
-    return null;
+async function insertPhotos(
+  tx: DatabaseTransaction,
+  stampId: StampRow["id"],
+  imageIds: StampArtwork["photoImageIds"],
+) {
+  if (imageIds.length === 0) {
+    return;
   }
 
-  const url = urlsByImageId.get(row.photoImageId);
+  await tx
+    .insert(stampPhotos)
+    .values(imageIds.map((imageId, position) => ({ stampId, imageId, position })));
+}
 
-  if (!url) {
-    throw new Error(`Stamp ${row.id} has no link to its photo`);
-  }
+function toArtworkImageIds({ pictureImageId, photoImageIds }: StampArtwork) {
+  return [pictureImageId, ...photoImageIds];
+}
 
-  return { id: row.photoImageId, url };
+function toStampPhotos(
+  row: StampRow,
+  { photosByStampId, urlsByImageId }: StampDetails,
+): Stamp["photos"] {
+  return (photosByStampId.get(row.id) ?? []).map(({ imageId }) => {
+    const url = urlsByImageId.get(imageId);
+
+    if (!url) {
+      throw new Error(`Stamp ${row.id} has no link to its photo ${imageId}`);
+    }
+
+    return { id: imageId, url };
+  });
 }
 
 function toExistingStamp(
@@ -163,7 +186,7 @@ function toStamp(row: StampRow, details: StampDetails): Stamp {
     design: row.design,
     fragrance,
     thumbnailUrl,
-    photo: toStampPhoto(row, details),
+    photos: toStampPhotos(row, details),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -184,12 +207,24 @@ export class StampsService {
     userId: SessionUser["id"],
     rows: StampRow[],
   ): Promise<StampDetails> {
+    const photos = await findPhotos(
+      tx,
+      rows.map((row) => row.id),
+    );
+
     const [fragrancesById, urlsByImageId] = await Promise.all([
       this.catalog.findFragrancesById(tx, userId, [...new Set(rows.map((row) => row.fragranceId))]),
-      this.images.createDisplayUrls(tx, rows.flatMap(toImageIds)),
+      this.images.createDisplayUrls(tx, [
+        ...rows.map((row) => row.pictureImageId),
+        ...photos.map((photo) => photo.imageId),
+      ]),
     ]);
 
-    return { fragrancesById, urlsByImageId };
+    return {
+      fragrancesById,
+      photosByStampId: Map.groupBy(photos, (photo) => photo.stampId),
+      urlsByImageId,
+    };
   }
 
   async describeStamps(
@@ -262,7 +297,6 @@ export class StampsService {
             status: request.status,
             design: request.artwork.design,
             pictureImageId: request.artwork.pictureImageId,
-            photoImageId: request.artwork.photoImageId,
             position: request.status === "saved" ? await findFirstPosition(tx, userId) : null,
           })
           .returning();
@@ -270,6 +304,8 @@ export class StampsService {
         if (!row) {
           throw new Error("The new stamp wasn't returned");
         }
+
+        await insertPhotos(tx, row.id, request.artwork.photoImageIds);
 
         return toStamp(row, await this.loadDetails(tx, userId, [row]));
       });
@@ -320,12 +356,16 @@ export class StampsService {
           throw new ApiException(...PICTURE_IN_USE_ERROR);
         }
 
+        const previousImageIds = await findImageIds(tx, previous);
+
         if (changes.artwork) {
           await this.images.lockImages(tx, userId, [
-            ...toImageIds(previous),
+            ...previousImageIds,
             ...toArtworkImageIds(changes.artwork),
           ]);
           await this.ensureUsableImages(tx, userId, changes.artwork);
+          await tx.delete(stampPhotos).where(eq(stampPhotos.stampId, id));
+          await insertPhotos(tx, id, changes.artwork.photoImageIds);
         }
 
         const [updated] = await tx
@@ -335,7 +375,6 @@ export class StampsService {
             position: await this.findChangedPosition(tx, userId, previous, changes.status),
             design: changes.artwork?.design,
             pictureImageId: changes.artwork?.pictureImageId,
-            photoImageId: changes.artwork?.photoImageId,
           })
           .where(eq(stamps.id, id))
           .returning();
@@ -344,9 +383,12 @@ export class StampsService {
           throw new Error(`Stamp ${id} wasn't returned after its update`);
         }
 
+        const keptImageIds = changes.artwork
+          ? toArtworkImageIds(changes.artwork)
+          : previousImageIds;
         const releasedKeys = await this.images.releaseImages(
           tx,
-          findReplacedImageIds(previous, updated),
+          previousImageIds.filter((imageId) => !keptImageIds.includes(imageId)),
         );
 
         return {
@@ -498,7 +540,7 @@ export class StampsService {
 
       await this.wears.removeStampFromWears(tx, id);
 
-      const imageIds = [...toImageIds(stamp), ...diaryImageIds];
+      const imageIds = [...(await findImageIds(tx, stamp)), ...diaryImageIds];
 
       await this.images.lockImages(tx, userId, imageIds);
       await tx.delete(stamps).where(eq(stamps.id, id));

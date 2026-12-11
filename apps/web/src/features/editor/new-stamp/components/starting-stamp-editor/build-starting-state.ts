@@ -58,7 +58,7 @@ export function buildStartingState({
       { ...name, id: "fragrance", text: fragrance.name, y: name.y + extraBrandHeight },
       { ...dateText, id: "date", text: formatStampDate(date) },
     ],
-    photo: photo && toStartingPhoto(photo),
-    interaction: photo ? { kind: "photo" } : { kind: "none" },
+    photos: photo ? [toStartingPhoto(photo)] : [],
+    interaction: photo ? { kind: "photo", id: photo.id } : { kind: "none" },
   };
 }

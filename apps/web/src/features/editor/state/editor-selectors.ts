@@ -1,4 +1,4 @@
-import type { EditorState, EditorTarget } from "../types/editor-state";
+import type { EditorPhoto, EditorState, EditorTarget } from "../types/editor-state";
 
 export function selectIsEditingText(state: Pick<EditorState, "interaction">) {
   return state.interaction.kind === "text" && state.interaction.isEditing;
@@ -20,8 +20,16 @@ export function getSelectedTarget(state: Pick<EditorState, "interaction">): Edit
   }
 
   if (state.interaction.kind === "photo") {
-    return { kind: "photo" };
+    return { kind: "photo", id: state.interaction.id };
   }
 
   return { kind: "text", id: state.interaction.id };
+}
+
+export function findPhoto(state: Pick<EditorState, "photos">, id: EditorPhoto["id"]) {
+  return state.photos.find((photo) => photo.id === id);
+}
+
+export function selectSelectedPhoto(state: Pick<EditorState, "interaction" | "photos">) {
+  return state.interaction.kind === "photo" ? findPhoto(state, state.interaction.id) : undefined;
 }

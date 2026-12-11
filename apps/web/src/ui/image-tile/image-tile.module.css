@@ -1,0 +1,69 @@
+.tile {
+  --image-tile-size: 4.25rem;
+  --image-tile-edge: var(--color-border-overlay);
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--image-tile-size);
+  height: var(--image-tile-size);
+  padding: 0;
+  border: var(--border-width-regular) solid var(--image-tile-edge);
+  border-radius: var(--radius-2xs);
+  background: var(--color-surface-paper);
+  color: var(--color-text-label);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tile[data-hovered] {
+  --image-tile-edge: var(--color-border-divider);
+}
+
+.tile[data-pressed],
+.tile[data-selected] {
+  --image-tile-edge: var(--color-border-accent);
+}
+
+.tile[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.frame {
+  position: absolute;
+  inset: var(--space-1);
+}
+
+.image {
+  object-fit: contain;
+}
+
+.missing {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lg);
+}
+
+.missing svg {
+  width: 1em;
+  height: 1em;
+}
+
+.pending {
+  cursor: default;
+}
+
+@media (forced-colors: active) {
+  .tile[data-selected] {
+    --image-tile-edge: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tile {
+    transition: border-color var(--duration-quick) ease;
+  }
+}

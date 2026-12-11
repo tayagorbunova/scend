@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { fragranceSchema } from "./fragrance.ts";
 import { stampDesignSchema } from "./stamp-design.ts";
+import { MAX_PHOTOS } from "./stamp-design-limits.ts";
 import { STAMP_STATUSES } from "./stamp-status.ts";
 
 export const stampStatusSchema = z.enum(STAMP_STATUSES);
@@ -9,15 +10,16 @@ const stampArtworkSchema = z
   .object({
     design: stampDesignSchema,
     pictureImageId: z.uuid(),
-    photoImageId: z.uuid().nullable(),
+    photoImageIds: z.array(z.uuid()).max(MAX_PHOTOS),
   })
-  .refine(
-    (artwork) => (artwork.design.photoPlacement === null) === (artwork.photoImageId === null),
-    {
-      error: "A photo needs a place in the design, and a place in the design needs a photo",
-      path: ["photoImageId"],
-    },
-  );
+  .refine((artwork) => artwork.design.photoPlacements.length === artwork.photoImageIds.length, {
+    error: "Each photo needs a place in the design, and each place in the design needs a photo",
+    path: ["photoImageIds"],
+  })
+  .refine((artwork) => new Set(artwork.photoImageIds).size === artwork.photoImageIds.length, {
+    error: "Each photo can appear on a stamp once",
+    path: ["photoImageIds"],
+  });
 
 export const createStampSchema = z.object({
   fragranceId: z.uuid(),
@@ -44,7 +46,7 @@ export const stampSchema = z.object({
   design: stampDesignSchema,
   fragrance: fragranceSchema,
   thumbnailUrl: z.url(),
-  photo: z.object({ id: z.uuid(), url: z.url() }).nullable(),
+  photos: z.array(z.object({ id: z.uuid(), url: z.url() })),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });

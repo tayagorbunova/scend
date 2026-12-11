@@ -29,8 +29,8 @@ describe("deleting a stamp", () => {
   let app: NestExpressApplication;
   let storage: FakeStorage;
 
-  async function createStamp(user: TestUser, { withPhoto = false } = {}) {
-    const request = await createStampRequest(user, await addOwnFragrance(user), { withPhoto });
+  async function createStamp(user: TestUser, { photos = 0 } = {}) {
+    const request = await createStampRequest(user, await addOwnFragrance(user), { photos });
     const response = await postStamp(user, request).expect(201);
 
     return stampSchema.parse(response.body);
@@ -78,9 +78,9 @@ describe("deleting a stamp", () => {
     await patchStamp(user, stamp.id, { status: "draft" }).expect(404);
   });
 
-  it("deletes the rows and files of its picture, thumbnail and photo", async () => {
+  it("deletes the rows and files of its picture, thumbnail and photos", async () => {
     const user = await signUpTestUser(app);
-    const stamp = await createStamp(user, { withPhoto: true });
+    const stamp = await createStamp(user, { photos: 2 });
 
     await deleteStamp(user, stamp.id).expect(204);
 
@@ -125,7 +125,7 @@ describe("deleting a stamp", () => {
   ] as const)("answers $status to $case and deletes nothing", async ({ status, code, stampOf }) => {
     const user = await signUpTestUser(app);
     const owner = await signUpTestUser(app);
-    const othersStamp = await createStamp(owner, { withPhoto: true });
+    const othersStamp = await createStamp(owner, { photos: 1 });
     const ids = { other: othersStamp.id, missing: MISSING_ID, malformed: "not-a-uuid" };
 
     const response = await deleteStamp(user, ids[stampOf]).expect(status);
@@ -142,7 +142,7 @@ describe("deleting a stamp", () => {
       .get(DatabaseService)
       .db.insert(cutoutUsage)
       .values(Array.from({ length: DAILY_CUTOUT_LIMIT - 1 }, () => ({ userId: user.id })));
-    const stamp = await createStamp(user, { withPhoto: true });
+    const stamp = await createStamp(user, { photos: 1 });
 
     await deleteStamp(user, stamp.id).expect(204);
     const photo = await sharp({
@@ -175,7 +175,7 @@ describe("deleting a stamp", () => {
           artwork: {
             design: createDesign(),
             pictureImageId: pictureImageIdOf(stamp),
-            photoImageId: null,
+            photoImageIds: [],
           },
         }),
       ]),
@@ -196,15 +196,15 @@ describe("deleting a stamp", () => {
 
   it("leaves none of the stamp's images behind when a save and a delete run at once", async () => {
     const user = await signUpTestUser(app);
-    const stamp = await createStamp(user, { withPhoto: true });
-    const artwork = await createArtwork(user, { withPhoto: true });
+    const stamp = await createStamp(user, { photos: 1 });
+    const artwork = await createArtwork(user, { photos: 1 });
 
     const [saved, deleted] = await Promise.all([
       patchStamp(user, stamp.id, { artwork }),
       deleteStamp(user, stamp.id),
     ]);
 
-    const unattachedUploads = [artwork.pictureImageId, artwork.photoImageId].sort();
+    const unattachedUploads = [artwork.pictureImageId, ...artwork.photoImageIds].sort();
 
     expect(deleted.status).toBe(204);
     expect([200, 404]).toContain(saved.status);

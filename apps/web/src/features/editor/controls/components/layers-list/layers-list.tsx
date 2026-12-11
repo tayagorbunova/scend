@@ -4,31 +4,37 @@ import { useEditorActions, useEditorStore } from "../../../state/editor-provider
 import { getSelectedTarget } from "../../../state/editor-selectors";
 import type { EditorTarget } from "../../../types/editor-state";
 
-const PHOTO_ID = "photo";
+const PHOTO_ID_PREFIX = "photo:";
 const TEXT_ID_PREFIX = "text:";
 
 function toOptionId(target: EditorTarget) {
-  return target.kind === "photo" ? PHOTO_ID : `${TEXT_ID_PREFIX}${target.id}`;
+  const prefix = target.kind === "photo" ? PHOTO_ID_PREFIX : TEXT_ID_PREFIX;
+
+  return `${prefix}${target.id}`;
 }
 
 function toTarget(optionId: ListBoxOption["id"]): EditorTarget {
-  if (optionId === PHOTO_ID) {
-    return { kind: "photo" };
+  if (optionId.startsWith(PHOTO_ID_PREFIX)) {
+    return { kind: "photo", id: optionId.slice(PHOTO_ID_PREFIX.length) };
   }
 
   return { kind: "text", id: optionId.slice(TEXT_ID_PREFIX.length) };
 }
 
 export function LayersList() {
-  const photo = useEditorStore((state) => state.photo);
+  const photos = useEditorStore((state) => state.photos);
   const texts = useEditorStore((state) => state.texts);
   const interaction = useEditorStore((state) => state.interaction);
   const { select } = useEditorActions();
   const items: ListBoxOption[] = [];
 
-  if (photo) {
-    items.push({ id: PHOTO_ID, label: "Bottle", icon: <ImageIcon /> });
-  }
+  photos.forEach((photo, index) => {
+    items.push({
+      id: toOptionId({ kind: "photo", id: photo.id }),
+      label: `Image ${index + 1}`,
+      icon: <ImageIcon />,
+    });
+  });
 
   texts.forEach((text, index) => {
     items.push({

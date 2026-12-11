@@ -20,7 +20,7 @@ export const NEW_BORDER: Omit<StampBorder, "kind"> = {
   color: "#ffffff",
 };
 
-export const DEFAULT_PHOTO_PLACEMENT: NonNullable<StampDesign["photoPlacement"]> = {
+export const DEFAULT_PHOTO_PLACEMENT: StampDesign["photoPlacements"][number] = {
   x: STAMP_WIDTH / 2,
   y: STAMP_HEIGHT / 2,
   scaleX: 1,

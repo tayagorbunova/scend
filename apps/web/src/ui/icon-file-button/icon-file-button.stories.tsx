@@ -11,12 +11,14 @@ const meta = {
     children: <ImageIcon />,
     variant: "ghost",
     isDisabled: false,
+    allowsMultiple: false,
     acceptedFileTypes: ["image/jpeg", "image/png", "image/webp"],
     onSelect: fn(),
   },
   argTypes: {
     variant: { control: "inline-radio", options: ["tertiary", "brand", "danger", "ghost"] },
     isDisabled: { control: "boolean" },
+    allowsMultiple: { control: "boolean" },
   },
 } satisfies Meta<typeof IconFileButton>;
 
@@ -38,8 +40,18 @@ export const States: Story = {
   ),
 };
 
+export const SelectsOneFile: Story = {
+  tags: TEST_ONLY,
+  play: async ({ canvasElement }) => {
+    const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]');
+
+    await expect(input).not.toHaveAttribute("multiple");
+  },
+};
+
 export const SelectsSeveralFiles: Story = {
   tags: TEST_ONLY,
+  args: { allowsMultiple: true },
   play: async ({ args, canvasElement, userEvent }) => {
     const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]');
     const photos = [

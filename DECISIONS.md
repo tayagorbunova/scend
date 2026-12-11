@@ -65,7 +65,7 @@ Non-obvious decisions behind the code, moved here from code comments on 21 Novem
 ### Editor
 
 - `caption-handle.tsx`, `SELECTION_BLUE`: Konva Transformer's default anchor colour, so the grip matches the selection box.
-- `use-image.ts`, `crossOrigin = "anonymous"`: without CORS the canvas becomes tainted and can't be exported.
+- `use-images.ts`, `crossOrigin = "anonymous"`: without CORS the canvas becomes tainted and can't be exported. Each address loads once, so adding or removing an image doesn't reload the others. The cleanup forgets every started load, so [Strict Mode's second mount](https://react.dev/reference/react/StrictMode#fixing-bugs-found-by-re-running-effects-in-development) starts them again.
 - `cache-node.ts`: filters only apply to cached nodes, and the cache must stay sharp under the node's own scale and the 2× export. Noise regrains every cached pixel on each slider step, so no node's cache is allowed to outgrow the whole stamp's.
 - `use-editor-font.ts`: [canvas text doesn't redraw when a font arrives](https://konvajs.org/docs/sandbox/Custom_Font.html), so the editor waits for the font. Only the first family is loaded, because the family list also names next/font's `local(Arial)` fallback and `load()` rejects if any face fails.
 - `add-fragrance-form.tsx`: the success handler is passed to `mutate`, because [a mutate callback doesn't run once the form has closed](https://tanstack.com/query/v5/docs/framework/react/guides/mutations#mutation-side-effects), so a late add can't replace the user's pick.
@@ -107,6 +107,8 @@ Non-obvious decisions behind the code, moved here from code comments on 21 Novem
 - `delete-stamp-button.stories.tsx`, the accessibility scan skips `[data-live-announcer]`: React Aria announces a pending button through a live region that names the button by its id for 7 seconds. The Deleting story's announcement outlives that story, and the next story's scan would find it naming a button that's gone.
 - `page-nav.module.css`: other pages show a short flat dash. The current page's dash is wider, bent into a wave, and pushes its label right. Arriving, the line widens and pushes the label at once, then bends into a wave. Leaving, the wave flattens first, then the line shrinks back and the label returns.
 - `slider.module.css`, `transform-origin: 0 0`: React Aria centres the thumb with an inline `translate(-50%, -50%)`, which runs before the scale.
+- `message.module.css`, `.status:empty`: an empty status stays in the page, so text added later is announced, but takes no place in its parent's gap. `display: none` would take it out of the accessibility tree.
+- `image-tile.tsx`, `crossOrigin="anonymous"`: the editor canvas loads the same address with CORS. Loading the tile the same way lets both share one cached response, because a cached response to a request without CORS may lack `Access-Control-Allow-Origin` and break the canvas load.
 
 ## Tooling
 
