@@ -1,6 +1,6 @@
 "use client";
 
-import type { PropsWithChildren } from "react";
+import type { ReactNode } from "react";
 import { Tab, TabList, TabPanel, Tabs, type Key } from "react-aria-components";
 import type { ListBoxOption } from "../list-box";
 import styles from "./index-tabs.module.css";
@@ -9,12 +9,13 @@ export type IndexTabOption<Id extends string> = Pick<ListBoxOption, "label"> & {
   id: Id;
 };
 
-type IndexTabsProps<Id extends string> = PropsWithChildren<{
+type IndexTabsProps<Id extends string> = {
   label: string;
   options: IndexTabOption<Id>[];
   selectedId: Id;
   onSelect: (id: Id) => void;
-}>;
+  children: (id: Id) => ReactNode;
+};
 
 export function IndexTabs<Id extends string>({
   label,
@@ -38,7 +39,7 @@ export function IndexTabs<Id extends string>({
       </TabList>
       {options.map((option) => (
         <TabPanel key={option.id} id={option.id} className={styles.panel}>
-          {children}
+          {children(option.id)}
         </TabPanel>
       ))}
     </Tabs>

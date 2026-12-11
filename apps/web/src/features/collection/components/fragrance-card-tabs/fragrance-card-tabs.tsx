@@ -1,7 +1,7 @@
 "use client";
 
 import type { Stamp } from "@scend/contracts";
-import { startTransition, useOptimistic, type PropsWithChildren } from "react";
+import { startTransition, useOptimistic, type ReactNode } from "react";
 import { useCanLeave } from "@/lib/leave-guard/leave-guard";
 import { useNavigate } from "@/lib/navigation/use-navigate";
 import type { FragranceView } from "@/lib/panel/panel";
@@ -14,10 +14,11 @@ const TABS: IndexTabOption<FragranceView>[] = [
   { id: "log", label: "Log" },
 ];
 
-type FragranceCardTabsProps = PropsWithChildren<{
+type FragranceCardTabsProps = {
   fragranceId: Stamp["id"];
   view: FragranceView;
-}>;
+  children: (view: FragranceView) => ReactNode;
+};
 
 export function FragranceCardTabs({ fragranceId, view, children }: FragranceCardTabsProps) {
   const navigate = useNavigate();

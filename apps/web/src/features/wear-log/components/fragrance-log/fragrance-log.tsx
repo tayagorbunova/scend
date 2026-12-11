@@ -2,7 +2,7 @@
 
 import { getLocalTimeZone, today } from "@internationalized/date";
 import type { Stamp } from "@scend/contracts";
-import { useInfiniteQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { savedStampsQuery } from "@/lib/stamps/stamp-queries";
 import { getMoreStatus } from "../../helpers/get-more-status";
 import { groupByPeriod } from "../../helpers/group-by-period";
@@ -15,21 +15,25 @@ type FragranceLogProps = {
 };
 
 export function FragranceLog({ fragranceId }: FragranceLogProps) {
-  const stamps = useSuspenseQuery(savedStampsQuery()).data;
+  const stamps = useQuery(savedStampsQuery());
   const query = useInfiniteQuery(wearsQuery(fragranceId));
 
-  if (query.status === "pending") {
-    return <FragranceLogView fragranceId={fragranceId} status="pending" />;
+  function retry() {
+    if (stamps.isError) {
+      void stamps.refetch();
+    }
+
+    if (query.isError) {
+      void query.refetch();
+    }
   }
 
-  if (query.status === "error") {
-    return (
-      <FragranceLogView
-        fragranceId={fragranceId}
-        status="error"
-        onRetry={() => void query.refetch()}
-      />
-    );
+  if (stamps.isLoadingError || query.status === "error") {
+    return <FragranceLogView fragranceId={fragranceId} status="error" onRetry={retry} />;
+  }
+
+  if (stamps.status === "pending" || query.status === "pending") {
+    return <FragranceLogView fragranceId={fragranceId} status="pending" />;
   }
 
   return (
@@ -37,7 +41,7 @@ export function FragranceLog({ fragranceId }: FragranceLogProps) {
       fragranceId={fragranceId}
       status="success"
       periods={groupByPeriod(query.data.pages)}
-      stampsById={new Map(stamps.map((stamp) => [stamp.id, stamp]))}
+      stampsById={new Map(stamps.data.map((stamp) => [stamp.id, stamp]))}
       isWornToday={isWornOn(
         query.data.pages.flatMap((page) => page.items),
         today(getLocalTimeZone()).toString(),

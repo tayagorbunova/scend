@@ -24,6 +24,11 @@ const meta = {
     options: SECTIONS,
     selectedId: "diary",
     onSelect: fn(),
+    children: (id) => (
+      <p style={{ padding: "1.5rem", background: "var(--color-surface)" }}>
+        The {id} tab&apos;s content.
+      </p>
+    ),
   },
   render: function Render(args) {
     const [selectedId, setSelectedId] = useState(args.selectedId);
@@ -35,11 +40,7 @@ const meta = {
 
     return (
       <div style={{ maxWidth: "30rem", background: BAND, paddingTop: "1.5rem" }}>
-        <IndexTabs {...args} selectedId={selectedId} onSelect={select}>
-          <p style={{ padding: "1.5rem", background: "var(--color-surface)" }}>
-            The {selectedId} tab&apos;s content.
-          </p>
-        </IndexTabs>
+        <IndexTabs {...args} selectedId={selectedId} onSelect={select} />
       </div>
     );
   },
@@ -68,7 +69,7 @@ export const States: Story = {
           style={{ background: BAND, paddingTop: "1rem" }}
         >
           <IndexTabs {...args} options={state.options} selectedId={state.selectedId}>
-            <p style={{ padding: "1rem", background: "var(--color-surface)" }}>Content</p>
+            {() => <p style={{ padding: "1rem", background: "var(--color-surface)" }}>Content</p>}
           </IndexTabs>
         </section>
       ))}

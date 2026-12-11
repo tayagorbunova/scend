@@ -13,7 +13,7 @@ const meta = {
   args: {
     fragranceId: COCO.id,
     view: "diary",
-    children: <p style={{ paddingInline: "1.5rem" }}>The open tab&apos;s page.</p>,
+    children: () => <p style={{ paddingInline: "1.5rem" }}>The open tab&apos;s page.</p>,
   },
   parameters: { controls: { disable: true } },
   decorators: [
