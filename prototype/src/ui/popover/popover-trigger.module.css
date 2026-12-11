@@ -1,0 +1,39 @@
+.panel {
+  width: max-content;
+  min-width: min(14.5rem, 100vw - 2 * var(--space-4));
+  max-width: min(24rem, 100vw - 2 * var(--space-4));
+}
+
+.dialog {
+  --popover-inset: var(--space-3);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--popover-inset) var(--space-4);
+}
+
+.dialog:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
+.title {
+  padding: var(--space-2) 0 0;
+  color: var(--color-text-label);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-inline-end: var(--space-0-5);
+}
+
+.header > .title:not(:only-child) {
+  padding-top: 0;
+}

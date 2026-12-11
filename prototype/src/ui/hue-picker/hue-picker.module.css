@@ -1,0 +1,86 @@
+.swatch {
+  width: var(--space-6);
+  aspect-ratio: 1;
+  padding: 0;
+  border: var(--border-width-thin) solid var(--color-text-muted);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.swatch[data-hovered],
+.swatch[data-pressed] {
+  border-color: var(--color-text);
+}
+
+.swatch[data-disabled] {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}
+
+.swatch[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.picker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: min(22rem, 100vw - 6rem);
+  padding: 0 0 var(--space-2);
+}
+
+.presets {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.preset {
+  display: block;
+  width: var(--space-6);
+  aspect-ratio: 1;
+  border: var(--border-width-thin) solid var(--color-surface-muted);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.preset[data-hovered] {
+  border-color: var(--color-text-muted);
+}
+
+.preset[data-selected] {
+  border-color: var(--color-text);
+}
+
+.preset[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.slider {
+  flex: 1;
+  min-width: 0;
+}
+
+.track {
+  position: relative;
+  margin-inline: calc(var(--space-6) / 2);
+  cursor: pointer;
+}
+
+.track [data-muted] {
+  opacity: var(--opacity-disabled);
+}
+
+@media (forced-colors: active) {
+  .swatch,
+  .preset {
+    border-color: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .preset[data-selected] {
+    outline: var(--border-width-medium) solid Highlight;
+    outline-offset: var(--focus-ring-offset);
+  }
+}

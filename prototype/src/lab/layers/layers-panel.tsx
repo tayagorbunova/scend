@@ -106,7 +106,6 @@ export function LayersPanel({ values, rows, selectedKey, onSelect, onMove }: Lay
     "--layers-row-height": `${values.rowHeight}px`,
     "--layers-thumb": `${values.thumbnail}px`,
     "--layers-tint": `${values.tint}%`,
-    "--layers-side": `${values.side}px`,
   } as CSSProperties;
 
   function handleDragEnd(event: DragEndEvent) {
