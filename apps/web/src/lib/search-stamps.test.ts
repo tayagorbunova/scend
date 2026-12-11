@@ -6,9 +6,9 @@ function stamp(id: string, name: string, brandName: string): Stamp {
   return {
     id,
     status: "saved",
-    design: { backgroundColor: "#ffffff", noise: 0, border: null, photoPlacement: null, texts: [] },
+    design: { backgroundColor: "#ffffff", noise: 0, border: null, photoPlacements: [], texts: [] },
     thumbnailUrl: "",
-    photo: null,
+    photos: [],
     fragrance: {
       id: `fragrance-${id}`,
       name,

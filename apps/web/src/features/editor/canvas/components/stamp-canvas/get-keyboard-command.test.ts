@@ -10,18 +10,18 @@ import { getKeyboardCommand, type KeyPress } from "./get-keyboard-command";
 const PHOTO_ID = "11111111-1111-4111-8111-111111111111";
 
 function createStore(interaction: EditorState["interaction"], { measured = true } = {}) {
-  const stamp: Pick<Stamp, "design" | "photo"> = {
+  const stamp: Pick<Stamp, "design" | "photos"> = {
     design: {
       backgroundColor: "#e0458b",
       noise: 0,
       border: null,
-      photoPlacement: { x: 210, y: 300, rotation: 0, scaleX: 1, scaleY: 1 },
+      photoPlacements: [{ x: 210, y: 300, rotation: 0, scaleX: 1, scaleY: 1 }],
       texts: [
         { ...NEW_TEXT, id: "brand" },
         { ...NEW_TEXT, id: "name" },
       ],
     },
-    photo: { id: PHOTO_ID, url: "https://storage.test/photo.webp" },
+    photos: [{ id: PHOTO_ID, url: "https://storage.test/photo.webp" }],
   };
   const state = createEditorState(stamp);
 

@@ -11,7 +11,7 @@ const TEXT = { ...NEW_TEXT, id: "brand", text: "Le Labo", fontSize: 40 };
 
 type StampPhoto = "with photo" | "without photo";
 
-function createStamp(photo: StampPhoto): Pick<Stamp, "design" | "photo"> {
+function createStamp(photo: StampPhoto): Pick<Stamp, "design" | "photos"> {
   const hasPhoto = photo === "with photo";
 
   return {
@@ -19,10 +19,10 @@ function createStamp(photo: StampPhoto): Pick<Stamp, "design" | "photo"> {
       backgroundColor: "#e0458b",
       noise: 0.25,
       border: null,
-      photoPlacement: hasPhoto ? PLACEMENT : null,
+      photoPlacements: hasPhoto ? [PLACEMENT] : [],
       texts: [TEXT],
     },
-    photo: hasPhoto ? { id: PHOTO_ID, url: "https://storage.test/photo.webp" } : null,
+    photos: hasPhoto ? [{ id: PHOTO_ID, url: "https://storage.test/photo.webp" }] : [],
   };
 }
 
@@ -250,8 +250,8 @@ describe("photos", () => {
     expect(store.getState().photo).toBeNull();
     expect(store.getState().interaction).toEqual({ kind: "none" });
     expect(getArtworkFields(store.getState())).toMatchObject({
-      photoImageId: null,
-      design: { photoPlacement: null },
+      photoImageIds: [],
+      design: { photoPlacements: [] },
     });
   });
 });

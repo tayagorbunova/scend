@@ -1,21 +1,18 @@
 import type { Stamp, StampArtwork } from "@scend/contracts";
 import type { EditorPhoto, EditorState } from "../types/editor-state";
 
-function toEditorPhoto({ design, photo }: Pick<Stamp, "design" | "photo">): EditorPhoto | null {
-  if (!photo || !design.photoPlacement) {
+function toEditorPhoto({ design, photos }: Pick<Stamp, "design" | "photos">): EditorPhoto | null {
+  const [photo] = photos;
+  const [placement] = design.photoPlacements;
+
+  if (!photo || !placement) {
     return null;
   }
 
-  return {
-    id: photo.id,
-    url: photo.url,
-    warning: null,
-    naturalSize: null,
-    placement: design.photoPlacement,
-  };
+  return { id: photo.id, url: photo.url, warning: null, naturalSize: null, placement };
 }
 
-export function createEditorState(stamp: Pick<Stamp, "design" | "photo">): EditorState {
+export function createEditorState(stamp: Pick<Stamp, "design" | "photos">): EditorState {
   const photo = toEditorPhoto(stamp);
 
   return {
@@ -28,7 +25,7 @@ export function createEditorState(stamp: Pick<Stamp, "design" | "photo">): Edito
   };
 }
 
-export type EditorArtwork = Pick<StampArtwork, "design" | "photoImageId">;
+export type EditorArtwork = Pick<StampArtwork, "design" | "photoImageIds">;
 
 export function getArtworkFields(state: EditorState): EditorArtwork {
   return {
@@ -36,10 +33,10 @@ export function getArtworkFields(state: EditorState): EditorArtwork {
       backgroundColor: state.backgroundColor,
       noise: state.noise,
       border: state.border,
-      photoPlacement: state.photo?.placement ?? null,
+      photoPlacements: state.photo ? [state.photo.placement] : [],
       texts: state.texts,
     },
-    photoImageId: state.photo?.id ?? null,
+    photoImageIds: state.photo ? [state.photo.id] : [],
   };
 }
 

@@ -17,15 +17,22 @@ export type StoredStamp = Pick<
   Stamp,
   "id" | "status" | "design" | "fragrance" | "createdAt" | "updatedAt"
 > &
-  Pick<StampArtwork, "pictureImageId" | "photoImageId"> & {
+  Pick<StampArtwork, "pictureImageId" | "photoImageIds"> & {
     // Saved stamps' place in the collection, lowest first, as the real API keeps it.
     position: number | null;
   };
 
-// A stamp stored before designs had borders and photo placement, or before the collection had an order.
-type OlderStamp = Omit<StoredStamp, "design" | "position"> & {
-  design: Omit<StampDesign, "border" | "photoPlacement"> &
-    Partial<Pick<StampDesign, "border" | "photoPlacement">> & { photo?: StampDesign["photoPlacement"] };
+type PhotoPlacement = StampDesign["photoPlacements"][number];
+
+// A stamp stored before designs had borders and several photos, or before the collection had an order.
+type OlderStamp = Omit<StoredStamp, "design" | "position" | "photoImageIds"> & {
+  design: Omit<StampDesign, "border" | "photoPlacements"> &
+    Partial<Pick<StampDesign, "border" | "photoPlacements">> & {
+      photo?: PhotoPlacement | null;
+      photoPlacement?: PhotoPlacement | null;
+    };
+  photoImageIds?: StoredStamp["photoImageIds"];
+  photoImageId?: string | null;
   position?: StoredStamp["position"];
 };
 
@@ -64,11 +71,20 @@ function upgradeStamps(stamps: OlderStamp[]): StoredStamp[] {
     .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .map((stamp) => stamp.id);
 
-  return stamps.map(({ design: { photo, ...design }, ...stamp }) => ({
-    ...stamp,
-    design: { ...design, border: design.border ?? null, photoPlacement: design.photoPlacement ?? photo ?? null },
-    position: stamp.position ?? (stamp.status === "saved" ? unplacedIds.indexOf(stamp.id) : null),
-  }));
+  return stamps.map(({ photoImageId, design: { photo, photoPlacement, ...design }, ...stamp }) => {
+    const placement = photoPlacement ?? photo ?? null;
+
+    return {
+      ...stamp,
+      photoImageIds: stamp.photoImageIds ?? (photoImageId ? [photoImageId] : []),
+      design: {
+        ...design,
+        border: design.border ?? null,
+        photoPlacements: design.photoPlacements ?? (placement ? [placement] : []),
+      },
+      position: stamp.position ?? (stamp.status === "saved" ? unplacedIds.indexOf(stamp.id) : null),
+    };
+  });
 }
 
 // Occasions stored before they were spelled as the contract spells them, such as "at home".

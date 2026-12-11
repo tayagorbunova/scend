@@ -38,16 +38,14 @@ export function placeAfter(ids: string[], id: string, afterId: string | null) {
   return [...rest.slice(0, index), id, ...rest.slice(index)];
 }
 
-function getImageIds(stamp: Pick<StoredStamp, "pictureImageId" | "photoImageId">) {
-  return [stamp.pictureImageId, stamp.photoImageId].filter((id): id is string => id !== null);
+function getImageIds(stamp: Pick<StoredStamp, "pictureImageId" | "photoImageIds">) {
+  return [stamp.pictureImageId, ...stamp.photoImageIds];
 }
 
 async function toStamp(stored: StoredStamp): Promise<Stamp> {
-  let photo = null;
-
-  if (stored.photoImageId) {
-    photo = { id: stored.photoImageId, url: await getImageUrl(stored.photoImageId) };
-  }
+  const photos = await Promise.all(
+    stored.photoImageIds.map(async (id) => ({ id, url: await getImageUrl(id) })),
+  );
 
   return {
     id: stored.id,
@@ -55,25 +53,27 @@ async function toStamp(stored: StoredStamp): Promise<Stamp> {
     design: stored.design,
     fragrance: stored.fragrance,
     thumbnailUrl: await getImageUrl(stored.pictureImageId),
-    photo,
+    photos,
     createdAt: stored.createdAt,
     updatedAt: stored.updatedAt,
   };
 }
 
-async function assertImagesExist({ pictureImageId, photoImageId }: StampArtwork) {
+async function assertImagesExist({ pictureImageId, photoImageIds }: StampArtwork) {
   if (!(await readImage(pictureImageId))) {
     throw new ApiError(400, "PICTURE_UNAVAILABLE");
   }
 
-  if (photoImageId && !(await readImage(photoImageId))) {
+  const photos = await Promise.all(photoImageIds.map((id) => readImage(id)));
+
+  if (photos.some((photo) => !photo)) {
     throw new ApiError(409, "PHOTO_UNAVAILABLE");
   }
 }
 
 function assertImagesUnused(
   stamps: StoredStamp[],
-  { pictureImageId, photoImageId }: StampArtwork,
+  { pictureImageId, photoImageIds }: StampArtwork,
   stampId?: Stamp["id"],
 ) {
   const others = stamps.filter((candidate) => candidate.id !== stampId);
@@ -82,7 +82,7 @@ function assertImagesUnused(
     throw new ApiError(400, "PICTURE_IN_USE");
   }
 
-  if (photoImageId && others.some((other) => other.photoImageId === photoImageId)) {
+  if (others.some((other) => other.photoImageIds.some((id) => photoImageIds.includes(id)))) {
     throw new ApiError(400, "PHOTO_IN_USE");
   }
 }
@@ -217,7 +217,7 @@ export async function createStamp(request: CreateStampRequest) {
     design: request.artwork.design,
     fragrance,
     pictureImageId: request.artwork.pictureImageId,
-    photoImageId: request.artwork.photoImageId,
+    photoImageIds: request.artwork.photoImageIds,
     position: request.status === "saved" ? findFirstPosition(database.stamps) : null,
     createdAt: now,
     updatedAt: now,
@@ -251,7 +251,7 @@ export async function updateStamp(id: Stamp["id"], changes: UpdateStampRequest) 
       ...updated,
       design: changes.artwork.design,
       pictureImageId: changes.artwork.pictureImageId,
-      photoImageId: changes.artwork.photoImageId,
+      photoImageIds: changes.artwork.photoImageIds,
     };
   }
 

@@ -4,6 +4,7 @@ import {
   MAX_BORDER_THICKNESS,
   MAX_FONT_SIZE,
   MAX_PHOTO_SCALE,
+  MAX_PHOTOS,
   MAX_TEXT_BLOCKS,
   MAX_TEXT_LENGTH,
   MIN_BORDER_THICKNESS,
@@ -53,7 +54,7 @@ export const stampDesignSchema = z.object({
   backgroundColor: hexColorSchema,
   noise: z.number().min(0).max(1),
   border: stampBorderSchema.nullable(),
-  photoPlacement: stampPhotoPlacementSchema.nullable(),
+  photoPlacements: z.array(stampPhotoPlacementSchema).max(MAX_PHOTOS),
   texts: z
     .array(stampTextBlockSchema)
     .max(MAX_TEXT_BLOCKS)

@@ -13,6 +13,7 @@ import {
   addOwnFragrance,
   listAllStamps,
   patchStamp,
+  PHOTO_PLACEMENT,
   postStamp,
   uploadStampPicture,
 } from "../support/test-stamps.ts";
@@ -25,8 +26,8 @@ describe("updating a stamp", () => {
   let app: NestExpressApplication;
   let storage: FakeStorage;
 
-  async function createStamp(user: TestUser, { withPhoto = false, status = "saved" } = {}) {
-    const request = await createStampRequest(user, await addOwnFragrance(user), { withPhoto });
+  async function createStamp(user: TestUser, { photos = 0, status = "saved" } = {}) {
+    const request = await createStampRequest(user, await addOwnFragrance(user), { photos });
     const response = await postStamp(user, { ...request, status }).expect(201);
 
     return stampSchema.parse(response.body);
@@ -82,7 +83,7 @@ describe("updating a stamp", () => {
     { case: "an empty update", body: {} },
     {
       case: "artwork without a picture",
-      body: { artwork: { design: createDesign(), photoImageId: null } },
+      body: { artwork: { design: createDesign(), photoImageIds: [] } },
     },
   ])("answers 400 to $case", async ({ body }) => {
     const user = await signUpTestUser(app);
@@ -101,7 +102,7 @@ describe("updating a stamp", () => {
       artwork: {
         design: createDesign(),
         pictureImageId: pictureImageIdOf(stamp),
-        photoImageId: null,
+        photoImageIds: [],
       },
     }).expect(400);
 
@@ -114,20 +115,20 @@ describe("updating a stamp", () => {
     const othersPicture = await uploadStampPicture(await signUpTestUser(app));
 
     const response = await patchStamp(user, stamp.id, {
-      artwork: { design: createDesign(), pictureImageId: othersPicture, photoImageId: null },
+      artwork: { design: createDesign(), pictureImageId: othersPicture, photoImageIds: [] },
     }).expect(400);
 
     expect(apiErrorSchema.parse(response.body).code).toBe("PICTURE_UNAVAILABLE");
   });
 
-  it("answers 400 to a photo another stamp uses", async () => {
+  it("answers 400 to an image another stamp uses", async () => {
     const user = await signUpTestUser(app);
-    const withPhoto = await createStamp(user, { withPhoto: true });
+    const withPhoto = await createStamp(user, { photos: 1 });
     const stamp = await createStamp(user);
-    const artwork = await createArtwork(user, { withPhoto: true });
+    const artwork = await createArtwork(user, { photos: 1 });
 
     const response = await patchStamp(user, stamp.id, {
-      artwork: { ...artwork, photoImageId: withPhoto.photo?.id },
+      artwork: { ...artwork, photoImageIds: [withPhoto.photos[0]?.id] },
     }).expect(400);
 
     expect(apiErrorSchema.parse(response.body).code).toBe("PHOTO_IN_USE");
@@ -142,7 +143,7 @@ describe("updating a stamp", () => {
       artwork: {
         design: createDesign(),
         pictureImageId: pictureImageIdOf(first),
-        photoImageId: null,
+        photoImageIds: [],
       },
     }).expect(400);
 
@@ -151,13 +152,13 @@ describe("updating a stamp", () => {
 
   it("answers 409 when a save sends back a photo that an earlier save removed", async () => {
     const user = await signUpTestUser(app);
-    const stamp = await createStamp(user, { withPhoto: true });
+    const stamp = await createStamp(user, { photos: 1 });
     const withoutPhoto = await createArtwork(user);
-    const withOldPhoto = await createArtwork(user, { withPhoto: true });
+    const withOldPhoto = await createArtwork(user, { photos: 1 });
     await patchStamp(user, stamp.id, { artwork: withoutPhoto }).expect(200);
 
     const response = await patchStamp(user, stamp.id, {
-      artwork: { ...withOldPhoto, photoImageId: stamp.photo?.id },
+      artwork: { ...withOldPhoto, photoImageIds: [stamp.photos[0]?.id] },
     }).expect(409);
 
     expect(apiErrorSchema.parse(response.body)).toEqual({
@@ -166,35 +167,47 @@ describe("updating a stamp", () => {
     });
   });
 
-  it("deletes the rows and files of a replaced picture and photo", async () => {
+  it("deletes the rows and files of the replaced picture and removed images, and keeps the rest", async () => {
     const user = await signUpTestUser(app);
-    const stamp = await createStamp(user, { withPhoto: true });
-    const artwork = await createArtwork(user, { withPhoto: true });
+    const stamp = await createStamp(user, { photos: 2 });
+    const kept = stamp.photos[0]?.id;
+    const artwork = await createArtwork(user, { photos: 1 });
+    const added = artwork.photoImageIds[0];
 
-    await patchStamp(user, stamp.id, { artwork }).expect(200);
+    await patchStamp(user, stamp.id, {
+      artwork: {
+        ...artwork,
+        design: createDesign([PHOTO_PLACEMENT, PHOTO_PLACEMENT]),
+        photoImageIds: [kept, added],
+      },
+    }).expect(200);
 
-    const kept = [artwork.pictureImageId, artwork.photoImageId].sort();
-    expect(await findImageIds(user)).toEqual(kept);
+    expect(await findImageIds(user)).toEqual([artwork.pictureImageId, kept, added].sort());
     expect(storedKeys(user)).toEqual(
       [
-        `users/${user.id}/${artwork.photoImageId}.webp`,
+        `users/${user.id}/${kept}.webp`,
+        `users/${user.id}/${added}.webp`,
         `users/${user.id}/${artwork.pictureImageId}-thumbnail.webp`,
         `users/${user.id}/${artwork.pictureImageId}.webp`,
       ].sort(),
     );
   });
 
-  it("keeps the stamp's own photo when only the design around it changes", async () => {
+  it("keeps the stamp's own images when only the design around them changes", async () => {
     const user = await signUpTestUser(app);
-    const stamp = await createStamp(user, { withPhoto: true });
-    const artwork = await createArtwork(user, { withPhoto: true });
+    const stamp = await createStamp(user, { photos: 2 });
+    const artwork = await createArtwork(user);
 
     const response = await patchStamp(user, stamp.id, {
-      artwork: { ...artwork, photoImageId: stamp.photo?.id },
+      artwork: {
+        ...artwork,
+        design: createDesign([PHOTO_PLACEMENT, PHOTO_PLACEMENT]),
+        photoImageIds: [stamp.photos[0]?.id, stamp.photos[1]?.id],
+      },
     }).expect(200);
 
-    expect(stampSchema.parse(response.body).photo).toEqual(stamp.photo);
-    expect(storedKeys(user)).toContain(`users/${user.id}/${stamp.photo?.id}.webp`);
+    expect(stampSchema.parse(response.body).photos).toEqual(stamp.photos);
+    expect(storedKeys(user)).toContain(`users/${user.id}/${stamp.photos[1]?.id}.webp`);
   });
 
   it.each([
@@ -230,7 +243,7 @@ describe("updating a stamp", () => {
           artwork: {
             design: createDesign(),
             pictureImageId: pictureImageIdOf(stamp),
-            photoImageId: null,
+            photoImageIds: [],
           },
         }),
       ]),

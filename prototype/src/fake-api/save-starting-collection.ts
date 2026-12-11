@@ -16,9 +16,7 @@ async function toBase64(image: Blob) {
 export async function saveStartingCollection() {
   const { stamps, privateFragrances } = await readDatabase();
   const database: StartingCollection = { stamps, privateFragrances };
-  const ids = database.stamps.flatMap((stamp) =>
-    [stamp.pictureImageId, stamp.photoImageId].filter((id): id is string => id !== null),
-  );
+  const ids = database.stamps.flatMap((stamp) => [stamp.pictureImageId, ...stamp.photoImageIds]);
   const images = [];
 
   for (const id of ids) {

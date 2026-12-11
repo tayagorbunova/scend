@@ -5,7 +5,7 @@ export type StampText = StampDesign["texts"][number];
 
 export type StampBorder = NonNullable<StampDesign["border"]>;
 
-type PhotoPlacement = NonNullable<StampDesign["photoPlacement"]>;
+type PhotoPlacement = StampDesign["photoPlacements"][number];
 
 export type EditorPhoto = Pick<UploadedPhoto, "id" | "url"> & {
   warning: PhotoWarning | null;

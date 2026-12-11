@@ -45,7 +45,7 @@ type StampPictureFailure = Exclude<StampPictureProcessing["status"], "processed"
 
 type RemovalFailure = Exclude<BackgroundRemovalResult["status"], "removed">;
 
-type StampImageIds = Pick<StampArtwork, "pictureImageId" | "photoImageId">;
+type StampImageIds = Pick<StampArtwork, "pictureImageId" | "photoImageIds">;
 
 export type StampImagesCheck =
   | { status: "usable" }
@@ -180,14 +180,12 @@ export class ImagesService {
   async checkStampImages(
     tx: DatabaseTransaction,
     userId: SessionUser["id"],
-    { pictureImageId, photoImageId }: StampImageIds,
+    { pictureImageId, photoImageIds }: StampImageIds,
   ): Promise<StampImagesCheck> {
-    const imageIds = photoImageId ? [pictureImageId, photoImageId] : [pictureImageId];
-
     const ownImages = await tx
       .select({ id: images.id, kind: images.kind })
       .from(images)
-      .where(and(inArray(images.id, imageIds), eq(images.userId, userId)))
+      .where(and(inArray(images.id, [pictureImageId, ...photoImageIds]), eq(images.userId, userId)))
       .orderBy(images.id)
       .for("update");
 
@@ -197,17 +195,13 @@ export class ImagesService {
       return { status: "picture_unavailable" };
     }
 
-    if (photoImageId === null) {
-      return { status: "usable" };
-    }
+    const photos = photoImageIds.map((imageId) => ownImages.find((image) => image.id === imageId));
 
-    const photo = ownImages.find((image) => image.id === photoImageId);
-
-    if (!photo) {
+    if (photos.includes(undefined)) {
       return { status: "photo_unavailable" };
     }
 
-    if (photo.kind !== "photo") {
+    if (photos.some((photo) => photo?.kind !== "photo")) {
       return { status: "photo_is_not_a_photo" };
     }
 

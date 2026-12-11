@@ -30,7 +30,7 @@ function createStamp(
     backgroundColor,
     noise: 0,
     border: null,
-    photoPlacement: null,
+    photoPlacements: [],
     texts: [
       {
         id: "brand",
