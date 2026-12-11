@@ -1,4 +1,4 @@
-import { MAX_TEXT_BLOCKS, type UploadedPhoto } from "@scend/contracts";
+import { MAX_PHOTOS, MAX_TEXT_BLOCKS, type UploadedPhoto } from "@scend/contracts";
 import { immer } from "zustand/middleware/immer";
 import { createStore } from "zustand/vanilla";
 import { clampScale, getPhotoScaleLimits, getTextScaleLimits } from "../helpers/scale-limits";
@@ -14,7 +14,12 @@ import type {
 import type { EditResult } from "../types/edit-result";
 import type { ElementTransform } from "../types/element-transform";
 import type { PhotoSize } from "../types/photo-size";
-import { getSelectedTarget, selectIsEditingText } from "./editor-selectors";
+import {
+  findPhoto,
+  getSelectedTarget,
+  selectIsEditingText,
+  selectSelectedPhoto,
+} from "./editor-selectors";
 
 export type EditorActions = {
   select: (target: EditorTarget) => void;
@@ -28,9 +33,9 @@ export type EditorActions = {
   rotateSelection: (degrees: number) => void;
   scaleSelection: (factor: number) => void;
   placeElement: (target: EditorTarget, transform: ElementTransform) => void;
-  placePhoto: (photo: UploadedPhoto) => void;
+  addPhoto: (photo: UploadedPhoto) => void;
   measurePhoto: (id: EditorPhoto["id"], size: PhotoSize) => void;
-  removePhoto: () => void;
+  removePhoto: (id: EditorPhoto["id"]) => void;
   setBackgroundColor: (color: EditorState["backgroundColor"]) => void;
   setNoise: (noise: EditorState["noise"]) => void;
   setBorderKind: (kind: StampBorder["kind"]) => void;
@@ -46,13 +51,48 @@ export type EditorStore = EditorState & {
 
 type TransformUpdate = (transform: ElementTransform) => ElementTransform;
 
+const ADDED_PHOTO_SCALE = 0.6;
+const ADDED_PHOTO_STEP = 24;
+
 function findText(state: EditorState, id: StampText["id"]) {
   return state.texts.find((text) => text.id === id);
 }
 
+function getStepPlacement(step: number): EditorPhoto["placement"] {
+  const offset = step * ADDED_PHOTO_STEP;
+
+  return {
+    ...DEFAULT_PHOTO_PLACEMENT,
+    x: DEFAULT_PHOTO_PLACEMENT.x + offset,
+    y: DEFAULT_PHOTO_PLACEMENT.y + offset,
+    scaleX: ADDED_PHOTO_SCALE,
+    scaleY: ADDED_PHOTO_SCALE,
+  };
+}
+
+function isStepTaken(photos: EditorPhoto[], step: number) {
+  const { x, y } = getStepPlacement(step);
+
+  return photos.some((photo) => photo.placement.x === x && photo.placement.y === y);
+}
+
+function getAddedPlacement(photos: EditorPhoto[]): EditorPhoto["placement"] {
+  if (photos.length === 0) {
+    return DEFAULT_PHOTO_PLACEMENT;
+  }
+
+  let step = 1;
+
+  while (isStepTaken(photos, step)) {
+    step += 1;
+  }
+
+  return getStepPlacement(step);
+}
+
 function hasTarget(state: EditorState, target: EditorTarget) {
   if (target.kind === "photo") {
-    return state.photo !== null;
+    return findPhoto(state, target.id) !== undefined;
   }
 
   return findText(state, target.id) !== undefined;
@@ -98,8 +138,12 @@ function transformTarget(state: EditorState, target: EditorTarget | null, update
     }
   }
 
-  if (target?.kind === "photo" && state.photo) {
-    transformPhoto(state.photo, update);
+  if (target?.kind === "photo") {
+    const photo = findPhoto(state, target.id);
+
+    if (photo) {
+      transformPhoto(photo, update);
+    }
   }
 }
 
@@ -115,7 +159,7 @@ export function createEditorStore(initialState: EditorState) {
             }
 
             if (target.kind === "photo") {
-              state.interaction = { kind: "photo" };
+              state.interaction = { kind: "photo", id: target.id };
             } else {
               state.interaction = { kind: "text", id: target.id, isEditing: false };
             }
@@ -197,7 +241,7 @@ export function createEditorStore(initialState: EditorState) {
 
         scaleSelection: (factor) =>
           set((state) => {
-            if (state.interaction.kind === "photo" && !state.photo?.naturalSize) {
+            if (state.interaction.kind === "photo" && !selectSelectedPhoto(state)?.naturalSize) {
               return;
             }
 
@@ -212,33 +256,39 @@ export function createEditorStore(initialState: EditorState) {
             transformTarget(state, target, () => transform);
           }),
 
-        placePhoto: (photo) =>
+        addPhoto: (photo) =>
           set((state) => {
-            state.photo = {
+            if (state.photos.length >= MAX_PHOTOS) {
+              return;
+            }
+
+            state.photos.push({
               id: photo.id,
               url: photo.url,
               warning: photo.warning,
               naturalSize: { width: photo.width, height: photo.height },
-              placement: state.photo?.placement ?? DEFAULT_PHOTO_PLACEMENT,
-            };
+              placement: getAddedPlacement(state.photos),
+            });
 
             if (!selectIsEditingText(state)) {
-              state.interaction = { kind: "photo" };
+              state.interaction = { kind: "photo", id: photo.id };
             }
           }),
 
         measurePhoto: (id, size) =>
           set((state) => {
-            if (state.photo?.id === id) {
-              state.photo.naturalSize = size;
+            const photo = findPhoto(state, id);
+
+            if (photo) {
+              photo.naturalSize = size;
             }
           }),
 
-        removePhoto: () =>
+        removePhoto: (id) =>
           set((state) => {
-            state.photo = null;
+            state.photos = state.photos.filter((photo) => photo.id !== id);
 
-            if (state.interaction.kind === "photo") {
+            if (state.interaction.kind === "photo" && state.interaction.id === id) {
               state.interaction = { kind: "none" };
             }
           }),

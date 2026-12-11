@@ -19,7 +19,7 @@ function createState(border: StampBorder | null): EditorState {
     noise: 0.25,
     border,
     texts: [],
-    photo: null,
+    photos: [],
     interaction: { kind: "none" },
   };
 }

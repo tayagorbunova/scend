@@ -13,12 +13,15 @@ export type EditorPhoto = Pick<UploadedPhoto, "id" | "url"> & {
   placement: PhotoPlacement;
 };
 
-export type EditorTarget = { kind: "photo" } | { kind: "text"; id: StampText["id"] };
+export type EditorTarget =
+  { kind: "photo"; id: EditorPhoto["id"] } | { kind: "text"; id: StampText["id"] };
 
 type Interaction =
-  { kind: "none" } | { kind: "photo" } | { kind: "text"; id: StampText["id"]; isEditing: boolean };
+  | { kind: "none" }
+  | { kind: "photo"; id: EditorPhoto["id"] }
+  | { kind: "text"; id: StampText["id"]; isEditing: boolean };
 
 export type EditorState = Pick<StampDesign, "backgroundColor" | "noise" | "border" | "texts"> & {
-  photo: EditorPhoto | null;
+  photos: EditorPhoto[];
   interaction: Interaction;
 };

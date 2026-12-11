@@ -4,6 +4,7 @@ import { NEW_TEXT } from "../constants/editor-defaults";
 import { createEditorState, getArtworkFields } from "./editor-artwork";
 
 const PHOTO_ID = "11111111-1111-4111-8111-111111111111";
+const OTHER_PHOTO_ID = "22222222-2222-4222-8222-222222222222";
 const PLACEMENT = { x: 100, y: 200, rotation: 10, scaleX: 1.5, scaleY: 1.5 };
 const TEXT = { ...NEW_TEXT, id: "brand", text: "Le Labo", fontSize: 40 };
 
@@ -25,8 +26,11 @@ function createStamp(photo: StampPhoto): Pick<Stamp, "design" | "photos"> {
 }
 
 describe("createEditorState", () => {
-  it("selects the photo of an existing stamp that has one", () => {
-    expect(createEditorState(createStamp("with photo")).interaction).toEqual({ kind: "photo" });
+  it("selects the first photo of an existing stamp that has any", () => {
+    expect(createEditorState(createStamp("with photo")).interaction).toEqual({
+      kind: "photo",
+      id: PHOTO_ID,
+    });
     expect(createEditorState(createStamp("without photo")).interaction).toEqual({ kind: "none" });
   });
 
@@ -36,6 +40,24 @@ describe("createEditorState", () => {
     expect(getArtworkFields(createEditorState(stamp))).toEqual({
       design: stamp.design,
       photoImageIds: [PHOTO_ID],
+    });
+  });
+
+  it("saves every image with its place, in stacking order", () => {
+    const stamp: Pick<Stamp, "design" | "photos"> = {
+      design: {
+        ...createStamp("without photo").design,
+        photoPlacements: [PLACEMENT, { x: 300, y: 400, rotation: 0, scaleX: 0.6, scaleY: 0.6 }],
+      },
+      photos: [
+        { id: OTHER_PHOTO_ID, url: "https://storage.test/other.webp" },
+        { id: PHOTO_ID, url: "https://storage.test/photo.webp" },
+      ],
+    };
+
+    expect(getArtworkFields(createEditorState(stamp))).toEqual({
+      design: stamp.design,
+      photoImageIds: [OTHER_PHOTO_ID, PHOTO_ID],
     });
   });
 });

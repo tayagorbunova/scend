@@ -5,7 +5,11 @@ import {
   getTextScaleLimits,
   type ScaleLimits,
 } from "../../../helpers/scale-limits";
-import { selectIsEditingText, selectSelectedText } from "../../../state/editor-selectors";
+import {
+  selectIsEditingText,
+  selectSelectedPhoto,
+  selectSelectedText,
+} from "../../../state/editor-selectors";
 import type { EditorPhoto, EditorState, StampText } from "../../../types/editor-state";
 
 type SelectionBox = {
@@ -37,11 +41,13 @@ export function getSelectionBox(state: EditorState): SelectionBox | null {
     };
   }
 
-  if (state.interaction.kind === "photo" && state.photo?.naturalSize) {
-    const fittedSize = getFittedPhotoSize(state.photo.naturalSize);
+  const photo = selectSelectedPhoto(state);
+
+  if (photo?.naturalSize) {
+    const fittedSize = getFittedPhotoSize(photo.naturalSize);
 
     return {
-      nodeId: getPhotoNodeId(state.photo.id),
+      nodeId: getPhotoNodeId(photo.id),
       baseWidth: fittedSize.width,
       limits: getPhotoScaleLimits(fittedSize),
     };

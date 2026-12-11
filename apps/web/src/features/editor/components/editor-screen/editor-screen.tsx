@@ -22,8 +22,8 @@ type EditorScreenProps = {
 
 export function EditorScreen({ editedStamp }: EditorScreenProps) {
   const state = useEditorStore((current) => current);
-  const { placePhoto } = useEditorActions();
-  const photoUpload = usePhotoUpload(placePhoto);
+  const { addPhoto } = useEditorActions();
+  const photoUpload = usePhotoUpload({ defaultRemoveBackground: false, onUploaded: addPhoto });
   const { canvasRef, write } = useStampWrite();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const panelHref = usePanelHref();

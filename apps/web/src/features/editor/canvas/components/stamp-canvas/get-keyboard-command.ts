@@ -32,21 +32,16 @@ const SCALE_FACTORS: Partial<Record<string, number>> = {
 };
 
 function getTabOrder(state: EditorState): EditorTarget[] {
+  const photos = state.photos
+    .filter((photo) => photo.naturalSize)
+    .map((photo): EditorTarget => ({ kind: "photo", id: photo.id }));
   const texts = state.texts.map((text): EditorTarget => ({ kind: "text", id: text.id }));
 
-  if (state.photo?.naturalSize) {
-    return [{ kind: "photo" }, ...texts];
-  }
-
-  return texts;
+  return [...photos, ...texts];
 }
 
 function isSameTarget(first: EditorTarget, second: EditorTarget) {
-  if (first.kind === "photo" || second.kind === "photo") {
-    return first.kind === second.kind;
-  }
-
-  return first.id === second.id;
+  return first.kind === second.kind && first.id === second.id;
 }
 
 function getNextTarget(press: KeyPress, state: EditorState): EditorTarget | undefined {
@@ -90,18 +85,16 @@ function getSelectionCommand(press: KeyPress, selected: EditorTarget): KeyboardC
     return (actions) => actions.scaleSelection(factor);
   }
 
-  if (selected.kind !== "text") {
-    return null;
-  }
-
   const { id } = selected;
 
-  if (press.key === "Enter") {
-    return (actions) => actions.startEditing(id);
+  if (press.key === "Delete" || press.key === "Backspace") {
+    return selected.kind === "photo"
+      ? (actions) => actions.removePhoto(id)
+      : (actions) => actions.deleteText(id);
   }
 
-  if (press.key === "Delete" || press.key === "Backspace") {
-    return (actions) => actions.deleteText(id);
+  if (press.key === "Enter" && selected.kind === "text") {
+    return (actions) => actions.startEditing(id);
   }
 
   return null;

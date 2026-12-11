@@ -1,11 +1,15 @@
-import { MAX_TEXT_BLOCKS, type Stamp } from "@scend/contracts";
+import { MAX_PHOTOS, MAX_TEXT_BLOCKS, type Stamp } from "@scend/contracts";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PHOTO_PLACEMENT, NEW_TEXT } from "../constants/editor-defaults";
-import { createEditorState, getArtworkFields } from "../helpers/editor-artwork";
+import { isSameArtwork } from "../components/editor-screen/is-same-artwork";
+import { createEditorState, getArtworkFields, getOpenedArtwork } from "../helpers/editor-artwork";
 import { createEditorStore, type EditorStoreApi } from "./editor-store";
 
 const PHOTO_ID = "11111111-1111-4111-8111-111111111111";
 const OTHER_PHOTO_ID = "22222222-2222-4222-8222-222222222222";
+const THIRD_PHOTO_ID = "33333333-3333-4333-8333-333333333333";
+const FOURTH_PHOTO_ID = "44444444-4444-4444-8444-444444444444";
+const FIFTH_PHOTO_ID = "55555555-5555-4555-8555-555555555555";
 const PLACEMENT = { x: 100, y: 200, rotation: 10, scaleX: 1.5, scaleY: 1.5 };
 const TEXT = { ...NEW_TEXT, id: "brand", text: "Le Labo", fontSize: 40 };
 
@@ -75,7 +79,7 @@ describe("selection and editing", () => {
 
     actions.startEditing(TEXT.id);
     const editing = store.getState();
-    actions.select({ kind: "photo" });
+    actions.select({ kind: "photo", id: PHOTO_ID });
     actions.clearSelection();
 
     expect(store.getState()).toBe(editing);
@@ -86,7 +90,7 @@ describe("selection and editing", () => {
     const { actions } = store.getState();
     const before = store.getState();
 
-    actions.select({ kind: "photo" });
+    actions.select({ kind: "photo", id: PHOTO_ID });
     actions.select({ kind: "text", id: "missing" });
 
     expect(store.getState()).toBe(before);
@@ -175,15 +179,15 @@ describe("moving, rotating and scaling the selection", () => {
     actions.measurePhoto(PHOTO_ID, { width: 300, height: 1200 });
     actions.scaleSelection(10);
 
-    expect(store.getState().photo?.placement).toMatchObject({ scaleX: 4, scaleY: 4 });
+    expect(store.getState().photos[0]?.placement).toMatchObject({ scaleX: 4, scaleY: 4 });
   });
 
-  it("ignores a measurement of a photo that was replaced in the meantime", () => {
+  it("ignores a measurement of a photo that was removed in the meantime", () => {
     const store = createStore("with photo");
 
     store.getState().actions.measurePhoto(OTHER_PHOTO_ID, { width: 300, height: 1200 });
 
-    expect(store.getState().photo?.naturalSize).toBeNull();
+    expect(store.getState().photos[0]?.naturalSize).toBeNull();
   });
 
   it("places an element where the pointer left it, with its scale clamped", () => {
@@ -212,42 +216,99 @@ describe("photos", () => {
   it("centres a first photo and selects it", () => {
     const store = createStore("without photo");
 
-    store.getState().actions.placePhoto(uploaded);
+    store.getState().actions.addPhoto(uploaded);
 
-    expect(store.getState().photo).toEqual({
-      id: OTHER_PHOTO_ID,
-      url: uploaded.url,
-      warning: "uncertain",
-      naturalSize: { width: 200, height: 400 },
-      placement: DEFAULT_PHOTO_PLACEMENT,
-    });
-    expect(store.getState().interaction).toEqual({ kind: "photo" });
+    expect(store.getState().photos).toEqual([
+      {
+        id: OTHER_PHOTO_ID,
+        url: uploaded.url,
+        warning: "uncertain",
+        naturalSize: { width: 200, height: 400 },
+        placement: DEFAULT_PHOTO_PLACEMENT,
+      },
+    ]);
+    expect(store.getState().interaction).toEqual({ kind: "photo", id: OTHER_PHOTO_ID });
   });
 
   it("keeps the edited text when an upload finishes, so the open editor doesn't lose its draft", () => {
     const store = createStore("without photo");
 
     store.getState().actions.startEditing(TEXT.id);
-    store.getState().actions.placePhoto(uploaded);
+    store.getState().actions.addPhoto(uploaded);
 
-    expect(store.getState().photo).toMatchObject({ id: OTHER_PHOTO_ID });
+    expect(store.getState().photos).toMatchObject([{ id: OTHER_PHOTO_ID }]);
     expect(store.getState().interaction).toEqual({ kind: "text", id: TEXT.id, isEditing: true });
   });
 
-  it("keeps the old photo's position, size and rotation for a replacement", () => {
+  it("adds each new image on top, smaller and a step further down and right than the one before", () => {
     const store = createStore("with photo");
 
-    store.getState().actions.placePhoto(uploaded);
+    store.getState().actions.addPhoto(uploaded);
+    store.getState().actions.addPhoto({ ...uploaded, id: THIRD_PHOTO_ID });
 
-    expect(store.getState().photo).toMatchObject({ id: OTHER_PHOTO_ID, placement: PLACEMENT });
+    expect(store.getState().photos.map((photo) => photo.id)).toEqual([
+      PHOTO_ID,
+      OTHER_PHOTO_ID,
+      THIRD_PHOTO_ID,
+    ]);
+    expect(store.getState().photos.map((photo) => photo.placement)).toEqual([
+      PLACEMENT,
+      { x: 234, y: 324, rotation: 0, scaleX: 0.6, scaleY: 0.6 },
+      { x: 258, y: 348, rotation: 0, scaleX: 0.6, scaleY: 0.6 },
+    ]);
+    expect(store.getState().interaction).toEqual({ kind: "photo", id: THIRD_PHOTO_ID });
+  });
+
+  it("puts an image added after a removal on a free step, not on top of another image", () => {
+    const store = createStore("with photo");
+
+    store.getState().actions.addPhoto(uploaded);
+    store.getState().actions.addPhoto({ ...uploaded, id: THIRD_PHOTO_ID });
+    store.getState().actions.removePhoto(OTHER_PHOTO_ID);
+    store.getState().actions.addPhoto({ ...uploaded, id: FOURTH_PHOTO_ID });
+
+    expect(store.getState().photos.map((photo) => photo.placement)).toEqual([
+      PLACEMENT,
+      { x: 258, y: 348, rotation: 0, scaleX: 0.6, scaleY: 0.6 },
+      { x: 234, y: 324, rotation: 0, scaleX: 0.6, scaleY: 0.6 },
+    ]);
+  });
+
+  it("counts adding or removing an image as an unsaved change", () => {
+    const stamp = createStamp("with photo");
+    const added = createEditorStore(createEditorState(stamp));
+    const removed = createEditorStore(createEditorState(stamp));
+
+    added.getState().actions.addPhoto(uploaded);
+    removed.getState().actions.removePhoto(PHOTO_ID);
+
+    expect(isSameArtwork(getOpenedArtwork(stamp), getArtworkFields(added.getState()))).toBe(false);
+    expect(isSameArtwork(getOpenedArtwork(stamp), getArtworkFields(removed.getState()))).toBe(
+      false,
+    );
+  });
+
+  it(`refuses an image beyond ${MAX_PHOTOS}, whatever the panel shows`, () => {
+    const store = createStore("with photo");
+
+    for (const id of [OTHER_PHOTO_ID, THIRD_PHOTO_ID, FOURTH_PHOTO_ID, FIFTH_PHOTO_ID]) {
+      store.getState().actions.addPhoto({ ...uploaded, id });
+    }
+
+    expect(store.getState().photos.map((photo) => photo.id)).toEqual([
+      PHOTO_ID,
+      OTHER_PHOTO_ID,
+      THIRD_PHOTO_ID,
+      FOURTH_PHOTO_ID,
+    ]);
   });
 
   it("removes the photo and clears its selection", () => {
     const store = createStore("with photo");
 
-    store.getState().actions.removePhoto();
+    store.getState().actions.removePhoto(PHOTO_ID);
 
-    expect(store.getState().photo).toBeNull();
+    expect(store.getState().photos).toEqual([]);
     expect(store.getState().interaction).toEqual({ kind: "none" });
     expect(getArtworkFields(store.getState())).toMatchObject({
       photoImageIds: [],

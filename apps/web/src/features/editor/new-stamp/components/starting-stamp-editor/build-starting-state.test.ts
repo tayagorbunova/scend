@@ -40,7 +40,7 @@ describe("buildStartingState", () => {
         { ...STAMP_TEMPLATE.texts.fragrance, id: "fragrance", text: "Oud Wood" },
         { ...STAMP_TEMPLATE.texts.date, id: "date", text: "Sep 27, 2026" },
       ],
-      photo: null,
+      photos: [],
       interaction: { kind: "none" },
     });
   });
@@ -57,7 +57,7 @@ describe("buildStartingState", () => {
     expect(state.texts[1]?.y).toBe(STAMP_TEMPLATE.texts.fragrance.y + lineHeight);
   });
 
-  it("centres the photo at the default size and selects it", () => {
+  it("starts a new stamp with the start screen's photo as its only image, centred and selected", () => {
     const state = buildStartingState({
       fragrance: OUD_WOOD,
       photo: PHOTO,
@@ -65,14 +65,16 @@ describe("buildStartingState", () => {
       brandLineCount: 1,
     });
 
-    expect(state.photo).toEqual({
-      id: PHOTO.id,
-      url: PHOTO.url,
-      warning: null,
-      naturalSize: { width: 400, height: 800 },
-      placement: DEFAULT_PHOTO_PLACEMENT,
-    });
-    expect(state.interaction).toEqual({ kind: "photo" });
+    expect(state.photos).toEqual([
+      {
+        id: PHOTO.id,
+        url: PHOTO.url,
+        warning: null,
+        naturalSize: { width: 400, height: 800 },
+        placement: DEFAULT_PHOTO_PLACEMENT,
+      },
+    ]);
+    expect(state.interaction).toEqual({ kind: "photo", id: PHOTO.id });
   });
 
   it("writes the date with English month names and no leading zeros", () => {

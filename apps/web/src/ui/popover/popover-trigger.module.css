@@ -23,3 +23,15 @@
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-tight);
 }
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-inline-end: var(--space-0-5);
+}
+
+.header > .title:not(:only-child) {
+  padding-top: 0;
+}

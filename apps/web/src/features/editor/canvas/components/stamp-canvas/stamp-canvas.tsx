@@ -32,7 +32,7 @@ import { InlineTextEditor, type EditFinish } from "../inline-text-editor/inline-
 import { isCanvasReady } from "./is-canvas-ready";
 import { SelectionTransformer } from "../selection-transformer/selection-transformer";
 import { useEditorFont } from "../../../hooks/use-editor-font";
-import { useImage } from "./use-image";
+import { useImages } from "./use-images";
 import { useStampScale } from "./use-stamp-scale";
 import styles from "./stamp-canvas.module.css";
 
@@ -43,7 +43,7 @@ const CANVAS_INSTRUCTIONS =
   "Focus the canvas: Tab and Shift+Tab select objects, arrow keys move, plus and minus resize, " +
   "[ and ] rotate. Tab at the last object leaves the canvas; Shift+Tab at the first goes back. " +
   "Double-click or double-tap text, or press Enter, to type directly on the stamp. " +
-  "Delete removes the selected text.";
+  "Delete removes the selected text or image.";
 
 const INLINE_TEXT_INSTRUCTIONS =
   "Enter adds a line. Click outside or press Ctrl or Cmd with Enter to save. Escape cancels.";
@@ -85,11 +85,13 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
   };
 
   function handlePhotoLoad(image: HTMLImageElement, src: string) {
-    if (state.photo?.url !== src) {
+    const photo = state.photos.find((candidate) => candidate.url === src);
+
+    if (!photo) {
       return;
     }
 
-    actions.measurePhoto(state.photo.id, {
+    actions.measurePhoto(photo.id, {
       width: image.naturalWidth,
       height: image.naturalHeight,
     });
@@ -118,10 +120,13 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
     }
   }
 
-  const photo = useImage(state.photo?.url ?? null, handlePhotoLoad);
+  const photoImages = useImages(
+    state.photos.map((photo) => photo.url),
+    handlePhotoLoad,
+  );
   const selectionBox = getSelectionBox(state);
   const editingText = selectIsEditingText(state) ? selectSelectedText(state) : undefined;
-  const loads = { font: fontStatus, photo: photo?.status ?? null };
+  const loads = { font: fontStatus, photos: photoImages.map((image) => image.status) };
   const isReady = scale !== null && isCanvasReady(loads);
 
   useImperativeHandle(ref, () => ({
@@ -159,19 +164,28 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
                   scale={scale}
                 />
                 <Group {...contentPlacement}>
-                  {state.photo?.naturalSize && photo?.image && (
-                    <CanvasPhoto
-                      key={state.photo.id}
-                      nodeId={getPhotoNodeId(state.photo.id)}
-                      placement={state.photo.placement}
-                      naturalSize={state.photo.naturalSize}
-                      image={photo.image}
-                      noise={state.noise}
-                      scale={scale}
-                      onSelect={() => actions.select({ kind: "photo" })}
-                      onPlace={(transform) => actions.placeElement({ kind: "photo" }, transform)}
-                    />
-                  )}
+                  {state.photos.map((photo, index) => {
+                    const image = photoImages[index]?.image;
+
+                    return (
+                      photo.naturalSize &&
+                      image && (
+                        <CanvasPhoto
+                          key={photo.id}
+                          nodeId={getPhotoNodeId(photo.id)}
+                          placement={photo.placement}
+                          naturalSize={photo.naturalSize}
+                          image={image}
+                          noise={state.noise}
+                          scale={scale}
+                          onSelect={() => actions.select({ kind: "photo", id: photo.id })}
+                          onPlace={(transform) =>
+                            actions.placeElement({ kind: "photo", id: photo.id }, transform)
+                          }
+                        />
+                      )
+                    );
+                  })}
                 </Group>
                 {state.border && (
                   <CanvasBorder border={state.border} noise={state.noise} scale={scale} />

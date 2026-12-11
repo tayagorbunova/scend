@@ -14,7 +14,7 @@ const EXPORT_FAILED_MESSAGE = "Could not create the stamp picture. Please try ag
 
 export type StampReadiness = {
   font: LoadStatus;
-  photo: LoadStatus | null;
+  photos: LoadStatus[];
 };
 
 export class PictureExportError extends Error {
@@ -58,11 +58,11 @@ export function exportStampPicture(stamp: Konva.Group | null, readiness: StampRe
     throw new PictureExportError(FONT_FAILED_MESSAGE);
   }
 
-  if (readiness.photo === "error") {
+  if (readiness.photos.includes("error")) {
     throw new PictureExportError(PHOTO_FAILED_MESSAGE);
   }
 
-  if (!stamp || readiness.font === "loading" || readiness.photo === "loading") {
+  if (!stamp || readiness.font === "loading" || readiness.photos.includes("loading")) {
     throw new PictureExportError(STILL_LOADING_MESSAGE);
   }
 

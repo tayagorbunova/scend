@@ -18,6 +18,7 @@ type PopoverTriggerProps = PropsWithChildren<{
   trigger: ReactNode;
   triggerRef?: RefObject<Element | null>;
   title?: string;
+  titleAction?: ReactNode;
   placement?: PopoverPlacement;
 }>;
 
@@ -33,6 +34,7 @@ export function PopoverTrigger({
   trigger,
   triggerRef,
   title,
+  titleAction,
   placement = "top start",
   children,
 }: PopoverTriggerProps) {
@@ -46,7 +48,12 @@ export function PopoverTrigger({
         className={`${surfaceStyles.surface} ${styles.panel}`}
       >
         <AriaDialog className={styles.dialog}>
-          {title && <PopoverTitle>{title}</PopoverTitle>}
+          {title && (
+            <div className={styles.header}>
+              <PopoverTitle>{title}</PopoverTitle>
+              {titleAction}
+            </div>
+          )}
           {children}
         </AriaDialog>
       </AriaPopover>
