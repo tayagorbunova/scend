@@ -47,6 +47,11 @@
   height: 1em;
 }
 
+.largeIcon .icon {
+  width: 1.25em;
+  height: 1.25em;
+}
+
 .tertiary {
   color: var(--color-text-label);
 }

@@ -21,6 +21,7 @@ export function AddImageButton({ upload }: AddImageButtonProps) {
     <IconFileButton
       label="Add image"
       size="sm"
+      iconSize="lg"
       acceptedFileTypes={PHOTO_TYPES}
       isDisabled={upload.isPending || photoCount >= MAX_PHOTOS}
       onSelect={handleSelect}

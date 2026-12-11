@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { BinIcon, CheckIcon, PencilIcon } from "../icons";
+import { BinIcon, CheckIcon, PencilIcon, PlusIcon } from "../icons";
 import { IconButton } from "./icon-button";
 
 const meta = {
@@ -10,6 +10,7 @@ const meta = {
     children: <CheckIcon />,
     variant: "tertiary",
     size: "md",
+    iconSize: "md",
     isDisabled: false,
     isPending: false,
   },
@@ -19,6 +20,7 @@ const meta = {
       options: ["tertiary", "brand", "danger", "ghost", "overlay", "paper", "paper-danger"],
     },
     size: { control: "inline-radio", options: ["md", "sm", "xs", "key"] },
+    iconSize: { control: "inline-radio", options: ["md", "lg"] },
     isDisabled: { control: "boolean" },
     isPending: { control: "boolean" },
   },
@@ -75,6 +77,9 @@ export const States: Story = {
       </IconButton>
       <IconButton label="Save" variant="ghost" size="sm">
         <CheckIcon />
+      </IconButton>
+      <IconButton label="Add" size="sm" iconSize="lg">
+        <PlusIcon />
       </IconButton>
       <IconButton label="Save" size="xs">
         <CheckIcon />
