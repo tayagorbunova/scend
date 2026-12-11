@@ -13,6 +13,7 @@ type IconButtonProps = Pick<AriaButtonProps, "isDisabled" | "isPending" | "onPre
   label: string;
   variant?: "tertiary" | "brand" | "danger" | "ghost" | "overlay" | "paper" | "paper-danger";
   size?: "md" | "sm" | "xs" | "key";
+  iconSize?: "md" | "lg";
   tooltipPlacement?: TooltipPlacement;
   children: ReactNode;
 };
@@ -22,6 +23,7 @@ export function IconButton({
   label,
   variant = "tertiary",
   size = "md",
+  iconSize = "md",
   tooltipPlacement,
   children,
   ...props
@@ -31,7 +33,7 @@ export function IconButton({
       {...props}
       ref={ref}
       aria-label={label}
-      className={`${styles.iconButton} ${styles[variant]} ${size === "md" ? "" : styles[size]}`}
+      className={`${styles.iconButton} ${styles[variant]} ${size === "md" ? "" : styles[size]} ${iconSize === "lg" ? styles.largeIcon : ""}`}
     >
       {({ isPending }) =>
         isPending ? (

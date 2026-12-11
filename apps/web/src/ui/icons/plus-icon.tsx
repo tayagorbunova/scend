@@ -5,8 +5,9 @@ export function PlusIcon() {
         d="M10 4V16M4 10H16"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="1.5"
         strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
       />
     </svg>
   );

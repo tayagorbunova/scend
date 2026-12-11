@@ -6,7 +6,7 @@ import { IconButton } from "../icon-button";
 
 type IconFileButtonProps = Pick<
   ComponentProps<typeof IconButton>,
-  "label" | "variant" | "size" | "isDisabled" | "children"
+  "label" | "variant" | "size" | "iconSize" | "isDisabled" | "children"
 > & {
   acceptedFileTypes: readonly string[];
   allowsMultiple?: boolean;
