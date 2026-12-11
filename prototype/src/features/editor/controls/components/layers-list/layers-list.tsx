@@ -16,7 +16,7 @@ function toKey(target: EditorTarget) {
 }
 
 export function LayersList() {
-  const { current, values, key } = useExploration("layers");
+  const { values, key } = useExploration("layers");
   const photos = useEditorStore((state) => state.photos);
   const texts = useEditorStore((state) => state.texts);
   const border = useEditorStore((state) => state.border);
@@ -53,7 +53,6 @@ export function LayersList() {
   return (
     <LayersPanel
       key={key}
-      version={current}
       values={values}
       rows={order.toReversed().map(toRow)}
       selectedKey={selected ? toKey(selected) : null}
