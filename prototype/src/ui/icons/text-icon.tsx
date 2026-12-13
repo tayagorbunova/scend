@@ -3,7 +3,7 @@ import { useExploration } from "../../lab/use-exploration";
 
 export function TextIcon() {
   const { current, values } = useExploration("text-icon");
-  const Version = TEXT_ICON_VERSIONS[current] ?? TEXT_ICON_VERSIONS.plain!;
+  const Version = TEXT_ICON_VERSIONS[current] ?? TEXT_ICON_VERSIONS.pair!;
 
   return (
     <svg viewBox="0 0 20 20" width="100%" height="100%" fill="currentColor" aria-hidden="true">
