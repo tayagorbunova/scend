@@ -28,6 +28,16 @@ export const textIcon: Exploration = {
         },
       },
       {
+        id: "framed",
+        name: "Framed",
+        controls: {
+          frameRadius: { kind: "range", label: "Frame radius", min: 0, max: 8, step: 0.5, unit: "/20", default: 4.5 },
+          frameWeight: { kind: "range", label: "Frame weight", min: 1, max: 2.5, step: 0.05, unit: "/20", default: 1.6 },
+          size: { kind: "range", label: "T size", min: 6, max: 13, step: 0.5, unit: "/20", default: 9 },
+          weight: { kind: "range", label: "T weight", min: 1.5, max: 3.5, step: 0.1, unit: "/20", default: 2.2 },
+        },
+      },
+      {
         id: "pair",
         name: "Pair",
         controls: {

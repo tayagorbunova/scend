@@ -53,6 +53,21 @@ function Tile({ values }: VersionProps) {
   );
 }
 
+function Framed({ values }: VersionProps) {
+  const radius = Number(values.frameRadius);
+  const weight = Number(values.frameWeight);
+
+  return (
+    <>
+      <path
+        fillRule="evenodd"
+        d={`${roundedSquare(1, radius)}${roundedSquare(1 + weight, Math.max(radius - weight, 0))}`}
+      />
+      <path d={tOutline(Number(values.size), Number(values.weight))} />
+    </>
+  );
+}
+
 function Pair({ values }: VersionProps) {
   const size = Number(values.size);
 
@@ -91,6 +106,7 @@ function Editorial({ values }: VersionProps) {
 export const TEXT_ICON_VERSIONS: Record<string, (props: VersionProps) => ReactNode> = {
   plain: Plain,
   tile: Tile,
+  framed: Framed,
   pair: Pair,
   editorial: Editorial,
 };
