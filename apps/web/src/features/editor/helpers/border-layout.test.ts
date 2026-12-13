@@ -9,6 +9,7 @@ describe("getBorderWindow", () => {
       thickness: 48,
       captionRatio: 100,
       color: "#ffffff",
+      zIndex: 0,
     } as const;
 
     expect(getBorderWindow(tallestCaption).height).toBe(STAMP_HEIGHT / 2);

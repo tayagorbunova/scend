@@ -1,10 +1,18 @@
 import { z } from "zod";
 import { fragranceSchema } from "./fragrance.ts";
-import { stampDesignSchema } from "./stamp-design.ts";
+import { stampDesignSchema, type StampDesign } from "./stamp-design.ts";
 import { MAX_PHOTOS } from "./stamp-design-limits.ts";
 import { STAMP_STATUSES } from "./stamp-status.ts";
 
 export const stampStatusSchema = z.enum(STAMP_STATUSES);
+
+function hasUniqueZIndexes(design: StampDesign) {
+  const zIndexes = [design.border, ...design.photoPlacements, ...design.texts].flatMap((layer) =>
+    layer ? [layer.zIndex] : [],
+  );
+
+  return new Set(zIndexes).size === zIndexes.length;
+}
 
 const stampArtworkSchema = z
   .object({
@@ -19,6 +27,10 @@ const stampArtworkSchema = z
   .refine((artwork) => new Set(artwork.photoImageIds).size === artwork.photoImageIds.length, {
     error: "Each photo can appear on a stamp once",
     path: ["photoImageIds"],
+  })
+  .refine(({ design }) => hasUniqueZIndexes(design), {
+    error: "Each layer needs its own z-index",
+    path: ["design"],
   });
 
 export const createStampSchema = z.object({

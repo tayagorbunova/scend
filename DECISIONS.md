@@ -31,6 +31,7 @@ Non-obvious decisions behind the code, moved here from code comments on 21 Novem
 
 - Lock order: a move renumbers all saved stamps under `lockCollectionOrder`. Every transaction that also locks stamp rows takes that lock first, so the two can't deadlock. This applies in `lock-saved-stamps.ts`, in `StampsService.updateStamp`, and in `StampsService.saveChanges` when the status changes.
 - `wear-cursor.ts`: `createdAt` travels as Postgres text so its microseconds survive. A JS `Date` would round them away.
+- `packages/contracts/src/stamp.ts`, the unique z-index check sits on `stampArtworkSchema`, not on `stampDesignSchema`: `existingStampSchema` picks fields from the design, and Zod 4's [`.pick()`](https://zod.dev/api#pick) throws on an object schema with refinements ("cannot be used on object schemas containing refinements", tried with Zod 4.6.7).
 
 ## Web
 
@@ -111,6 +112,9 @@ Non-obvious decisions behind the code, moved here from code comments on 21 Novem
 - `slider.module.css`, `transform-origin: 0 0`: React Aria centres the thumb with an inline `translate(-50%, -50%)`, which runs before the scale.
 - `message.module.css`, `.status:empty`: an empty status stays in the page, so text added later is announced, but takes no place in its parent's gap. `display: none` would take it out of the accessibility tree.
 - `image-tile.tsx`, `crossOrigin="anonymous"`: the editor canvas loads the same address with CORS. Loading the tile the same way lets both share one cached response, because a cached response to a request without CORS may lack `Access-Control-Allow-Origin` and break the canvas load.
+- `list-box.tsx`, `crossOrigin="anonymous"` on a thumbnail: the same reason as `image-tile.tsx`, since the Layers panel shows the canvas's images.
+- `list-box.module.css`, `user-select: none` and `-webkit-touch-callout: none` on rows: a long press on a touch screen starts a drag, so it mustn't select the label or open iOS's menu for the thumbnail image.
+- `list-box.stories.tsx`, the Dragging story's scan skips `[data-dragging]`: during a keyboard drag React Aria hides everything except the drop targets from assistive tech, and the dragged row keeps its tab stop, which axe reports as `aria-hidden-focus`. The dimmed row is inactive while it's dragged, and [WCAG exempts inactive components from contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).
 
 ## Tooling
 

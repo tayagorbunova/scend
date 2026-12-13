@@ -21,6 +21,8 @@ import { exportStampPicture } from "../../../saving/helpers/export-stamp-picture
 import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
 import { selectIsEditingText, selectSelectedText } from "../../../state/editor-selectors";
 import { getContentTransform } from "../../../helpers/border-layout";
+import { getLayerStack } from "../../../helpers/layer-stack";
+import type { EditorPhoto, StampLayer, StampText } from "../../../types/editor-state";
 import { CanvasBackground } from "../canvas-background/canvas-background";
 import { CanvasBorder } from "../canvas-border/canvas-border";
 import { CanvasPhoto } from "../canvas-photo/canvas-photo";
@@ -129,6 +131,63 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
   const loads = { font: fontStatus, photos: photoImages.map((image) => image.status) };
   const isReady = scale !== null && isCanvasReady(loads);
 
+  function renderPhoto(photo: EditorPhoto, stampScale: number) {
+    const image = photoImages[state.photos.indexOf(photo)]?.image;
+
+    return (
+      photo.naturalSize &&
+      image && (
+        <Group key={`photo:${photo.id}`} {...contentPlacement}>
+          <CanvasPhoto
+            nodeId={getPhotoNodeId(photo.id)}
+            placement={photo.placement}
+            naturalSize={photo.naturalSize}
+            image={image}
+            noise={state.noise}
+            scale={stampScale}
+            onSelect={() => actions.select({ kind: "photo", id: photo.id })}
+            onPlace={(transform) =>
+              actions.placeElement({ kind: "photo", id: photo.id }, transform)
+            }
+          />
+        </Group>
+      )
+    );
+  }
+
+  function renderText(text: StampText, stampScale: number) {
+    return (
+      fontStatus === "ready" && (
+        <Group key={`text:${text.id}`} {...contentPlacement}>
+          <CanvasText
+            nodeId={getTextNodeId(text.id)}
+            text={text}
+            noise={state.noise}
+            scale={stampScale}
+            isEditing={text.id === editingText?.id}
+            onSelect={() => actions.select({ kind: "text", id: text.id })}
+            onEdit={() => actions.startEditing(text.id)}
+            onPlace={(transform) => actions.placeElement({ kind: "text", id: text.id }, transform)}
+          />
+        </Group>
+      )
+    );
+  }
+
+  function renderLayer(layer: StampLayer, stampScale: number) {
+    if (layer.kind === "photo") {
+      return renderPhoto(layer.photo, stampScale);
+    }
+
+    if (layer.kind === "text") {
+      return renderText(layer.text, stampScale);
+    }
+
+    return (
+      <CanvasBorder key="border" border={layer.border} noise={state.noise} scale={stampScale} />
+    );
+  }
+
   useImperativeHandle(ref, () => ({
     exportPicture: () => exportStampPicture(stampRef.current, loads),
   }));
@@ -163,51 +222,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
                   noise={state.noise}
                   scale={scale}
                 />
-                <Group {...contentPlacement}>
-                  {state.photos.map((photo, index) => {
-                    const image = photoImages[index]?.image;
-
-                    return (
-                      photo.naturalSize &&
-                      image && (
-                        <CanvasPhoto
-                          key={photo.id}
-                          nodeId={getPhotoNodeId(photo.id)}
-                          placement={photo.placement}
-                          naturalSize={photo.naturalSize}
-                          image={image}
-                          noise={state.noise}
-                          scale={scale}
-                          onSelect={() => actions.select({ kind: "photo", id: photo.id })}
-                          onPlace={(transform) =>
-                            actions.placeElement({ kind: "photo", id: photo.id }, transform)
-                          }
-                        />
-                      )
-                    );
-                  })}
-                </Group>
-                {state.border && (
-                  <CanvasBorder border={state.border} noise={state.noise} scale={scale} />
-                )}
-                <Group {...contentPlacement}>
-                  {fontStatus === "ready" &&
-                    state.texts.map((text) => (
-                      <CanvasText
-                        key={text.id}
-                        nodeId={getTextNodeId(text.id)}
-                        text={text}
-                        noise={state.noise}
-                        scale={scale}
-                        isEditing={text.id === editingText?.id}
-                        onSelect={() => actions.select({ kind: "text", id: text.id })}
-                        onEdit={() => actions.startEditing(text.id)}
-                        onPlace={(transform) =>
-                          actions.placeElement({ kind: "text", id: text.id }, transform)
-                        }
-                      />
-                    ))}
-                </Group>
+                {getLayerStack(state).map((layer) => renderLayer(layer, scale))}
               </Group>
               {isReady && state.border?.kind === "caption" && (
                 <CaptionHandle border={state.border} scale={scale} />

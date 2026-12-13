@@ -3,7 +3,7 @@ import type { StampBorder, StampText } from "../types/editor-state";
 
 export const DEFAULT_TEXT_COLOR = "#ffffff";
 
-export const NEW_TEXT: Omit<StampText, "id"> = {
+export const NEW_TEXT: Omit<StampText, "id" | "zIndex"> = {
   text: "New text",
   x: 50,
   y: 260,
@@ -14,13 +14,13 @@ export const NEW_TEXT: Omit<StampText, "id"> = {
   rotation: 0,
 };
 
-export const NEW_BORDER: Omit<StampBorder, "kind"> = {
+export const NEW_BORDER: Omit<StampBorder, "kind" | "zIndex"> = {
   thickness: 20,
   captionRatio: 7.5,
   color: "#ffffff",
 };
 
-export const DEFAULT_PHOTO_PLACEMENT: StampDesign["photoPlacements"][number] = {
+export const DEFAULT_PHOTO_PLACEMENT: Omit<StampDesign["photoPlacements"][number], "zIndex"> = {
   x: STAMP_WIDTH / 2,
   y: STAMP_HEIGHT / 2,
   scaleX: 1,

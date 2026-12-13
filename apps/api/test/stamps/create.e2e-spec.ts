@@ -32,6 +32,7 @@ const CAPTION_BORDER = {
   thickness: 20,
   captionRatio: 7.5,
   color: "#ffffff",
+  zIndex: 0,
 } as const;
 
 describe("creating a stamp", () => {
@@ -130,6 +131,7 @@ describe("creating a stamp", () => {
             ...PHOTO_PLACEMENT,
             id: "big",
             text: "Big",
+            zIndex: 0,
             fontSize: 100,
             fill: "#000000",
             scaleX: 3,
@@ -147,6 +149,7 @@ describe("creating a stamp", () => {
             ...PHOTO_PLACEMENT,
             id: "tiny",
             text: "Tiny",
+            zIndex: 0,
             fontSize: 24,
             fill: "#000000",
             scaleX: 0.1,
@@ -159,10 +162,11 @@ describe("creating a stamp", () => {
       case: "texts that share an id",
       field: "artwork.design.texts",
       change: {
-        texts: ["a", "b"].map((text) => ({
+        texts: ["a", "b"].map((text, zIndex) => ({
           ...PHOTO_PLACEMENT,
           id: "same",
           text,
+          zIndex,
           fontSize: 24,
           fill: "#000000",
         })),
@@ -284,6 +288,25 @@ describe("creating a stamp", () => {
     const read = await user.agent.get(`/stamps/${stamp.id}`).expect(200);
 
     expect(stampSchema.parse(read.body).design.border).toEqual(CAPTION_BORDER);
+  });
+
+  it("answers 400 naming artwork.design when two layers share a z-index", async () => {
+    const user = await signUpTestUser(app);
+    const request = await createStampRequest(user, sharedFragrance, { photos: 1 });
+    const design = {
+      ...request.artwork.design,
+      photoPlacements: [{ ...PHOTO_PLACEMENT, zIndex: 1 }],
+      border: { ...CAPTION_BORDER, zIndex: 1 },
+    };
+
+    const response = await postStamp(user, {
+      ...request,
+      artwork: { ...request.artwork, design },
+    }).expect(400);
+
+    expect(apiErrorSchema.parse(response.body).message).toContain(
+      "artwork.design: Each layer needs its own z-index",
+    );
   });
 
   it.each([

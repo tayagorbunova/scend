@@ -96,8 +96,16 @@ export async function findSharedFragrance(app: NestExpressApplication, user: Tes
   return result.fragrance;
 }
 
-export function createDesign(photoPlacements: StampDesign["photoPlacements"] = []): StampDesign {
-  return { backgroundColor: "#e0458b", noise: 0, border: null, photoPlacements, texts: [] };
+type PhotoPlacement = StampDesign["photoPlacements"][number];
+
+export function createDesign(photoPlacements: Omit<PhotoPlacement, "zIndex">[] = []): StampDesign {
+  return {
+    backgroundColor: "#e0458b",
+    noise: 0,
+    border: null,
+    photoPlacements: photoPlacements.map((placement, zIndex) => ({ ...placement, zIndex })),
+    texts: [],
+  };
 }
 
 export async function createArtwork(user: TestUser, { photos = 0 } = {}): Promise<StampArtwork> {

@@ -39,6 +39,7 @@ export function createStoryStamp(
         rotation: 0,
         scaleX: 1,
         scaleY: 1,
+        zIndex: 0,
       },
     ],
   };

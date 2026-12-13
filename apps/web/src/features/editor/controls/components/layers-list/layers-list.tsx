@@ -1,58 +1,111 @@
-import { ImageIcon, TextIcon } from "@/ui/icons";
+import { BorderIcon, CaptionBorderIcon, LineBorderIcon, TextIcon } from "@/ui/icons";
 import { ListBox, type ListBoxOption } from "@/ui/list-box";
+import { Message } from "@/ui/message";
+import { getLayerStack } from "../../../helpers/layer-stack";
 import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
 import { getSelectedTarget } from "../../../state/editor-selectors";
-import type { EditorTarget } from "../../../types/editor-state";
+import type { LayerTarget, StampBorder, StampLayer } from "../../../types/editor-state";
+import styles from "./layers-list.module.css";
 
-const PHOTO_ID_PREFIX = "photo:";
-const TEXT_ID_PREFIX = "text:";
+const BORDER_LABELS: Record<StampBorder["kind"], string> = {
+  frame: "Frame border",
+  caption: "Caption border",
+  line: "Line border",
+};
 
-function toOptionId(target: EditorTarget) {
-  const prefix = target.kind === "photo" ? PHOTO_ID_PREFIX : TEXT_ID_PREFIX;
+const BORDER_ICONS: Record<StampBorder["kind"], ListBoxOption["lead"]> = {
+  frame: { kind: "icon", icon: <BorderIcon /> },
+  caption: { kind: "icon", icon: <CaptionBorderIcon /> },
+  line: { kind: "icon", icon: <LineBorderIcon /> },
+};
 
-  return `${prefix}${target.id}`;
+const BORDER_OPTION_ID = "border";
+
+function getOptionId(target: LayerTarget) {
+  return target.kind === "border" ? BORDER_OPTION_ID : `${target.kind}:${target.id}`;
 }
 
-function toTarget(optionId: ListBoxOption["id"]): EditorTarget {
-  if (optionId.startsWith(PHOTO_ID_PREFIX)) {
-    return { kind: "photo", id: optionId.slice(PHOTO_ID_PREFIX.length) };
+function getLayerTarget(layer: StampLayer): LayerTarget {
+  if (layer.kind === "photo") {
+    return { kind: "photo", id: layer.photo.id };
   }
 
-  return { kind: "text", id: optionId.slice(TEXT_ID_PREFIX.length) };
+  if (layer.kind === "text") {
+    return { kind: "text", id: layer.text.id };
+  }
+
+  return { kind: "border" };
 }
 
 export function LayersList() {
   const photos = useEditorStore((state) => state.photos);
   const texts = useEditorStore((state) => state.texts);
+  const border = useEditorStore((state) => state.border);
   const interaction = useEditorStore((state) => state.interaction);
-  const { select } = useEditorActions();
-  const items: ListBoxOption[] = [];
-
-  photos.forEach((photo, index) => {
-    items.push({
-      id: toOptionId({ kind: "photo", id: photo.id }),
-      label: `Image ${index + 1}`,
-      icon: <ImageIcon />,
-    });
-  });
-
-  texts.forEach((text, index) => {
-    items.push({
-      id: toOptionId({ kind: "text", id: text.id }),
-      label: text.text.trim() || `Empty text ${index + 1}`,
-      icon: <TextIcon />,
-    });
-  });
-
+  const { select, moveLayer } = useEditorActions();
+  const layers = getLayerStack({ photos, texts, border }).toReversed();
+  const targets = new Map(
+    layers.map((layer) => [getOptionId(getLayerTarget(layer)), getLayerTarget(layer)]),
+  );
   const selected = getSelectedTarget({ interaction });
-  const selectedId = selected ? toOptionId(selected) : null;
+  const selectedId = selected ? getOptionId(selected) : null;
+
+  function toOption(layer: StampLayer): ListBoxOption {
+    const id = getOptionId(getLayerTarget(layer));
+
+    if (layer.kind === "photo") {
+      return {
+        id,
+        label: `Image ${photos.indexOf(layer.photo) + 1}`,
+        lead: { kind: "image", src: layer.photo.url },
+      };
+    }
+
+    if (layer.kind === "text") {
+      const label = layer.text.text.replace(/\s+/g, " ").trim();
+
+      return {
+        id,
+        label: label || `Empty text ${texts.indexOf(layer.text) + 1}`,
+        lead: { kind: "icon", icon: <TextIcon /> },
+      };
+    }
+
+    return { id, label: BORDER_LABELS[layer.border.kind], lead: BORDER_ICONS[layer.border.kind] };
+  }
+
+  function handleSelect(id: string) {
+    const target = targets.get(id);
+
+    if (target && target.kind !== "border") {
+      select(target);
+    }
+  }
+
+  function handleMove(id: string, targetId: string, position: "before" | "after") {
+    const moved = targets.get(id);
+    const target = targets.get(targetId);
+
+    if (moved && target) {
+      moveLayer(moved, target, position === "before" ? "above" : "below");
+    }
+  }
+
+  if (layers.length === 0) {
+    return (
+      <div className={styles.empty}>
+        <Message kind="note">No layers on this stamp yet.</Message>
+      </div>
+    );
+  }
 
   return (
     <ListBox
       label="Stamp layers"
-      items={items}
+      items={layers.map(toOption)}
       selectedId={selectedId}
-      onSelect={(optionId) => select(toTarget(optionId))}
+      onSelect={handleSelect}
+      onMove={handleMove}
     />
   );
 }

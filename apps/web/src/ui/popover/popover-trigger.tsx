@@ -20,6 +20,7 @@ type PopoverTriggerProps = PropsWithChildren<{
   title?: string;
   titleAction?: ReactNode;
   placement?: PopoverPlacement;
+  isFullBleed?: boolean;
 }>;
 
 export function PopoverTitle({ children }: PropsWithChildren) {
@@ -36,6 +37,7 @@ export function PopoverTrigger({
   title,
   titleAction,
   placement = "top start",
+  isFullBleed = false,
   children,
 }: PopoverTriggerProps) {
   return (
@@ -47,7 +49,7 @@ export function PopoverTrigger({
         offset={OVERLAY_OFFSET}
         className={`${surfaceStyles.surface} ${styles.panel}`}
       >
-        <AriaDialog className={styles.dialog}>
+        <AriaDialog className={styles.dialog} data-full-bleed={isFullBleed || undefined}>
           {title && (
             <div className={styles.header}>
               <PopoverTitle>{title}</PopoverTitle>

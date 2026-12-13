@@ -20,6 +20,7 @@ const DESIGN: Pick<StampDesign, "backgroundColor" | "border" | "texts"> = {
       rotation: 0,
       scaleX: 1,
       scaleY: 1,
+      zIndex: 0,
     },
     {
       id: "fragrance",
@@ -31,6 +32,7 @@ const DESIGN: Pick<StampDesign, "backgroundColor" | "border" | "texts"> = {
       rotation: 0,
       scaleX: 1,
       scaleY: 1,
+      zIndex: 1,
     },
   ],
 };
@@ -47,7 +49,7 @@ const LOADED = { thumbnailUrl: drawStampPicture(DESIGN), design: DESIGN };
 const FAILED = { thumbnailUrl: BROKEN_PICTURE_URL, design: DESIGN };
 const BORDERED_DESIGN = {
   ...DESIGN,
-  border: { kind: "frame", thickness: 20, captionRatio: 7.5, color: "#ffffff" },
+  border: { kind: "frame", thickness: 20, captionRatio: 7.5, color: "#ffffff", zIndex: 2 },
 } as const;
 const BORDERED = { thumbnailUrl: drawStampPicture(BORDERED_DESIGN), design: BORDERED_DESIGN };
 

@@ -38,7 +38,7 @@ function createPhoto(
     url,
     warning,
     naturalSize: null,
-    placement: DEFAULT_PHOTO_PLACEMENT,
+    placement: { ...DEFAULT_PHOTO_PLACEMENT, zIndex: index },
   };
 }
 

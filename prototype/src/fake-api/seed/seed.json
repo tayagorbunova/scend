@@ -30,7 +30,8 @@
             "y": 300,
             "scaleX": 1,
             "scaleY": 1,
-            "rotation": 0
+            "rotation": 0,
+            "zIndex": 0
           }
         ],
         "texts": [
@@ -43,7 +44,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "brand",
-            "text": "Chanel"
+            "text": "Chanel",
+            "zIndex": 1
           },
           {
             "x": 32,
@@ -54,7 +56,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "fragrance",
-            "text": "Coco Mademoiselle"
+            "text": "Coco Mademoiselle",
+            "zIndex": 2
           },
           {
             "x": 32,
@@ -65,7 +68,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "date",
-            "text": "Oct 22, 2026"
+            "text": "Oct 22, 2026",
+            "zIndex": 3
           }
         ]
       }
@@ -100,7 +104,8 @@
             "y": 300,
             "scaleX": 1,
             "scaleY": 1,
-            "rotation": 0
+            "rotation": 0,
+            "zIndex": 0
           }
         ],
         "texts": [
@@ -113,7 +118,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "brand",
-            "text": "Tom Ford"
+            "text": "Tom Ford",
+            "zIndex": 1
           },
           {
             "x": 32,
@@ -124,7 +130,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "fragrance",
-            "text": "Oud Wood"
+            "text": "Oud Wood",
+            "zIndex": 2
           },
           {
             "x": 32,
@@ -135,7 +142,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "date",
-            "text": "Oct 22, 2026"
+            "text": "Oct 22, 2026",
+            "zIndex": 3
           }
         ]
       }
@@ -170,7 +178,8 @@
             "y": 300,
             "scaleX": 1,
             "scaleY": 1,
-            "rotation": 0
+            "rotation": 0,
+            "zIndex": 0
           }
         ],
         "texts": [
@@ -183,7 +192,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "brand",
-            "text": "Chanel"
+            "text": "Chanel",
+            "zIndex": 1
           },
           {
             "x": 32,
@@ -194,7 +204,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "fragrance",
-            "text": "Bleu de Chanel"
+            "text": "Bleu de Chanel",
+            "zIndex": 2
           },
           {
             "x": 32,
@@ -205,7 +216,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "date",
-            "text": "Oct 22, 2026"
+            "text": "Oct 22, 2026",
+            "zIndex": 3
           }
         ]
       }
@@ -240,7 +252,8 @@
             "y": 300,
             "scaleX": 1,
             "scaleY": 1,
-            "rotation": 0
+            "rotation": 0,
+            "zIndex": 0
           }
         ],
         "texts": [
@@ -253,7 +266,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "brand",
-            "text": "Jo Malone London"
+            "text": "Jo Malone London",
+            "zIndex": 1
           },
           {
             "x": 32,
@@ -264,7 +278,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "fragrance",
-            "text": "Wood Sage & Sea Salt"
+            "text": "Wood Sage & Sea Salt",
+            "zIndex": 2
           },
           {
             "x": 32,
@@ -275,7 +290,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "date",
-            "text": "Oct 22, 2026"
+            "text": "Oct 22, 2026",
+            "zIndex": 3
           }
         ]
       }
@@ -310,7 +326,8 @@
             "y": 300,
             "scaleX": 1,
             "scaleY": 1,
-            "rotation": 0
+            "rotation": 0,
+            "zIndex": 0
           }
         ],
         "texts": [
@@ -323,7 +340,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "brand",
-            "text": "Dior"
+            "text": "Dior",
+            "zIndex": 1
           },
           {
             "x": 32,
@@ -334,7 +352,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "fragrance",
-            "text": "J’Adore"
+            "text": "J’Adore",
+            "zIndex": 2
           },
           {
             "x": 32,
@@ -345,7 +364,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "date",
-            "text": "Oct 22, 2026"
+            "text": "Oct 22, 2026",
+            "zIndex": 3
           }
         ]
       }
@@ -380,7 +400,8 @@
             "y": 300,
             "scaleX": 1,
             "scaleY": 1,
-            "rotation": 0
+            "rotation": 0,
+            "zIndex": 0
           }
         ],
         "texts": [
@@ -393,7 +414,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "brand",
-            "text": "Chanel"
+            "text": "Chanel",
+            "zIndex": 1
           },
           {
             "x": 32,
@@ -404,7 +426,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "fragrance",
-            "text": "N°5"
+            "text": "N°5",
+            "zIndex": 2
           },
           {
             "x": 32,
@@ -415,7 +438,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "date",
-            "text": "Oct 22, 2026"
+            "text": "Oct 22, 2026",
+            "zIndex": 3
           }
         ]
       }
@@ -450,7 +474,8 @@
             "y": 300,
             "scaleX": 1,
             "scaleY": 1,
-            "rotation": 0
+            "rotation": 0,
+            "zIndex": 0
           }
         ],
         "texts": [
@@ -463,7 +488,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "brand",
-            "text": "Jo Malone London"
+            "text": "Jo Malone London",
+            "zIndex": 1
           },
           {
             "x": 32,
@@ -474,7 +500,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "fragrance",
-            "text": "Lime Basil & Mandarin"
+            "text": "Lime Basil & Mandarin",
+            "zIndex": 2
           },
           {
             "x": 32,
@@ -485,7 +512,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "date",
-            "text": "Oct 22, 2026"
+            "text": "Oct 22, 2026",
+            "zIndex": 3
           }
         ]
       }
@@ -520,7 +548,8 @@
             "y": 300,
             "scaleX": 1,
             "scaleY": 1,
-            "rotation": 0
+            "rotation": 0,
+            "zIndex": 0
           }
         ],
         "texts": [
@@ -533,7 +562,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "brand",
-            "text": "Maison Francis Kurkdjian"
+            "text": "Maison Francis Kurkdjian",
+            "zIndex": 1
           },
           {
             "x": 32,
@@ -544,7 +574,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "fragrance",
-            "text": "Baccarat Rouge 540"
+            "text": "Baccarat Rouge 540",
+            "zIndex": 2
           },
           {
             "x": 32,
@@ -555,7 +586,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "date",
-            "text": "Oct 22, 2026"
+            "text": "Oct 22, 2026",
+            "zIndex": 3
           }
         ]
       }
@@ -590,7 +622,8 @@
             "y": 300,
             "scaleX": 1,
             "scaleY": 1,
-            "rotation": 0
+            "rotation": 0,
+            "zIndex": 0
           }
         ],
         "texts": [
@@ -603,7 +636,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "brand",
-            "text": "Le Labo"
+            "text": "Le Labo",
+            "zIndex": 1
           },
           {
             "x": 32,
@@ -614,7 +648,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "fragrance",
-            "text": "Santal 33"
+            "text": "Santal 33",
+            "zIndex": 2
           },
           {
             "x": 32,
@@ -625,7 +660,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "date",
-            "text": "Nov 11, 2026"
+            "text": "Nov 11, 2026",
+            "zIndex": 3
           }
         ]
       }
@@ -660,7 +696,8 @@
             "y": 300,
             "scaleX": 1,
             "scaleY": 1,
-            "rotation": 0
+            "rotation": 0,
+            "zIndex": 0
           }
         ],
         "texts": [
@@ -673,7 +710,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "brand",
-            "text": "Byredo"
+            "text": "Byredo",
+            "zIndex": 1
           },
           {
             "x": 32,
@@ -684,7 +722,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "fragrance",
-            "text": "Gypsy Water"
+            "text": "Gypsy Water",
+            "zIndex": 2
           },
           {
             "x": 32,
@@ -695,7 +734,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "date",
-            "text": "Nov 11, 2026"
+            "text": "Nov 11, 2026",
+            "zIndex": 3
           }
         ]
       }
@@ -730,7 +770,8 @@
             "y": 300,
             "scaleX": 1,
             "scaleY": 1,
-            "rotation": 0
+            "rotation": 0,
+            "zIndex": 0
           }
         ],
         "texts": [
@@ -743,7 +784,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "brand",
-            "text": "Diptyque"
+            "text": "Diptyque",
+            "zIndex": 1
           },
           {
             "x": 32,
@@ -754,7 +796,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "fragrance",
-            "text": "Philosykos"
+            "text": "Philosykos",
+            "zIndex": 2
           },
           {
             "x": 32,
@@ -765,7 +808,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "date",
-            "text": "Nov 11, 2026"
+            "text": "Nov 11, 2026",
+            "zIndex": 3
           }
         ]
       }
@@ -800,7 +844,8 @@
             "y": 300,
             "scaleX": 1,
             "scaleY": 1,
-            "rotation": 0
+            "rotation": 0,
+            "zIndex": 0
           }
         ],
         "texts": [
@@ -813,7 +858,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "brand",
-            "text": "Guerlain"
+            "text": "Guerlain",
+            "zIndex": 1
           },
           {
             "x": 32,
@@ -824,7 +870,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "fragrance",
-            "text": "Shalimar"
+            "text": "Shalimar",
+            "zIndex": 2
           },
           {
             "x": 32,
@@ -835,7 +882,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "date",
-            "text": "Nov 11, 2026"
+            "text": "Nov 11, 2026",
+            "zIndex": 3
           }
         ]
       }
@@ -870,7 +918,8 @@
             "y": 300,
             "scaleX": 1,
             "scaleY": 1,
-            "rotation": 0
+            "rotation": 0,
+            "zIndex": 0
           }
         ],
         "texts": [
@@ -883,7 +932,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "brand",
-            "text": "Viktor&Rolf"
+            "text": "Viktor&Rolf",
+            "zIndex": 1
           },
           {
             "x": 32,
@@ -894,7 +944,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "fragrance",
-            "text": "Flowerbomb"
+            "text": "Flowerbomb",
+            "zIndex": 2
           },
           {
             "x": 32,
@@ -905,7 +956,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "date",
-            "text": "Nov 11, 2026"
+            "text": "Nov 11, 2026",
+            "zIndex": 3
           }
         ]
       }
@@ -940,7 +992,8 @@
             "y": 300,
             "scaleX": 1,
             "scaleY": 1,
-            "rotation": 0
+            "rotation": 0,
+            "zIndex": 0
           }
         ],
         "texts": [
@@ -953,7 +1006,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "brand",
-            "text": "Acqua di Parma"
+            "text": "Acqua di Parma",
+            "zIndex": 1
           },
           {
             "x": 32,
@@ -964,7 +1018,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "fragrance",
-            "text": "Fico di Amalfi"
+            "text": "Fico di Amalfi",
+            "zIndex": 2
           },
           {
             "x": 32,
@@ -975,7 +1030,8 @@
             "scaleY": 1,
             "rotation": 0,
             "id": "date",
-            "text": "Nov 11, 2026"
+            "text": "Nov 11, 2026",
+            "zIndex": 3
           }
         ]
       }

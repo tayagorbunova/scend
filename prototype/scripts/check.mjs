@@ -109,7 +109,7 @@ async function openPage(browser, combination, state) {
   try {
     await context.addInitScript(
       ([key, value]) => localStorage.setItem(key, value),
-      [SESSION_KEY, JSON.stringify({ user: { id: "user-check@scend.test", name: "Check" } })],
+      [SESSION_KEY, JSON.stringify({ user: { id: "00000000-0000-4000-8000-00000000c0de", name: "Check" } })],
     );
 
     const page = await context.newPage();

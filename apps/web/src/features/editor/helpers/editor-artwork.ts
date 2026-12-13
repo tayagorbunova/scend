@@ -1,5 +1,6 @@
 import type { Stamp, StampArtwork } from "@scend/contracts";
 import type { EditorPhoto, EditorState } from "../types/editor-state";
+import { getLayerStack, getZIndex } from "./layer-stack";
 
 function toEditorPhotos({ design, photos }: Pick<Stamp, "design" | "photos">): EditorPhoto[] {
   return photos.flatMap((photo, index) => {
@@ -27,14 +28,25 @@ export function createEditorState(stamp: Pick<Stamp, "design" | "photos">): Edit
 
 export type EditorArtwork = Pick<StampArtwork, "design" | "photoImageIds">;
 
+function getStackPosition(state: EditorState) {
+  const zIndexes = getLayerStack(state).map(getZIndex);
+
+  return (zIndex: number) => zIndexes.indexOf(zIndex);
+}
+
 export function getArtworkFields(state: EditorState): EditorArtwork {
+  const toStackPosition = getStackPosition(state);
+
   return {
     design: {
       backgroundColor: state.backgroundColor,
       noise: state.noise,
-      border: state.border,
-      photoPlacements: state.photos.map((photo) => photo.placement),
-      texts: state.texts,
+      border: state.border && { ...state.border, zIndex: toStackPosition(state.border.zIndex) },
+      photoPlacements: state.photos.map((photo) => ({
+        ...photo.placement,
+        zIndex: toStackPosition(photo.placement.zIndex),
+      })),
+      texts: state.texts.map((text) => ({ ...text, zIndex: toStackPosition(text.zIndex) })),
     },
     photoImageIds: state.photos.map((photo) => photo.id),
   };

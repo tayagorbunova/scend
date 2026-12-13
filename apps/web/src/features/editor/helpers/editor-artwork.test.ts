@@ -5,8 +5,8 @@ import { createEditorState, getArtworkFields } from "./editor-artwork";
 
 const PHOTO_ID = "11111111-1111-4111-8111-111111111111";
 const OTHER_PHOTO_ID = "22222222-2222-4222-8222-222222222222";
-const PLACEMENT = { x: 100, y: 200, rotation: 10, scaleX: 1.5, scaleY: 1.5 };
-const TEXT = { ...NEW_TEXT, id: "brand", text: "Le Labo", fontSize: 40 };
+const PLACEMENT = { x: 100, y: 200, rotation: 10, scaleX: 1.5, scaleY: 1.5, zIndex: 0 };
+const TEXT = { ...NEW_TEXT, id: "brand", text: "Le Labo", fontSize: 40, zIndex: 1 };
 
 type StampPhoto = "with photo" | "without photo";
 
@@ -43,11 +43,14 @@ describe("createEditorState", () => {
     });
   });
 
-  it("saves every image with its place, in stacking order", () => {
+  it("saves every image with its place, in the order the images were added", () => {
     const stamp: Pick<Stamp, "design" | "photos"> = {
       design: {
         ...createStamp("without photo").design,
-        photoPlacements: [PLACEMENT, { x: 300, y: 400, rotation: 0, scaleX: 0.6, scaleY: 0.6 }],
+        photoPlacements: [
+          PLACEMENT,
+          { x: 300, y: 400, rotation: 0, scaleX: 0.6, scaleY: 0.6, zIndex: 2 },
+        ],
       },
       photos: [
         { id: OTHER_PHOTO_ID, url: "https://storage.test/other.webp" },
@@ -59,5 +62,19 @@ describe("createEditorState", () => {
       design: stamp.design,
       photoImageIds: [OTHER_PHOTO_ID, PHOTO_ID],
     });
+  });
+
+  it("reopens a stamp with its layers in the saved order", () => {
+    const stamp: Pick<Stamp, "design" | "photos"> = {
+      design: {
+        ...createStamp("with photo").design,
+        border: { kind: "frame", thickness: 20, captionRatio: 7.5, color: "#ffffff", zIndex: 0 },
+        photoPlacements: [{ ...PLACEMENT, zIndex: 2 }],
+        texts: [{ ...TEXT, zIndex: 1 }],
+      },
+      photos: [{ id: PHOTO_ID, url: "https://storage.test/photo.webp" }],
+    };
+
+    expect(getArtworkFields(createEditorState(stamp)).design).toEqual(stamp.design);
   });
 });

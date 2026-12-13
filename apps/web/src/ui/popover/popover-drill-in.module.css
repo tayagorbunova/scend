@@ -1,6 +1,5 @@
 .pages {
   display: grid;
-  padding: 0 var(--space-2);
 }
 
 .page {

@@ -60,6 +60,8 @@
   --color-action-secondary: var(--blush-300-a55);
   --color-action-secondary-hover: var(--blush-300-a85);
   --color-action-tertiary-pressed: var(--neutral-200);
+  --color-action-option-hover: var(--blush-50);
+  --color-action-option-selected: var(--blush-75);
   --color-action-switch: var(--neutral-600);
   --color-action-switch-hover: var(--neutral-800);
   --color-action-brand: var(--pink-500);
@@ -97,6 +99,7 @@
   --space-10: 2.5rem;
   --space-12: 3rem;
   --space-16: 4rem;
+  --space-popover-inset: var(--space-3);
 
   --size-target-min: 1.5rem;
   --size-control-sm: 1.75rem;
