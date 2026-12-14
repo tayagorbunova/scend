@@ -44,6 +44,7 @@ import { useExploration } from "@/lab/use-exploration";
 import { useIsGridShown } from "@/lab/editor-grid/grid-store";
 import { getGridInk, StampGrid } from "@/lab/editor-grid/stamp-grid";
 import {
+  describeAlignment,
   findAlignment,
   getContentCentre,
   hasAlignment,
@@ -281,6 +282,9 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
     <div className={styles.area}>
       <VisuallyHidden id={instructionsId}>{CANVAS_INSTRUCTIONS}</VisuallyHidden>
       <VisuallyHidden id={inlineInstructionsId}>{INLINE_TEXT_INSTRUCTIONS}</VisuallyHidden>
+      <VisuallyHidden role="status">
+        {isGridShown && keyboardHint ? describeAlignment(alignment) : ""}
+      </VisuallyHidden>
       <div
         ref={canvasRef}
         className={styles.canvas}

@@ -133,6 +133,30 @@ export function findAlignment(
   };
 }
 
+function describeCentring(alignment: Alignment) {
+  if (alignment.centredX && alignment.centredY) {
+    return "centred";
+  }
+
+  if (alignment.centredX) {
+    return "centred horizontally";
+  }
+
+  return alignment.centredY ? "centred vertically" : null;
+}
+
+export function describeAlignment(alignment: Alignment | null) {
+  if (!alignment) {
+    return "";
+  }
+
+  const labels = [...new Set(alignment.matches.map((match) => match.label))];
+  const lines = labels.length > 0 ? `lined up with ${new Intl.ListFormat("en").format(labels)}` : null;
+  const text = [describeCentring(alignment), lines].filter(Boolean).join(", ");
+
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export function hasAlignment(alignment: Alignment | null): alignment is Alignment {
   return alignment !== null && (alignment.centredX || alignment.centredY || alignment.matches.length > 0);
 }
