@@ -14,6 +14,7 @@ export type Centre = { x: number; y: number };
 
 const ELEMENT_ID = /^(photo|text)-/;
 const MIDDLE = 1;
+const NAMED_MATCHES = 2;
 
 export function getContentCentre(content: { x: number; y: number; scale: number }): Centre {
   return { x: content.x + (STAMP_WIDTH / 2) * content.scale, y: content.y + (STAMP_HEIGHT / 2) * content.scale };
@@ -151,7 +152,8 @@ export function describeAlignment(alignment: Alignment | null) {
   }
 
   const labels = [...new Set(alignment.matches.map((match) => match.label))];
-  const lines = labels.length > 0 ? `lined up with ${new Intl.ListFormat("en").format(labels)}` : null;
+  const named = labels.length > NAMED_MATCHES + 1 ? [...labels.slice(0, NAMED_MATCHES), `${labels.length - NAMED_MATCHES} more items`] : labels;
+  const lines = labels.length > 0 ? `lined up with ${new Intl.ListFormat("en").format(named)}` : null;
   const text = [describeCentring(alignment), lines].filter(Boolean).join(", ");
 
   return text.charAt(0).toUpperCase() + text.slice(1);

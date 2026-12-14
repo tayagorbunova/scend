@@ -32,9 +32,9 @@ export function LightUpHints({ alignment, centre, ink, clipFunc }: LightUpHintsP
           strokeScaleEnabled={false}
         />
       )}
-      {alignment.matches.map((match) => (
+      {alignment.matches.map((match, index) => (
         <Line
-          key={`${match.axis}${match.at}${match.label}`}
+          key={index}
           points={match.axis === "x" ? [match.at, match.from, match.at, match.to] : [match.from, match.at, match.to, match.at]}
           stroke={ink}
           opacity={MATCH_OPACITY}

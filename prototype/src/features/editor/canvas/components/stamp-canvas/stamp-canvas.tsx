@@ -6,6 +6,7 @@ import type Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import Image from "next/image";
 import {
+  useEffect,
   useId,
   useImperativeHandle,
   useLayoutEffect,
@@ -47,12 +48,14 @@ import {
   describeAlignment,
   findAlignment,
   getContentCentre,
+  getVisibleBox,
   hasAlignment,
   isElement,
   type Alignment,
 } from "@/lab/editor-grid/alignment";
 import { LightUpHints } from "@/lab/editor-grid/light-up-hints";
 import { snapNode } from "@/lab/editor-grid/snap";
+import { findGridFixture } from "@/lab/editor-grid/grid-fixtures";
 import { getBottleBounds } from "@/lab/editor-grid/bottle-bounds";
 
 const MAX_CANVAS_SCALE = 1.25;
@@ -97,7 +100,8 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
   const exploration = useExploration("editor-grid");
   const isGridShown = useIsGridShown();
   const [alignment, setAlignment] = useState<Alignment | null>(null);
-  const [keyboardHint, setKeyboardHint] = useState<{ nodeId: string; count: number } | null>(null);
+  const [keyboardHint, setKeyboardHint] = useState<{ nodeId: string; count: number; isPinned?: boolean } | null>(null);
+  const pin = findGridFixture(exploration.current).pin;
   const edge = getStampEdge(state.edge);
   const content = getContentTransform(state.frame, edge);
   const centre = getContentCentre(content);
@@ -136,7 +140,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
     const text = state.texts.find((candidate) => getTextNodeId(candidate.id) === nodeId);
 
     if (text) {
-      const line = text.text.split("\n")[0] ?? "";
+      const line = text.text.split("\n").find((candidate) => candidate.trim() !== "")?.trim() ?? "a text";
 
       return line.length > LABEL_LENGTH ? `${line.slice(0, LABEL_LENGTH)}…` : line;
     }
@@ -170,6 +174,10 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
 
     if (node) {
       showAlignment(node);
+    }
+
+    if (keyboardHint.isPinned) {
+      return;
     }
 
     const timer = window.setTimeout(() => {
@@ -210,6 +218,28 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
   const editingText = selectIsEditingText(state) ? selectSelectedText(state) : undefined;
   const loads = { font: fontStatus, photos: photoImages.map((image) => image.status) };
   const isReady = scale !== null && isCanvasReady(loads);
+
+  useEffect(() => {
+    const stamp = stampRef.current;
+    const node = pin && stamp?.findOne(`#${getTextNodeId(pin.textId)}`);
+
+    if (!isReady || !pin || !stamp || !node) {
+      return;
+    }
+
+    actions.select({ kind: "text", id: pin.textId });
+
+    if (pin.moveTo === "centre") {
+      const box = getVisibleBox(node, stamp);
+
+      actions.moveSelection(
+        (centre.x - (box.left + box.right) / 2) / content.scale,
+        (centre.y - (box.top + box.bottom) / 2) / content.scale,
+      );
+    }
+
+    setKeyboardHint({ nodeId: node.id(), count: 0, isPinned: true });
+  }, [isReady]);
 
   function renderPhoto(photo: EditorPhoto, stampScale: number) {
     const image = photoImages[state.photos.indexOf(photo)]?.image;

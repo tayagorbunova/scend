@@ -1,3 +1,9 @@
 .toggle[data-selected] {
   color: var(--color-text-accent);
 }
+
+@media (forced-colors: active) {
+  .toggle[data-selected] {
+    color: Highlight;
+  }
+}
