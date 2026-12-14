@@ -50,7 +50,7 @@ import { snapNode } from "@/lab/editor-grid/snap";
 const MAX_CANVAS_SCALE = 1.25;
 const KEYBOARD_HINT_MS = 1500;
 const LABEL_LENGTH = 24;
-const TOLERANCE = 2.5;
+const HALF_STEP = 0.5;
 
 const CANVAS_INSTRUCTIONS =
   "Select an object to edit it. Drag to move, corners to resize, and the top handle to rotate. " +
@@ -138,7 +138,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
 
   function showAlignment(node: Konva.Node) {
     if (stampRef.current) {
-      setAlignment(findAlignment(node, stampRef.current, TOLERANCE, describeNode));
+      setAlignment(findAlignment(node, stampRef.current, HALF_STEP * content.scale, describeNode));
     }
   }
 
