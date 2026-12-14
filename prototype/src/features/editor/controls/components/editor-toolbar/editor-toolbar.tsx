@@ -5,7 +5,7 @@ import { BorderIcon, EffectIcon, ImageIcon, LayersIcon, TextIcon } from "@/ui/ic
 import { PopoverTrigger } from "@/ui/popover";
 import { Toolbar } from "@/ui/toolbar";
 import { EdgeControls } from "@/lab/stamp-edge/edge-controls";
-import { EdgeIcon } from "@/lab/stamp-edge/edge-icons";
+import { FrameIcon } from "@/lab/stamp-edge/frame-icon";
 import type { PhotoUpload } from "../../../photos/hooks/use-photo-upload";
 import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
 import { BorderControls } from "../border-controls/border-controls";
@@ -53,7 +53,7 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
         title="Edge"
         trigger={
           <IconButton variant="ghost" label="Edge" tooltipPlacement="top">
-            <EdgeIcon />
+            <BorderIcon />
           </IconButton>
         }
       >
@@ -62,8 +62,8 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
       <PopoverTrigger
         triggerRef={toolbarRef}
         trigger={
-          <IconButton variant="ghost" label="Border" tooltipPlacement="top">
-            <BorderIcon />
+          <IconButton variant="ghost" label="Frame" tooltipPlacement="top">
+            <FrameIcon />
           </IconButton>
         }
       >
