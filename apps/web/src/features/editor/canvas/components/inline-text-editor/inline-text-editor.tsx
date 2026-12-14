@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { fraunces } from "@/styles/fonts";
-import { TEXT_BOX_WIDTH, TEXT_LINE_HEIGHT, TEXT_PADDING } from "../../../constants/text-box";
+import { TEXT_LINE_HEIGHT, TEXT_PADDING, TEXT_WRAP_WIDTH } from "../../../constants/text-box";
 import type { EditResult } from "../../../types/edit-result";
 import type { StampText } from "../../../types/editor-state";
 import styles from "./inline-text-editor.module.css";
@@ -26,7 +26,7 @@ type InlineTextEditorProps = {
 
 function getTextStyle(text: StampText) {
   return {
-    "--text-box-width": `${TEXT_BOX_WIDTH}px`,
+    "--text-wrap-width": `${TEXT_WRAP_WIDTH}px`,
     "--text-padding": `${TEXT_PADDING}px`,
     "--text-line-height": TEXT_LINE_HEIGHT,
     left: text.x,

@@ -277,7 +277,6 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
               {isReady && selectionBox && (
                 <SelectionTransformer
                   nodeId={selectionBox.nodeId}
-                  baseWidth={selectionBox.baseWidth}
                   limits={selectionBox.limits}
                   scale={scale * content.scale}
                 />

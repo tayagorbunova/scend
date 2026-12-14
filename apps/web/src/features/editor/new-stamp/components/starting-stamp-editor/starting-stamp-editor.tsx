@@ -2,8 +2,8 @@ import type { Fragrance, UploadedPhoto } from "@scend/contracts";
 import { useEditorFont } from "../../../hooks/use-editor-font";
 import { EditorScreen } from "../../../components/editor-screen/editor-screen";
 import { EditorProvider } from "../../../state/editor-provider";
+import { measureText } from "../../../helpers/measure-text";
 import { buildStartingState } from "./build-starting-state";
-import { countTextLines } from "./count-text-lines";
 import { STAMP_TEMPLATE } from "./stamp-template";
 
 type StartingStampEditorProps = {
@@ -23,7 +23,8 @@ export function StartingStampEditor({ fragrance, photo }: StartingStampEditorPro
       fragrance,
       photo,
       date: new Date(),
-      brandLineCount: countTextLines(fragrance.brand.name, STAMP_TEMPLATE.texts.brand.fontSize),
+      brandLineCount: measureText(fragrance.brand.name, STAMP_TEMPLATE.texts.brand.fontSize)
+        .lineCount,
     });
   }
 
