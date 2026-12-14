@@ -143,13 +143,9 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
   }
 
   function handleDragMove(event: KonvaEventObject<DragEvent>) {
-    if (isElement(event.target) && stampRef.current) {
+    if (isGridShown && isElement(event.target) && stampRef.current) {
       setKeyboardHint(null);
-
-      if (isGridShown) {
-        snapNode(event.target, stampRef.current, exploration.values);
-      }
-
+      snapNode(event.target, stampRef.current, exploration.values);
       showAlignment(event.target);
     }
   }
@@ -189,7 +185,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
       event.preventDefault();
       command(actions);
 
-      if (event.key.startsWith("Arrow") && selectionBox) {
+      if (isGridShown && event.key.startsWith("Arrow") && selectionBox) {
         const nodeId = selectionBox.nodeId;
         setKeyboardHint((current) => ({ nodeId, count: (current?.count ?? 0) + 1 }));
       }
@@ -309,7 +305,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
               {isGridShown && (
                 <StampGrid backgroundColor={state.backgroundColor} clipFunc={clipToStampOutline} />
               )}
-              {hasAlignment(alignment) && (
+              {isGridShown && hasAlignment(alignment) && (
                 <LightUpHints
                   alignment={alignment}
                   ink={getGridInk(state.backgroundColor)}
