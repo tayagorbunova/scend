@@ -3,37 +3,32 @@ import type { Values } from "../types";
 
 export type Edge = { path: string; inset: number };
 
-type Side = { index: number; length: number; start: number };
-
-const CORNER_TOOTH = 15;
 const CORNER_RADIUS = 6;
-const PERIMETER = 2 * (STAMP_WIDTH + STAMP_HEIGHT);
-
-const SIDES = [
-  [0, 0, STAMP_WIDTH, 0],
-  [STAMP_WIDTH, 0, STAMP_WIDTH, STAMP_HEIGHT],
-  [STAMP_WIDTH, STAMP_HEIGHT, 0, STAMP_HEIGHT],
-  [0, STAMP_HEIGHT, 0, 0],
-] as const;
+const NOTCH_SPACING_PER_RADIUS = 3;
+const CORNER_TOOTH_PER_RADIUS = 1.5;
+const WAVE_LENGTH_PER_DEPTH = 34 / 7;
+const WAVE_CORNER_PER_LENGTH = 0.5;
+const WAVE_SAMPLE_STEP = 2;
 
 function point(x: number, y: number) {
   return `${Number(x.toFixed(2))} ${Number(y.toFixed(2))}`;
 }
 
-function holeCenters(length: number, radius: number, spacing: number) {
-  const first = CORNER_TOOTH + radius;
+function notchCenters(length: number, radius: number, spacing: number, tooth: number) {
+  const first = tooth + radius;
   const span = length - 2 * first;
   const gaps = Math.max(1, Math.round(span / spacing));
 
   return Array.from({ length: gaps + 1 }, (_, index) => first + (index * span) / gaps);
 }
 
-function perforated(radius: number, requestedSpacing: number) {
-  const spacing = Math.max(requestedSpacing, 2 * radius + 4);
+function perforated(radius: number) {
+  const spacing = radius * NOTCH_SPACING_PER_RADIUS;
+  const tooth = radius * CORNER_TOOTH_PER_RADIUS;
   const notch = `A ${radius} ${radius} 0 0 0`;
   const corner = `A ${CORNER_RADIUS} ${CORNER_RADIUS} 0 0 1`;
-  const columns = holeCenters(STAMP_WIDTH, radius, spacing);
-  const rows = holeCenters(STAMP_HEIGHT, radius, spacing);
+  const columns = notchCenters(STAMP_WIDTH, radius, spacing, tooth);
+  const rows = notchCenters(STAMP_HEIGHT, radius, spacing, tooth);
   const commands = [`M ${point(CORNER_RADIUS, 0)}`];
 
   for (const x of columns) {
@@ -84,118 +79,52 @@ function plain(radius: number) {
   ].join(" ");
 }
 
-function inwardNormal([x1, y1, x2, y2]: (typeof SIDES)[number]) {
-  const length = Math.hypot(x2 - x1, y2 - y1);
+function wavy(depth: number) {
+  const waveLength = depth * WAVE_LENGTH_PER_DEPTH;
+  const radius = waveLength * WAVE_CORNER_PER_LENGTH;
+  const corner = `A ${radius} ${radius} 0 0 1`;
+  const sides = [
+    { from: [radius, 0], to: [STAMP_WIDTH - radius, 0], arcTo: [STAMP_WIDTH, radius] },
+    { from: [STAMP_WIDTH, radius], to: [STAMP_WIDTH, STAMP_HEIGHT - radius], arcTo: [STAMP_WIDTH - radius, STAMP_HEIGHT] },
+    { from: [STAMP_WIDTH - radius, STAMP_HEIGHT], to: [radius, STAMP_HEIGHT], arcTo: [0, STAMP_HEIGHT - radius] },
+    { from: [0, STAMP_HEIGHT - radius], to: [0, radius], arcTo: [radius, 0] },
+  ] as const;
+  const commands = [`M ${point(radius, 0)}`];
 
-  return { x: -(y2 - y1) / length, y: (x2 - x1) / length };
-}
-
-function traceInward(
-  step: number,
-  cornerClearance: number,
-  depthAt: (along: number, side: Side) => number,
-) {
-  const points: string[] = [];
-  let start = 0;
-
-  SIDES.forEach((side, index) => {
-    const [x1, y1, x2, y2] = side;
+  for (const { from, to, arcTo } of sides) {
+    const [x1, y1] = from;
+    const [x2, y2] = to;
     const length = Math.hypot(x2 - x1, y2 - y1);
-    const count = Math.round(length / step);
-    const normal = inwardNormal(side);
-    const previous = inwardNormal(SIDES[(index + SIDES.length - 1) % SIDES.length]!);
-    const cornerDepth = depthAt(0, { index, length, start });
+    const waves = Math.max(1, Math.round(length / waveLength));
+    const steps = Math.round(length / WAVE_SAMPLE_STEP);
+    const normalX = -(y2 - y1) / length;
+    const normalY = (x2 - x1) / length;
 
-    points.push(
-      point(
-        x1 + (normal.x + previous.x) * cornerDepth,
-        y1 + (normal.y + previous.y) * cornerDepth,
-      ),
-    );
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const offset = (depth * (1 - Math.cos(2 * Math.PI * waves * t))) / 2;
 
-    for (let i = 1; i < count; i++) {
-      const along = (i / count) * length;
-
-      if (along < cornerClearance || along > length - cornerClearance) {
-        continue;
-      }
-
-      const depth = depthAt(along, { index, length, start });
-
-      points.push(
-        point(x1 + (x2 - x1) * (along / length) + normal.x * depth, y1 + (y2 - y1) * (along / length) + normal.y * depth),
-      );
+      commands.push(`L ${point(x1 + (x2 - x1) * t + normalX * offset, y1 + (y2 - y1) * t + normalY * offset)}`);
     }
 
-    start += length;
-  });
+    commands.push(`${corner} ${point(arcTo[0], arcTo[1])}`);
+  }
 
-  return `M ${points.join(" L ")} Z`;
-}
+  commands.push("Z");
 
-function wavy(depth: number, waveLength: number) {
-  return traceInward(2, 0, (along, side) => {
-    const waves = Math.max(1, Math.round(side.length / waveLength));
-
-    return (depth * (1 - Math.cos((2 * Math.PI * waves * along) / side.length))) / 2;
-  });
-}
-
-function seededRandom(seed: number) {
-  let state = seed * 2654435761;
-
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function loopNoise(period: number, random: () => number) {
-  const count = Math.max(3, Math.round(PERIMETER / period));
-  const knots = Array.from({ length: count }, random);
-
-  return (position: number) => {
-    const scaled = (position / PERIMETER) * count;
-    const index = Math.floor(scaled);
-    const blend = (1 - Math.cos((scaled - index) * Math.PI)) / 2;
-
-    return knots[index % count]! * (1 - blend) + knots[(index + 1) % count]! * blend;
-  };
-}
-
-function deckle(roughness: number, grain: number, variation: number) {
-  const random = seededRandom(variation);
-  const swell = loopNoise(grain * 3, random);
-  const tear = loopNoise(grain, random);
-  const fibre = loopNoise(grain / 3, random);
-
-  return traceInward(1.5, roughness, (along, side) => {
-    const position = side.start + along;
-
-    return roughness * (0.55 * swell(position) + 0.3 * tear(position) + 0.15 * fibre(position));
-  });
+  return commands.join(" ");
 }
 
 export function buildEdge(kind: string, values: Values): Edge {
-  const value = (name: string) => Number(values[name]);
+  const size = Number(Object.values(values)[0]);
 
   if (kind === "plain") {
-    return { path: plain(value("cornerRadius")), inset: 0 };
+    return { path: plain(size), inset: 0 };
   }
 
   if (kind === "wavy") {
-    return { path: wavy(value("depth"), value("waveLength")), inset: value("depth") };
+    return { path: wavy(size), inset: size };
   }
 
-  if (kind === "deckle") {
-    return {
-      path: deckle(value("roughness"), value("grain"), value("variation")),
-      inset: value("roughness"),
-    };
-  }
-
-  return { path: perforated(value("holeSize"), value("spacing")), inset: value("holeSize") };
+  return { path: perforated(size), inset: size };
 }
