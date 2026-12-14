@@ -15,8 +15,8 @@ import {
   type Ref,
 } from "react";
 import { Group, Layer, Stage } from "react-konva";
-import { setEdgeInset } from "@/lib/stamp-outline-path";
-import { useExploration } from "@/lab/use-exploration";
+import { setEdgeGeometry } from "@/lib/stamp-outline-path";
+import { useEdge } from "@/lab/stamp-edge/edge-store";
 import { buildEdge } from "@/lab/stamp-edge/edge-paths";
 import { StampEdge } from "@/components/stamp-edge/stamp-edge";
 import { VisuallyHidden } from "@/ui/visually-hidden";
@@ -77,10 +77,10 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
   const inlineInstructionsId = useId();
   const scale = useStampScale(canvasRef);
   const fontStatus = useEditorFont();
-  const exploration = useExploration("stamp-edge");
-  const edge = useMemo(() => buildEdge(exploration.current, exploration.values), [exploration.current, JSON.stringify(exploration.values)]);
+  const edgeChoice = useEdge();
+  const edge = useMemo(() => buildEdge(edgeChoice.kind, edgeChoice.sizes[edgeChoice.kind]), [edgeChoice]);
   const edgeShape = useMemo(() => new Path2D(edge.path), [edge.path]);
-  setEdgeInset(edge.inset);
+  setEdgeGeometry(edge.inset, edge.corner);
 
   function clipToStampOutline(): ClipFuncOutput {
     return [edgeShape];

@@ -5,6 +5,7 @@ const STAMP_NOTCH_SPACING = 30;
 const DEFAULT_NOTCH_RADIUS = STAMP_NOTCH_RADIUS;
 const STAMP_CORNER_TOOTH_LENGTH = 15;
 const STAMP_CORNER_RADIUS = 6;
+export let STAMP_EDGE_CORNER = STAMP_CORNER_RADIUS;
 
 const NOTCH_ARC = `A ${DEFAULT_NOTCH_RADIUS} ${DEFAULT_NOTCH_RADIUS} 0 0 0`;
 const CORNER_ARC = `A ${STAMP_CORNER_RADIUS} ${STAMP_CORNER_RADIUS} 0 0 1`;
@@ -81,6 +82,7 @@ function buildStampOutlinePath() {
 
 export const STAMP_OUTLINE_PATH = buildStampOutlinePath();
 
-export function setEdgeInset(inset: number) {
+export function setEdgeGeometry(inset: number, corner: number) {
   STAMP_NOTCH_RADIUS = inset;
+  STAMP_EDGE_CORNER = corner;
 }

@@ -1,41 +1,39 @@
+import type { ReactNode } from "react";
 import { IconChoiceGroup, type IconChoiceOption } from "@/ui/icon-choice-group";
 import { Slider } from "@/ui/slider";
-import { chooseOption, setValue } from "../lab-store";
-import { useExplorationState } from "../use-exploration";
 import styles from "./edge-controls.module.css";
 import { PerforatedEdgeIcon, PlainEdgeIcon, WavyEdgeIcon } from "./edge-icons";
+import { chooseEdge, setEdgeSize, useEdge } from "./edge-store";
+import { EDGE_KINDS, EDGE_TYPES, type EdgeKind } from "./edge-types";
 
-const EXPLORATION_ID = "stamp-edge";
+const EDGE_ICONS: Record<EdgeKind, ReactNode> = {
+  perforated: <PerforatedEdgeIcon />,
+  plain: <PlainEdgeIcon />,
+  wavy: <WavyEdgeIcon />,
+};
 
-const EDGE_CHOICES: IconChoiceOption<string>[] = [
-  { id: "perforated", label: "Perforated", icon: <PerforatedEdgeIcon /> },
-  { id: "plain", label: "Plain", icon: <PlainEdgeIcon /> },
-  { id: "wavy", label: "Wavy", icon: <WavyEdgeIcon /> },
-];
+const EDGE_CHOICES: IconChoiceOption<EdgeKind>[] = EDGE_KINDS.map((kind) => ({
+  id: kind,
+  label: EDGE_TYPES[kind].label,
+  icon: EDGE_ICONS[kind],
+}));
 
 export function EdgeControls() {
-  const edge = useExplorationState(EXPLORATION_ID);
-  const [name, control] = Object.entries(edge.controls)[0]!;
+  const edge = useEdge();
+  const type = EDGE_TYPES[edge.kind];
 
   return (
     <div className={styles.controls}>
-      <IconChoiceGroup
-        label="Edge type"
-        options={EDGE_CHOICES}
-        selectedId={edge.current}
-        onSelect={(id) => chooseOption(EXPLORATION_ID, id)}
+      <IconChoiceGroup label="Edge type" options={EDGE_CHOICES} selectedId={edge.kind} onSelect={chooseEdge} />
+      <Slider
+        key={edge.kind}
+        label={type.sizeLabel}
+        value={edge.sizes[edge.kind]}
+        minValue={type.min}
+        maxValue={type.max}
+        step={1}
+        onChange={setEdgeSize}
       />
-      {control.kind === "range" && (
-        <Slider
-          key={edge.current}
-          label={control.label}
-          value={Number(edge.values[name])}
-          minValue={control.min}
-          maxValue={control.max}
-          step={control.step}
-          onChange={(value) => setValue(EXPLORATION_ID, edge.valuesKey, name, value, control.default)}
-        />
-      )}
     </div>
   );
 }

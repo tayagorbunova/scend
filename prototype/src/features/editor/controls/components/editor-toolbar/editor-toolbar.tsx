@@ -6,6 +6,7 @@ import { PopoverTrigger } from "@/ui/popover";
 import { Toolbar } from "@/ui/toolbar";
 import { EdgeControls } from "@/lab/stamp-edge/edge-controls";
 import { FrameIcon } from "@/lab/stamp-edge/frame-icon";
+import { useEdgeFixture } from "@/lab/stamp-edge/use-edge-fixture";
 import type { PhotoUpload } from "../../../photos/hooks/use-photo-upload";
 import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
 import { BorderControls } from "../border-controls/border-controls";
@@ -22,6 +23,7 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
   const textCount = useEditorStore((state) => state.texts.length);
   const { addText } = useEditorActions();
   const toolbarRef = useRef<HTMLDivElement>(null);
+  const edgeFixture = useEdgeFixture();
 
   return (
     <Toolbar ref={toolbarRef} label="Stamp tools">
@@ -49,8 +51,10 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
         <EffectsControls />
       </PopoverTrigger>
       <PopoverTrigger
+        key={edgeFixture.key}
         triggerRef={toolbarRef}
         title="Edge"
+        defaultOpen={edgeFixture.isPanelOpen}
         trigger={
           <IconButton variant="ghost" label="Edge" tooltipPlacement="top">
             <BorderIcon />

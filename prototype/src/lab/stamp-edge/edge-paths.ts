@@ -1,7 +1,7 @@
 import { STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
-import type { Values } from "../types";
+import type { EdgeKind } from "./edge-types";
 
-export type Edge = { path: string; inset: number };
+export type Edge = { path: string; inset: number; corner: number };
 
 const CORNER_RADIUS = 6;
 const NOTCH_SPACING_PER_RADIUS = 3;
@@ -61,8 +61,11 @@ function perforated(radius: number) {
   return commands.join(" ");
 }
 
-function plain(radius: number) {
-  const r = Math.min(radius, STAMP_WIDTH / 2);
+function waveCorner(depth: number) {
+  return depth * WAVE_LENGTH_PER_DEPTH * WAVE_CORNER_PER_LENGTH;
+}
+
+function plain(r: number) {
   const corner = `A ${r} ${r} 0 0 1`;
 
   return [
@@ -81,7 +84,7 @@ function plain(radius: number) {
 
 function wavy(depth: number) {
   const waveLength = depth * WAVE_LENGTH_PER_DEPTH;
-  const radius = waveLength * WAVE_CORNER_PER_LENGTH;
+  const radius = waveCorner(depth);
   const corner = `A ${radius} ${radius} 0 0 1`;
   const sides = [
     { from: [radius, 0], to: [STAMP_WIDTH - radius, 0], arcTo: [STAMP_WIDTH, radius] },
@@ -115,16 +118,16 @@ function wavy(depth: number) {
   return commands.join(" ");
 }
 
-export function buildEdge(kind: string, values: Values): Edge {
-  const size = Number(Object.values(values)[0]);
-
+export function buildEdge(kind: EdgeKind, size: number): Edge {
   if (kind === "plain") {
-    return { path: plain(size), inset: 0 };
+    const radius = Math.min(size, STAMP_WIDTH / 2);
+
+    return { path: plain(radius), inset: 0, corner: radius };
   }
 
   if (kind === "wavy") {
-    return { path: wavy(size), inset: size };
+    return { path: wavy(size), inset: size, corner: waveCorner(size) };
   }
 
-  return { path: perforated(size), inset: size };
+  return { path: perforated(size), inset: size, corner: CORNER_RADIUS };
 }
