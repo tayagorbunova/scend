@@ -2,6 +2,7 @@ import { IconChoiceGroup, type IconChoiceOption } from "@/ui/icon-choice-group";
 import { Slider } from "@/ui/slider";
 import { chooseOption, setValue } from "../lab-store";
 import { useExplorationState } from "../use-exploration";
+import styles from "./edge-controls.module.css";
 import { PerforatedEdgeIcon, PlainEdgeIcon, WavyEdgeIcon } from "./edge-icons";
 
 const EXPLORATION_ID = "stamp-edge";
@@ -17,7 +18,7 @@ export function EdgeControls() {
   const [name, control] = Object.entries(edge.controls)[0]!;
 
   return (
-    <>
+    <div className={styles.controls}>
       <IconChoiceGroup
         label="Edge type"
         options={EDGE_CHOICES}
@@ -35,6 +36,6 @@ export function EdgeControls() {
           onChange={(value) => setValue(EXPLORATION_ID, edge.valuesKey, name, value, control.default)}
         />
       )}
-    </>
+    </div>
   );
 }
