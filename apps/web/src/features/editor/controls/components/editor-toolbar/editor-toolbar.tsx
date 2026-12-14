@@ -26,6 +26,7 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
     <Toolbar ref={toolbarRef} label="Stamp tools">
       <PopoverTrigger
         triggerRef={toolbarRef}
+        isNonModal
         title="Layers"
         isFullBleed
         trigger={
@@ -38,6 +39,7 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
       </PopoverTrigger>
       <PopoverTrigger
         triggerRef={toolbarRef}
+        isNonModal
         title="Effects"
         trigger={
           <IconButton variant="ghost" label="Effects" tooltipPlacement="top">
@@ -49,6 +51,7 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
       </PopoverTrigger>
       <PopoverTrigger
         triggerRef={toolbarRef}
+        isNonModal
         title="Edge"
         trigger={
           <IconButton variant="ghost" label="Edge" tooltipPlacement="top">
@@ -60,6 +63,7 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
       </PopoverTrigger>
       <PopoverTrigger
         triggerRef={toolbarRef}
+        isNonModal
         trigger={
           <IconButton variant="ghost" label="Frame" tooltipPlacement="top">
             <FrameIcon />
@@ -79,6 +83,7 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
       </IconButton>
       <PopoverTrigger
         triggerRef={toolbarRef}
+        isNonModal
         title="Images"
         titleAction={<AddImageButton upload={photoUpload} />}
         trigger={

@@ -1,11 +1,22 @@
 "use client";
 
-import type { PropsWithChildren, ReactNode, RefObject } from "react";
+import {
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  type PropsWithChildren,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import {
   Dialog as AriaDialog,
   DialogTrigger,
   Heading,
+  OverlayTriggerStateContext,
   Popover as AriaPopover,
+  PopoverContext,
+  useSlottedContext,
   type PopoverProps as AriaPopoverProps,
 } from "react-aria-components";
 import { OVERLAY_OFFSET } from "./overlay-offset";
@@ -21,7 +32,10 @@ type PopoverTriggerProps = PropsWithChildren<{
   titleAction?: ReactNode;
   placement?: PopoverPlacement;
   isFullBleed?: boolean;
+  isNonModal?: boolean;
 }>;
+
+type PopoverPanelProps = Omit<PopoverTriggerProps, "trigger">;
 
 export function PopoverTitle({ children }: PropsWithChildren) {
   return (
@@ -31,34 +45,68 @@ export function PopoverTitle({ children }: PropsWithChildren) {
   );
 }
 
-export function PopoverTrigger({
-  trigger,
+function PopoverPanel({
   triggerRef,
   title,
   titleAction,
   placement = "top start",
   isFullBleed = false,
+  isNonModal = false,
   children,
-}: PopoverTriggerProps) {
+}: PopoverPanelProps) {
+  const popoverRef = useRef<HTMLElement>(null);
+  const ownTriggerRef = useSlottedContext(PopoverContext)?.triggerRef;
+  const state = useContext(OverlayTriggerStateContext);
+  const isOpen = state?.isOpen ?? false;
+
+  function isOutside(element: Element) {
+    return !popoverRef.current?.contains(element) && !ownTriggerRef?.current?.contains(element);
+  }
+
+  const closeOnPressOutside = useEffectEvent((event: PointerEvent) => {
+    if (event.target instanceof Element && isOutside(event.target)) {
+      state?.close();
+    }
+  });
+
+  useEffect(() => {
+    if (!isNonModal || !isOpen) {
+      return;
+    }
+
+    document.addEventListener("pointerdown", closeOnPressOutside, true);
+
+    return () => document.removeEventListener("pointerdown", closeOnPressOutside, true);
+  }, [isNonModal, isOpen]);
+
+  return (
+    <AriaPopover
+      ref={popoverRef}
+      triggerRef={triggerRef}
+      isNonModal={isNonModal}
+      shouldCloseOnInteractOutside={isOutside}
+      placement={placement}
+      offset={OVERLAY_OFFSET}
+      className={`${surfaceStyles.surface} ${styles.panel}`}
+    >
+      <AriaDialog className={styles.dialog} data-full-bleed={isFullBleed || undefined}>
+        {title && (
+          <div className={styles.header}>
+            <PopoverTitle>{title}</PopoverTitle>
+            {titleAction}
+          </div>
+        )}
+        {children}
+      </AriaDialog>
+    </AriaPopover>
+  );
+}
+
+export function PopoverTrigger({ trigger, ...panelProps }: PopoverTriggerProps) {
   return (
     <DialogTrigger>
       {trigger}
-      <AriaPopover
-        triggerRef={triggerRef}
-        placement={placement}
-        offset={OVERLAY_OFFSET}
-        className={`${surfaceStyles.surface} ${styles.panel}`}
-      >
-        <AriaDialog className={styles.dialog} data-full-bleed={isFullBleed || undefined}>
-          {title && (
-            <div className={styles.header}>
-              <PopoverTitle>{title}</PopoverTitle>
-              {titleAction}
-            </div>
-          )}
-          {children}
-        </AriaDialog>
-      </AriaPopover>
+      <PopoverPanel {...panelProps} />
     </DialogTrigger>
   );
 }
