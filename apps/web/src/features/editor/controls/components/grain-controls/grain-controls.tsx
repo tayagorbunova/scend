@@ -1,13 +1,13 @@
 import { Slider } from "@/ui/slider";
 import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
 
-export function EffectsControls() {
+export function GrainControls() {
   const noise = useEditorStore((state) => state.noise);
   const { setNoise } = useEditorActions();
 
   return (
     <Slider
-      label="Noise"
+      label="Amount"
       value={noise}
       minValue={0}
       maxValue={1}
