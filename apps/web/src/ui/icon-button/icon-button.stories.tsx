@@ -17,7 +17,7 @@ const meta = {
   argTypes: {
     variant: {
       control: "inline-radio",
-      options: ["tertiary", "brand", "danger", "ghost", "overlay", "paper", "paper-danger"],
+      options: ["tertiary", "brand", "ghost", "overlay", "paper", "paper-danger"],
     },
     size: { control: "inline-radio", options: ["md", "sm", "xs", "key"] },
     iconSize: { control: "inline-radio", options: ["md", "lg"] },
@@ -58,9 +58,6 @@ export const States: Story = {
         <CheckIcon />
       </IconButton>
       <IconButton label="Save" variant="brand">
-        <CheckIcon />
-      </IconButton>
-      <IconButton label="Save" variant="danger">
         <CheckIcon />
       </IconButton>
       <IconButton label="Save" variant="ghost">
@@ -151,14 +148,6 @@ export const BrandHovered: Story = {
   },
 };
 
-export const DangerHovered: Story = {
-  tags: TEST_ONLY,
-  args: { variant: "danger" },
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.hover(canvas.getByRole("button"));
-  },
-};
-
 export const GhostFocusVisible: Story = {
   tags: TEST_ONLY,
   args: { variant: "ghost" },
@@ -194,6 +183,14 @@ export const OverlayFocusVisible: Story = {
 export const PaperHovered: Story = {
   tags: TEST_ONLY,
   args: { variant: "paper", size: "key", label: "Edit stamp", children: <PencilIcon /> },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.hover(canvas.getByRole("button"));
+  },
+};
+
+export const PaperDangerHovered: Story = {
+  tags: TEST_ONLY,
+  args: { variant: "paper-danger", size: "key", label: "Delete stamp", children: <BinIcon /> },
   play: async ({ canvas, userEvent }) => {
     await userEvent.hover(canvas.getByRole("button"));
   },

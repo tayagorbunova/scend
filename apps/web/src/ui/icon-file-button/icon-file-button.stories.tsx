@@ -16,7 +16,7 @@ const meta = {
     onSelect: fn(),
   },
   argTypes: {
-    variant: { control: "inline-radio", options: ["tertiary", "brand", "danger", "ghost"] },
+    variant: { control: "inline-radio", options: ["tertiary", "brand", "ghost"] },
     isDisabled: { control: "boolean" },
     allowsMultiple: { control: "boolean" },
   },

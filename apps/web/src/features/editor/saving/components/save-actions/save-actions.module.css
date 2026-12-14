@@ -1,4 +1,6 @@
 .actions {
+  --icon-button-edge: var(--color-border-divider);
+
   display: flex;
   flex-wrap: wrap;
   align-items: center;

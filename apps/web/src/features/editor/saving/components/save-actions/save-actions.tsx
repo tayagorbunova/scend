@@ -134,7 +134,6 @@ export function SaveActions({
         <DeleteStampButton
           id={editedStamp.stamp.id}
           deletion={getDeletion(editedStamp.stamp.id)}
-          variant="plain"
           placement="left bottom"
         />
       )}

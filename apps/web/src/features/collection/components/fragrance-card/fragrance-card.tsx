@@ -75,7 +75,8 @@ export function FragranceCard({ stamp, children }: FragranceCardProps) {
           <DeleteStampButton
             id={stamp.id}
             deletion={deletion}
-            variant="paper"
+            size="key"
+            tooltipPlacement="bottom"
             placement="bottom end"
           />
         </div>
