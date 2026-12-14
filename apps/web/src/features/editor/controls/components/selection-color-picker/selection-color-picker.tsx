@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { ColorPicker } from "@/ui/color-picker";
 import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
 import { selectSelectedText } from "../../../state/editor-selectors";
-import styles from "./selection-color-picker.module.css";
+import panelStyles from "../../styles/side-panel.module.css";
 
 export function SelectionColorPicker() {
   const selectedText = useEditorStore(selectSelectedText);
@@ -17,7 +17,7 @@ export function SelectionColorPicker() {
   }
 
   return (
-    <div ref={panelRef} className={styles.panel}>
+    <div ref={panelRef} className={panelStyles.panel}>
       {selectedText && (
         <ColorPicker
           key="text"

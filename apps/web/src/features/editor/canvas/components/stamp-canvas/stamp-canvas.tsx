@@ -21,7 +21,7 @@ import { exportStampPicture } from "../../../saving/helpers/export-stamp-picture
 import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
 import { selectIsEditingText, selectSelectedText } from "../../../state/editor-selectors";
 import { getStampEdge } from "../../../helpers/edge-choice";
-import { getContentTransform } from "../../../helpers/frame-layout";
+import { getContentTransform, getPictureCentre } from "../../../helpers/frame-layout";
 import { getLayerStack } from "../../../helpers/layer-stack";
 import type { EditorPhoto, StampLayer, StampText } from "../../../types/editor-state";
 import { CanvasBackground } from "../canvas-background/canvas-background";
@@ -29,12 +29,18 @@ import { CanvasFrame } from "../canvas-frame/canvas-frame";
 import { CanvasPhoto } from "../canvas-photo/canvas-photo";
 import { CanvasText } from "../canvas-text/canvas-text";
 import { CaptionHandle } from "../caption-handle/caption-handle";
-import { getKeyboardCommand } from "./get-keyboard-command";
+import { getBottleBounds } from "./bottle-bounds";
+import { describeAlignment } from "./describe-alignment";
+import { getKeyboardCommand, isMoveKey } from "./get-keyboard-command";
+import { getGridInk } from "./grid-ink";
 import { getPhotoNodeId, getSelectionBox, getTextNodeId } from "./get-selection-box";
 import { InlineTextEditor, type EditFinish } from "../inline-text-editor/inline-text-editor";
 import { isCanvasReady } from "./is-canvas-ready";
 import { SelectionTransformer } from "../selection-transformer/selection-transformer";
 import { useEditorFont } from "../../../hooks/use-editor-font";
+import { useIsGridShown } from "../../../hooks/use-is-grid-shown";
+import { StampGrid } from "../stamp-grid/stamp-grid";
+import { useAlignmentGuide } from "./use-alignment-guide";
 import { useImages } from "./use-images";
 import { useStampScale } from "./use-stamp-scale";
 import styles from "./stamp-canvas.module.css";
@@ -75,14 +81,30 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
   const inlineInstructionsId = useId();
   const scale = useStampScale(canvasRef);
   const fontStatus = useEditorFont();
+  const isGridShown = useIsGridShown();
   const edge = getStampEdge(state.edge);
   const content = getContentTransform(state.frame, edge);
+  const centre = getPictureCentre(state.frame, edge);
   const contentPlacement = {
     x: content.x,
     y: content.y,
     scaleX: content.scale,
     scaleY: content.scale,
   };
+  const selectionBox = getSelectionBox(state);
+  const alignmentGuide = useAlignmentGuide({
+    stampRef,
+    itemNodeIds: [
+      ...state.photos.map((photo) => getPhotoNodeId(photo.id)),
+      ...state.texts.map((text) => getTextNodeId(text.id)),
+    ],
+    centre,
+    contentScale: content.scale,
+  });
+  const alignmentMessage =
+    alignmentGuide.guide?.via === "keyboard"
+      ? describeAlignment(alignmentGuide.guide.alignment, state)
+      : "";
 
   function clipToStampOutline(): ClipFuncOutput {
     return [new Path2D(getStampOutlinePath(edge))];
@@ -95,6 +117,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
       return;
     }
 
+    getBottleBounds(image);
     actions.measurePhoto(photo.id, {
       width: image.naturalWidth,
       height: image.naturalHeight,
@@ -120,7 +143,13 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
 
     if (command) {
       event.preventDefault();
-      command(actions);
+
+      if (selectionBox && isMoveKey(event.key)) {
+        alignmentGuide.moveWithGuide(selectionBox.nodeId, () => command(actions));
+      } else {
+        command(actions);
+        alignmentGuide.hideGuide();
+      }
     }
   }
 
@@ -128,7 +157,6 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
     state.photos.map((photo) => photo.url),
     handlePhotoLoad,
   );
-  const selectionBox = getSelectionBox(state);
   const editingText = selectIsEditingText(state) ? selectSelectedText(state) : undefined;
   const loads = { font: fontStatus, photos: photoImages.map((image) => image.status) };
   const isReady = scale !== null && isCanvasReady(loads);
@@ -204,6 +232,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
     <div className={styles.area}>
       <VisuallyHidden id={instructionsId}>{CANVAS_INSTRUCTIONS}</VisuallyHidden>
       <VisuallyHidden id={inlineInstructionsId}>{INLINE_TEXT_INSTRUCTIONS}</VisuallyHidden>
+      <VisuallyHidden role="status">{alignmentMessage}</VisuallyHidden>
       <div
         ref={canvasRef}
         className={styles.canvas}
@@ -222,6 +251,8 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
             scaleY={scale}
             onMouseDown={handleStagePress}
             onTouchStart={handleStagePress}
+            onDragMove={alignmentGuide.handleDragMove}
+            onDragEnd={alignmentGuide.hideGuide}
           >
             <Layer>
               <Group ref={stampRef} clipFunc={clipToStampOutline}>
@@ -232,6 +263,14 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
                 />
                 {getLayerStack(state).map((layer) => renderLayer(layer, scale))}
               </Group>
+              {isGridShown && (
+                <StampGrid
+                  ink={getGridInk(state.backgroundColor)}
+                  centre={centre}
+                  alignment={alignmentGuide.guide?.alignment ?? null}
+                  clipFunc={clipToStampOutline}
+                />
+              )}
               {isReady && state.frame?.kind === "caption" && (
                 <CaptionHandle frame={state.frame} edge={edge} scale={scale} />
               )}

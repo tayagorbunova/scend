@@ -73,6 +73,11 @@ Non-obvious decisions behind the code, moved here from code comments on 21 Novem
 - `add-fragrance-form.tsx`: the success handler is passed to `mutate`, because [a mutate callback doesn't run once the form has closed](https://tanstack.com/query/v5/docs/framework/react/guides/mutations#mutation-side-effects), so a late add can't replace the user's pick.
 - `lib/stamp-outline.ts`: the wave's length (34/7 of its depth), its corner (half a wave) and every type's size limits (`EDGE_SIZE_LIMITS` in the contracts) were picked by eye in the stamp-edge prototype. A perforated edge at notch size 10 draws exactly the outline every stamp had before edges existed, so stamps saved before then look the same.
 - `failed-stamp-picture.tsx`, `STAMP_TINT_PERCENT = 15`, measured: at 15% the error red keeps 4.5:1 contrast on every stamp colour down to `#2b2b2b`.
+- `bottle-bounds.ts`, measured in the editor-grid prototype on 14 December 2026: scanning a copy at most 1024 px on its long side (`MAX_SAMPLE_SIDE`) takes 6–12 ms per photo, or 21–37 ms for the first one after a page load, and finds the bottle's edges within about half a stamp unit. `stamp-canvas.tsx` measures each photo when it loads, so the first drag doesn't wait for it. `MIN_ALPHA = 26`, about 10% opacity, ignores the faint halo that background removal leaves.
+- `alignment.ts`, `SNAP_DISTANCE = 4`: counted in screen pixels, so snapping feels the same at every canvas size. Picked in the editor-grid prototype.
+- `use-alignment-guide.ts`: hints match within half an arrow step (`MOVE_STEP / 2`), so only the position nearest the line lights up. An arrow move is applied with `flushSync`, because react-konva updates the canvas nodes during React's commit; the moved node can then be measured in the same key press.
+- `stamp-grid.tsx`, `CELL = 35`: picked by eye in the editor-grid prototype. Cells count out from the centre, so the centre lines are always grid lines.
+- `grid-ink.ts`, `LIGHT_FROM = 150` (brightness out of 255): picked in the editor-grid prototype. It doesn't reuse the collection's `isLightColour`, which marks only very light stamps and would put white lines on mid greys.
 
 ### Diary
 

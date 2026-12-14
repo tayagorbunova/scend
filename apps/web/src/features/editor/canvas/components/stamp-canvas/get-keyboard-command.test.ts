@@ -107,8 +107,8 @@ describe("getKeyboardCommand", () => {
   });
 
   it.each([
-    { key: "ArrowLeft", placement: { x: 205, y: 300 } },
-    { key: "ArrowDown", placement: { x: 210, y: 305 } },
+    { key: "ArrowLeft", placement: { x: 209, y: 300 } },
+    { key: "ArrowDown", placement: { x: 210, y: 301 } },
     { key: "+", placement: { scaleX: 1.05 } },
     { key: "=", placement: { scaleX: 1.05 } },
     { key: "-", placement: { scaleX: 1 / 1.05 } },

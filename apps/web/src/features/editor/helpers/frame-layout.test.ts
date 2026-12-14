@@ -1,6 +1,6 @@
 import { STAMP_HEIGHT } from "@scend/contracts";
 import { describe, expect, it } from "vitest";
-import { getFrameWindow, getWindowCorner } from "./frame-layout";
+import { getFrameWindow, getPictureCentre, getWindowCorner } from "./frame-layout";
 
 const EVEN_FRAME = {
   kind: "even",
@@ -39,5 +39,13 @@ describe("getFrameWindow", () => {
 describe("getWindowCorner", () => {
   it("a frame's window corners follow a rounded plain edge", () => {
     expect(getWindowCorner(EVEN_FRAME, { kind: "plain", size: 60 })).toBe(40);
+  });
+});
+
+describe("getPictureCentre", () => {
+  it("the centre of a caption-framed stamp is the middle of its picture window", () => {
+    const captionFrame = { ...EVEN_FRAME, kind: "caption" } as const;
+
+    expect(getPictureCentre(captionFrame, { kind: "plain", size: 0 })).toEqual({ x: 210, y: 235 });
   });
 });

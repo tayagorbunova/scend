@@ -10,6 +10,7 @@ export { EdgeIcon } from "./edge-icon";
 export { EffectIcon } from "./effect-icon";
 export { EvenFrameIcon } from "./even-frame-icon";
 export { FrameIcon } from "./frame-icon";
+export { GridIcon } from "./grid-icon";
 export { GripIcon } from "./grip-icon";
 export { ImageIcon } from "./image-icon";
 export { InfoIcon } from "./info-icon";

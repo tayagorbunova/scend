@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode, Ref } from "react";
+import type { PropsWithChildren, Ref } from "react";
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from "react-aria-components";
 import { Spinner } from "../spinner";
 import { TooltipTrigger, type TooltipPlacement } from "../tooltip-trigger";
@@ -8,15 +8,15 @@ import styles from "./icon-button.module.css";
 
 const PENDING_LABEL = "Pending";
 
-type IconButtonProps = Pick<AriaButtonProps, "isDisabled" | "isPending" | "onPress"> & {
-  ref?: Ref<HTMLButtonElement>;
-  label: string;
-  variant?: "tertiary" | "brand" | "ghost" | "overlay" | "paper" | "paper-danger";
-  size?: "md" | "sm" | "xs" | "key";
-  iconSize?: "md" | "lg";
-  tooltipPlacement?: TooltipPlacement;
-  children: ReactNode;
-};
+type IconButtonProps = Pick<AriaButtonProps, "isDisabled" | "isPending" | "onPress"> &
+  PropsWithChildren<{
+    ref?: Ref<HTMLButtonElement>;
+    label: string;
+    variant?: "tertiary" | "brand" | "ghost" | "overlay" | "paper" | "paper-danger";
+    size?: "md" | "sm" | "xs" | "key";
+    iconSize?: "md" | "lg";
+    tooltipPlacement?: TooltipPlacement;
+  }>;
 
 export function IconButton({
   ref,
