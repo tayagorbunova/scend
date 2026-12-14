@@ -1,4 +1,3 @@
-import { TEXT_BOX_WIDTH } from "../../../constants/text-box";
 import { getFittedPhotoSize } from "../../../helpers/fit-photo";
 import {
   getPhotoScaleLimits,
@@ -14,7 +13,6 @@ import type { EditorPhoto, EditorState, StampText } from "../../../types/editor-
 
 type SelectionBox = {
   nodeId: string;
-  baseWidth: number;
   limits: ScaleLimits;
 };
 
@@ -36,7 +34,6 @@ export function getSelectionBox(state: EditorState): SelectionBox | null {
   if (text) {
     return {
       nodeId: getTextNodeId(text.id),
-      baseWidth: TEXT_BOX_WIDTH,
       limits: getTextScaleLimits(text.fontSize),
     };
   }
@@ -44,12 +41,9 @@ export function getSelectionBox(state: EditorState): SelectionBox | null {
   const photo = selectSelectedPhoto(state);
 
   if (photo?.naturalSize) {
-    const fittedSize = getFittedPhotoSize(photo.naturalSize);
-
     return {
       nodeId: getPhotoNodeId(photo.id),
-      baseWidth: fittedSize.width,
-      limits: getPhotoScaleLimits(fittedSize),
+      limits: getPhotoScaleLimits(getFittedPhotoSize(photo.naturalSize)),
     };
   }
 

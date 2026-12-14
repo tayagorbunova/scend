@@ -8,17 +8,11 @@ const CORNER_ANCHORS = ["top-left", "top-right", "bottom-left", "bottom-right"];
 
 type SelectionTransformerProps = {
   nodeId: string;
-  baseWidth: number;
   limits: ScaleLimits;
   scale: number;
 };
 
-export function SelectionTransformer({
-  nodeId,
-  baseWidth,
-  limits,
-  scale,
-}: SelectionTransformerProps) {
+export function SelectionTransformer({ nodeId, limits, scale }: SelectionTransformerProps) {
   const transformerRef = useRef<Konva.Transformer>(null);
 
   useEffect(() => {
@@ -39,7 +33,13 @@ export function SelectionTransformer({
   }, [nodeId]);
 
   function keepWithinLimits(oldBox: Box, newBox: Box) {
-    return isWithinScaleLimits(newBox.width / (baseWidth * scale), limits) ? newBox : oldBox;
+    const [node] = transformerRef.current?.nodes() ?? [];
+
+    if (!node) {
+      return oldBox;
+    }
+
+    return isWithinScaleLimits(newBox.width / (node.width() * scale), limits) ? newBox : oldBox;
   }
 
   return (

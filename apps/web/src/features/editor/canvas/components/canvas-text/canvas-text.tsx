@@ -3,7 +3,8 @@ import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect, useRef } from "react";
 import { Text as KonvaText } from "react-konva";
 import { fraunces } from "@/styles/fonts";
-import { TEXT_BOX_WIDTH, TEXT_LINE_HEIGHT, TEXT_PADDING } from "../../../constants/text-box";
+import { TEXT_LINE_HEIGHT, TEXT_PADDING, TEXT_WRAP_WIDTH } from "../../../constants/text-box";
+import { measureText } from "../../../helpers/measure-text";
 import type { EditorState, StampText } from "../../../types/editor-state";
 import type { ElementTransform } from "../../../types/element-transform";
 import { cacheNode } from "../../helpers/cache-node";
@@ -19,6 +20,15 @@ type CanvasTextProps = Pick<EditorState, "noise"> & {
   onEdit: () => void;
   onPlace: (transform: ElementTransform) => void;
 };
+
+function getBoxWidth(text: StampText) {
+  const { widestLine } = measureText(text.text, text.fontSize);
+
+  return Math.min(
+    Math.ceil(Math.max(widestLine, text.fontSize)) + 2 * TEXT_PADDING,
+    TEXT_WRAP_WIDTH,
+  );
+}
 
 export function CanvasText({
   nodeId,
@@ -63,7 +73,7 @@ export function CanvasText({
       fontSize={text.fontSize}
       fill={text.fill}
       fontFamily={fraunces.style.fontFamily}
-      width={TEXT_BOX_WIDTH}
+      width={getBoxWidth(text)}
       padding={TEXT_PADDING}
       lineHeight={TEXT_LINE_HEIGHT}
       filters={NOISE_FILTERS}
