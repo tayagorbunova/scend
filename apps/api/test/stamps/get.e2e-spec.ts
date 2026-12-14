@@ -43,18 +43,22 @@ describe("getting a stamp", () => {
     expect(stampSchema.parse(response.body)).toEqual(stamp);
   });
 
-  it("saves a stamp's images with their places, in stacking order", async () => {
+  it("saves a stamp's images with their places and z-indexes, in the order sent", async () => {
     const user = await signUpTestUser(app);
     const request = await createStampRequest(user, sharedFragrance, { photos: 3 });
     const photoImageIds = request.artwork.photoImageIds.toSorted().toReversed();
     const photoPlacements = [
-      { x: 100, y: 120, rotation: 0, scaleX: 1, scaleY: 1 },
-      { x: 210, y: 300, rotation: 15, scaleX: 0.6, scaleY: 0.6 },
-      { x: 320, y: 480, rotation: -30, scaleX: 2, scaleY: 2 },
+      { x: 100, y: 120, rotation: 0, scaleX: 1, scaleY: 1, zIndex: 2 },
+      { x: 210, y: 300, rotation: 15, scaleX: 0.6, scaleY: 0.6, zIndex: 0 },
+      { x: 320, y: 480, rotation: -30, scaleX: 2, scaleY: 2, zIndex: 1 },
     ];
     const posted = await postStamp(user, {
       ...request,
-      artwork: { ...request.artwork, design: createDesign(photoPlacements), photoImageIds },
+      artwork: {
+        ...request.artwork,
+        design: { ...createDesign(), photoPlacements },
+        photoImageIds,
+      },
     }).expect(201);
 
     const response = await user.agent.get(`/stamps/${stampSchema.parse(posted.body).id}`);

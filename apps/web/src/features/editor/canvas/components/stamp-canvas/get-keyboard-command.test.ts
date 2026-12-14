@@ -15,10 +15,10 @@ function createStore(interaction: EditorState["interaction"], { measured = true 
       backgroundColor: "#e0458b",
       noise: 0,
       border: null,
-      photoPlacements: [{ x: 210, y: 300, rotation: 0, scaleX: 1, scaleY: 1 }],
+      photoPlacements: [{ x: 210, y: 300, rotation: 0, scaleX: 1, scaleY: 1, zIndex: 0 }],
       texts: [
-        { ...NEW_TEXT, id: "brand" },
-        { ...NEW_TEXT, id: "name" },
+        { ...NEW_TEXT, id: "brand", zIndex: 1 },
+        { ...NEW_TEXT, id: "name", zIndex: 2 },
       ],
     },
     photos: [{ id: PHOTO_ID, url: "https://storage.test/photo.webp" }],

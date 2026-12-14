@@ -16,6 +16,13 @@ export type EditorPhoto = Pick<UploadedPhoto, "id" | "url"> & {
 export type EditorTarget =
   { kind: "photo"; id: EditorPhoto["id"] } | { kind: "text"; id: StampText["id"] };
 
+export type LayerTarget = EditorTarget | { kind: "border" };
+
+export type StampLayer =
+  | { kind: "photo"; photo: EditorPhoto }
+  | { kind: "text"; text: StampText }
+  | { kind: "border"; border: StampBorder };
+
 type Interaction =
   | { kind: "none" }
   | { kind: "photo"; id: EditorPhoto["id"] }

@@ -1,28 +1,51 @@
 .listBox {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  min-width: 16.5rem;
+  max-height: min(20rem, 50dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.listBox[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: calc(-1 * var(--focus-ring-width));
 }
 
 .item {
+  position: relative;
+  flex: none;
   display: flex;
   align-items: center;
   gap: var(--space-2);
   min-height: 2rem;
-  padding: var(--space-1) var(--space-2);
-  border-radius: calc(var(--radius-sm) - var(--space-1));
+  padding-inline: var(--space-popover-inset) calc(var(--space-popover-inset) - var(--space-1));
   color: var(--color-text-label);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-tight);
   cursor: pointer;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
-.item[data-hovered] {
-  background: var(--color-action-tertiary-pressed);
+.last {
+  min-height: calc(2rem + var(--space-1));
+  padding-bottom: var(--space-1);
+}
+
+@media (hover: hover) {
+  .item[data-hovered] {
+    background: var(--color-action-option-hover);
+  }
+}
+
+.item[data-pressed],
+.item[data-selected] {
+  background: var(--color-action-option-selected);
 }
 
 .item[data-selected] {
-  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .item[data-focus-visible] {
@@ -30,18 +53,116 @@
   outline-offset: calc(-1 * var(--focus-ring-width));
 }
 
-.icon {
+.item[data-dragging] {
+  opacity: 0.4;
+}
+
+.drop {
+  position: relative;
+  flex: none;
+  height: 0;
+}
+
+.drop[data-drop-target]::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  top: calc(-1 * var(--border-width-thin));
+  height: var(--border-width-medium);
+  background: var(--color-border-accent);
+}
+
+.preview {
+  width: 15rem;
+  background: var(--color-surface);
+  outline: var(--border-width-thin) solid var(--color-border-divider);
+}
+
+.lead {
   flex: none;
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--color-text-muted);
+}
+
+.lead svg {
   width: 0.875rem;
   height: 0.875rem;
-  color: var(--color-text-muted);
+}
+
+.thumbnail {
+  position: relative;
+  border-radius: 2px;
+  background: var(--color-surface-paper);
+}
+
+.image {
+  object-fit: contain;
 }
 
 .label {
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.grip {
+  display: inline-flex;
+  padding-inline: var(--space-1);
+  color: var(--color-text-placeholder);
+  opacity: 0;
+}
+
+.grip svg {
+  width: 0.625rem;
+  height: 1rem;
+}
+
+.preview .grip,
+.item[data-hovered] .grip,
+.item[data-focus-visible] .grip {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .grip {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .item {
+    transition:
+      background-color var(--duration-quick) ease,
+      color var(--duration-quick) ease,
+      opacity var(--duration-quick) ease;
+  }
+
+  .grip {
+    transition: opacity var(--duration-quick) ease;
+  }
+}
+
+@media (forced-colors: active) {
+  .item[data-selected] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .item[data-selected] .lead,
+  .item[data-selected] .grip {
+    color: HighlightText;
+  }
+
+  .drop[data-drop-target]::after {
+    background: Highlight;
+  }
 }

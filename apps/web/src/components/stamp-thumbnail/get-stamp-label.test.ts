@@ -15,6 +15,7 @@ function createText(text: StampText["text"]): StampText {
     scaleY: 1,
     fontSize: 24,
     fill: "#ffffff",
+    zIndex: 0,
   };
 }
 

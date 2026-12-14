@@ -33,6 +33,7 @@ function createStamp(
       rotation: 0,
       scaleX: 1,
       scaleY: 1,
+      zIndex: 0,
     },
   ];
   const design = { backgroundColor, border: null, texts };

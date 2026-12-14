@@ -14,6 +14,8 @@ import {
 
 const MAX_TEXT_ID_LENGTH = 100;
 
+const zIndexSchema = z.number().int().nonnegative();
+
 const stampTransformSchema = z.object({
   x: z.number(),
   y: z.number(),
@@ -28,6 +30,7 @@ const stampTextBlockSchema = stampTransformSchema
     text: z.string().max(MAX_TEXT_LENGTH),
     fontSize: z.number().positive().max(MAX_FONT_SIZE),
     fill: hexColorSchema,
+    zIndex: zIndexSchema,
     scaleX: z.number().min(MIN_TEXT_SCALE),
     scaleY: z.number().min(MIN_TEXT_SCALE),
   })
@@ -39,6 +42,7 @@ const stampTextBlockSchema = stampTransformSchema
 const stampPhotoPlacementSchema = stampTransformSchema.extend({
   scaleX: z.number().positive().max(MAX_PHOTO_SCALE),
   scaleY: z.number().positive().max(MAX_PHOTO_SCALE),
+  zIndex: zIndexSchema,
 });
 
 const STAMP_BORDER_KINDS = ["frame", "caption", "line"] as const;
@@ -48,6 +52,7 @@ const stampBorderSchema = z.object({
   thickness: z.number().min(MIN_BORDER_THICKNESS).max(MAX_BORDER_THICKNESS),
   captionRatio: z.number().min(MIN_CAPTION_RATIO),
   color: hexColorSchema,
+  zIndex: zIndexSchema,
 });
 
 export const stampDesignSchema = z.object({

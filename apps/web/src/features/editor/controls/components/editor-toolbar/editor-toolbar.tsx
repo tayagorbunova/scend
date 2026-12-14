@@ -26,6 +26,7 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
       <PopoverTrigger
         triggerRef={toolbarRef}
         title="Layers"
+        isFullBleed
         trigger={
           <IconButton variant="ghost" label="Layers" tooltipPlacement="top">
             <LayersIcon />

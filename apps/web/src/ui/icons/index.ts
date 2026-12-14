@@ -8,6 +8,7 @@ export { ChevronDownIcon } from "./chevron-down-icon";
 export { CloseIcon } from "./close-icon";
 export { CrackedPictureIcon } from "./cracked-picture-icon";
 export { EffectIcon } from "./effect-icon";
+export { GripIcon } from "./grip-icon";
 export { ImageIcon } from "./image-icon";
 export { InfoIcon } from "./info-icon";
 export { LayersIcon } from "./layers-icon";

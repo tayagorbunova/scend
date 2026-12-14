@@ -22,15 +22,20 @@ export type StoredStamp = Pick<
     position: number | null;
   };
 
-type PhotoPlacement = StampDesign["photoPlacements"][number];
+// A layer stored before layers had a z-index.
+type OlderLayer<Layer> = Omit<Layer, "zIndex"> & { zIndex?: number };
 
-// A stamp stored before designs had borders and several photos, or before the collection had an order.
+type PhotoPlacement = OlderLayer<StampDesign["photoPlacements"][number]>;
+
+// A stamp stored before designs had borders, several photos and z-indexes, or before the collection had an order.
 type OlderStamp = Omit<StoredStamp, "design" | "position" | "photoImageIds"> & {
-  design: Omit<StampDesign, "border" | "photoPlacements"> &
-    Partial<Pick<StampDesign, "border" | "photoPlacements">> & {
-      photo?: PhotoPlacement | null;
-      photoPlacement?: PhotoPlacement | null;
-    };
+  design: Omit<StampDesign, "border" | "photoPlacements" | "texts"> & {
+    border?: OlderLayer<NonNullable<StampDesign["border"]>> | null;
+    photoPlacements?: PhotoPlacement[];
+    texts: OlderLayer<StampDesign["texts"][number]>[];
+    photo?: PhotoPlacement | null;
+    photoPlacement?: PhotoPlacement | null;
+  };
   photoImageIds?: StoredStamp["photoImageIds"];
   photoImageId?: string | null;
   position?: StoredStamp["position"];
@@ -73,14 +78,19 @@ function upgradeStamps(stamps: OlderStamp[]): StoredStamp[] {
 
   return stamps.map(({ photoImageId, design: { photo, photoPlacement, ...design }, ...stamp }) => {
     const placement = photoPlacement ?? photo ?? null;
+    const photoPlacements = design.photoPlacements ?? (placement ? [placement] : []);
+    const border = design.border ?? null;
+    const firstTextZIndex = photoPlacements.length + (border ? 1 : 0);
 
+    // Layers without a z-index keep the order the canvas used to draw them in: images, the border, then texts.
     return {
       ...stamp,
       photoImageIds: stamp.photoImageIds ?? (photoImageId ? [photoImageId] : []),
       design: {
         ...design,
-        border: design.border ?? null,
-        photoPlacements: design.photoPlacements ?? (placement ? [placement] : []),
+        border: border && { ...border, zIndex: border.zIndex ?? photoPlacements.length },
+        photoPlacements: photoPlacements.map((layer, index) => ({ ...layer, zIndex: layer.zIndex ?? index })),
+        texts: design.texts.map((layer, index) => ({ ...layer, zIndex: layer.zIndex ?? firstTextZIndex + index })),
       },
       position: stamp.position ?? (stamp.status === "saved" ? unplacedIds.indexOf(stamp.id) : null),
     };

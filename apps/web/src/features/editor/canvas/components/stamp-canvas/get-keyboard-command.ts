@@ -1,3 +1,4 @@
+import { getLayerStack } from "../../../helpers/layer-stack";
 import { getSelectedTarget, selectIsEditingText } from "../../../state/editor-selectors";
 import type { EditorState, EditorTarget } from "../../../types/editor-state";
 import type { EditorActions } from "../../../state/editor-store";
@@ -32,12 +33,17 @@ const SCALE_FACTORS: Partial<Record<string, number>> = {
 };
 
 function getTabOrder(state: EditorState): EditorTarget[] {
-  const photos = state.photos
-    .filter((photo) => photo.naturalSize)
-    .map((photo): EditorTarget => ({ kind: "photo", id: photo.id }));
-  const texts = state.texts.map((text): EditorTarget => ({ kind: "text", id: text.id }));
+  return getLayerStack(state).flatMap((layer): EditorTarget[] => {
+    if (layer.kind === "photo") {
+      return layer.photo.naturalSize ? [{ kind: "photo", id: layer.photo.id }] : [];
+    }
 
-  return [...photos, ...texts];
+    if (layer.kind === "text") {
+      return [{ kind: "text", id: layer.text.id }];
+    }
+
+    return [];
+  });
 }
 
 function isSameTarget(first: EditorTarget, second: EditorTarget) {

@@ -4,11 +4,14 @@ import { createStore } from "zustand/vanilla";
 import { clampScale, getPhotoScaleLimits, getTextScaleLimits } from "../helpers/scale-limits";
 import { DEFAULT_PHOTO_PLACEMENT, NEW_BORDER, NEW_TEXT } from "../constants/editor-defaults";
 import { getFittedPhotoSize } from "../helpers/fit-photo";
+import { getLayerStack, getZIndex } from "../helpers/layer-stack";
 import type {
   EditorPhoto,
   EditorState,
   EditorTarget,
+  LayerTarget,
   StampBorder,
+  StampLayer,
   StampText,
 } from "../types/editor-state";
 import type { EditResult } from "../types/edit-result";
@@ -33,6 +36,7 @@ export type EditorActions = {
   rotateSelection: (degrees: number) => void;
   scaleSelection: (factor: number) => void;
   placeElement: (target: EditorTarget, transform: ElementTransform) => void;
+  moveLayer: (layer: LayerTarget, target: LayerTarget, position: "above" | "below") => void;
   addPhoto: (photo: UploadedPhoto) => void;
   measurePhoto: (id: EditorPhoto["id"], size: PhotoSize) => void;
   removePhoto: (id: EditorPhoto["id"]) => void;
@@ -51,6 +55,8 @@ export type EditorStore = EditorState & {
 
 type TransformUpdate = (transform: ElementTransform) => ElementTransform;
 
+type AddedPlacement = Omit<EditorPhoto["placement"], "zIndex">;
+
 const ADDED_PHOTO_SCALE = 0.6;
 const ADDED_PHOTO_STEP = 24;
 
@@ -58,7 +64,7 @@ function findText(state: EditorState, id: StampText["id"]) {
   return state.texts.find((text) => text.id === id);
 }
 
-function getStepPlacement(step: number): EditorPhoto["placement"] {
+function getStepPlacement(step: number): AddedPlacement {
   const offset = step * ADDED_PHOTO_STEP;
 
   return {
@@ -76,7 +82,7 @@ function isStepTaken(photos: EditorPhoto[], step: number) {
   return photos.some((photo) => photo.placement.x === x && photo.placement.y === y);
 }
 
-function getAddedPlacement(photos: EditorPhoto[]): EditorPhoto["placement"] {
+function getAddedPlacement(photos: EditorPhoto[]): AddedPlacement {
   if (photos.length === 0) {
     return DEFAULT_PHOTO_PLACEMENT;
   }
@@ -88,6 +94,47 @@ function getAddedPlacement(photos: EditorPhoto[]): EditorPhoto["placement"] {
   }
 
   return getStepPlacement(step);
+}
+
+function setZIndex(layer: StampLayer, zIndex: number) {
+  if (layer.kind === "photo") {
+    layer.photo.placement.zIndex = zIndex;
+  } else if (layer.kind === "text") {
+    layer.text.zIndex = zIndex;
+  } else {
+    layer.border.zIndex = zIndex;
+  }
+}
+
+function restack(layers: StampLayer[]) {
+  layers.forEach((layer, zIndex) => setZIndex(layer, zIndex));
+}
+
+function getZIndexOnTop(state: EditorState) {
+  const top = getLayerStack(state).at(-1);
+
+  return top ? getZIndex(top) + 1 : 0;
+}
+
+function makeRoomAboveTopPhoto(state: EditorState) {
+  const layers = getLayerStack(state);
+  const freeZIndex = layers.findLastIndex((layer) => layer.kind === "photo") + 1;
+
+  layers.forEach((layer, index) => setZIndex(layer, index < freeZIndex ? index : index + 1));
+
+  return freeZIndex;
+}
+
+function isLayerTarget(layer: StampLayer, target: LayerTarget) {
+  if (layer.kind === "photo") {
+    return target.kind === "photo" && target.id === layer.photo.id;
+  }
+
+  if (layer.kind === "text") {
+    return target.kind === "text" && target.id === layer.text.id;
+  }
+
+  return target.kind === "border";
 }
 
 function hasTarget(state: EditorState, target: EditorTarget) {
@@ -200,7 +247,7 @@ export function createEditorStore(initialState: EditorState) {
               return;
             }
 
-            state.texts.push({ ...NEW_TEXT, id });
+            state.texts.push({ ...NEW_TEXT, id, zIndex: getZIndexOnTop(state) });
             state.interaction = { kind: "text", id, isEditing: false };
           }),
 
@@ -256,6 +303,20 @@ export function createEditorStore(initialState: EditorState) {
             transformTarget(state, target, () => transform);
           }),
 
+        moveLayer: (layer, target, position) =>
+          set((state) => {
+            const layers = getLayerStack(state);
+            const moved = layers.find((candidate) => isLayerTarget(candidate, layer));
+            const rest = layers.filter((candidate) => candidate !== moved);
+            const targetIndex = rest.findIndex((candidate) => isLayerTarget(candidate, target));
+
+            if (!moved || targetIndex === -1) {
+              return;
+            }
+
+            restack(rest.toSpliced(position === "above" ? targetIndex + 1 : targetIndex, 0, moved));
+          }),
+
         addPhoto: (photo) =>
           set((state) => {
             if (state.photos.length >= MAX_PHOTOS) {
@@ -267,7 +328,10 @@ export function createEditorStore(initialState: EditorState) {
               url: photo.url,
               warning: photo.warning,
               naturalSize: { width: photo.width, height: photo.height },
-              placement: getAddedPlacement(state.photos),
+              placement: {
+                ...getAddedPlacement(state.photos),
+                zIndex: makeRoomAboveTopPhoto(state),
+              },
             });
 
             if (!selectIsEditingText(state)) {
@@ -308,7 +372,7 @@ export function createEditorStore(initialState: EditorState) {
             if (state.border) {
               state.border.kind = kind;
             } else {
-              state.border = { ...NEW_BORDER, kind };
+              state.border = { ...NEW_BORDER, kind, zIndex: makeRoomAboveTopPhoto(state) };
             }
           }),
 

@@ -48,3 +48,19 @@ export const WithTitleAction: Story = {
     await userEvent.click(canvas.getByRole("button"));
   },
 };
+
+export const FullBleed: Story = {
+  tags: TEST_ONLY,
+  args: {
+    title: "Layers",
+    isFullBleed: true,
+    children: (
+      <p style={{ margin: 0, padding: "0.5rem 0.75rem", background: "#f3ecef" }}>
+        Content that reaches the sides and the bottom
+      </p>
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button"));
+  },
+};

@@ -2,7 +2,7 @@ import type { StampDesign } from "@scend/contracts";
 import { DEFAULT_TEXT_COLOR } from "../../../constants/editor-defaults";
 import type { StampText } from "../../../types/editor-state";
 
-type TemplateText = Omit<StampText, "id" | "text">;
+type TemplateText = Omit<StampText, "id" | "text" | "zIndex">;
 
 type StampTemplate = Pick<StampDesign, "backgroundColor" | "noise"> & {
   texts: Record<"brand" | "fragrance" | "date", TemplateText>;

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_PHOTO_PLACEMENT, NEW_TEXT } from "../constants/editor-defaults";
 import { isSameArtwork } from "../components/editor-screen/is-same-artwork";
 import { createEditorState, getArtworkFields, getOpenedArtwork } from "../helpers/editor-artwork";
+import { getLayerStack } from "../helpers/layer-stack";
 import { createEditorStore, type EditorStoreApi } from "./editor-store";
 
 const PHOTO_ID = "11111111-1111-4111-8111-111111111111";
@@ -10,8 +11,8 @@ const OTHER_PHOTO_ID = "22222222-2222-4222-8222-222222222222";
 const THIRD_PHOTO_ID = "33333333-3333-4333-8333-333333333333";
 const FOURTH_PHOTO_ID = "44444444-4444-4444-8444-444444444444";
 const FIFTH_PHOTO_ID = "55555555-5555-4555-8555-555555555555";
-const PLACEMENT = { x: 100, y: 200, rotation: 10, scaleX: 1.5, scaleY: 1.5 };
-const TEXT = { ...NEW_TEXT, id: "brand", text: "Le Labo", fontSize: 40 };
+const PLACEMENT = { x: 100, y: 200, rotation: 10, scaleX: 1.5, scaleY: 1.5, zIndex: 0 };
+const TEXT = { ...NEW_TEXT, id: "brand", text: "Le Labo", fontSize: 40, zIndex: 1 };
 
 type StampPhoto = "with photo" | "without photo";
 
@@ -32,6 +33,20 @@ function createStamp(photo: StampPhoto): Pick<Stamp, "design" | "photos"> {
 
 function createStore(photo: StampPhoto) {
   return createEditorStore(createEditorState(createStamp(photo)));
+}
+
+function getStackOrder(store: EditorStoreApi) {
+  return getLayerStack(store.getState()).map((layer) => {
+    if (layer.kind === "photo") {
+      return layer.photo.id;
+    }
+
+    if (layer.kind === "text") {
+      return layer.text.id;
+    }
+
+    return "border";
+  });
 }
 
 function selectText(store: EditorStoreApi) {
@@ -103,7 +118,7 @@ describe("texts", () => {
 
     store.getState().actions.addText("new");
 
-    expect(store.getState().texts.at(-1)).toEqual({ ...NEW_TEXT, id: "new" });
+    expect(store.getState().texts.at(-1)).toEqual({ ...NEW_TEXT, id: "new", zIndex: 2 });
     expect(store.getState().interaction).toEqual({ kind: "text", id: "new", isEditing: false });
   });
 
@@ -224,7 +239,7 @@ describe("photos", () => {
         url: uploaded.url,
         warning: "uncertain",
         naturalSize: { width: 200, height: 400 },
-        placement: DEFAULT_PHOTO_PLACEMENT,
+        placement: { ...DEFAULT_PHOTO_PLACEMENT, zIndex: 0 },
       },
     ]);
     expect(store.getState().interaction).toEqual({ kind: "photo", id: OTHER_PHOTO_ID });
@@ -253,8 +268,8 @@ describe("photos", () => {
     ]);
     expect(store.getState().photos.map((photo) => photo.placement)).toEqual([
       PLACEMENT,
-      { x: 234, y: 324, rotation: 0, scaleX: 0.6, scaleY: 0.6 },
-      { x: 258, y: 348, rotation: 0, scaleX: 0.6, scaleY: 0.6 },
+      { x: 234, y: 324, rotation: 0, scaleX: 0.6, scaleY: 0.6, zIndex: 1 },
+      { x: 258, y: 348, rotation: 0, scaleX: 0.6, scaleY: 0.6, zIndex: 2 },
     ]);
     expect(store.getState().interaction).toEqual({ kind: "photo", id: THIRD_PHOTO_ID });
   });
@@ -269,8 +284,8 @@ describe("photos", () => {
 
     expect(store.getState().photos.map((photo) => photo.placement)).toEqual([
       PLACEMENT,
-      { x: 258, y: 348, rotation: 0, scaleX: 0.6, scaleY: 0.6 },
-      { x: 234, y: 324, rotation: 0, scaleX: 0.6, scaleY: 0.6 },
+      { x: 258, y: 348, rotation: 0, scaleX: 0.6, scaleY: 0.6, zIndex: 1 },
+      { x: 234, y: 324, rotation: 0, scaleX: 0.6, scaleY: 0.6, zIndex: 2 },
     ]);
   });
 
@@ -314,5 +329,84 @@ describe("photos", () => {
       photoImageIds: [],
       design: { photoPlacements: [] },
     });
+  });
+});
+
+describe("layers", () => {
+  const uploaded = {
+    id: OTHER_PHOTO_ID,
+    url: "https://storage.test/other.webp",
+    width: 200,
+    height: 400,
+    warning: null,
+  };
+
+  it("stacks a new text on top of every layer", () => {
+    const store = createStore("with photo");
+
+    store.getState().actions.setBorderKind("frame");
+    store.getState().actions.addText("date");
+
+    expect(getStackOrder(store)).toEqual([PHOTO_ID, "border", TEXT.id, "date"]);
+  });
+
+  it("stacks a new image just above the top image", () => {
+    const store = createStore("with photo");
+
+    store
+      .getState()
+      .actions.moveLayer({ kind: "text", id: TEXT.id }, { kind: "photo", id: PHOTO_ID }, "below");
+    store.getState().actions.addText("date");
+    store.getState().actions.addPhoto(uploaded);
+
+    expect(getStackOrder(store)).toEqual([TEXT.id, PHOTO_ID, OTHER_PHOTO_ID, "date"]);
+  });
+
+  it("stacks a new border just above the top image", () => {
+    const store = createStore("with photo");
+
+    store.getState().actions.addPhoto(uploaded);
+    store.getState().actions.setBorderKind("caption");
+
+    expect(getStackOrder(store)).toEqual([PHOTO_ID, OTHER_PHOTO_ID, "border", TEXT.id]);
+  });
+
+  it("moves a layer above or below any other", () => {
+    const store = createStore("with photo");
+
+    store.getState().actions.setBorderKind("line");
+    store
+      .getState()
+      .actions.moveLayer({ kind: "photo", id: PHOTO_ID }, { kind: "text", id: TEXT.id }, "above");
+
+    expect(getStackOrder(store)).toEqual(["border", TEXT.id, PHOTO_ID]);
+
+    store.getState().actions.moveLayer({ kind: "text", id: TEXT.id }, { kind: "border" }, "below");
+
+    expect(getStackOrder(store)).toEqual([TEXT.id, "border", PHOTO_ID]);
+  });
+
+  it("counts moving a layer as an unsaved change", () => {
+    const stamp = createStamp("with photo");
+    const store = createEditorStore(createEditorState(stamp));
+
+    store
+      .getState()
+      .actions.moveLayer({ kind: "text", id: TEXT.id }, { kind: "photo", id: PHOTO_ID }, "below");
+
+    expect(isSameArtwork(getOpenedArtwork(stamp), getArtworkFields(store.getState()))).toBe(false);
+  });
+
+  it("doesn't count moving a layer away and back as a change", () => {
+    const stamp = createStamp("with photo");
+    const opened = { ...stamp, design: { ...stamp.design, texts: [{ ...TEXT, zIndex: 5 }] } };
+    const store = createEditorStore(createEditorState(opened));
+    const text = { kind: "text", id: TEXT.id } as const;
+    const photo = { kind: "photo", id: PHOTO_ID } as const;
+
+    store.getState().actions.moveLayer(text, photo, "below");
+    store.getState().actions.moveLayer(text, photo, "above");
+
+    expect(isSameArtwork(getOpenedArtwork(opened), getArtworkFields(store.getState()))).toBe(true);
   });
 });

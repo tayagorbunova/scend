@@ -42,6 +42,7 @@ function createStamp(
         rotation: 0,
         scaleX: 1,
         scaleY: 1,
+        zIndex: 0,
       },
       {
         id: "fragrance",
@@ -53,6 +54,7 @@ function createStamp(
         rotation: 0,
         scaleX: 1,
         scaleY: 1,
+        zIndex: 1,
       },
     ],
   };

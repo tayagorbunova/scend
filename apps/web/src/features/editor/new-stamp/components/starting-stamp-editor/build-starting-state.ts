@@ -36,7 +36,7 @@ function toStartingPhoto(photo: UploadedPhoto): EditorPhoto {
     url: photo.url,
     warning: photo.warning,
     naturalSize: { width: photo.width, height: photo.height },
-    placement: DEFAULT_PHOTO_PLACEMENT,
+    placement: { ...DEFAULT_PHOTO_PLACEMENT, zIndex: 0 },
   };
 }
 
@@ -54,9 +54,9 @@ export function buildStartingState({
     noise: STAMP_TEMPLATE.noise,
     border: null,
     texts: [
-      { ...brand, id: "brand", text: fragrance.brand.name },
-      { ...name, id: "fragrance", text: fragrance.name, y: name.y + extraBrandHeight },
-      { ...dateText, id: "date", text: formatStampDate(date) },
+      { ...brand, id: "brand", text: fragrance.brand.name, zIndex: 1 },
+      { ...name, id: "fragrance", text: fragrance.name, y: name.y + extraBrandHeight, zIndex: 2 },
+      { ...dateText, id: "date", text: formatStampDate(date), zIndex: 3 },
     ],
     photos: photo ? [toStartingPhoto(photo)] : [],
     interaction: photo ? { kind: "photo", id: photo.id } : { kind: "none" },

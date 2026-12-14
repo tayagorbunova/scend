@@ -13,6 +13,7 @@ const BRAND: StampText = {
   scaleY: 1,
   fontSize: 32,
   fill: "#ffffff",
+  zIndex: 1,
 };
 
 const ARTWORK: EditorArtwork = {
@@ -20,7 +21,7 @@ const ARTWORK: EditorArtwork = {
     backgroundColor: "#e0458b",
     noise: 0.25,
     border: null,
-    photoPlacements: [{ x: 210, y: 300, rotation: 0, scaleX: 1, scaleY: 1 }],
+    photoPlacements: [{ x: 210, y: 300, rotation: 0, scaleX: 1, scaleY: 1, zIndex: 0 }],
     texts: [BRAND],
   },
   photoImageIds: ["9b2f6c1e-4a3d-4e8b-9f1a-2c7d5e8b3a41"],
@@ -55,10 +56,14 @@ describe("isSameArtwork", () => {
     expect(isSameArtwork(ARTWORK, withTexts([{ ...BRAND, x: 40 }]))).toBe(false);
   });
 
-  it("notices reordered texts, because order is drawing order", () => {
-    const date = { ...BRAND, id: "date", text: "Sep 16, 2026" };
+  it("notices texts that swap places in the stack", () => {
+    const date = { ...BRAND, id: "date", text: "Sep 16, 2026", zIndex: 2 };
+    const swapped = [
+      { ...BRAND, zIndex: 2 },
+      { ...date, zIndex: 1 },
+    ];
 
-    expect(isSameArtwork(withTexts([BRAND, date]), withTexts([date, BRAND]))).toBe(false);
+    expect(isSameArtwork(withTexts([BRAND, date]), withTexts(swapped))).toBe(false);
   });
 
   it("notices an added text", () => {

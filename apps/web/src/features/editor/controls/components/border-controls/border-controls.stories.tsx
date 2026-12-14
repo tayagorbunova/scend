@@ -11,7 +11,13 @@ type BorderStoryArgs = {
   border: StampBorder | null;
 };
 
-const FRAME: StampBorder = { kind: "frame", thickness: 20, captionRatio: 7.5, color: "#ffffff" };
+const FRAME: StampBorder = {
+  kind: "frame",
+  thickness: 20,
+  captionRatio: 7.5,
+  color: "#ffffff",
+  zIndex: 0,
+};
 
 function createState(border: StampBorder | null): EditorState {
   return {
@@ -116,7 +122,9 @@ export const ColorPage: Story = {
 
 export const Stress: Story = {
   tags: TEST_ONLY,
-  args: { border: { kind: "caption", thickness: 48, captionRatio: 100, color: "#1f1d2b" } },
+  args: {
+    border: { ...FRAME, kind: "caption", thickness: 48, captionRatio: 100, color: "#1f1d2b" },
+  },
   play: async (context) => {
     await openPanel(context);
 

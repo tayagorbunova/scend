@@ -36,9 +36,9 @@ describe("buildStartingState", () => {
       noise: STAMP_TEMPLATE.noise,
       border: null,
       texts: [
-        { ...STAMP_TEMPLATE.texts.brand, id: "brand", text: "Tom Ford" },
-        { ...STAMP_TEMPLATE.texts.fragrance, id: "fragrance", text: "Oud Wood" },
-        { ...STAMP_TEMPLATE.texts.date, id: "date", text: "Sep 27, 2026" },
+        { ...STAMP_TEMPLATE.texts.brand, id: "brand", text: "Tom Ford", zIndex: 1 },
+        { ...STAMP_TEMPLATE.texts.fragrance, id: "fragrance", text: "Oud Wood", zIndex: 2 },
+        { ...STAMP_TEMPLATE.texts.date, id: "date", text: "Sep 27, 2026", zIndex: 3 },
       ],
       photos: [],
       interaction: { kind: "none" },
@@ -71,7 +71,7 @@ describe("buildStartingState", () => {
         url: PHOTO.url,
         warning: null,
         naturalSize: { width: 400, height: 800 },
-        placement: DEFAULT_PHOTO_PLACEMENT,
+        placement: { ...DEFAULT_PHOTO_PLACEMENT, zIndex: 0 },
       },
     ]);
     expect(state.interaction).toEqual({ kind: "photo", id: PHOTO.id });
