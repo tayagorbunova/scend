@@ -14,7 +14,8 @@ function createStore(interaction: EditorState["interaction"], { measured = true 
     design: {
       backgroundColor: "#e0458b",
       noise: 0,
-      border: null,
+      edge: { kind: "perforated", size: 10 },
+      frame: null,
       photoPlacements: [{ x: 210, y: 300, rotation: 0, scaleX: 1, scaleY: 1, zIndex: 0 }],
       texts: [
         { ...NEW_TEXT, id: "brand", zIndex: 1 },

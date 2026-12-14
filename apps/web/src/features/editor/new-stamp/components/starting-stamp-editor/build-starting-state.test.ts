@@ -34,7 +34,8 @@ describe("buildStartingState", () => {
     expect(state).toEqual({
       backgroundColor: STAMP_TEMPLATE.backgroundColor,
       noise: STAMP_TEMPLATE.noise,
-      border: null,
+      edge: { kind: "perforated", sizes: { perforated: 10, plain: 12, wavy: 7 } },
+      frame: null,
       texts: [
         { ...STAMP_TEMPLATE.texts.brand, id: "brand", text: "Tom Ford", zIndex: 1 },
         { ...STAMP_TEMPLATE.texts.fragrance, id: "fragrance", text: "Oud Wood", zIndex: 2 },

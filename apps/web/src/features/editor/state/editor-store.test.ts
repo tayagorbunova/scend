@@ -23,7 +23,8 @@ function createStamp(photo: StampPhoto): Pick<Stamp, "design" | "photos"> {
     design: {
       backgroundColor: "#e0458b",
       noise: 0.25,
-      border: null,
+      edge: { kind: "perforated", size: 10 },
+      frame: null,
       photoPlacements: hasPhoto ? [PLACEMENT] : [],
       texts: [TEXT],
     },
@@ -45,7 +46,7 @@ function getStackOrder(store: EditorStoreApi) {
       return layer.text.id;
     }
 
-    return "border";
+    return "frame";
   });
 }
 
@@ -344,10 +345,10 @@ describe("layers", () => {
   it("stacks a new text on top of every layer", () => {
     const store = createStore("with photo");
 
-    store.getState().actions.setBorderKind("frame");
+    store.getState().actions.setFrameKind("even");
     store.getState().actions.addText("date");
 
-    expect(getStackOrder(store)).toEqual([PHOTO_ID, "border", TEXT.id, "date"]);
+    expect(getStackOrder(store)).toEqual([PHOTO_ID, "frame", TEXT.id, "date"]);
   });
 
   it("stacks a new image just above the top image", () => {
@@ -362,28 +363,28 @@ describe("layers", () => {
     expect(getStackOrder(store)).toEqual([TEXT.id, PHOTO_ID, OTHER_PHOTO_ID, "date"]);
   });
 
-  it("stacks a new border just above the top image", () => {
+  it("stacks a new frame just above the top image", () => {
     const store = createStore("with photo");
 
     store.getState().actions.addPhoto(uploaded);
-    store.getState().actions.setBorderKind("caption");
+    store.getState().actions.setFrameKind("caption");
 
-    expect(getStackOrder(store)).toEqual([PHOTO_ID, OTHER_PHOTO_ID, "border", TEXT.id]);
+    expect(getStackOrder(store)).toEqual([PHOTO_ID, OTHER_PHOTO_ID, "frame", TEXT.id]);
   });
 
   it("moves a layer above or below any other", () => {
     const store = createStore("with photo");
 
-    store.getState().actions.setBorderKind("line");
+    store.getState().actions.setFrameKind("line");
     store
       .getState()
       .actions.moveLayer({ kind: "photo", id: PHOTO_ID }, { kind: "text", id: TEXT.id }, "above");
 
-    expect(getStackOrder(store)).toEqual(["border", TEXT.id, PHOTO_ID]);
+    expect(getStackOrder(store)).toEqual(["frame", TEXT.id, PHOTO_ID]);
 
-    store.getState().actions.moveLayer({ kind: "text", id: TEXT.id }, { kind: "border" }, "below");
+    store.getState().actions.moveLayer({ kind: "text", id: TEXT.id }, { kind: "frame" }, "below");
 
-    expect(getStackOrder(store)).toEqual([TEXT.id, "border", PHOTO_ID]);
+    expect(getStackOrder(store)).toEqual([TEXT.id, "frame", PHOTO_ID]);
   });
 
   it("counts moving a layer as an unsaved change", () => {
@@ -408,5 +409,25 @@ describe("layers", () => {
     store.getState().actions.moveLayer(text, photo, "above");
 
     expect(isSameArtwork(getOpenedArtwork(opened), getArtworkFields(store.getState()))).toBe(true);
+  });
+});
+
+describe("edge", () => {
+  it("switching edge type and back keeps each type's size", () => {
+    const store = createStore("without photo");
+
+    store.getState().actions.setEdgeSize(14);
+    store.getState().actions.setEdgeKind("wavy");
+    store.getState().actions.setEdgeSize(4);
+    store.getState().actions.setEdgeKind("perforated");
+
+    expect(getArtworkFields(store.getState()).design.edge).toEqual({
+      kind: "perforated",
+      size: 14,
+    });
+
+    store.getState().actions.setEdgeKind("wavy");
+
+    expect(getArtworkFields(store.getState()).design.edge).toEqual({ kind: "wavy", size: 4 });
   });
 });

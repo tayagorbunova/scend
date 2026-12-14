@@ -2,19 +2,20 @@ import type { KonvaEventObject } from "konva/lib/Node";
 import type { Vector2d } from "konva/lib/types";
 import { Group, Rect } from "react-konva";
 import {
-  getBorderWindow,
+  getFrameWindow,
   getCaptionEdgeRange,
   getCaptionRatio,
-} from "../../../helpers/border-layout";
+} from "../../../helpers/frame-layout";
 import { useEditorActions } from "../../../state/editor-provider";
-import type { StampBorder } from "../../../types/editor-state";
+import type { StampEdge, StampFrame } from "../../../types/editor-state";
 
 const GRIP = { width: 32, height: 8, hitWidth: 48, hitHeight: 16 };
 
 const SELECTION_BLUE = "rgb(0, 161, 255)";
 
 type CaptionHandleProps = {
-  border: StampBorder;
+  frame: StampFrame;
+  edge: StampEdge;
   scale: number;
 };
 
@@ -26,25 +27,25 @@ function setCursor(event: KonvaEventObject<MouseEvent>, cursor: string) {
   }
 }
 
-export function CaptionHandle({ border, scale }: CaptionHandleProps) {
+export function CaptionHandle({ frame, edge, scale }: CaptionHandleProps) {
   const actions = useEditorActions();
-  const borderWindow = getBorderWindow(border);
-  const edge = getCaptionEdgeRange(border);
+  const frameWindow = getFrameWindow(frame, edge);
+  const range = getCaptionEdgeRange(frame, edge);
 
   function keepOnTheEdge(position: Vector2d) {
-    const y = Math.min(Math.max(position.y, edge.min * scale), edge.max * scale);
+    const y = Math.min(Math.max(position.y, range.min * scale), range.max * scale);
 
-    return { x: borderWindow.x * scale, y };
+    return { x: frameWindow.x * scale, y };
   }
 
   function handleDragMove(event: KonvaEventObject<DragEvent>) {
-    actions.setCaptionRatio(getCaptionRatio(border, event.target.y()));
+    actions.setCaptionRatio(getCaptionRatio(frame, edge, event.target.y()));
   }
 
   return (
     <Group
-      x={borderWindow.x}
-      y={borderWindow.y + borderWindow.height}
+      x={frameWindow.x}
+      y={frameWindow.y + frameWindow.height}
       draggable
       dragBoundFunc={keepOnTheEdge}
       onDragMove={handleDragMove}
@@ -52,14 +53,14 @@ export function CaptionHandle({ border, scale }: CaptionHandleProps) {
       onMouseLeave={(event) => setCursor(event, "")}
     >
       <Rect
-        x={(borderWindow.width - GRIP.hitWidth / scale) / 2}
+        x={(frameWindow.width - GRIP.hitWidth / scale) / 2}
         y={-GRIP.hitHeight / 2 / scale}
         width={GRIP.hitWidth / scale}
         height={GRIP.hitHeight / scale}
         fill="transparent"
       />
       <Rect
-        x={(borderWindow.width - GRIP.width / scale) / 2}
+        x={(frameWindow.width - GRIP.width / scale) / 2}
         y={-GRIP.height / 2 / scale}
         width={GRIP.width / scale}
         height={GRIP.height / scale}

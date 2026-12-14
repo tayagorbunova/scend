@@ -1,6 +1,6 @@
 import type { EditorState, StampLayer } from "../types/editor-state";
 
-type LayerSource = Pick<EditorState, "photos" | "texts" | "border">;
+type LayerSource = Pick<EditorState, "photos" | "texts" | "frame">;
 
 export function getZIndex(layer: StampLayer) {
   if (layer.kind === "photo") {
@@ -11,7 +11,7 @@ export function getZIndex(layer: StampLayer) {
     return layer.text.zIndex;
   }
 
-  return layer.border.zIndex;
+  return layer.frame.zIndex;
 }
 
 export function getLayerStack(source: LayerSource): StampLayer[] {
@@ -20,8 +20,8 @@ export function getLayerStack(source: LayerSource): StampLayer[] {
     ...source.texts.map((text) => ({ kind: "text" as const, text })),
   ];
 
-  if (source.border) {
-    layers.push({ kind: "border", border: source.border });
+  if (source.frame) {
+    layers.push({ kind: "frame", frame: source.frame });
   }
 
   return layers.toSorted((a, b) => getZIndex(a) - getZIndex(b));

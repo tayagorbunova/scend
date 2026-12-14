@@ -109,7 +109,8 @@ async function findStampsByFragranceId() {
         thumbnailUrl: await getImageUrl(stamp.pictureImageId),
         design: {
           backgroundColor: stamp.design.backgroundColor,
-          border: stamp.design.border,
+          edge: stamp.design.edge,
+          frame: stamp.design.frame,
           texts: stamp.design.texts,
         },
       };

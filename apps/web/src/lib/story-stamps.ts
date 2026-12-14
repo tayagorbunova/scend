@@ -1,5 +1,5 @@
 import { STAMP_HEIGHT, STAMP_WIDTH, type Stamp, type StampDesign } from "@scend/contracts";
-import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
+import { DEFAULT_STAMP_EDGE, getStampOutlinePath } from "@/lib/stamp-outline";
 
 function drawStampPicture(design: StampDesign) {
   const texts = design.texts
@@ -8,7 +8,7 @@ function drawStampPicture(design: StampDesign) {
         `<text x="${text.x}" y="${text.y + text.fontSize}" font-family="serif" font-size="${text.fontSize}" fill="${text.fill}">${text.text}</text>`,
     )
     .join("");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${STAMP_WIDTH} ${STAMP_HEIGHT}"><path d="${STAMP_OUTLINE_PATH}" fill="${design.backgroundColor}"/>${texts}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${STAMP_WIDTH} ${STAMP_HEIGHT}"><path d="${getStampOutlinePath(design.edge)}" fill="${design.backgroundColor}"/>${texts}</svg>`;
 
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
@@ -26,7 +26,8 @@ export function createStoryStamp(
   const design: StampDesign = {
     backgroundColor,
     noise: 0,
-    border: null,
+    edge: DEFAULT_STAMP_EDGE,
+    frame: null,
     photoPlacements: [],
     texts: [
       {

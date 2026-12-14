@@ -2,15 +2,17 @@ import { MAX_PHOTOS, MAX_TEXT_BLOCKS, type UploadedPhoto } from "@scend/contract
 import { immer } from "zustand/middleware/immer";
 import { createStore } from "zustand/vanilla";
 import { clampScale, getPhotoScaleLimits, getTextScaleLimits } from "../helpers/scale-limits";
-import { DEFAULT_PHOTO_PLACEMENT, NEW_BORDER, NEW_TEXT } from "../constants/editor-defaults";
+import { DEFAULT_PHOTO_PLACEMENT, NEW_FRAME, NEW_TEXT } from "../constants/editor-defaults";
 import { getFittedPhotoSize } from "../helpers/fit-photo";
 import { getLayerStack, getZIndex } from "../helpers/layer-stack";
 import type {
+  EdgeChoice,
   EditorPhoto,
   EditorState,
   EditorTarget,
   LayerTarget,
-  StampBorder,
+  StampFrame,
+  StampEdge,
   StampLayer,
   StampText,
 } from "../types/editor-state";
@@ -42,11 +44,13 @@ export type EditorActions = {
   removePhoto: (id: EditorPhoto["id"]) => void;
   setBackgroundColor: (color: EditorState["backgroundColor"]) => void;
   setNoise: (noise: EditorState["noise"]) => void;
-  setBorderKind: (kind: StampBorder["kind"]) => void;
-  removeBorder: () => void;
-  setBorderThickness: (thickness: StampBorder["thickness"]) => void;
-  setCaptionRatio: (captionRatio: StampBorder["captionRatio"]) => void;
-  setBorderColor: (color: StampBorder["color"]) => void;
+  setEdgeKind: (kind: EdgeChoice["kind"]) => void;
+  setEdgeSize: (size: StampEdge["size"]) => void;
+  setFrameKind: (kind: StampFrame["kind"]) => void;
+  removeFrame: () => void;
+  setFrameThickness: (thickness: StampFrame["thickness"]) => void;
+  setCaptionRatio: (captionRatio: StampFrame["captionRatio"]) => void;
+  setFrameColor: (color: StampFrame["color"]) => void;
 };
 
 export type EditorStore = EditorState & {
@@ -102,7 +106,7 @@ function setZIndex(layer: StampLayer, zIndex: number) {
   } else if (layer.kind === "text") {
     layer.text.zIndex = zIndex;
   } else {
-    layer.border.zIndex = zIndex;
+    layer.frame.zIndex = zIndex;
   }
 }
 
@@ -134,7 +138,7 @@ function isLayerTarget(layer: StampLayer, target: LayerTarget) {
     return target.kind === "text" && target.id === layer.text.id;
   }
 
-  return target.kind === "border";
+  return target.kind === "frame";
 }
 
 function hasTarget(state: EditorState, target: EditorTarget) {
@@ -367,38 +371,48 @@ export function createEditorStore(initialState: EditorState) {
             state.noise = noise;
           }),
 
-        setBorderKind: (kind) =>
+        setEdgeKind: (kind) =>
           set((state) => {
-            if (state.border) {
-              state.border.kind = kind;
+            state.edge.kind = kind;
+          }),
+
+        setEdgeSize: (size) =>
+          set((state) => {
+            state.edge.sizes[state.edge.kind] = size;
+          }),
+
+        setFrameKind: (kind) =>
+          set((state) => {
+            if (state.frame) {
+              state.frame.kind = kind;
             } else {
-              state.border = { ...NEW_BORDER, kind, zIndex: makeRoomAboveTopPhoto(state) };
+              state.frame = { ...NEW_FRAME, kind, zIndex: makeRoomAboveTopPhoto(state) };
             }
           }),
 
-        removeBorder: () =>
+        removeFrame: () =>
           set((state) => {
-            state.border = null;
+            state.frame = null;
           }),
 
-        setBorderThickness: (thickness) =>
+        setFrameThickness: (thickness) =>
           set((state) => {
-            if (state.border) {
-              state.border.thickness = thickness;
+            if (state.frame) {
+              state.frame.thickness = thickness;
             }
           }),
 
         setCaptionRatio: (captionRatio) =>
           set((state) => {
-            if (state.border) {
-              state.border.captionRatio = captionRatio;
+            if (state.frame) {
+              state.frame.captionRatio = captionRatio;
             }
           }),
 
-        setBorderColor: (color) =>
+        setFrameColor: (color) =>
           set((state) => {
-            if (state.border) {
-              state.border.color = color;
+            if (state.frame) {
+              state.frame.color = color;
             }
           }),
       },

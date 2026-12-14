@@ -1,4 +1,0 @@
-ALTER TABLE "stamps" ADD COLUMN "position" integer;--> statement-breakpoint
-CREATE INDEX "stamps_user_id_position_idx" ON "stamps" USING btree ("user_id","position");--> statement-breakpoint
-UPDATE "stamps" SET "position" = "ordered"."position" FROM (SELECT "id", row_number() OVER (PARTITION BY "user_id" ORDER BY "updated_at" DESC, "id" DESC) AS "position" FROM "stamps" WHERE "status" = 'saved') AS "ordered" WHERE "stamps"."id" = "ordered"."id";--> statement-breakpoint
-ALTER TABLE "stamps" ADD CONSTRAINT "stamps_position_only_when_saved" CHECK (("stamps"."status" = 'saved') = ("stamps"."position" is not null));

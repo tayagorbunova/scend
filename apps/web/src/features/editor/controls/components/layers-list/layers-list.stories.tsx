@@ -3,7 +3,11 @@ import { expect, screen, waitFor } from "storybook/test";
 import { IconButton } from "@/ui/icon-button";
 import { LayersIcon } from "@/ui/icons";
 import { PopoverTrigger } from "@/ui/popover";
-import { DEFAULT_PHOTO_PLACEMENT, NEW_TEXT } from "../../../constants/editor-defaults";
+import {
+  DEFAULT_EDGE_SIZES,
+  DEFAULT_PHOTO_PLACEMENT,
+  NEW_TEXT,
+} from "../../../constants/editor-defaults";
 import { EditorProvider } from "../../../state/editor-provider";
 import type { EditorState } from "../../../types/editor-state";
 import { LayersList } from "./layers-list";
@@ -19,7 +23,8 @@ const BOTTLE = `data:image/svg+xml,${encodeURIComponent(
 const STAMP: EditorState = {
   backgroundColor: "#e0458b",
   noise: 0.25,
-  border: { kind: "frame", thickness: 20, captionRatio: 7.5, color: "#ffffff", zIndex: 1 },
+  edge: { kind: "perforated", sizes: DEFAULT_EDGE_SIZES },
+  frame: { kind: "even", thickness: 20, captionRatio: 7.5, color: "#ffffff", zIndex: 1 },
   texts: [
     { ...NEW_TEXT, id: "brand", text: "Chanel", zIndex: 2 },
     { ...NEW_TEXT, id: "name", text: "Coco\nMademoiselle", zIndex: 3 },
@@ -39,7 +44,7 @@ const STAMP: EditorState = {
 
 const EMPTY: EditorState = {
   ...STAMP,
-  border: null,
+  frame: null,
   texts: [],
   photos: [],
   interaction: { kind: "none" },
@@ -88,7 +93,7 @@ export const Default: Story = {
       "Empty text 3",
       "Coco Mademoiselle",
       "Chanel",
-      "Frame border",
+      "Even frame",
       "Image 1",
     ]);
   },
@@ -104,14 +109,14 @@ export const Empty: Story = {
   },
 };
 
-export const BorderNotSelectable: Story = {
+export const FrameNotSelectable: Story = {
   tags: TEST_ONLY,
   play: async (context) => {
     await openPanel(context);
 
-    await context.userEvent.click(screen.getByRole("option", { name: "Frame border" }));
+    await context.userEvent.click(screen.getByRole("option", { name: "Even frame" }));
 
-    await expect(screen.getByRole("option", { name: "Frame border" })).toHaveAttribute(
+    await expect(screen.getByRole("option", { name: "Even frame" })).toHaveAttribute(
       "aria-selected",
       "false",
     );
@@ -131,13 +136,13 @@ export const KeyboardMove: Story = {
     await context.userEvent.keyboard("{Enter}");
     await waitFor(() =>
       expect(
-        screen.getByRole("option", { name: "Insert between Chanel and Frame border" }),
+        screen.getByRole("option", { name: "Insert between Chanel and Even frame" }),
       ).toHaveFocus(),
     );
     await context.userEvent.keyboard("{ArrowDown}");
     await waitFor(() =>
       expect(
-        screen.getByRole("option", { name: "Insert between Frame border and Image 1" }),
+        screen.getByRole("option", { name: "Insert between Even frame and Image 1" }),
       ).toHaveFocus(),
     );
     await context.userEvent.keyboard("{Enter}");
@@ -146,7 +151,7 @@ export const KeyboardMove: Story = {
       expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
         "Empty text 3",
         "Coco Mademoiselle",
-        "Frame border",
+        "Even frame",
         "Chanel",
         "Image 1",
       ]),

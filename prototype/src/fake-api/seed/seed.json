@@ -23,7 +23,11 @@
       "design": {
         "backgroundColor": "#e0458b",
         "noise": 0.25,
-        "border": null,
+        "edge": {
+          "kind": "perforated",
+          "size": 10
+        },
+        "frame": null,
         "photoPlacements": [
           {
             "x": 210,
@@ -97,7 +101,11 @@
       "design": {
         "backgroundColor": "#b5651d",
         "noise": 0.25,
-        "border": null,
+        "edge": {
+          "kind": "perforated",
+          "size": 10
+        },
+        "frame": null,
         "photoPlacements": [
           {
             "x": 210,
@@ -171,7 +179,11 @@
       "design": {
         "backgroundColor": "#2b5ba8",
         "noise": 0.25,
-        "border": null,
+        "edge": {
+          "kind": "perforated",
+          "size": 10
+        },
+        "frame": null,
         "photoPlacements": [
           {
             "x": 210,
@@ -245,7 +257,11 @@
       "design": {
         "backgroundColor": "#5e8c61",
         "noise": 0.25,
-        "border": null,
+        "edge": {
+          "kind": "perforated",
+          "size": 10
+        },
+        "frame": null,
         "photoPlacements": [
           {
             "x": 210,
@@ -319,7 +335,11 @@
       "design": {
         "backgroundColor": "#8e5bb5",
         "noise": 0.25,
-        "border": null,
+        "edge": {
+          "kind": "perforated",
+          "size": 10
+        },
+        "frame": null,
         "photoPlacements": [
           {
             "x": 210,
@@ -393,7 +413,11 @@
       "design": {
         "backgroundColor": "#2a2a2e",
         "noise": 0.25,
-        "border": null,
+        "edge": {
+          "kind": "perforated",
+          "size": 10
+        },
+        "frame": null,
         "photoPlacements": [
           {
             "x": 210,
@@ -467,7 +491,11 @@
       "design": {
         "backgroundColor": "#e39a1c",
         "noise": 0.25,
-        "border": null,
+        "edge": {
+          "kind": "perforated",
+          "size": 10
+        },
+        "frame": null,
         "photoPlacements": [
           {
             "x": 210,
@@ -541,7 +569,11 @@
       "design": {
         "backgroundColor": "#c93a4a",
         "noise": 0.25,
-        "border": null,
+        "edge": {
+          "kind": "perforated",
+          "size": 10
+        },
+        "frame": null,
         "photoPlacements": [
           {
             "x": 210,
@@ -615,7 +647,11 @@
       "design": {
         "backgroundColor": "#b8875a",
         "noise": 0.25,
-        "border": null,
+        "edge": {
+          "kind": "perforated",
+          "size": 10
+        },
+        "frame": null,
         "photoPlacements": [
           {
             "x": 210,
@@ -689,7 +725,11 @@
       "design": {
         "backgroundColor": "#3d6f73",
         "noise": 0.25,
-        "border": null,
+        "edge": {
+          "kind": "perforated",
+          "size": 10
+        },
+        "frame": null,
         "photoPlacements": [
           {
             "x": 210,
@@ -763,7 +803,11 @@
       "design": {
         "backgroundColor": "#6c8a47",
         "noise": 0.25,
-        "border": null,
+        "edge": {
+          "kind": "perforated",
+          "size": 10
+        },
+        "frame": null,
         "photoPlacements": [
           {
             "x": 210,
@@ -837,7 +881,11 @@
       "design": {
         "backgroundColor": "#2e3d78",
         "noise": 0.25,
-        "border": null,
+        "edge": {
+          "kind": "perforated",
+          "size": 10
+        },
+        "frame": null,
         "photoPlacements": [
           {
             "x": 210,
@@ -911,7 +959,11 @@
       "design": {
         "backgroundColor": "#c2566e",
         "noise": 0.25,
-        "border": null,
+        "edge": {
+          "kind": "perforated",
+          "size": 10
+        },
+        "frame": null,
         "photoPlacements": [
           {
             "x": 210,
@@ -985,7 +1037,11 @@
       "design": {
         "backgroundColor": "#d9a441",
         "noise": 0.25,
-        "border": null,
+        "edge": {
+          "kind": "perforated",
+          "size": 10
+        },
+        "frame": null,
         "photoPlacements": [
           {
             "x": 210,

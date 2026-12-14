@@ -1,5 +1,6 @@
 import { STAMP_HEIGHT, STAMP_WIDTH, type StampDesign } from "@scend/contracts";
-import type { StampBorder, StampText } from "../types/editor-state";
+import { DEFAULT_STAMP_EDGE } from "@/lib/stamp-outline";
+import type { EdgeChoice, StampFrame, StampText } from "../types/editor-state";
 
 export const DEFAULT_TEXT_COLOR = "#ffffff";
 
@@ -14,7 +15,13 @@ export const NEW_TEXT: Omit<StampText, "id" | "zIndex"> = {
   rotation: 0,
 };
 
-export const NEW_BORDER: Omit<StampBorder, "kind" | "zIndex"> = {
+export const DEFAULT_EDGE_SIZES: EdgeChoice["sizes"] = {
+  perforated: DEFAULT_STAMP_EDGE.size,
+  plain: 12,
+  wavy: 7,
+};
+
+export const NEW_FRAME: Omit<StampFrame, "kind" | "zIndex"> = {
   thickness: 20,
   captionRatio: 7.5,
   color: "#ffffff",

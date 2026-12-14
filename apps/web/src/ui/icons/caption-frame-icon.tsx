@@ -1,4 +1,4 @@
-export function CaptionBorderIcon() {
+export function CaptionFrameIcon() {
   return (
     <svg viewBox="0 0 20 20" width="100%" height="100%" fill="currentColor" aria-hidden="true">
       <path

@@ -3,7 +3,14 @@ import type { PhotoSize } from "./photo-size";
 
 export type StampText = StampDesign["texts"][number];
 
-export type StampBorder = NonNullable<StampDesign["border"]>;
+export type StampEdge = StampDesign["edge"];
+
+export type EdgeChoice = {
+  kind: StampEdge["kind"];
+  sizes: Record<StampEdge["kind"], StampEdge["size"]>;
+};
+
+export type StampFrame = NonNullable<StampDesign["frame"]>;
 
 type PhotoPlacement = StampDesign["photoPlacements"][number];
 
@@ -16,19 +23,20 @@ export type EditorPhoto = Pick<UploadedPhoto, "id" | "url"> & {
 export type EditorTarget =
   { kind: "photo"; id: EditorPhoto["id"] } | { kind: "text"; id: StampText["id"] };
 
-export type LayerTarget = EditorTarget | { kind: "border" };
+export type LayerTarget = EditorTarget | { kind: "frame" };
 
 export type StampLayer =
   | { kind: "photo"; photo: EditorPhoto }
   | { kind: "text"; text: StampText }
-  | { kind: "border"; border: StampBorder };
+  | { kind: "frame"; frame: StampFrame };
 
 type Interaction =
   | { kind: "none" }
   | { kind: "photo"; id: EditorPhoto["id"] }
   | { kind: "text"; id: StampText["id"]; isEditing: boolean };
 
-export type EditorState = Pick<StampDesign, "backgroundColor" | "noise" | "border" | "texts"> & {
+export type EditorState = Pick<StampDesign, "backgroundColor" | "noise" | "frame" | "texts"> & {
+  edge: EdgeChoice;
   photos: EditorPhoto[];
   interaction: Interaction;
 };

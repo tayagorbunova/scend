@@ -102,7 +102,8 @@ export function createDesign(photoPlacements: Omit<PhotoPlacement, "zIndex">[] =
   return {
     backgroundColor: "#e0458b",
     noise: 0,
-    border: null,
+    edge: { kind: "perforated", size: 10 },
+    frame: null,
     photoPlacements: photoPlacements.map((placement, zIndex) => ({ ...placement, zIndex })),
     texts: [],
   };
@@ -138,7 +139,8 @@ export function toExistingStamp(stamp: Stamp) {
     thumbnailUrl: stamp.thumbnailUrl,
     design: {
       backgroundColor: stamp.design.backgroundColor,
-      border: stamp.design.border,
+      edge: stamp.design.edge,
+      frame: stamp.design.frame,
       texts: stamp.design.texts,
     },
   };

@@ -1,12 +1,13 @@
 import { MAX_TEXT_BLOCKS } from "@scend/contracts";
 import { useRef } from "react";
 import { IconButton } from "@/ui/icon-button";
-import { BorderIcon, EffectIcon, ImageIcon, LayersIcon, TextIcon } from "@/ui/icons";
+import { EdgeIcon, EffectIcon, FrameIcon, ImageIcon, LayersIcon, TextIcon } from "@/ui/icons";
 import { PopoverTrigger } from "@/ui/popover";
 import { Toolbar } from "@/ui/toolbar";
 import type { PhotoUpload } from "../../../photos/hooks/use-photo-upload";
 import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
-import { BorderControls } from "../border-controls/border-controls";
+import { EdgeControls } from "../edge-controls/edge-controls";
+import { FrameControls } from "../frame-controls/frame-controls";
 import { EffectsControls } from "../effects-controls/effects-controls";
 import { AddImageButton } from "../add-image-button/add-image-button";
 import { ImagesControls } from "../images-controls/images-controls";
@@ -48,13 +49,24 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
       </PopoverTrigger>
       <PopoverTrigger
         triggerRef={toolbarRef}
+        title="Edge"
         trigger={
-          <IconButton variant="ghost" label="Border" tooltipPlacement="top">
-            <BorderIcon />
+          <IconButton variant="ghost" label="Edge" tooltipPlacement="top">
+            <EdgeIcon />
           </IconButton>
         }
       >
-        <BorderControls />
+        <EdgeControls />
+      </PopoverTrigger>
+      <PopoverTrigger
+        triggerRef={toolbarRef}
+        trigger={
+          <IconButton variant="ghost" label="Frame" tooltipPlacement="top">
+            <FrameIcon />
+          </IconButton>
+        }
+      >
+        <FrameControls />
       </PopoverTrigger>
       <IconButton
         variant="ghost"

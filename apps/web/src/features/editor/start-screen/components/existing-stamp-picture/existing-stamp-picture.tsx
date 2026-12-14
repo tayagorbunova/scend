@@ -14,7 +14,10 @@ export function ExistingStampPicture({ stamp }: ExistingStampPictureProps) {
   if (hasFailed) {
     return (
       <div className={styles.picture}>
-        <FailedStampPicture backgroundColor={stamp.design.backgroundColor} />
+        <FailedStampPicture
+          backgroundColor={stamp.design.backgroundColor}
+          edge={stamp.design.edge}
+        />
       </div>
     );
   }

@@ -1,25 +1,32 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
-import { fn } from "storybook/test";
-import { BorderIcon, CaptionBorderIcon, LineBorderIcon, NoBorderIcon } from "../icons";
+import { expect, fn } from "storybook/test";
+import { EvenFrameIcon, CaptionFrameIcon, LineFrameIcon, NoFrameIcon } from "../icons";
 import { IconChoiceGroup, type IconChoiceOption } from "./icon-choice-group";
 
-const BORDERS: IconChoiceOption<string>[] = [
-  { id: "none", label: "None", icon: <NoBorderIcon /> },
-  { id: "frame", label: "Frame", icon: <BorderIcon /> },
-  { id: "caption", label: "Caption", icon: <CaptionBorderIcon /> },
-  { id: "line", label: "Line", icon: <LineBorderIcon /> },
+const FRAMES: IconChoiceOption<string>[] = [
+  { id: "none", label: "None", icon: <NoFrameIcon /> },
+  { id: "even", label: "Even", icon: <EvenFrameIcon /> },
+  { id: "caption", label: "Caption", icon: <CaptionFrameIcon /> },
+  { id: "line", label: "Line", icon: <LineFrameIcon /> },
 ];
 
 const meta = {
   component: IconChoiceGroup,
   parameters: { controls: { exclude: ["options", "selectedId"] } },
   args: {
-    label: "Border type",
-    options: BORDERS,
-    selectedId: "frame",
+    label: "Frame type",
+    options: FRAMES,
+    selectedId: "even",
     onSelect: fn(),
   },
+  decorators: [
+    (Story) => (
+      <div style={{ maxWidth: "14.5rem" }}>
+        <Story />
+      </div>
+    ),
+  ],
   render: function Render(args) {
     const [selectedId, setSelectedId] = useState(args.selectedId);
 
@@ -49,8 +56,8 @@ export const States: Story = {
       <IconChoiceGroup
         {...args}
         options={[
-          ...BORDERS.slice(0, 2),
-          { id: "long", label: "Bordure avec légende", icon: <CaptionBorderIcon /> },
+          ...FRAMES.slice(0, 2),
+          { id: "long", label: "Bordure avec légende", icon: <CaptionFrameIcon /> },
         ]}
         selectedId="long"
       />
@@ -69,5 +76,26 @@ export const FocusVisible: Story = {
   tags: TEST_ONLY,
   play: async ({ userEvent }) => {
     await userEvent.tab();
+  },
+};
+
+export const TabFocusesTheChosenOption: Story = {
+  tags: TEST_ONLY,
+  args: { selectedId: "caption" },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+
+    await expect(canvas.getByRole("radio", { name: "Caption" })).toHaveFocus();
+  },
+};
+
+export const ArrowKeysChooseTheNextOption: Story = {
+  tags: TEST_ONLY,
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowRight}");
+
+    await expect(canvas.getByRole("radio", { name: "Caption" })).toBeChecked();
+    await expect(args.onSelect).toHaveBeenCalledWith("caption");
   },
 };

@@ -1,6 +1,8 @@
 import type { Fragrance, UploadedPhoto } from "@scend/contracts";
+import { DEFAULT_STAMP_EDGE } from "@/lib/stamp-outline";
 import { DEFAULT_PHOTO_PLACEMENT } from "../../../constants/editor-defaults";
 import { TEXT_LINE_HEIGHT } from "../../../constants/text-box";
+import { toEdgeChoice } from "../../../helpers/edge-choice";
 import type { EditorPhoto, EditorState } from "../../../types/editor-state";
 import { STAMP_TEMPLATE } from "./stamp-template";
 
@@ -52,7 +54,8 @@ export function buildStartingState({
   return {
     backgroundColor: STAMP_TEMPLATE.backgroundColor,
     noise: STAMP_TEMPLATE.noise,
-    border: null,
+    edge: toEdgeChoice(DEFAULT_STAMP_EDGE),
+    frame: null,
     texts: [
       { ...brand, id: "brand", text: fragrance.brand.name, zIndex: 1 },
       { ...name, id: "fragrance", text: fragrance.name, y: name.y + extraBrandHeight, zIndex: 2 },

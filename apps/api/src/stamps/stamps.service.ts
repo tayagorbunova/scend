@@ -166,7 +166,8 @@ function toExistingStamp(
     thumbnailUrl,
     design: {
       backgroundColor: row.design.backgroundColor,
-      border: row.design.border,
+      edge: row.design.edge,
+      frame: row.design.frame,
       texts: row.design.texts,
     },
   };

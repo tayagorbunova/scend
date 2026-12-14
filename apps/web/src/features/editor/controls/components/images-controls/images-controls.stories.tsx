@@ -4,7 +4,7 @@ import { ApiError } from "@/lib/api/api-error";
 import { IconButton } from "@/ui/icon-button";
 import { ImageIcon } from "@/ui/icons";
 import { PopoverTrigger } from "@/ui/popover";
-import { DEFAULT_PHOTO_PLACEMENT } from "../../../constants/editor-defaults";
+import { DEFAULT_EDGE_SIZES, DEFAULT_PHOTO_PLACEMENT } from "../../../constants/editor-defaults";
 import { EditorProvider } from "../../../state/editor-provider";
 import type { EditorPhoto, EditorState } from "../../../types/editor-state";
 import { AddImageButton } from "../add-image-button/add-image-button";
@@ -52,7 +52,8 @@ function createState({ photos, selectedIndex }: ImagesStoryArgs): EditorState {
   return {
     backgroundColor: "#e0458b",
     noise: 0.25,
-    border: null,
+    edge: { kind: "perforated", sizes: DEFAULT_EDGE_SIZES },
+    frame: null,
     texts: [],
     photos,
     interaction: selected ? { kind: "photo", id: selected.id } : { kind: "none" },
