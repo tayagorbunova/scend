@@ -23,16 +23,6 @@ export const editorGrid: Exploration = {
         name: "Light touch",
         controls: { snapTo, radius: px("Snap distance", 1, 12, 4) },
       },
-      {
-        id: "magnet",
-        name: "Magnet",
-        controls: { snapTo, reach: px("Reach", 4, 24, 12), hold: px("Hold", 0, 6, 2) },
-      },
-      {
-        id: "detent",
-        name: "Detent",
-        controls: { snapTo, catch: px("Catch", 1, 10, 4), release: px("Release", 4, 24, 10) },
-      },
     ],
   },
 };

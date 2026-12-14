@@ -45,7 +45,7 @@ import { useIsGridShown } from "@/lab/editor-grid/grid-store";
 import { getGridInk, StampGrid } from "@/lab/editor-grid/stamp-grid";
 import { findAlignment, hasAlignment, isElement, type Alignment } from "@/lab/editor-grid/alignment";
 import { LightUpHints } from "@/lab/editor-grid/light-up-hints";
-import { snapNode, type SnapLock } from "@/lab/editor-grid/snap";
+import { snapNode } from "@/lab/editor-grid/snap";
 
 const MAX_CANVAS_SCALE = 1.25;
 const KEYBOARD_HINT_MS = 1500;
@@ -89,7 +89,6 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
   const exploration = useExploration("editor-grid");
   const isGridShown = useIsGridShown();
   const [alignment, setAlignment] = useState<Alignment | null>(null);
-  const snapLock = useRef<SnapLock>({ x: null, y: null });
   const [keyboardHint, setKeyboardHint] = useState<{ nodeId: string; count: number } | null>(null);
   const edge = getStampEdge(state.edge);
   const content = getContentTransform(state.frame, edge);
@@ -146,15 +145,11 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
   function handleDragMove(event: KonvaEventObject<DragEvent>) {
     if (isElement(event.target) && stampRef.current) {
       setKeyboardHint(null);
-      snapNode(event.target, stampRef.current, exploration.current, exploration.values, snapLock.current);
+      snapNode(event.target, stampRef.current, exploration.values);
       showAlignment(event.target);
     }
   }
 
-  function handleDragEnd() {
-    snapLock.current = { x: null, y: null };
-    setAlignment(null);
-  }
 
   useLayoutEffect(() => {
     if (!keyboardHint) {
@@ -296,7 +291,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
             onMouseDown={handleStagePress}
             onTouchStart={handleStagePress}
             onDragMove={handleDragMove}
-            onDragEnd={handleDragEnd}
+            onDragEnd={() => setAlignment(null)}
           >
             <Layer>
               <Group ref={stampRef} clipFunc={clipToStampOutline}>
