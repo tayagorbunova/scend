@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { IconButton } from "@/ui/icon-button";
 import { EdgeIcon, EffectIcon, FrameIcon, ImageIcon, LayersIcon, TextIcon } from "@/ui/icons";
 import { PopoverTrigger } from "@/ui/popover";
@@ -19,8 +19,15 @@ type EditorToolbarProps = {
 
 export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
   const toolbarRef = useRef<HTMLDivElement>(null);
+  const textButtonRef = useRef<HTMLButtonElement>(null);
 
   useExploration("text-popover");
+
+  useEffect(() => {
+    const timer = setTimeout(() => textButtonRef.current?.click());
+
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <Toolbar ref={toolbarRef} label="Stamp tools">
@@ -78,7 +85,7 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
         title="Text"
         titleAction={<AddTextButton />}
         trigger={
-          <IconButton variant="ghost" label="Text" tooltipPlacement="top">
+          <IconButton ref={textButtonRef} variant="ghost" label="Text" tooltipPlacement="top">
             <TextIcon />
           </IconButton>
         }

@@ -2,19 +2,23 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  min-width: 16rem;
+  width: min(17rem, 100vw - 2 * var(--space-4) - 2 * var(--space-popover-inset));
 }
 
 .rows {
   display: flex;
   flex-direction: column;
+  max-height: min(20rem, 50dvh);
   margin: 0 calc(-1 * var(--space-popover-inset));
   padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
 }
 
 .slot {
   position: relative;
+  flex: none;
   display: flex;
   align-items: center;
 }
@@ -31,21 +35,38 @@
   background: transparent;
   color: var(--color-text-label);
   font: inherit;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-tight);
   text-align: start;
   cursor: pointer;
 }
 
-.row:hover {
+@media (hover: hover) {
+  .row:hover {
+    background: var(--color-action-option-hover);
+  }
+}
+
+.slot[data-hovered] .row {
   background: var(--color-action-option-hover);
 }
 
+.row:active,
 .row[aria-pressed="true"] {
   background: var(--color-action-option-selected);
+}
+
+.row[aria-pressed="true"] {
   color: var(--color-text);
 }
 
+.row:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
 .label {
+  min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -58,6 +79,7 @@
   width: 1.5rem;
   height: 1.25rem;
   border-radius: var(--radius-2xs);
+  outline: 0.5px solid var(--color-border-divider);
   font-size: var(--font-size-xs);
   line-height: 1;
 }
@@ -67,13 +89,22 @@
   right: calc(var(--space-popover-inset) - var(--space-1));
 }
 
-.slot:not(:hover) .remove:not(:focus-within) {
-  opacity: 0;
+@media (hover: hover) {
+  .slot:not(:hover, [data-hovered]) .remove:not(:focus-within) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .remove {
+    transition: opacity var(--duration-quick) ease;
+  }
 }
 
 .editing {
   background: var(--color-surface);
-  box-shadow: inset 0 0 0 1.5px var(--color-border-accent);
+  outline: var(--border-width-medium) solid var(--color-border-accent);
+  outline-offset: calc(-1 * var(--border-width-medium));
   cursor: text;
 }
 
@@ -85,7 +116,7 @@
   background: transparent;
   color: var(--color-text);
   font: inherit;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-md);
   line-height: var(--row-height, 2rem);
   overflow: hidden;
   resize: none;
@@ -94,6 +125,18 @@
 
 .rowInput:focus {
   outline: none;
+}
+
+@media (forced-colors: active) {
+  .row[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .swatch {
+    forced-color-adjust: auto;
+  }
 }
 
 .serif {
