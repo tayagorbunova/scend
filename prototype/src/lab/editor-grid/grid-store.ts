@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from "react";
 
-let isShown = false;
+const STORAGE_KEY = "scend-prototype:editor-grid";
+
+let isShown = localStorage.getItem(STORAGE_KEY) === "shown";
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -12,6 +14,7 @@ function subscribe(listener: () => void) {
 
 export function setGridShown(value: boolean) {
   isShown = value;
+  localStorage.setItem(STORAGE_KEY, value ? "shown" : "hidden");
   listeners.forEach((listener) => listener());
 }
 
