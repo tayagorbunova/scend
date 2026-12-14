@@ -1,5 +1,6 @@
 import { STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
 import type Konva from "konva";
+import { getBottleBounds } from "./bottle-bounds";
 
 type Box = { left: number; top: number; right: number; bottom: number };
 
@@ -37,6 +38,18 @@ export function getVisibleBox(node: Konva.Node, stamp: Konva.Node): Box {
     const text = node as Konva.Text;
     const padding = text.padding();
     rect = { x: padding, y: padding, width: text.getTextWidth(), height: text.height() - padding * 2 };
+  }
+
+  const image = node.getClassName() === "Image" ? (node as Konva.Image).image() : undefined;
+
+  if (image instanceof HTMLImageElement) {
+    const bounds = getBottleBounds(image);
+    rect = {
+      x: bounds.left * node.width(),
+      y: bounds.top * node.height(),
+      width: (bounds.right - bounds.left) * node.width(),
+      height: (bounds.bottom - bounds.top) * node.height(),
+    };
   }
 
   const transform = node.getAbsoluteTransform(stamp);

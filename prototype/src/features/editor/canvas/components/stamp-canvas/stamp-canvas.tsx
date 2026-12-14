@@ -46,6 +46,7 @@ import { getGridInk, StampGrid } from "@/lab/editor-grid/stamp-grid";
 import { findAlignment, hasAlignment, isElement, type Alignment } from "@/lab/editor-grid/alignment";
 import { LightUpHints } from "@/lab/editor-grid/light-up-hints";
 import { snapNode } from "@/lab/editor-grid/snap";
+import { getBottleBounds } from "@/lab/editor-grid/bottle-bounds";
 
 const MAX_CANVAS_SCALE = 1.25;
 const KEYBOARD_HINT_MS = 1500;
@@ -110,6 +111,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
       return;
     }
 
+    getBottleBounds(image);
     actions.measurePhoto(photo.id, {
       width: image.naturalWidth,
       height: image.naturalHeight,
