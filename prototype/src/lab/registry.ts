@@ -1,7 +1,8 @@
 import { example } from "./example/definition.ts";
+import { stampEdge } from "./stamp-edge/definition.ts";
 import type { Controls, Exploration, Stage, State, Version } from "./types.ts";
 
-export const EXPLORATIONS: Exploration[] = [example];
+export const EXPLORATIONS: Exploration[] = [example, stampEdge];
 
 export function findExploration(id: string) {
   const exploration = EXPLORATIONS.find((candidate) => candidate.id === id);
