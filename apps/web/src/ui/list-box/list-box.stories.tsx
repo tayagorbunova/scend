@@ -143,6 +143,11 @@ export const Dragging: Story = {
     await waitFor(() => expect(canvas.getByRole("option", { name: "Chanel" })).toHaveFocus());
 
     await userEvent.keyboard("{Enter}");
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("option", { name: "Insert between Chanel and Even frame" }),
+      ).toHaveFocus(),
+    );
     await userEvent.keyboard("{ArrowDown}");
 
     await waitFor(() =>
