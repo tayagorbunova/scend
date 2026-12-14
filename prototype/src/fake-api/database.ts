@@ -27,10 +27,20 @@ type OlderLayer<Layer> = Omit<Layer, "zIndex"> & { zIndex?: number };
 
 type PhotoPlacement = OlderLayer<StampDesign["photoPlacements"][number]>;
 
-// A stamp stored before designs had borders, several photos and z-indexes, or before the collection had an order.
+type Frame = OlderLayer<NonNullable<StampDesign["frame"]>>;
+
+// A frame stored under its old name, border, when the even frame's kind was "frame".
+type Border = Omit<Frame, "kind"> & { kind: Frame["kind"] | "frame" };
+
+// Stamps stored before designs had an edge were all perforated at the default notch size.
+const OLDER_EDGE: StampDesign["edge"] = { kind: "perforated", size: 10 };
+
+// A stamp stored before designs had edges, frames, several photos and z-indexes, or before the collection had an order.
 type OlderStamp = Omit<StoredStamp, "design" | "position" | "photoImageIds"> & {
-  design: Omit<StampDesign, "border" | "photoPlacements" | "texts"> & {
-    border?: OlderLayer<NonNullable<StampDesign["border"]>> | null;
+  design: Omit<StampDesign, "edge" | "frame" | "photoPlacements" | "texts"> & {
+    edge?: StampDesign["edge"];
+    frame?: Frame | null;
+    border?: Border | null;
     photoPlacements?: PhotoPlacement[];
     texts: OlderLayer<StampDesign["texts"][number]>[];
     photo?: PhotoPlacement | null;
@@ -76,19 +86,20 @@ function upgradeStamps(stamps: OlderStamp[]): StoredStamp[] {
     .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .map((stamp) => stamp.id);
 
-  return stamps.map(({ photoImageId, design: { photo, photoPlacement, ...design }, ...stamp }) => {
+  return stamps.map(({ photoImageId, design: { photo, photoPlacement, border, ...design }, ...stamp }) => {
     const placement = photoPlacement ?? photo ?? null;
     const photoPlacements = design.photoPlacements ?? (placement ? [placement] : []);
-    const border = design.border ?? null;
-    const firstTextZIndex = photoPlacements.length + (border ? 1 : 0);
+    const frame = design.frame ?? (border && { ...border, kind: border.kind === "frame" ? "even" : border.kind }) ?? null;
+    const firstTextZIndex = photoPlacements.length + (frame ? 1 : 0);
 
-    // Layers without a z-index keep the order the canvas used to draw them in: images, the border, then texts.
+    // Layers without a z-index keep the order the canvas used to draw them in: images, the frame, then texts.
     return {
       ...stamp,
       photoImageIds: stamp.photoImageIds ?? (photoImageId ? [photoImageId] : []),
       design: {
         ...design,
-        border: border && { ...border, zIndex: border.zIndex ?? photoPlacements.length },
+        edge: design.edge ?? OLDER_EDGE,
+        frame: frame && { ...frame, zIndex: frame.zIndex ?? photoPlacements.length },
         photoPlacements: photoPlacements.map((layer, index) => ({ ...layer, zIndex: layer.zIndex ?? index })),
         texts: design.texts.map((layer, index) => ({ ...layer, zIndex: layer.zIndex ?? firstTextZIndex + index })),
       },

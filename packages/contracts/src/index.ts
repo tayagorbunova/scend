@@ -65,13 +65,14 @@ export {
 } from "./stamp.ts";
 export { stampDesignSchema, type StampDesign } from "./stamp-design.ts";
 export {
-  MAX_BORDER_THICKNESS,
+  EDGE_SIZE_LIMITS,
+  MAX_FRAME_THICKNESS,
   MAX_FONT_SIZE,
   MAX_PHOTO_SCALE,
   MAX_PHOTOS,
   MAX_TEXT_BLOCKS,
   MAX_TEXT_LENGTH,
-  MIN_BORDER_THICKNESS,
+  MIN_FRAME_THICKNESS,
   MIN_CAPTION_RATIO,
   MIN_TEXT_SCALE,
 } from "./stamp-design-limits.ts";

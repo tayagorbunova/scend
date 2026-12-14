@@ -27,7 +27,7 @@ import { signUpTestUser, type TestUser } from "../support/test-users.ts";
 
 const SIMULTANEOUS_REQUESTS = 10;
 const MISSING_ID = "00000000-0000-4000-8000-000000000000";
-const CAPTION_BORDER = {
+const CAPTION_FRAME = {
   kind: "caption",
   thickness: 20,
   captionRatio: 7.5,
@@ -275,10 +275,10 @@ describe("creating a stamp", () => {
     expect(apiErrorSchema.parse(response.body).message).toContain("artwork.design.photoPlacements");
   });
 
-  it("saves and returns a stamp's border", async () => {
+  it("saves and returns a stamp's frame", async () => {
     const user = await signUpTestUser(app);
     const request = await createStampRequest(user, sharedFragrance);
-    const design = { ...request.artwork.design, border: CAPTION_BORDER };
+    const design = { ...request.artwork.design, frame: CAPTION_FRAME };
 
     const created = await postStamp(user, {
       ...request,
@@ -287,7 +287,7 @@ describe("creating a stamp", () => {
     const stamp = stampSchema.parse(created.body);
     const read = await user.agent.get(`/stamps/${stamp.id}`).expect(200);
 
-    expect(stampSchema.parse(read.body).design.border).toEqual(CAPTION_BORDER);
+    expect(stampSchema.parse(read.body).design.frame).toEqual(CAPTION_FRAME);
   });
 
   it("answers 400 naming artwork.design when two layers share a z-index", async () => {
@@ -296,7 +296,7 @@ describe("creating a stamp", () => {
     const design = {
       ...request.artwork.design,
       photoPlacements: [{ ...PHOTO_PLACEMENT, zIndex: 1 }],
-      border: { ...CAPTION_BORDER, zIndex: 1 },
+      frame: { ...CAPTION_FRAME, zIndex: 1 },
     };
 
     const response = await postStamp(user, {
@@ -310,20 +310,57 @@ describe("creating a stamp", () => {
   });
 
   it.each([
-    { case: "thinner than 2", border: { ...CAPTION_BORDER, thickness: 1 } },
-    { case: "thicker than 48", border: { ...CAPTION_BORDER, thickness: 49 } },
-    { case: "with a caption ratio below 1.5", border: { ...CAPTION_BORDER, captionRatio: 1.4 } },
-  ])("answers 400 naming artwork.design.border for a border $case", async ({ border }) => {
+    { case: "thinner than 2", frame: { ...CAPTION_FRAME, thickness: 1 } },
+    { case: "thicker than 48", frame: { ...CAPTION_FRAME, thickness: 49 } },
+    { case: "with a caption ratio below 1.5", frame: { ...CAPTION_FRAME, captionRatio: 1.4 } },
+  ])("answers 400 naming artwork.design.frame for a frame $case", async ({ frame }) => {
     const user = await signUpTestUser(app);
     const request = await createStampRequest(user, sharedFragrance);
-    const design = { ...request.artwork.design, border };
+    const design = { ...request.artwork.design, frame };
 
     const response = await postStamp(user, {
       ...request,
       artwork: { ...request.artwork, design },
     }).expect(400);
 
-    expect(apiErrorSchema.parse(response.body).message).toContain("artwork.design.border");
+    expect(apiErrorSchema.parse(response.body).message).toContain("artwork.design.frame");
+  });
+
+  it("saves and returns a stamp's edge", async () => {
+    const user = await signUpTestUser(app);
+    const request = await createStampRequest(user, sharedFragrance);
+    const design = { ...request.artwork.design, edge: { kind: "wavy", size: 9 } } as const;
+
+    const created = await postStamp(user, {
+      ...request,
+      artwork: { ...request.artwork, design },
+    }).expect(201);
+    const stamp = stampSchema.parse(created.body);
+    const read = await user.agent.get(`/stamps/${stamp.id}`).expect(200);
+
+    expect(stampSchema.parse(read.body).design.edge).toEqual({ kind: "wavy", size: 9 });
+  });
+
+  it.each([
+    {
+      case: "a perforated edge with notches larger than 16",
+      edge: { kind: "perforated", size: 17 },
+    },
+    { case: "a plain edge with corners rounder than 60", edge: { kind: "plain", size: 61 } },
+    { case: "a wavy edge with waves smaller than 3", edge: { kind: "wavy", size: 2 } },
+    { case: "an edge size that isn't a whole number", edge: { kind: "wavy", size: 7.5 } },
+    { case: "an unknown edge type", edge: { kind: "torn", size: 10 } },
+  ])("answers 400 naming artwork.design.edge for $case", async ({ edge }) => {
+    const user = await signUpTestUser(app);
+    const request = await createStampRequest(user, sharedFragrance);
+    const design = { ...request.artwork.design, edge };
+
+    const response = await postStamp(user, {
+      ...request,
+      artwork: { ...request.artwork, design },
+    }).expect(400);
+
+    expect(apiErrorSchema.parse(response.body).message).toContain("artwork.design.edge");
   });
 
   describe("fragrances", () => {

@@ -1,3 +1,4 @@
+CREATE EXTENSION IF NOT EXISTS pg_trgm;--> statement-breakpoint
 CREATE TYPE "public"."concentration" AS ENUM('parfum', 'eau_de_parfum', 'eau_de_toilette', 'eau_de_cologne', 'eau_fraiche', 'perfume_oil', 'body_mist', 'unknown');--> statement-breakpoint
 CREATE TYPE "public"."image_kind" AS ENUM('photo', 'stamp_picture', 'diary_photo');--> statement-breakpoint
 CREATE TYPE "public"."stamp_status" AS ENUM('draft', 'saved');--> statement-breakpoint
@@ -113,7 +114,7 @@ CREATE TABLE "diary_entry_photos" (
 CREATE TABLE "folder_stamps" (
 	"folder_id" uuid NOT NULL,
 	"stamp_id" uuid NOT NULL,
-	"added_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"position" integer NOT NULL,
 	CONSTRAINT "folder_stamps_folder_id_stamp_id_pk" PRIMARY KEY("folder_id","stamp_id")
 );
 --> statement-breakpoint
@@ -126,6 +127,14 @@ CREATE TABLE "folders" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
+CREATE TABLE "stamp_photos" (
+	"stamp_id" uuid NOT NULL,
+	"image_id" uuid NOT NULL,
+	"position" integer NOT NULL,
+	CONSTRAINT "stamp_photos_stamp_id_position_pk" PRIMARY KEY("stamp_id","position"),
+	CONSTRAINT "stamp_photos_image_id_unique" UNIQUE("image_id")
+);
+--> statement-breakpoint
 CREATE TABLE "stamps" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" uuid NOT NULL,
@@ -133,13 +142,12 @@ CREATE TABLE "stamps" (
 	"status" "stamp_status" NOT NULL,
 	"design" jsonb NOT NULL,
 	"picture_image_id" uuid NOT NULL,
-	"photo_image_id" uuid,
+	"position" integer,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "stamps_picture_image_id_unique" UNIQUE("picture_image_id"),
-	CONSTRAINT "stamps_photo_image_id_unique" UNIQUE("photo_image_id"),
 	CONSTRAINT "stamps_user_id_fragrance_id_unique" UNIQUE("user_id","fragrance_id"),
-	CONSTRAINT "stamps_photo_image_id_matches_design" CHECK ("stamps"."design" ? 'photoPlacement' and ("stamps"."design" -> 'photoPlacement' = 'null'::jsonb) = ("stamps"."photo_image_id" is null))
+	CONSTRAINT "stamps_position_only_when_saved" CHECK (("stamps"."status" = 'saved') = ("stamps"."position" is not null))
 );
 --> statement-breakpoint
 CREATE TABLE "wear_stamps" (
@@ -176,10 +184,11 @@ ALTER TABLE "diary_entry_photos" ADD CONSTRAINT "diary_entry_photos_image_id_ima
 ALTER TABLE "folder_stamps" ADD CONSTRAINT "folder_stamps_folder_id_folders_id_fk" FOREIGN KEY ("folder_id") REFERENCES "public"."folders"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "folder_stamps" ADD CONSTRAINT "folder_stamps_stamp_id_stamps_id_fk" FOREIGN KEY ("stamp_id") REFERENCES "public"."stamps"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "folders" ADD CONSTRAINT "folders_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "stamp_photos" ADD CONSTRAINT "stamp_photos_stamp_id_stamps_id_fk" FOREIGN KEY ("stamp_id") REFERENCES "public"."stamps"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "stamp_photos" ADD CONSTRAINT "stamp_photos_image_id_images_id_fk" FOREIGN KEY ("image_id") REFERENCES "public"."images"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "stamps" ADD CONSTRAINT "stamps_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "stamps" ADD CONSTRAINT "stamps_fragrance_id_fragrances_id_fk" FOREIGN KEY ("fragrance_id") REFERENCES "public"."fragrances"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "stamps" ADD CONSTRAINT "stamps_picture_image_id_images_id_fk" FOREIGN KEY ("picture_image_id") REFERENCES "public"."images"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "stamps" ADD CONSTRAINT "stamps_photo_image_id_images_id_fk" FOREIGN KEY ("photo_image_id") REFERENCES "public"."images"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "wear_stamps" ADD CONSTRAINT "wear_stamps_wear_id_wears_id_fk" FOREIGN KEY ("wear_id") REFERENCES "public"."wears"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "wear_stamps" ADD CONSTRAINT "wear_stamps_stamp_id_stamps_id_fk" FOREIGN KEY ("stamp_id") REFERENCES "public"."stamps"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "wears" ADD CONSTRAINT "wears_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
@@ -192,9 +201,10 @@ CREATE INDEX "fragrances_search_text_trgm_idx" ON "fragrances" USING gin ("searc
 CREATE INDEX "cutout_usage_user_id_created_at_idx" ON "cutout_usage" USING btree ("user_id","created_at");--> statement-breakpoint
 CREATE INDEX "diary_entries_stamp_id_created_at_idx" ON "diary_entries" USING btree ("stamp_id","created_at");--> statement-breakpoint
 CREATE INDEX "folder_stamps_stamp_id_idx" ON "folder_stamps" USING btree ("stamp_id");--> statement-breakpoint
-CREATE INDEX "folder_stamps_folder_id_added_at_idx" ON "folder_stamps" USING btree ("folder_id","added_at" DESC NULLS LAST);--> statement-breakpoint
+CREATE INDEX "folder_stamps_folder_id_position_idx" ON "folder_stamps" USING btree ("folder_id","position");--> statement-breakpoint
 CREATE INDEX "folders_user_id_created_at_idx" ON "folders" USING btree ("user_id","created_at","id");--> statement-breakpoint
 CREATE INDEX "stamps_user_id_updated_at_idx" ON "stamps" USING btree ("user_id","updated_at");--> statement-breakpoint
+CREATE INDEX "stamps_user_id_position_idx" ON "stamps" USING btree ("user_id","position");--> statement-breakpoint
 CREATE INDEX "stamps_fragrance_id_idx" ON "stamps" USING btree ("fragrance_id");--> statement-breakpoint
 CREATE INDEX "wear_stamps_stamp_id_idx" ON "wear_stamps" USING btree ("stamp_id");--> statement-breakpoint
 CREATE INDEX "wears_user_id_worn_on_created_at_idx" ON "wears" USING btree ("user_id","worn_on" DESC NULLS LAST,"created_at" DESC NULLS LAST,"id" DESC NULLS LAST);

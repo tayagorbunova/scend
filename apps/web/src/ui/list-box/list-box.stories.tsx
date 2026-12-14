@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, waitFor } from "storybook/test";
-import { BorderIcon, TextIcon } from "../icons";
+import { EvenFrameIcon, TextIcon } from "../icons";
 import { ListBox, type ListBoxOption } from "./list-box";
 
 const BROKEN_IMAGE_URL = "/missing-layer-thumbnail.webp";
@@ -23,7 +23,7 @@ const LAYERS = [
   text("date", "Oct 22, 2026"),
   text("name", "Coco Mademoiselle"),
   text("brand", "Chanel"),
-  { id: "border", label: "Frame border", lead: { kind: "icon", icon: <BorderIcon /> } },
+  { id: "frame", label: "Even frame", lead: { kind: "icon", icon: <EvenFrameIcon /> } },
   image("photo", "Image 1"),
 ] satisfies ListBoxOption[];
 
@@ -107,7 +107,7 @@ export const FocusVisible: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.keyboard("{ArrowDown}");
 
-    await expect(canvas.getByRole("option", { name: "Frame border" })).toHaveFocus();
+    await expect(canvas.getByRole("option", { name: "Even frame" })).toHaveFocus();
   },
 };
 
@@ -119,13 +119,13 @@ export const KeyboardMove: Story = {
     await userEvent.keyboard("{Enter}");
     await waitFor(() =>
       expect(
-        canvas.getByRole("option", { name: "Insert between Chanel and Frame border" }),
+        canvas.getByRole("option", { name: "Insert between Chanel and Even frame" }),
       ).toHaveFocus(),
     );
     await userEvent.keyboard("{ArrowDown}");
     await waitFor(() =>
       expect(
-        canvas.getByRole("option", { name: "Insert between Frame border and Image 1" }),
+        canvas.getByRole("option", { name: "Insert between Even frame and Image 1" }),
       ).toHaveFocus(),
     );
     await userEvent.keyboard("{Enter}");
@@ -147,7 +147,7 @@ export const Dragging: Story = {
 
     await waitFor(() =>
       expect(
-        canvas.getByRole("option", { name: "Insert between Frame border and Image 1" }),
+        canvas.getByRole("option", { name: "Insert between Even frame and Image 1" }),
       ).toHaveFocus(),
     );
   },

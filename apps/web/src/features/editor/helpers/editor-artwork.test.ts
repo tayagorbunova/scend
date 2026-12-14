@@ -17,7 +17,8 @@ function createStamp(photo: StampPhoto): Pick<Stamp, "design" | "photos"> {
     design: {
       backgroundColor: "#e0458b",
       noise: 0.25,
-      border: null,
+      edge: { kind: "perforated", size: 10 },
+      frame: null,
       photoPlacements: hasPhoto ? [PLACEMENT] : [],
       texts: [TEXT],
     },
@@ -64,11 +65,24 @@ describe("createEditorState", () => {
     });
   });
 
+  it("saves the stamp's edge", () => {
+    const stamp = createStamp("without photo");
+    const wavy: Pick<Stamp, "design" | "photos"> = {
+      ...stamp,
+      design: { ...stamp.design, edge: { kind: "wavy", size: 9 } },
+    };
+
+    expect(getArtworkFields(createEditorState(wavy)).design.edge).toEqual({
+      kind: "wavy",
+      size: 9,
+    });
+  });
+
   it("reopens a stamp with its layers in the saved order", () => {
     const stamp: Pick<Stamp, "design" | "photos"> = {
       design: {
         ...createStamp("with photo").design,
-        border: { kind: "frame", thickness: 20, captionRatio: 7.5, color: "#ffffff", zIndex: 0 },
+        frame: { kind: "even", thickness: 20, captionRatio: 7.5, color: "#ffffff", zIndex: 0 },
         photoPlacements: [{ ...PLACEMENT, zIndex: 2 }],
         texts: [{ ...TEXT, zIndex: 1 }],
       },

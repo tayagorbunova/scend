@@ -7,7 +7,7 @@
   display: block;
 }
 
-.edge {
+.stampOutline {
   position: absolute;
   inset: 0;
   pointer-events: none;

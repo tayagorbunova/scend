@@ -1,6 +1,6 @@
 import { PHOTO_TYPES, STAMP_HEIGHT, STAMP_WIDTH } from "@scend/contracts";
 import { useEffect, useState } from "react";
-import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
+import { DEFAULT_STAMP_EDGE, getStampOutlinePath } from "@/lib/stamp-outline";
 import { Switch } from "@/ui/switch";
 import { FileDropZone } from "@/ui/file-drop-zone";
 import { ImageIcon } from "@/ui/icons";
@@ -14,6 +14,8 @@ import type { PhotoUpload } from "../../../photos/hooks/use-photo-upload";
 import styles from "./photo-drop-zone.module.css";
 
 const PHOTO_MARGIN = 40;
+
+const OUTLINE_PATH = getStampOutlinePath(DEFAULT_STAMP_EDGE);
 
 type PhotoDropZoneProps = {
   upload: PhotoUpload;
@@ -111,7 +113,7 @@ export function PhotoDropZone({ upload }: PhotoDropZoneProps) {
               viewBox={`0 0 ${STAMP_WIDTH} ${STAMP_HEIGHT}`}
               aria-hidden="true"
             >
-              <path className={styles.paper} d={STAMP_OUTLINE_PATH} />
+              <path className={styles.paper} d={OUTLINE_PATH} />
               {pictureUrl && (
                 <image
                   key={preview?.url}
@@ -126,7 +128,7 @@ export function PhotoDropZone({ upload }: PhotoDropZoneProps) {
                   onError={handlePictureError}
                 />
               )}
-              <path className={styles.outline} d={STAMP_OUTLINE_PATH} />
+              <path className={styles.outline} d={OUTLINE_PATH} />
             </svg>
             {upload.isPending && (
               <span className={styles.overlay}>

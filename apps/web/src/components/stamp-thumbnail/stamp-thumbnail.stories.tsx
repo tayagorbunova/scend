@@ -1,14 +1,15 @@
 import { STAMP_HEIGHT, STAMP_WIDTH, type StampDesign } from "@scend/contracts";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, waitFor } from "storybook/test";
-import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
+import { DEFAULT_STAMP_EDGE, getStampOutlinePath } from "@/lib/stamp-outline";
 import { StampThumbnail } from "./stamp-thumbnail";
 
 const BROKEN_PICTURE_URL = "/missing-stamp-picture.webp";
 
-const DESIGN: Pick<StampDesign, "backgroundColor" | "border" | "texts"> = {
+const DESIGN: Pick<StampDesign, "backgroundColor" | "edge" | "frame" | "texts"> = {
   backgroundColor: "#e0458b",
-  border: null,
+  edge: DEFAULT_STAMP_EDGE,
+  frame: null,
   texts: [
     {
       id: "brand",
@@ -38,20 +39,29 @@ const DESIGN: Pick<StampDesign, "backgroundColor" | "border" | "texts"> = {
 };
 
 function drawStampPicture(design: typeof DESIGN) {
-  const band = design.border?.color ?? design.backgroundColor;
+  const band = design.frame?.color ?? design.backgroundColor;
   const window = `<rect x="30" y="30" width="${STAMP_WIDTH - 60}" height="${STAMP_HEIGHT - 60}" fill="${design.backgroundColor}"/>`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${STAMP_WIDTH} ${STAMP_HEIGHT}"><path d="${STAMP_OUTLINE_PATH}" fill="${band}"/>${window}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${STAMP_WIDTH} ${STAMP_HEIGHT}"><path d="${getStampOutlinePath(design.edge)}" fill="${band}"/>${window}</svg>`;
 
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
 const LOADED = { thumbnailUrl: drawStampPicture(DESIGN), design: DESIGN };
 const FAILED = { thumbnailUrl: BROKEN_PICTURE_URL, design: DESIGN };
-const BORDERED_DESIGN = {
+const FRAMED_DESIGN = {
   ...DESIGN,
-  border: { kind: "frame", thickness: 20, captionRatio: 7.5, color: "#ffffff", zIndex: 2 },
+  frame: { kind: "even", thickness: 20, captionRatio: 7.5, color: "#ffffff", zIndex: 2 },
 } as const;
-const BORDERED = { thumbnailUrl: drawStampPicture(BORDERED_DESIGN), design: BORDERED_DESIGN };
+const FRAMED = { thumbnailUrl: drawStampPicture(FRAMED_DESIGN), design: FRAMED_DESIGN };
+const WAVY_FRAMED_DESIGN = { ...FRAMED_DESIGN, edge: { kind: "wavy", size: 7 } } as const;
+const WAVY_FRAMED = {
+  thumbnailUrl: drawStampPicture(WAVY_FRAMED_DESIGN),
+  design: WAVY_FRAMED_DESIGN,
+};
+const PLAIN_FAILED = {
+  ...FAILED,
+  design: { ...DESIGN, edge: { kind: "plain", size: 24 } },
+} as const;
 
 const meta = {
   component: StampThumbnail,
@@ -90,8 +100,14 @@ export const States: Story = {
       <section aria-label="Picture failed" style={{ flex: "none", width: "10rem" }}>
         <StampThumbnail stamp={FAILED} />
       </section>
-      <section aria-label="Bordered" style={{ flex: "none", width: "10rem" }}>
-        <StampThumbnail stamp={BORDERED} />
+      <section aria-label="Framed" style={{ flex: "none", width: "10rem" }}>
+        <StampThumbnail stamp={FRAMED} />
+      </section>
+      <section aria-label="Framed, wavy edge" style={{ flex: "none", width: "10rem" }}>
+        <StampThumbnail stamp={WAVY_FRAMED} />
+      </section>
+      <section aria-label="Picture failed, plain edge" style={{ flex: "none", width: "10rem" }}>
+        <StampThumbnail stamp={PLAIN_FAILED} />
       </section>
     </>
   ),

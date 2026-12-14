@@ -14,17 +14,18 @@ import {
   type Ref,
 } from "react";
 import { Group, Layer, Stage } from "react-konva";
-import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
-import { StampEdge } from "@/components/stamp-edge/stamp-edge";
+import { getStampOutlinePath } from "@/lib/stamp-outline";
+import { StampOutline } from "@/components/stamp-outline/stamp-outline";
 import { VisuallyHidden } from "@/ui/visually-hidden";
 import { exportStampPicture } from "../../../saving/helpers/export-stamp-picture";
 import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
 import { selectIsEditingText, selectSelectedText } from "../../../state/editor-selectors";
-import { getContentTransform } from "../../../helpers/border-layout";
+import { getStampEdge } from "../../../helpers/edge-choice";
+import { getContentTransform } from "../../../helpers/frame-layout";
 import { getLayerStack } from "../../../helpers/layer-stack";
 import type { EditorPhoto, StampLayer, StampText } from "../../../types/editor-state";
 import { CanvasBackground } from "../canvas-background/canvas-background";
-import { CanvasBorder } from "../canvas-border/canvas-border";
+import { CanvasFrame } from "../canvas-frame/canvas-frame";
 import { CanvasPhoto } from "../canvas-photo/canvas-photo";
 import { CanvasText } from "../canvas-text/canvas-text";
 import { CaptionHandle } from "../caption-handle/caption-handle";
@@ -56,10 +57,6 @@ const CANVAS_SIZE_STYLE = {
   "--canvas-max-scale": MAX_CANVAS_SCALE,
 } as CSSProperties;
 
-function clipToStampOutline(): ClipFuncOutput {
-  return [new Path2D(STAMP_OUTLINE_PATH)];
-}
-
 export type StampCanvasHandle = {
   exportPicture: () => Promise<Blob>;
 };
@@ -78,13 +75,18 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
   const inlineInstructionsId = useId();
   const scale = useStampScale(canvasRef);
   const fontStatus = useEditorFont();
-  const content = getContentTransform(state.border);
+  const edge = getStampEdge(state.edge);
+  const content = getContentTransform(state.frame, edge);
   const contentPlacement = {
     x: content.x,
     y: content.y,
     scaleX: content.scale,
     scaleY: content.scale,
   };
+
+  function clipToStampOutline(): ClipFuncOutput {
+    return [new Path2D(getStampOutlinePath(edge))];
+  }
 
   function handlePhotoLoad(image: HTMLImageElement, src: string) {
     const photo = state.photos.find((candidate) => candidate.url === src);
@@ -184,7 +186,13 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
     }
 
     return (
-      <CanvasBorder key="border" border={layer.border} noise={state.noise} scale={stampScale} />
+      <CanvasFrame
+        key="frame"
+        frame={layer.frame}
+        edge={edge}
+        noise={state.noise}
+        scale={stampScale}
+      />
     );
   }
 
@@ -224,8 +232,8 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
                 />
                 {getLayerStack(state).map((layer) => renderLayer(layer, scale))}
               </Group>
-              {isReady && state.border?.kind === "caption" && (
-                <CaptionHandle border={state.border} scale={scale} />
+              {isReady && state.frame?.kind === "caption" && (
+                <CaptionHandle frame={state.frame} edge={edge} scale={scale} />
               )}
               {isReady && selectionBox && (
                 <SelectionTransformer
@@ -239,8 +247,8 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
           </Stage>
         )}
         {scale !== null && (
-          <span className={styles.edge}>
-            <StampEdge />
+          <span className={styles.stampOutline}>
+            <StampOutline edge={edge} />
           </span>
         )}
         {scale !== null && editingText && (

@@ -6,7 +6,14 @@ function stamp(id: string, name: string, brandName: string): Stamp {
   return {
     id,
     status: "saved",
-    design: { backgroundColor: "#ffffff", noise: 0, border: null, photoPlacements: [], texts: [] },
+    design: {
+      backgroundColor: "#ffffff",
+      noise: 0,
+      edge: { kind: "perforated", size: 10 },
+      frame: null,
+      photoPlacements: [],
+      texts: [],
+    },
     thumbnailUrl: "",
     photos: [],
     fragrance: {

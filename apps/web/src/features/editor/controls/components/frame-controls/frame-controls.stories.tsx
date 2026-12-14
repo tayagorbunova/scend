@@ -1,29 +1,31 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen } from "storybook/test";
 import { IconButton } from "@/ui/icon-button";
-import { BorderIcon } from "@/ui/icons";
+import { FrameIcon } from "@/ui/icons";
 import { PopoverTrigger } from "@/ui/popover";
 import { EditorProvider } from "../../../state/editor-provider";
-import type { EditorState, StampBorder } from "../../../types/editor-state";
-import { BorderControls } from "./border-controls";
+import { DEFAULT_EDGE_SIZES } from "../../../constants/editor-defaults";
+import type { EditorState, StampFrame } from "../../../types/editor-state";
+import { FrameControls } from "./frame-controls";
 
-type BorderStoryArgs = {
-  border: StampBorder | null;
+type FrameStoryArgs = {
+  frame: StampFrame | null;
 };
 
-const FRAME: StampBorder = {
-  kind: "frame",
+const FRAME: StampFrame = {
+  kind: "even",
   thickness: 20,
   captionRatio: 7.5,
   color: "#ffffff",
   zIndex: 0,
 };
 
-function createState(border: StampBorder | null): EditorState {
+function createState(frame: StampFrame | null): EditorState {
   return {
     backgroundColor: "#e0458b",
     noise: 0.25,
-    border,
+    edge: { kind: "perforated", sizes: DEFAULT_EDGE_SIZES },
+    frame,
     texts: [],
     photos: [],
     interaction: { kind: "none" },
@@ -32,21 +34,21 @@ function createState(border: StampBorder | null): EditorState {
 
 const meta = {
   parameters: { controls: { disable: true } },
-  args: { border: FRAME },
-  render: ({ border }) => (
-    <EditorProvider createInitialState={() => createState(border)}>
+  args: { frame: FRAME },
+  render: ({ frame }) => (
+    <EditorProvider createInitialState={() => createState(frame)}>
       <PopoverTrigger
         trigger={
-          <IconButton variant="ghost" label="Border">
-            <BorderIcon />
+          <IconButton variant="ghost" label="Frame">
+            <FrameIcon />
           </IconButton>
         }
       >
-        <BorderControls />
+        <FrameControls />
       </PopoverTrigger>
     </EditorProvider>
   ),
-} satisfies Meta<BorderStoryArgs>;
+} satisfies Meta<FrameStoryArgs>;
 
 export default meta;
 
@@ -55,25 +57,25 @@ type Story = StoryObj<typeof meta>;
 const TEST_ONLY = ["!dev"];
 
 const openPanel: Story["play"] = async ({ canvas, userEvent }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Border" }));
+  await userEvent.click(canvas.getByRole("button", { name: "Frame" }));
 };
 
 export const Playground: Story = {};
 
-export const NoBorder: Story = {
+export const NoFrame: Story = {
   tags: TEST_ONLY,
-  args: { border: null },
+  args: { frame: null },
   play: openPanel,
 };
 
-export const Frame: Story = {
+export const Even: Story = {
   tags: TEST_ONLY,
   play: openPanel,
 };
 
 export const Caption: Story = {
   tags: TEST_ONLY,
-  args: { border: { ...FRAME, kind: "caption" } },
+  args: { frame: { ...FRAME, kind: "caption" } },
   play: async (context) => {
     await openPanel(context);
 
@@ -83,7 +85,7 @@ export const Caption: Story = {
 
 export const Line: Story = {
   tags: TEST_ONLY,
-  args: { border: { ...FRAME, kind: "line" } },
+  args: { frame: { ...FRAME, kind: "line" } },
   play: async (context) => {
     await openPanel(context);
 
@@ -93,25 +95,25 @@ export const Line: Story = {
 
 export const Thinnest: Story = {
   tags: TEST_ONLY,
-  args: { border: { ...FRAME, thickness: 2 } },
+  args: { frame: { ...FRAME, thickness: 2 } },
   play: openPanel,
 };
 
 export const Thickest: Story = {
   tags: TEST_ONLY,
-  args: { border: { ...FRAME, thickness: 48 } },
+  args: { frame: { ...FRAME, thickness: 48 } },
   play: openPanel,
 };
 
 export const CustomColor: Story = {
   tags: TEST_ONLY,
-  args: { border: { ...FRAME, color: "#a7d3e8" } },
+  args: { frame: { ...FRAME, color: "#a7d3e8" } },
   play: openPanel,
 };
 
 export const ColorPage: Story = {
   tags: TEST_ONLY,
-  args: { border: { ...FRAME, color: "#a7d3e8" } },
+  args: { frame: { ...FRAME, color: "#a7d3e8" } },
   play: async (context) => {
     await openPanel(context);
     await context.userEvent.click(screen.getByRole("button", { name: /^Color/ }));
@@ -123,7 +125,7 @@ export const ColorPage: Story = {
 export const Stress: Story = {
   tags: TEST_ONLY,
   args: {
-    border: { ...FRAME, kind: "caption", thickness: 48, captionRatio: 100, color: "#1f1d2b" },
+    frame: { ...FRAME, kind: "caption", thickness: 48, captionRatio: 100, color: "#1f1d2b" },
   },
   play: async (context) => {
     await openPanel(context);

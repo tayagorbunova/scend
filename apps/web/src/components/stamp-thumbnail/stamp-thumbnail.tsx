@@ -10,16 +10,16 @@ import {
 } from "@scend/contracts";
 import Image from "next/image";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
-import { StampEdge } from "../stamp-edge/stamp-edge";
+import { StampOutline } from "../stamp-outline/stamp-outline";
 import { getStampLabel } from "./get-stamp-label";
-import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
+import { getStampOutlinePath } from "@/lib/stamp-outline";
 import styles from "./stamp-thumbnail.module.css";
 
 type ThumbnailStatus = "unknown" | "loading" | "loaded" | "failed";
 
 type StampThumbnailProps = {
   stamp: Pick<Stamp, "thumbnailUrl"> & {
-    design: Pick<StampDesign, "backgroundColor" | "border" | "texts">;
+    design: Pick<StampDesign, "backgroundColor" | "edge" | "frame" | "texts">;
   };
   isOutlined?: boolean;
   fetchPriority?: ComponentProps<typeof Image>["fetchPriority"];
@@ -53,7 +53,7 @@ export function StampThumbnail({
         viewBox={`0 0 ${STAMP_WIDTH} ${STAMP_HEIGHT}`}
         aria-hidden="true"
       >
-        <path d={STAMP_OUTLINE_PATH} fill={stamp.design.backgroundColor} />
+        <path d={getStampOutlinePath(stamp.design.edge)} fill={stamp.design.backgroundColor} />
       </svg>
       <Image
         ref={pictureRef}
@@ -67,9 +67,9 @@ export function StampThumbnail({
         onLoad={() => setStatus("loaded")}
         onError={handleError}
       />
-      {(stamp.design.border || isOutlined) && (
-        <span className={styles.edge}>
-          <StampEdge />
+      {(stamp.design.frame || isOutlined) && (
+        <span className={styles.stampOutline}>
+          <StampOutline edge={stamp.design.edge} />
         </span>
       )}
     </span>

@@ -5,57 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1792419483251,
-      "tag": "0000_enable_pg_trgm",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1794648701945,
-      "tag": "0001_baseline",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1794686464669,
-      "tag": "0002_stamp_border",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1795102454197,
-      "tag": "0003_stamp_order",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1795103437171,
-      "tag": "0004_folder_order",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1795103448187,
-      "tag": "0005_drop_folder_added_at",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1796982281917,
-      "tag": "0006_stamp_photos",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1797166147674,
-      "tag": "0007_layer_z_indexes",
+      "when": 1797251318799,
+      "tag": "0000_baseline",
       "breakpoints": true
     }
   ]

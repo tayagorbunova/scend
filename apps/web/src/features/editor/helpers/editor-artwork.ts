@@ -1,5 +1,6 @@
 import type { Stamp, StampArtwork } from "@scend/contracts";
 import type { EditorPhoto, EditorState } from "../types/editor-state";
+import { getStampEdge, toEdgeChoice } from "./edge-choice";
 import { getLayerStack, getZIndex } from "./layer-stack";
 
 function toEditorPhotos({ design, photos }: Pick<Stamp, "design" | "photos">): EditorPhoto[] {
@@ -19,7 +20,8 @@ export function createEditorState(stamp: Pick<Stamp, "design" | "photos">): Edit
   return {
     backgroundColor: stamp.design.backgroundColor,
     noise: stamp.design.noise,
-    border: stamp.design.border,
+    edge: toEdgeChoice(stamp.design.edge),
+    frame: stamp.design.frame,
     texts: stamp.design.texts,
     photos,
     interaction: firstPhoto ? { kind: "photo", id: firstPhoto.id } : { kind: "none" },
@@ -41,7 +43,8 @@ export function getArtworkFields(state: EditorState): EditorArtwork {
     design: {
       backgroundColor: state.backgroundColor,
       noise: state.noise,
-      border: state.border && { ...state.border, zIndex: toStackPosition(state.border.zIndex) },
+      edge: getStampEdge(state.edge),
+      frame: state.frame && { ...state.frame, zIndex: toStackPosition(state.frame.zIndex) },
       photoPlacements: state.photos.map((photo) => ({
         ...photo.placement,
         zIndex: toStackPosition(photo.placement.zIndex),

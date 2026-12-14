@@ -20,7 +20,8 @@ const ARTWORK: EditorArtwork = {
   design: {
     backgroundColor: "#e0458b",
     noise: 0.25,
-    border: null,
+    edge: { kind: "perforated", size: 10 },
+    frame: null,
     photoPlacements: [{ x: 210, y: 300, rotation: 0, scaleX: 1, scaleY: 1, zIndex: 0 }],
     texts: [BRAND],
   },
@@ -43,7 +44,8 @@ describe("isSameArtwork", () => {
         texts: ARTWORK.design.texts.map(({ id, fill, ...rest }) => ({ fill, ...rest, id })),
         photoPlacements: ARTWORK.design.photoPlacements,
         noise: ARTWORK.design.noise,
-        border: ARTWORK.design.border,
+        edge: ARTWORK.design.edge,
+        frame: ARTWORK.design.frame,
         backgroundColor: ARTWORK.design.backgroundColor,
       },
     };

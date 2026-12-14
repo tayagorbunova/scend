@@ -1,4 +1,4 @@
-export function NoBorderIcon() {
+export function NoFrameIcon() {
   return (
     <svg
       viewBox="0 0 20 20"

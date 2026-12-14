@@ -1,7 +1,7 @@
 import { STAMP_HEIGHT, STAMP_WIDTH, type ExistingStamp, type StampDesign } from "@scend/contracts";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
-import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
+import { DEFAULT_STAMP_EDGE, getStampOutlinePath } from "@/lib/stamp-outline";
 import { ExistingStampPicture } from "./existing-stamp-picture";
 
 const BROKEN_PICTURE_URL = "data:image/webp;base64,AAAA";
@@ -13,7 +13,7 @@ function drawStampPicture(design: ExistingStamp["design"]) {
         `<text x="${text.x}" y="${text.y + text.fontSize}" font-family="serif" font-size="${text.fontSize}" fill="${text.fill}">${text.text}</text>`,
     )
     .join("");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${STAMP_WIDTH} ${STAMP_HEIGHT}"><path d="${STAMP_OUTLINE_PATH}" fill="${design.backgroundColor}"/>${texts}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${STAMP_WIDTH} ${STAMP_HEIGHT}"><path d="${getStampOutlinePath(design.edge)}" fill="${design.backgroundColor}"/>${texts}</svg>`;
 
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
@@ -36,7 +36,7 @@ function createStamp(
       zIndex: 0,
     },
   ];
-  const design = { backgroundColor, border: null, texts };
+  const design = { backgroundColor, edge: DEFAULT_STAMP_EDGE, frame: null, texts };
 
   return {
     id: "8f50a1c4-684b-49ad-8aaa-066898fa3ff2",

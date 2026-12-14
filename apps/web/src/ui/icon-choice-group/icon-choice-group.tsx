@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ToggleButton, ToggleButtonGroup, type Key } from "react-aria-components";
+import { RadioButton, RadioField, RadioGroup } from "react-aria-components";
 import type { ListBoxOption } from "../list-box";
 import styles from "./icon-choice-group.module.css";
 
@@ -23,29 +23,22 @@ export function IconChoiceGroup<Id extends string>({
   selectedId,
   onSelect,
 }: IconChoiceGroupProps<Id>) {
-  function handleSelectionChange(keys: Set<Key>) {
-    const [id] = keys as Set<Id>;
-
-    if (id !== undefined) {
-      onSelect(id);
-    }
-  }
-
   return (
-    <ToggleButtonGroup
+    <RadioGroup
       aria-label={label}
       className={styles.group}
-      selectionMode="single"
-      disallowEmptySelection
-      selectedKeys={[selectedId]}
-      onSelectionChange={handleSelectionChange}
+      orientation="horizontal"
+      value={selectedId}
+      onChange={(id) => onSelect(id as Id)}
     >
       {options.map((option) => (
-        <ToggleButton key={option.id} id={option.id} className={styles.option}>
-          <span className={styles.icon}>{option.icon}</span>
-          {option.label}
-        </ToggleButton>
+        <RadioField key={option.id} value={option.id} className={styles.field}>
+          <RadioButton className={styles.option}>
+            <span className={styles.icon}>{option.icon}</span>
+            {option.label}
+          </RadioButton>
+        </RadioField>
       ))}
-    </ToggleButtonGroup>
+    </RadioGroup>
   );
 }

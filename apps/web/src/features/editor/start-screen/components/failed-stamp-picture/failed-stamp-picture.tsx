@@ -1,15 +1,13 @@
 import { STAMP_HEIGHT, STAMP_WIDTH, type StampDesign } from "@scend/contracts";
-import { STAMP_OUTLINE_PATH } from "@/lib/stamp-outline-path";
+import { getStampOutlinePath } from "@/lib/stamp-outline";
 import { CrackedPictureIcon } from "@/ui/icons";
 import styles from "./failed-stamp-picture.module.css";
 
 const STAMP_TINT_PERCENT = 15;
 
-type FailedStampPictureProps = {
-  backgroundColor: StampDesign["backgroundColor"];
-};
+type FailedStampPictureProps = Pick<StampDesign, "backgroundColor" | "edge">;
 
-export function FailedStampPicture({ backgroundColor }: FailedStampPictureProps) {
+export function FailedStampPicture({ backgroundColor, edge }: FailedStampPictureProps) {
   return (
     <div className={styles.picture}>
       <svg
@@ -18,7 +16,7 @@ export function FailedStampPicture({ backgroundColor }: FailedStampPictureProps)
         aria-hidden="true"
       >
         <path
-          d={STAMP_OUTLINE_PATH}
+          d={getStampOutlinePath(edge)}
           fill={`color-mix(in oklch, ${backgroundColor} ${STAMP_TINT_PERCENT}%, white)`}
         />
       </svg>

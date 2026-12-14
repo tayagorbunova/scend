@@ -1,28 +1,28 @@
-import { BorderIcon, CaptionBorderIcon, LineBorderIcon, TextIcon } from "@/ui/icons";
+import { EvenFrameIcon, CaptionFrameIcon, LineFrameIcon, TextIcon } from "@/ui/icons";
 import { ListBox, type ListBoxOption } from "@/ui/list-box";
 import { Message } from "@/ui/message";
 import { getLayerStack } from "../../../helpers/layer-stack";
 import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
 import { getSelectedTarget } from "../../../state/editor-selectors";
-import type { LayerTarget, StampBorder, StampLayer } from "../../../types/editor-state";
+import type { LayerTarget, StampFrame, StampLayer } from "../../../types/editor-state";
 import styles from "./layers-list.module.css";
 
-const BORDER_LABELS: Record<StampBorder["kind"], string> = {
-  frame: "Frame border",
-  caption: "Caption border",
-  line: "Line border",
+const FRAME_LABELS: Record<StampFrame["kind"], string> = {
+  even: "Even frame",
+  caption: "Caption frame",
+  line: "Line frame",
 };
 
-const BORDER_ICONS: Record<StampBorder["kind"], ListBoxOption["lead"]> = {
-  frame: { kind: "icon", icon: <BorderIcon /> },
-  caption: { kind: "icon", icon: <CaptionBorderIcon /> },
-  line: { kind: "icon", icon: <LineBorderIcon /> },
+const FRAME_ICONS: Record<StampFrame["kind"], ListBoxOption["lead"]> = {
+  even: { kind: "icon", icon: <EvenFrameIcon /> },
+  caption: { kind: "icon", icon: <CaptionFrameIcon /> },
+  line: { kind: "icon", icon: <LineFrameIcon /> },
 };
 
-const BORDER_OPTION_ID = "border";
+const FRAME_OPTION_ID = "frame";
 
 function getOptionId(target: LayerTarget) {
-  return target.kind === "border" ? BORDER_OPTION_ID : `${target.kind}:${target.id}`;
+  return target.kind === "frame" ? FRAME_OPTION_ID : `${target.kind}:${target.id}`;
 }
 
 function getLayerTarget(layer: StampLayer): LayerTarget {
@@ -34,16 +34,16 @@ function getLayerTarget(layer: StampLayer): LayerTarget {
     return { kind: "text", id: layer.text.id };
   }
 
-  return { kind: "border" };
+  return { kind: "frame" };
 }
 
 export function LayersList() {
   const photos = useEditorStore((state) => state.photos);
   const texts = useEditorStore((state) => state.texts);
-  const border = useEditorStore((state) => state.border);
+  const frame = useEditorStore((state) => state.frame);
   const interaction = useEditorStore((state) => state.interaction);
   const { select, moveLayer } = useEditorActions();
-  const layers = getLayerStack({ photos, texts, border }).toReversed();
+  const layers = getLayerStack({ photos, texts, frame }).toReversed();
   const targets = new Map(
     layers.map((layer) => [getOptionId(getLayerTarget(layer)), getLayerTarget(layer)]),
   );
@@ -71,13 +71,13 @@ export function LayersList() {
       };
     }
 
-    return { id, label: BORDER_LABELS[layer.border.kind], lead: BORDER_ICONS[layer.border.kind] };
+    return { id, label: FRAME_LABELS[layer.frame.kind], lead: FRAME_ICONS[layer.frame.kind] };
   }
 
   function handleSelect(id: string) {
     const target = targets.get(id);
 
-    if (target && target.kind !== "border") {
+    if (target && target.kind !== "frame") {
       select(target);
     }
   }

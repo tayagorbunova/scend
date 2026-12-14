@@ -8,6 +8,7 @@ Non-obvious decisions behind the code, moved here from code comments on 21 Novem
 
 - `src/main.ts`, `KEEP_ALIVE_TIMEOUT_MS = 65_000`: Node closes idle connections after 5 s, and a load balancer that keeps them longer (AWS ALB: 60 s) sometimes reuses a closed one and answers 502. `HEADERS_TIMEOUT_MS` must stay above it. Source: [Nest deployment docs](https://docs.nestjs.com/deployment).
 - `src/main.ts`, `bufferLogs`: the logger's format comes from the parsed config, which exists only after the app is created, so startup lines are held until the logger is set.
+- `drizzle/0000_baseline.sql`: all earlier migrations were squashed into this baseline on 14 December 2026, before any database was hosted. Its first line, the `pg_trgm` extension, is added by hand: drizzle-kit doesn't generate extensions, and the trigram search indexes need it.
 - `src/health/health.module.ts`, `GRACEFUL_SHUTDOWN_MS`: after SIGTERM, terminus answers 503 on `/ready` for this long before Nest closes, so the host stops sending traffic first. 2 s is the NestJS skill's checked value, until the host is chosen. Each of those 503s is logged as an error by the global filter.
 
 ### Auth
@@ -70,6 +71,7 @@ Non-obvious decisions behind the code, moved here from code comments on 21 Novem
 - `cache-node.ts`: filters only apply to cached nodes, and the cache must stay sharp under the node's own scale and the 2× export. Noise regrains every cached pixel on each slider step, so no node's cache is allowed to outgrow the whole stamp's.
 - `use-editor-font.ts`: [canvas text doesn't redraw when a font arrives](https://konvajs.org/docs/sandbox/Custom_Font.html), so the editor waits for the font. Only the first family is loaded, because the family list also names next/font's `local(Arial)` fallback and `load()` rejects if any face fails.
 - `add-fragrance-form.tsx`: the success handler is passed to `mutate`, because [a mutate callback doesn't run once the form has closed](https://tanstack.com/query/v5/docs/framework/react/guides/mutations#mutation-side-effects), so a late add can't replace the user's pick.
+- `lib/stamp-outline.ts`: the wave's length (34/7 of its depth), its corner (half a wave) and every type's size limits (`EDGE_SIZE_LIMITS` in the contracts) were picked by eye in the stamp-edge prototype. A perforated edge at notch size 10 draws exactly the outline every stamp had before edges existed, so stamps saved before then look the same.
 - `failed-stamp-picture.tsx`, `STAMP_TINT_PERCENT = 15`, measured: at 15% the error red keeps 4.5:1 contrast on every stamp colour down to `#2b2b2b`.
 
 ### Diary

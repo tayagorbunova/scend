@@ -1,13 +1,14 @@
 import { z } from "zod";
 import { hexColorSchema } from "./hex-color.ts";
 import {
-  MAX_BORDER_THICKNESS,
+  EDGE_SIZE_LIMITS,
+  MAX_FRAME_THICKNESS,
   MAX_FONT_SIZE,
   MAX_PHOTO_SCALE,
   MAX_PHOTOS,
   MAX_TEXT_BLOCKS,
   MAX_TEXT_LENGTH,
-  MIN_BORDER_THICKNESS,
+  MIN_FRAME_THICKNESS,
   MIN_CAPTION_RATIO,
   MIN_TEXT_SCALE,
 } from "./stamp-design-limits.ts";
@@ -45,20 +46,36 @@ const stampPhotoPlacementSchema = stampTransformSchema.extend({
   zIndex: zIndexSchema,
 });
 
-const STAMP_BORDER_KINDS = ["frame", "caption", "line"] as const;
+const STAMP_FRAME_KINDS = ["even", "caption", "line"] as const;
 
-const stampBorderSchema = z.object({
-  kind: z.enum(STAMP_BORDER_KINDS),
-  thickness: z.number().min(MIN_BORDER_THICKNESS).max(MAX_BORDER_THICKNESS),
+const stampFrameSchema = z.object({
+  kind: z.enum(STAMP_FRAME_KINDS),
+  thickness: z.number().min(MIN_FRAME_THICKNESS).max(MAX_FRAME_THICKNESS),
   captionRatio: z.number().min(MIN_CAPTION_RATIO),
   color: hexColorSchema,
   zIndex: zIndexSchema,
 });
 
+function edgeSchema<Kind extends keyof typeof EDGE_SIZE_LIMITS>(kind: Kind) {
+  const limits = EDGE_SIZE_LIMITS[kind];
+
+  return z.object({
+    kind: z.literal(kind),
+    size: z.number().int().min(limits.min).max(limits.max),
+  });
+}
+
+const stampEdgeSchema = z.discriminatedUnion("kind", [
+  edgeSchema("perforated"),
+  edgeSchema("plain"),
+  edgeSchema("wavy"),
+]);
+
 export const stampDesignSchema = z.object({
   backgroundColor: hexColorSchema,
   noise: z.number().min(0).max(1),
-  border: stampBorderSchema.nullable(),
+  edge: stampEdgeSchema,
+  frame: stampFrameSchema.nullable(),
   photoPlacements: z.array(stampPhotoPlacementSchema).max(MAX_PHOTOS),
   texts: z
     .array(stampTextBlockSchema)

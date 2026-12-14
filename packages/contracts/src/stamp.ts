@@ -7,7 +7,7 @@ import { STAMP_STATUSES } from "./stamp-status.ts";
 export const stampStatusSchema = z.enum(STAMP_STATUSES);
 
 function hasUniqueZIndexes(design: StampDesign) {
-  const zIndexes = [design.border, ...design.photoPlacements, ...design.texts].flatMap((layer) =>
+  const zIndexes = [design.frame, ...design.photoPlacements, ...design.texts].flatMap((layer) =>
     layer ? [layer.zIndex] : [],
   );
 
