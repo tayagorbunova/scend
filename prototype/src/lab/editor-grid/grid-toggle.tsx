@@ -23,17 +23,19 @@ export function GridToggle() {
   const isShown = useIsGridShown();
 
   return (
-    <TooltipTrigger label="Grid" placement="top">
-      <ToggleButton
-        aria-label="Grid"
-        isSelected={isShown}
-        onChange={setGridShown}
-        className={`${iconButtonStyles.iconButton} ${iconButtonStyles.ghost} ${styles.toggle}`}
-      >
-        <span className={iconButtonStyles.icon}>
-          <GridIcon />
-        </span>
-      </ToggleButton>
-    </TooltipTrigger>
+    <div className={styles.panel}>
+      <TooltipTrigger label="Grid" placement="left">
+        <ToggleButton
+          aria-label="Grid"
+          isSelected={isShown}
+          onChange={setGridShown}
+          className={`${iconButtonStyles.iconButton} ${iconButtonStyles.ghost} ${styles.toggle}`}
+        >
+          <span className={iconButtonStyles.icon}>
+            <GridIcon />
+          </span>
+        </ToggleButton>
+      </TooltipTrigger>
+    </div>
   );
 }
