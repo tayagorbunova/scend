@@ -145,7 +145,11 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
   function handleDragMove(event: KonvaEventObject<DragEvent>) {
     if (isElement(event.target) && stampRef.current) {
       setKeyboardHint(null);
-      snapNode(event.target, stampRef.current, exploration.values);
+
+      if (isGridShown) {
+        snapNode(event.target, stampRef.current, exploration.values);
+      }
+
       showAlignment(event.target);
     }
   }
