@@ -64,7 +64,8 @@
 .tertiary[data-pressed],
 .ghost[data-hovered],
 .ghost[data-pressed],
-.ghost[aria-expanded="true"] {
+.ghost[aria-expanded="true"],
+.ghost[data-selected] {
   color: var(--color-text-accent);
 }
 
@@ -143,7 +144,8 @@
 }
 
 @media (forced-colors: active) {
-  .ghost[aria-expanded="true"] {
+  .ghost[aria-expanded="true"]:not([data-focus-visible]),
+  .ghost[data-selected]:not([data-focus-visible]) {
     outline: var(--border-width-thin) solid Highlight;
   }
 }

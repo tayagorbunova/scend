@@ -4,6 +4,7 @@ import { IconButtonLink } from "@/ui/icon-button-link";
 import { CloseIcon } from "@/ui/icons";
 import { StampCanvas } from "../../canvas/components/stamp-canvas/stamp-canvas";
 import { EditorToolbar } from "../../controls/components/editor-toolbar/editor-toolbar";
+import { GridToggle } from "../../controls/components/grid-toggle/grid-toggle";
 import { SelectionColorPicker } from "../../controls/components/selection-color-picker/selection-color-picker";
 import { usePhotoUpload } from "../../photos/hooks/use-photo-upload";
 import { isSameArtwork } from "./is-same-artwork";
@@ -58,8 +59,9 @@ export function EditorScreen({ editedStamp }: EditorScreenProps) {
       <div className={styles.editor} inert={isLocked}>
         <StampCanvas ref={canvasRef} placeholderUrl={placeholderUrl} />
       </div>
-      <div className={styles.colors} inert={isLocked}>
+      <div className={styles.sideTools} inert={isLocked}>
         <SelectionColorPicker />
+        <GridToggle />
       </div>
       <div className={styles.tools} inert={isLocked}>
         <EditorToolbar photoUpload={photoUpload} />

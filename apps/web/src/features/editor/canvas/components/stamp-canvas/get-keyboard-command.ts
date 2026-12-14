@@ -3,7 +3,7 @@ import { getSelectedTarget, selectIsEditingText } from "../../../state/editor-se
 import type { EditorState, EditorTarget } from "../../../types/editor-state";
 import type { EditorActions } from "../../../state/editor-store";
 
-const MOVE_STEP = 5;
+export const MOVE_STEP = 1;
 const ROTATION_STEP = 5;
 const SCALE_FACTOR = 1.05;
 
@@ -31,6 +31,10 @@ const SCALE_FACTORS: Partial<Record<string, number>> = {
   "=": SCALE_FACTOR,
   "-": 1 / SCALE_FACTOR,
 };
+
+export function isMoveKey(key: string) {
+  return ARROW_MOVES[key] !== undefined;
+}
 
 function getTabOrder(state: EditorState): EditorTarget[] {
   return getLayerStack(state).flatMap((layer): EditorTarget[] => {

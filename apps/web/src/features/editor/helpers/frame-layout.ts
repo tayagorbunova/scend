@@ -79,3 +79,12 @@ export function getContentTransform(frame: StampFrame | null, edge: StampEdge) {
     scale,
   };
 }
+
+export function getPictureCentre(frame: StampFrame | null, edge: StampEdge) {
+  const content = getContentTransform(frame, edge);
+
+  return {
+    x: content.x + (STAMP_WIDTH / 2) * content.scale,
+    y: content.y + (STAMP_HEIGHT / 2) * content.scale,
+  };
+}
