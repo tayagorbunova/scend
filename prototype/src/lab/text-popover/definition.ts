@@ -18,7 +18,6 @@ export const textPopover: Exploration = {
     kind: "versions",
     versions: [
       { id: "in-row", name: "Edit in the row", controls: listControls },
-      { id: "below", name: "Edit below", controls: listControls },
     ],
   },
 };

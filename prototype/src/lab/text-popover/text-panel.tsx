@@ -11,7 +11,7 @@ import type { Values } from "../types";
 import styles from "./text-panel.module.css";
 import { textLabel, textSize, useTextPanel } from "./use-text-panel";
 
-type VersionProps = { values: Values; editIn: "row" | "below" };
+type VersionProps = { values: Values };
 
 const MIN_SIZE = 8;
 
@@ -102,33 +102,7 @@ function RowEditor({ text, fontClass, onDone }: { text: StampText; fontClass: st
   );
 }
 
-function BelowEditor({ text, fontClass, isNew }: { text: StampText; fontClass: string; isNew: boolean }) {
-  const panel = useTextPanel();
-  const field = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    if (isNew) {
-      field.current?.select();
-    }
-  }, [isNew]);
-
-  return (
-    <label className={styles.editor}>
-      <span className={styles.editorLabel}>Text</span>
-      <textarea
-        ref={field}
-        className={`${styles.editorInput} ${fontClass}`}
-        value={text.text}
-        maxLength={MAX_TEXT_LENGTH}
-        rows={2}
-        placeholder="Type something"
-        onChange={(event) => panel.setText(text.id, event.target.value)}
-      />
-    </label>
-  );
-}
-
-function ListVersion({ values, editIn }: VersionProps) {
+function ListVersion({ values }: VersionProps) {
   const panel = useTextPanel();
   const newId = useNewTextId(panel.texts);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -136,13 +110,13 @@ function ListVersion({ values, editIn }: VersionProps) {
   const fontClass = values.font === "Stamp font" ? (styles.serif ?? "") : "";
 
   useEffect(() => {
-    if (newId && editIn === "row") {
+    if (newId) {
       setEditingId(newId);
     }
-  }, [newId, editIn]);
+  }, [newId]);
 
   function handleRowPress(id: string) {
-    if (editIn === "row" && id === panel.selected?.id) {
+    if (id === panel.selected?.id) {
       setEditingId(id);
     } else {
       panel.select(id);
@@ -187,10 +161,7 @@ function ListVersion({ values, editIn }: VersionProps) {
         </ul>
       )}
       {panel.texts.length > 0 && !panel.selected && (
-        <Message kind="note">Pick a text to {editIn === "below" ? "edit it" : "change its size"}.</Message>
-      )}
-      {panel.selected && editIn === "below" && (
-        <BelowEditor key={panel.selected.id} text={panel.selected} fontClass={fontClass} isNew={panel.selected.id === newId} />
+        <Message kind="note">Pick a text to change its size.</Message>
       )}
       {panel.selected && (
         <Slider
@@ -207,7 +178,7 @@ function ListVersion({ values, editIn }: VersionProps) {
 }
 
 export function TextPanel() {
-  const { current, values, key } = useExploration("text-popover");
+  const { values, key } = useExploration("text-popover");
 
-  return <ListVersion key={key} values={values} editIn={current === "below" ? "below" : "row"} />;
+  return <ListVersion key={key} values={values} />;
 }
