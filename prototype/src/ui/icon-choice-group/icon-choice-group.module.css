@@ -1,0 +1,48 @@
+.group {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  column-gap: var(--space-2);
+}
+
+.option {
+  display: flex;
+  justify-self: center;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 0 var(--space-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.option[data-hovered],
+.option[data-selected] {
+  color: var(--color-text-accent);
+}
+
+.option[data-pressed] {
+  color: var(--color-text-accent-strong);
+}
+
+.option[data-focus-visible] {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.icon {
+  display: flex;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+@media (forced-colors: active) {
+  .option[data-selected] {
+    color: Highlight;
+  }
+}
