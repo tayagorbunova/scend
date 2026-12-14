@@ -2,15 +2,23 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  width: min(17rem, 100vw - 2 * var(--space-4) - 2 * var(--space-popover-inset));
+  width: min(17rem + 2 * var(--space-popover-inset), 100vw - 2 * var(--space-4));
+  padding-bottom: var(--space-4);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-inline: var(--space-popover-inset);
 }
 
 .rows {
   display: flex;
   flex-direction: column;
   max-height: min(20rem, 50dvh);
-  margin: 0 calc(-1 * var(--space-popover-inset));
-  padding: 0;
+  margin: 0;
+  padding: 0 var(--space-1);
   overflow-y: auto;
   overscroll-behavior: contain;
   list-style: none;
@@ -30,8 +38,10 @@
   gap: var(--space-2);
   min-width: 0;
   min-height: var(--row-height, 2rem);
-  padding: 0 calc(var(--space-popover-inset) + 1.75rem) 0 var(--space-popover-inset);
+  padding: 0 calc(var(--space-popover-inset) - var(--space-1) + 1.75rem) 0
+    calc(var(--space-popover-inset) - var(--space-1));
   border: none;
+  border-radius: var(--radius-2xs);
   background: transparent;
   color: var(--color-text-label);
   font: inherit;
@@ -86,7 +96,7 @@
 
 .remove {
   position: absolute;
-  right: calc(var(--space-popover-inset) - var(--space-1));
+  right: calc(var(--space-popover-inset) - 2 * var(--space-1));
 }
 
 @media (hover: hover) {

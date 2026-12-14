@@ -25,6 +25,13 @@ const EDIT_HINT = "Press again to edit the words.";
 
 const EDITOR_HINT = "Enter keeps the words, Shift+Enter starts a new line, Escape puts them back.";
 
+let isOpeningForState = false;
+
+export function openForState(trigger: HTMLElement | null) {
+  isOpeningForState = true;
+  trigger?.click();
+}
+
 export function AddTextButton() {
   const panel = useTextPanel();
 
@@ -111,6 +118,10 @@ function RowEditor({ text, fontClass, hintId, onDone }: RowEditorProps) {
   );
 }
 
+function findAddButton(panel: HTMLElement | null) {
+  return panel?.closest("[role=dialog]")?.querySelector<HTMLElement>('button[aria-label="Add text"]');
+}
+
 function TextPanelContent({ values, stateId }: PanelProps) {
   const panel = useTextPanel();
   const fixture = findTextFixture(stateId);
@@ -120,7 +131,7 @@ function TextPanelContent({ values, stateId }: PanelProps) {
   );
   const hoveredId = fixture.hoveredIndex === undefined ? null : panel.texts[fixture.hoveredIndex]?.id;
   const rows = useRef(new Map<string, HTMLButtonElement>());
-  const listRef = useRef<HTMLUListElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const editHintId = useId();
   const editorHintId = useId();
   const fontClass = values.font === "Stamp font" ? (styles.serif ?? "") : "";
@@ -131,6 +142,23 @@ function TextPanelContent({ values, stateId }: PanelProps) {
       setEditingId(newId);
     }
   }, [newId]);
+
+  useEffect(() => {
+    const opening = panel.selected ?? panel.texts[0];
+    const focusOptions = isOpeningForState ? { focusVisible: false } : undefined;
+
+    isOpeningForState = false;
+
+    if (editingId) {
+      return;
+    }
+
+    if (opening) {
+      rows.current.get(opening.id)?.focus(focusOptions);
+    } else {
+      findAddButton(panelRef.current)?.focus(focusOptions);
+    }
+  }, []);
 
   useEffect(() => {
     const row = panel.selected ? rows.current.get(panel.selected.id) : undefined;
@@ -159,22 +187,19 @@ function TextPanelContent({ values, stateId }: PanelProps) {
   function handleRemove(id: string) {
     const index = panel.texts.findIndex((text) => text.id === id);
     const next = panel.texts[index + 1] ?? panel.texts[index - 1];
-    const dialog = listRef.current?.closest("[role=dialog]");
-
     flushSync(() => panel.remove(id));
 
-    const target = next ? rows.current.get(next.id) : dialog?.querySelector<HTMLElement>('button[aria-label="Add text"]');
+    const target = next ? rows.current.get(next.id) : findAddButton(panelRef.current);
 
     target?.focus();
   }
 
   return (
-    <div className={styles.panel} style={{ "--row-height": `${values.rowHeight}px` } as CSSProperties}>
+    <div ref={panelRef} className={styles.panel} style={{ "--row-height": `${values.rowHeight}px` } as CSSProperties}>
       <VisuallyHidden id={editHintId}>{EDIT_HINT}</VisuallyHidden>
       <VisuallyHidden id={editorHintId}>{EDITOR_HINT}</VisuallyHidden>
-      {panel.texts.length === 0 && <Message kind="note">No text on this stamp yet.</Message>}
       {panel.texts.length > 0 && (
-        <ul ref={listRef} className={styles.rows} aria-label="Texts on the stamp">
+        <ul className={styles.rows} aria-label="Texts on the stamp">
           {panel.texts.map((text, index) => {
             const label = textLabel(text, index);
             const isSelected = text.id === panel.selected?.id;
@@ -219,18 +244,21 @@ function TextPanelContent({ values, stateId }: PanelProps) {
           })}
         </ul>
       )}
-      {panel.texts.length > 0 && !panel.selected && <Message kind="note">Pick a text to change its size.</Message>}
-      {panel.selected && selectedSize !== null && (
-        <Slider
-          label="Size"
-          value={selectedSize}
-          minValue={Math.min(MIN_SIZE, selectedSize)}
-          maxValue={Math.max(Number(values.maxSize), selectedSize)}
-          step={1}
-          onChange={panel.setSize}
-        />
-      )}
-      {panel.isFull && <Message kind="note">A stamp holds up to {MAX_TEXT_BLOCKS} texts.</Message>}
+      <div className={styles.body}>
+        {panel.texts.length === 0 && <Message kind="note">No text on this stamp yet.</Message>}
+        {panel.texts.length > 0 && !panel.selected && <Message kind="note">Pick a text to change its size.</Message>}
+        {panel.selected && selectedSize !== null && (
+          <Slider
+            label="Size"
+            value={selectedSize}
+            minValue={Math.min(MIN_SIZE, selectedSize)}
+            maxValue={Math.max(Number(values.maxSize), selectedSize)}
+            step={1}
+            onChange={panel.setSize}
+          />
+        )}
+        {panel.isFull && <Message kind="note">A stamp holds up to {MAX_TEXT_BLOCKS} texts.</Message>}
+      </div>
     </div>
   );
 }

@@ -10,7 +10,7 @@ import { GrainControls } from "../grain-controls/grain-controls";
 import { AddImageButton } from "../add-image-button/add-image-button";
 import { ImagesControls } from "../images-controls/images-controls";
 import { LayersList } from "../layers-list/layers-list";
-import { AddTextButton, TextPanel } from "@/lab/text-popover/text-panel";
+import { AddTextButton, openForState, TextPanel } from "@/lab/text-popover/text-panel";
 import { useExploration } from "@/lab/use-exploration";
 
 type EditorToolbarProps = {
@@ -24,7 +24,7 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
   useExploration("text-popover");
 
   useEffect(() => {
-    const timer = setTimeout(() => textButtonRef.current?.click());
+    const timer = setTimeout(() => openForState(textButtonRef.current));
 
     return () => clearTimeout(timer);
   }, []);
@@ -84,6 +84,7 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
         isNonModal
         title="Text"
         titleAction={<AddTextButton />}
+        isFullBleed
         trigger={
           <IconButton ref={textButtonRef} variant="ghost" label="Text" tooltipPlacement="top">
             <TextIcon />
