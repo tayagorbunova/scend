@@ -12,7 +12,7 @@ type BorderChoice = "none" | StampBorder["kind"];
 
 const BORDER_CHOICES: IconChoiceOption<BorderChoice>[] = [
   { id: "none", label: "None", icon: <NoBorderIcon /> },
-  { id: "frame", label: "Frame", icon: <BorderIcon /> },
+  { id: "frame", label: "Even", icon: <BorderIcon /> },
   { id: "caption", label: "Caption", icon: <CaptionBorderIcon /> },
   { id: "line", label: "Line", icon: <LineBorderIcon /> },
 ];
