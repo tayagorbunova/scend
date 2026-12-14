@@ -50,7 +50,7 @@ function useFakeDeletion(outcome: "deleting" | "failed"): StampDeletion {
 
 const meta = {
   component: DeleteStampButton,
-  args: { id: STAMP_ID, deletion: IDLE, variant: "paper", placement: "bottom end" },
+  args: { id: STAMP_ID, deletion: IDLE, placement: "bottom end" },
   parameters: {
     controls: { exclude: ["id", "deletion"] },
     a11y: { context: { exclude: ["[data-live-announcer]"] } },
@@ -78,10 +78,10 @@ export const Playground: Story = {};
 export const States: Story = {
   render: (args) => (
     <div style={{ display: "flex", gap: "1rem" }}>
-      <DeleteStampButton {...args} variant="paper" />
-      <DeleteStampButton {...args} variant="paper" deletion={LOCKED} />
-      <DeleteStampButton {...args} variant="plain" />
-      <DeleteStampButton {...args} variant="plain" deletion={LOCKED} />
+      <DeleteStampButton {...args} />
+      <DeleteStampButton {...args} deletion={LOCKED} />
+      <DeleteStampButton {...args} size="key" tooltipPlacement="bottom" />
+      <DeleteStampButton {...args} size="key" tooltipPlacement="bottom" deletion={LOCKED} />
     </div>
   ),
 };

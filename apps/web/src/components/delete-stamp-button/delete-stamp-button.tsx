@@ -14,22 +14,21 @@ import { useDiaryEntryCount } from "./use-diary-entry-count";
 
 const DELETE_ERROR_MESSAGE = "Could not delete this stamp. Please try again.";
 
-const VARIANTS = {
-  plain: { variant: "danger" },
-  paper: { variant: "paper-danger", size: "key", tooltipPlacement: "bottom" },
-} satisfies Record<
-  string,
-  Pick<ComponentProps<typeof IconButton>, "variant" | "size" | "tooltipPlacement">
->;
-
-type DeleteStampButtonProps = {
+type DeleteStampButtonProps = Pick<
+  ComponentProps<typeof IconButton>,
+  "size" | "tooltipPlacement"
+> & {
   id: Stamp["id"];
   deletion: StampDeletion;
-  variant: keyof typeof VARIANTS;
   placement: PopoverPlacement;
 };
 
-export function DeleteStampButton({ id, deletion, variant, placement }: DeleteStampButtonProps) {
+export function DeleteStampButton({
+  id,
+  deletion,
+  placement,
+  ...buttonProps
+}: DeleteStampButtonProps) {
   const [isConfirming, setIsConfirming] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const diaryLossWarning = getDiaryLossWarning(useDiaryEntryCount(id, isConfirming));
@@ -52,8 +51,9 @@ export function DeleteStampButton({ id, deletion, variant, placement }: DeleteSt
   return (
     <>
       <IconButton
-        {...VARIANTS[variant]}
+        {...buttonProps}
         ref={buttonRef}
+        variant="paper-danger"
         label="Delete stamp"
         isDisabled={deletion.isLocked}
         onPress={askToConfirm}
