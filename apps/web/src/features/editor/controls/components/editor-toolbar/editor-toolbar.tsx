@@ -8,7 +8,7 @@ import type { PhotoUpload } from "../../../photos/hooks/use-photo-upload";
 import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
 import { EdgeControls } from "../edge-controls/edge-controls";
 import { FrameControls } from "../frame-controls/frame-controls";
-import { EffectsControls } from "../effects-controls/effects-controls";
+import { GrainControls } from "../grain-controls/grain-controls";
 import { AddImageButton } from "../add-image-button/add-image-button";
 import { ImagesControls } from "../images-controls/images-controls";
 import { LayersList } from "../layers-list/layers-list";
@@ -40,14 +40,14 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
       <PopoverTrigger
         triggerRef={toolbarRef}
         isNonModal
-        title="Effects"
+        title="Grain"
         trigger={
-          <IconButton variant="ghost" label="Effects" tooltipPlacement="top">
+          <IconButton variant="ghost" label="Grain" tooltipPlacement="top">
             <EffectIcon />
           </IconButton>
         }
       >
-        <EffectsControls />
+        <GrainControls />
       </PopoverTrigger>
       <PopoverTrigger
         triggerRef={toolbarRef}
