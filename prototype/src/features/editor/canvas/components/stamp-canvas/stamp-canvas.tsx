@@ -43,7 +43,13 @@ import styles from "./stamp-canvas.module.css";
 import { useExploration } from "@/lab/use-exploration";
 import { useIsGridShown } from "@/lab/editor-grid/grid-store";
 import { getGridInk, StampGrid } from "@/lab/editor-grid/stamp-grid";
-import { findAlignment, hasAlignment, isElement, type Alignment } from "@/lab/editor-grid/alignment";
+import {
+  findAlignment,
+  getContentCentre,
+  hasAlignment,
+  isElement,
+  type Alignment,
+} from "@/lab/editor-grid/alignment";
 import { LightUpHints } from "@/lab/editor-grid/light-up-hints";
 import { snapNode } from "@/lab/editor-grid/snap";
 import { getBottleBounds } from "@/lab/editor-grid/bottle-bounds";
@@ -93,6 +99,7 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
   const [keyboardHint, setKeyboardHint] = useState<{ nodeId: string; count: number } | null>(null);
   const edge = getStampEdge(state.edge);
   const content = getContentTransform(state.frame, edge);
+  const centre = getContentCentre(content);
   const contentPlacement = {
     x: content.x,
     y: content.y,
@@ -140,14 +147,14 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
 
   function showAlignment(node: Konva.Node) {
     if (stampRef.current) {
-      setAlignment(findAlignment(node, stampRef.current, HALF_STEP * content.scale, describeNode));
+      setAlignment(findAlignment(node, stampRef.current, centre, HALF_STEP * content.scale, describeNode));
     }
   }
 
   function handleDragMove(event: KonvaEventObject<DragEvent>) {
     if (isGridShown && isElement(event.target) && stampRef.current) {
       setKeyboardHint(null);
-      snapNode(event.target, stampRef.current, exploration.values);
+      snapNode(event.target, stampRef.current, centre, exploration.values);
       showAlignment(event.target);
     }
   }
@@ -305,11 +312,16 @@ export function StampCanvas({ ref, placeholderUrl }: StampCanvasProps) {
                 {getLayerStack(state).map((layer) => renderLayer(layer, scale))}
               </Group>
               {isGridShown && (
-                <StampGrid backgroundColor={state.backgroundColor} clipFunc={clipToStampOutline} />
+                <StampGrid
+                  backgroundColor={state.backgroundColor}
+                  centre={centre}
+                  clipFunc={clipToStampOutline}
+                />
               )}
               {isGridShown && hasAlignment(alignment) && (
                 <LightUpHints
                   alignment={alignment}
+                  centre={centre}
                   ink={getGridInk(state.backgroundColor)}
                   clipFunc={clipToStampOutline}
                 />

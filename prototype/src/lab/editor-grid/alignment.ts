@@ -10,10 +10,14 @@ export type Alignment = { centredX: boolean; centredY: boolean; matches: Match[]
 
 export type SnapLine = { index: number; at: number };
 
+export type Centre = { x: number; y: number };
+
 const ELEMENT_ID = /^(photo|text)-/;
-const CENTRE_X = STAMP_WIDTH / 2;
-const CENTRE_Y = STAMP_HEIGHT / 2;
 const MIDDLE = 1;
+
+export function getContentCentre(content: { x: number; y: number; scale: number }): Centre {
+  return { x: content.x + (STAMP_WIDTH / 2) * content.scale, y: content.y + (STAMP_HEIGHT / 2) * content.scale };
+}
 
 export function isElement(node: Konva.Node) {
   return ELEMENT_ID.test(node.id());
@@ -71,12 +75,12 @@ function getOthers(node: Konva.Node) {
   );
 }
 
-export function getSnapLines(node: Konva.Node, stamp: Konva.Node, options: { withItems: boolean }) {
+export function getSnapLines(node: Konva.Node, stamp: Konva.Node, options: { withItems: boolean; centre: Centre }) {
   const boxes = options.withItems ? getOthers(node).map((other) => getVisibleBox(other, stamp)) : [];
 
   return {
-    x: [{ index: MIDDLE, at: CENTRE_X }, ...boxes.flatMap((box) => xLines(box).map((at, index) => ({ index, at })))],
-    y: [{ index: MIDDLE, at: CENTRE_Y }, ...boxes.flatMap((box) => yLines(box).map((at, index) => ({ index, at })))],
+    x: [{ index: MIDDLE, at: options.centre.x }, ...boxes.flatMap((box) => xLines(box).map((at, index) => ({ index, at })))],
+    y: [{ index: MIDDLE, at: options.centre.y }, ...boxes.flatMap((box) => yLines(box).map((at, index) => ({ index, at })))],
   };
 }
 
@@ -89,6 +93,7 @@ function findLine(lines: number[], targets: number[], tolerance: number) {
 export function findAlignment(
   node: Konva.Node,
   stamp: Konva.Node,
+  centre: Centre,
   tolerance: number,
   describe: (nodeId: string) => string,
 ): Alignment {
@@ -122,8 +127,8 @@ export function findAlignment(
   }
 
   return {
-    centredX: Math.abs(middle(box.left, box.right) - CENTRE_X) <= tolerance,
-    centredY: Math.abs(middle(box.top, box.bottom) - CENTRE_Y) <= tolerance,
+    centredX: Math.abs(middle(box.left, box.right) - centre.x) <= tolerance,
+    centredY: Math.abs(middle(box.top, box.bottom) - centre.y) <= tolerance,
     matches,
   };
 }
