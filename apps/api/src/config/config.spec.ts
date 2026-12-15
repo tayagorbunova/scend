@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseConfig, parseDatabaseUrl } from "./config.ts";
+import { parseCatalogDir, parseConfig, parseDatabaseUrl } from "./config.ts";
 
 const ENVIRONMENT = {
   DATABASE_URL: "postgresql://scend:scend_local@127.0.0.1:5432/scend",
@@ -143,5 +143,17 @@ describe("parseDatabaseUrl", () => {
     expect(() =>
       parseDatabaseUrl({ DATABASE_URL: "postgresql://scend:scend_local@127.0.0.1:5432" }),
     ).toThrow("DATABASE_URL");
+  });
+});
+
+describe("parseCatalogDir", () => {
+  it("reads the folder of the private catalog checkout", () => {
+    expect(parseCatalogDir({ CATALOG_DIR: "../../../scend-catalog" })).toBe(
+      "../../../scend-catalog",
+    );
+  });
+
+  it("refuses to run without it, because the catalog lives in a separate private repo", () => {
+    expect(() => parseCatalogDir({})).toThrow("CATALOG_DIR");
   });
 });

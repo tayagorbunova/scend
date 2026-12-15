@@ -25,7 +25,7 @@ Non-obvious decisions behind the code, moved here from code comments on 21 Novem
 - `check-seed-brands.ts`: naming problems stop the seed instead of warning, so agents can't leave them for later. The checks match whole normalized phrases and allow a concentration word that keeps two entries apart or makes up the whole name, as the research skill's naming rules do. There is no allow-list: a real name the check rejects means the naming rule needs changing, not an exception. Checking every brand name inside fragrance names was tried and dropped on 15 December 2026, because most hits were real product names such as "Miss Dior" and "Terre d'Hermès".
 - `seed-catalog.ts`, `RESTRICT_VIOLATION`: the catalog's foreign keys are `on delete restrict`, which Postgres reports as 23001, not 23503. Each delete runs in its own savepoint, so a refused one doesn't abort the seed.
 - `vitest.config.ts`, the `seed` project runs after the `e2e` project: the seed deletes every shared fragrance it isn't given, so running beside other test files would delete their fixtures.
-- `src/catalog/seed/brands/`: the first 46 brands and 57 fragrances took the ids they had in the owner's dev database on 15 December 2026, so existing stamps stayed linked.
+- `load-seed-brands.ts`: the brand files live in the private repo `tayagorbunova/scend-catalog`, read from `CATALOG_DIR`, so the researched catalog isn't public with the code. Brand files committed here before 16 December 2026 stay in this repo's history.
 
 ### Images
 

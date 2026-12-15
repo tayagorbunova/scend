@@ -1,10 +1,10 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { parseDatabaseUrl } from "../../config/config.ts";
+import { parseCatalogDir, parseDatabaseUrl } from "../../config/config.ts";
 import { loadSeedBrands } from "../helpers/load-seed-brands.ts";
 import { seedCatalog } from "../helpers/seed-catalog.ts";
 
-const seedBrands = await loadSeedBrands();
+const seedBrands = await loadSeedBrands(parseCatalogDir(process.env));
 
 const pool = new Pool({ connectionString: parseDatabaseUrl(process.env) });
 

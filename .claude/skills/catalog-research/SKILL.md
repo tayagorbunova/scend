@@ -5,7 +5,7 @@ description: Rules for researching fragrances for Scend's shared catalog and wri
 
 # Catalog research
 
-Scend's shared catalog is the brand files in `apps/api/src/catalog/seed/brands/`. Each fragrance is only a brand, a name and a concentration. These rules decide what goes in and how it's written.
+Scend's shared catalog is the brand files in the `brands/` folder of the private repo `tayagorbunova/scend-catalog`, checked out at the folder `CATALOG_DIR` names in `apps/api/.env`, relative to `apps/api` (usually `~/personal/scend-catalog`). The catalog stays private: never copy brand files or their entries into this public repo, its PRs or its issues. Each fragrance is only a brand, a name and a concentration. These rules decide what goes in and how it's written.
 
 ## Sources
 
@@ -71,5 +71,5 @@ A third agent, neither the researcher nor the checker, looks for gaps:
 
 - After every change to a brand file, run `pnpm --dir apps/api seed:check`. It needs no database. It stops on a duplicate, a reused id, a brand in two files, a name that repeats its own concentration, or a gift set, mini, travel size or refill. Fix what it lists before going on.
 - Run `pnpm --dir apps/api db:seed` against a local database. It runs the same checks first.
-- Run `pnpm exec prettier --write` on the changed brand files from the repo root.
-- The PR description lists each brand's sources: the pages that confirmed its entries.
+- Run `pnpm exec prettier --config .prettierrc.json --write <catalog checkout>/brands/` from this repo's root.
+- The PR goes to `scend-catalog`, not to this repo. Its description lists each brand's sources: the pages that confirmed its entries.

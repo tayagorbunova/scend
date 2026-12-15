@@ -85,6 +85,15 @@ const databaseUrlConfigSchema = z
   .object({ DATABASE_URL: databaseUrlSchema })
   .transform((environment) => environment.DATABASE_URL);
 
+const catalogDirConfigSchema = z
+  .object({
+    CATALOG_DIR: z
+      .string({ error: "must be the folder of your scend-catalog checkout" })
+      .trim()
+      .min(1),
+  })
+  .transform((environment) => environment.CATALOG_DIR);
+
 function parseEnvironment<Schema extends z.ZodType>(
   schema: Schema,
   environment: NodeJS.ProcessEnv,
@@ -104,4 +113,8 @@ export function parseConfig(environment: NodeJS.ProcessEnv): Config {
 
 export function parseDatabaseUrl(environment: NodeJS.ProcessEnv): Config["database"]["url"] {
   return parseEnvironment(databaseUrlConfigSchema, environment);
+}
+
+export function parseCatalogDir(environment: NodeJS.ProcessEnv): string {
+  return parseEnvironment(catalogDirConfigSchema, environment);
 }
