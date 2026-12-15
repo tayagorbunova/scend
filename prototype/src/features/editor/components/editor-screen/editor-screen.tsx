@@ -17,8 +17,8 @@ import { useEditorActions, useEditorStore } from "../../state/editor-provider";
 import { selectIsEditingText } from "../../state/editor-selectors";
 import styles from "./editor-screen.module.css";
 import { useExploration } from "@/lab/use-exploration";
-import { HistoryButtons, useEditorHistory } from "@/lab/editor-history/history-buttons";
-import historyStyles from "@/lab/editor-history/history.module.css";
+import { findHistoryFixture } from "@/lab/editor-history/history-fixtures";
+import { HistoryRail } from "@/lab/editor-history/history-rail";
 
 type EditorScreenProps = {
   editedStamp: EditedStamp;
@@ -33,13 +33,9 @@ export function EditorScreen({ editedStamp }: EditorScreenProps) {
   const panelHref = usePanelHref();
   const fragrance = getFragrance(editedStamp);
   const artwork = getArtworkFields(state);
-  const isLocked = write.isPending || write.isSuccess;
-  const { values } = useExploration("editor-history");
-  const rail = (
-    <div className={historyStyles.rail}>
-      <HistoryButtons values={values} />
-    </div>
-  );
+  const { current, values } = useExploration("editor-history");
+  const isLocked = write.isPending || write.isSuccess || findHistoryFixture(current).isLocked === true;
+  const rail = <HistoryRail isLocked={isLocked} />;
   let placeholderUrl = null;
   let hasUnsavedChanges = true;
 
@@ -51,8 +47,6 @@ export function EditorScreen({ editedStamp }: EditorScreenProps) {
   useEffect(() => {
     headingRef.current?.focus();
   }, []);
-
-  useEditorHistory(values, isLocked);
 
   return (
     <div className={styles.screen}>

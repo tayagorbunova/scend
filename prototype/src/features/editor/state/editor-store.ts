@@ -19,6 +19,8 @@ import type {
 import type { EditResult } from "../types/edit-result";
 import type { ElementTransform } from "../types/element-transform";
 import type { PhotoSize } from "../types/photo-size";
+import { getArtworkFields } from "../helpers/editor-artwork";
+import { isSameArtwork } from "../components/editor-screen/is-same-artwork";
 import {
   findPhoto,
   getSelectedTarget,
@@ -43,6 +45,10 @@ type HistoryEntry = {
 export type EditorHistory = {
   past: HistoryEntry[];
   future: HistoryEntry[];
+};
+
+export type EditorSeed = EditorState & {
+  history?: EditorHistory;
 };
 
 export type EditorActions = {
@@ -246,6 +252,12 @@ function isSameDesign(first: EditorState, second: EditorState) {
   return DESIGN_KEYS.every((key) => first[key] === second[key]);
 }
 
+function isSameLook(design: Design, state: EditorState) {
+  const interaction = { kind: "none" } as const;
+
+  return isSameArtwork(getArtworkFields({ ...design, interaction }), getArtworkFields(state));
+}
+
 function keepMeasurements(design: Design, current: EditorState): Design {
   if (design.photos.every((photo) => photo.naturalSize)) {
     return design;
@@ -317,7 +329,7 @@ function layerStep(layer: LayerTarget): HistoryStep {
   return { label: "reorder layers", target: layer.kind === "frame" ? undefined : layer };
 }
 
-export function createEditorStore(initialState: EditorState) {
+export function createEditorStore(initialState: EditorSeed) {
   return createStore<EditorStore>()(
     immer((set, get) => {
       function record(step: HistoryStep, recipe: (state: EditorStore) => void) {
@@ -325,18 +337,30 @@ export function createEditorStore(initialState: EditorState) {
 
         set(recipe);
 
-        if (isSameDesign(before, get())) {
+        const after = get();
+
+        if (isSameDesign(before, after)) {
           return;
         }
 
         const now = Date.now();
+        const previous = after.history.past.at(-1);
+        const isRepeat =
+          step.group !== undefined && previous?.step.group === step.group && now - previous.at < groupingTime;
+        const isBackToStart = isRepeat && isSameLook(previous.design, after);
 
         set((state) => {
           const last = state.history.past.at(-1);
 
           state.history.future = [];
 
-          if (step.group !== undefined && last?.step.group === step.group && now - last.at < groupingTime) {
+          if (isBackToStart) {
+            state.history.past.pop();
+
+            return;
+          }
+
+          if (isRepeat && last) {
             last.at = now;
 
             return;
@@ -370,8 +394,8 @@ export function createEditorStore(initialState: EditorState) {
       }
 
       return {
-        ...initialState,
         history: { past: [], future: [] },
+        ...initialState,
         actions: {
           undo: () => restore("past"),
 
