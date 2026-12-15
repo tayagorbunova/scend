@@ -2,12 +2,14 @@
 
 import { parseDate, type CalendarDate } from "@internationalized/date";
 import type { Stamp, WriteWearRequest } from "@scend/contracts";
-import { useId, useRef, useState, type RefObject } from "react";
+import { useId, useRef, useState } from "react";
 import { useLeaveGuard } from "@/lib/leave-guard/leave-guard";
 import { useUnsavedChangesWarning } from "@/lib/leave-guard/use-unsaved-changes-warning";
 import { Button } from "@/ui/button";
 import { CalendarPopover } from "@/ui/calendar-popover";
 import { ChoiceGroup } from "@/ui/choice-group";
+import { IconButton } from "@/ui/icon-button";
+import { BinIcon } from "@/ui/icons";
 import { Message } from "@/ui/message";
 import { ConfirmPopover, type PopoverPlacement } from "@/ui/popover";
 import { ANSWER_EMOJI } from "../../constants/answer-emoji";
@@ -38,8 +40,6 @@ type WearFormProps = {
 };
 
 type Opened = "none" | "picker" | "calendar";
-
-type LeavePrompt = { from: "close" | "cancel"; href: string } | null;
 
 const COPY = {
   new: {
@@ -73,13 +73,12 @@ export function WearForm({
   const [opened, setOpened] = useState<Opened>("none");
   const [calendarPlacement, setCalendarPlacement] = useState<PopoverPlacement>("left top");
   const [pressed, setPressed] = useState({ slot: false, stub: false });
-  const [leavePrompt, setLeavePrompt] = useState<LeavePrompt>(null);
+  const [leaveHref, setLeaveHref] = useState<string | null>(null);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [hasTriedDelete, setHasTriedDelete] = useState(false);
   const slotRef = useRef<HTMLButtonElement>(null);
   const stubRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const cancelRef = useRef<HTMLButtonElement>(null);
   const deleteRef = useRef<HTMLButtonElement>(null);
   const copy = COPY[mode.kind];
   const isPending = write.status === "pending";
@@ -88,18 +87,11 @@ export function WearForm({
   const saveError = write.status === "error" && write.kind === "save" ? write.message : null;
   const deleteError =
     hasTriedDelete && write.status === "error" && write.kind === "delete" ? write.message : null;
-  let leaveTriggerRef: RefObject<Element | null> = cancelRef;
-  let leavePlacement: PopoverPlacement = "top";
   let below;
   let deleteMessage = <p>It goes from Scend of the day. Your stamps stay in the collection.</p>;
 
   if (deleteError) {
     deleteMessage = <Message kind="alert">{deleteError}</Message>;
-  }
-
-  if (leavePrompt?.from === "close") {
-    leaveTriggerRef = closeRef;
-    leavePlacement = "bottom end";
   }
 
   useUnsavedChangesWarning(isChanged);
@@ -108,7 +100,7 @@ export function WearForm({
       return false;
     }
 
-    setLeavePrompt({ from: "cancel", href });
+    setLeaveHref(href);
 
     return true;
   });
@@ -138,20 +130,20 @@ export function WearForm({
     slotRef.current?.focus();
   }
 
-  function requestLeave(from: "close" | "cancel") {
+  function requestLeave() {
     if (!isChanged) {
       onLeave(returnHref);
 
       return;
     }
 
-    setLeavePrompt({ from, href: returnHref });
+    setLeaveHref(returnHref);
   }
 
   function discardAndLeave() {
-    const href = leavePrompt?.href ?? returnHref;
+    const href = leaveHref ?? returnHref;
 
-    setLeavePrompt(null);
+    setLeaveHref(null);
     onLeave(href);
   }
 
@@ -212,7 +204,7 @@ export function WearForm({
         title={copy.title}
         closeRef={closeRef}
         isCloseDisabled={isPending}
-        onClose={() => requestLeave("close")}
+        onClose={requestLeave}
       />
       <div className={styles.body} inert={isPending}>
         <FillableTicket
@@ -237,25 +229,17 @@ export function WearForm({
           </div>
         )}
         {mode.kind === "edit" && (
-          <span className={styles.delete}>
-            <Button
-              ref={deleteRef}
-              variant="text"
-              isDisabled={isPending}
-              onPress={openDeleteConfirm}
-            >
-              Delete
-            </Button>
-          </span>
+          <IconButton
+            ref={deleteRef}
+            variant="secondary-danger"
+            label="Delete wear"
+            tooltipPlacement="top"
+            isDisabled={isPending}
+            onPress={openDeleteConfirm}
+          >
+            <BinIcon />
+          </IconButton>
         )}
-        <Button
-          ref={cancelRef}
-          variant="text"
-          isDisabled={isPending}
-          onPress={() => requestLeave("cancel")}
-        >
-          Cancel
-        </Button>
         <Button
           isDisabled={draft.stampIds.length === 0 || (isPending && write.kind === "delete")}
           isPending={isPending && write.kind === "save"}
@@ -304,19 +288,19 @@ export function WearForm({
       )}
 
       <ConfirmPopover
-        triggerRef={leaveTriggerRef}
-        isOpen={leavePrompt !== null}
+        triggerRef={closeRef}
+        isOpen={leaveHref !== null}
         title={copy.discardTitle}
-        placement={leavePlacement}
+        placement="bottom end"
         actions={
           <>
-            <Button variant="secondary" onPress={() => setLeavePrompt(null)}>
+            <Button variant="secondary" onPress={() => setLeaveHref(null)}>
               Keep editing
             </Button>
             <Button onPress={discardAndLeave}>Discard</Button>
           </>
         }
-        onOpenChange={(isOpen) => !isOpen && setLeavePrompt(null)}
+        onOpenChange={(isOpen) => !isOpen && setLeaveHref(null)}
       >
         <p>{copy.discardText}</p>
       </ConfirmPopover>

@@ -17,7 +17,15 @@ const meta = {
   argTypes: {
     variant: {
       control: "inline-radio",
-      options: ["tertiary", "brand", "ghost", "overlay", "paper", "paper-danger"],
+      options: [
+        "tertiary",
+        "secondary-danger",
+        "brand",
+        "ghost",
+        "overlay",
+        "paper",
+        "paper-danger",
+      ],
     },
     size: { control: "inline-radio", options: ["md", "sm", "xs", "key"] },
     iconSize: { control: "inline-radio", options: ["md", "lg"] },
@@ -56,6 +64,9 @@ export const States: Story = {
     <div style={{ display: "grid", gridTemplateColumns: "repeat(4, max-content)", gap: "1rem" }}>
       <IconButton label="Save">
         <CheckIcon />
+      </IconButton>
+      <IconButton label="Delete" variant="secondary-danger">
+        <BinIcon />
       </IconButton>
       <IconButton label="Save" variant="brand">
         <CheckIcon />

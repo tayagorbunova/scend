@@ -69,6 +69,17 @@
   color: var(--color-text-accent);
 }
 
+.secondary-danger {
+  background: var(--color-action-secondary);
+  color: var(--color-action-danger);
+}
+
+.secondary-danger[data-hovered],
+.secondary-danger[data-pressed] {
+  background: var(--color-action-secondary-hover);
+  color: var(--color-action-danger-pressed);
+}
+
 .brand {
   background: var(--color-action-brand);
   color: var(--color-text-inverse);
