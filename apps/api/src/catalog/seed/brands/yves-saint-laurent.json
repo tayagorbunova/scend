@@ -1,0 +1,16 @@
+{
+  "id": "ffedc011-ccbb-4036-b029-caa88f5122fc",
+  "name": "Yves Saint Laurent",
+  "fragrances": [
+    {
+      "id": "3b894ca1-b3e0-492c-8ad8-534da9c888e4",
+      "name": "Libre",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "cf4f155a-90db-4b37-b601-ad2d2edc9687",
+      "name": "Black Opium",
+      "concentration": "eau_de_parfum"
+    }
+  ]
+}

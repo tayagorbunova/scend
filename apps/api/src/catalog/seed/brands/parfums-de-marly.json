@@ -1,0 +1,16 @@
+{
+  "id": "9aa867d4-ca1f-4b0d-a8d3-36ce748d383c",
+  "name": "Parfums de Marly",
+  "fragrances": [
+    {
+      "id": "8f461424-6286-4936-9cec-75ec0b5aaac3",
+      "name": "Layton",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "7145f259-594d-4d92-8912-d7d6bcd571b6",
+      "name": "Delina",
+      "concentration": "eau_de_parfum"
+    }
+  ]
+}

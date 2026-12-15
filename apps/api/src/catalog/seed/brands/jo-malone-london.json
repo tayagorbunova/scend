@@ -1,0 +1,16 @@
+{
+  "id": "d45d09f3-7cba-46d4-867e-240c176ea7e3",
+  "name": "Jo Malone London",
+  "fragrances": [
+    {
+      "id": "067cc4e3-3c88-4af8-ab7c-8f4346de429b",
+      "name": "Wood Sage & Sea Salt",
+      "concentration": "eau_de_cologne"
+    },
+    {
+      "id": "136d355c-abbc-452d-b066-f8ca738e0062",
+      "name": "Lime Basil & Mandarin",
+      "concentration": "eau_de_cologne"
+    }
+  ]
+}

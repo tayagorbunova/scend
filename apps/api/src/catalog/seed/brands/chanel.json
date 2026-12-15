@@ -1,0 +1,21 @@
+{
+  "id": "f62b83d9-999a-45b2-b29c-b12e587a598a",
+  "name": "Chanel",
+  "fragrances": [
+    {
+      "id": "af09400d-9c9d-4d71-889c-39cad556e3a3",
+      "name": "Coco Mademoiselle",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "1bef0050-ebb8-431c-9bea-6220e09c8b58",
+      "name": "Bleu de Chanel",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "831d3111-d183-4962-97de-bfb71c1873d7",
+      "name": "N°5",
+      "concentration": "eau_de_parfum"
+    }
+  ]
+}
