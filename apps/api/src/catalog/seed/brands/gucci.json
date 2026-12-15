@@ -1,0 +1,286 @@
+{
+  "id": "03304246-5c8c-4843-813d-fbb5912efb59",
+  "name": "Gucci",
+  "fragrances": [
+    {
+      "id": "4afd6138-9522-4147-bd24-e78f41506cf6",
+      "name": "Flora Gorgeous Gardenia",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "3b5e5af6-5999-4566-ba00-0d475f76a76a",
+      "name": "Flora Gorgeous Gardenia Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "6b7bd531-da7b-4a12-9873-82686a3da086",
+      "name": "Flora Gorgeous Orchid",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "d1a3b4e2-00cf-441c-ac42-c9cd62327373",
+      "name": "Flora Gorgeous Orchid Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "8a83e219-8bef-4caf-9aa4-d3452400c8f4",
+      "name": "Flora Gorgeous Magnolia",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "8ad5595a-bef6-4048-b843-31f3fbba4303",
+      "name": "Flora Gorgeous Jasmine",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "633fa8d1-ecaf-4bb1-ba06-cc6c0800afb9",
+      "name": "Bloom",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "2f8b2364-8a0b-4438-931b-829f381cb7d4",
+      "name": "Bloom",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "931567eb-7a9e-48a9-9d79-48a7e2dcec4c",
+      "name": "Bloom Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "4b83a3d2-8fa4-426b-ae09-8b079f0dd29f",
+      "name": "Bloom",
+      "concentration": "parfum"
+    },
+    {
+      "id": "a3e8229c-5b75-4f3b-8186-209384de7258",
+      "name": "Bloom Ambrosia d'Oro",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "8dce45c9-7489-4e67-8e75-27a553b9525b",
+      "name": "Bamboo",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "1ea00d9a-3a95-4345-b1e3-abf36c306ffd",
+      "name": "Bamboo",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "6d8c6ec9-b1e6-4878-ace9-a9db465246c4",
+      "name": "Guilty Pour Femme",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "f3099e95-aea7-4068-a48b-7003c81416ac",
+      "name": "Guilty Pour Femme",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "565469ed-0373-411d-ab84-fa1ff4f381cb",
+      "name": "Guilty Pour Femme Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f38c233a-407d-49ec-8a36-68af7cd10da7",
+      "name": "Guilty Elixir Pour Femme",
+      "concentration": "parfum"
+    },
+    {
+      "id": "2bdf7f80-5f2c-4169-a2f2-401d16a33b2e",
+      "name": "Guilty Absolu Pour Femme",
+      "concentration": "parfum"
+    },
+    {
+      "id": "0c335fe8-185b-4afc-a3f8-7a69f06ce434",
+      "name": "Guilty Love Edition Pour Femme",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "77af6897-bf1c-4ac6-9bbd-5c82a99d0d01",
+      "name": "Guilty Pour Homme",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "304028d0-983b-47c9-903b-85e9aa4e33f5",
+      "name": "Guilty Pour Homme",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "9dfe839e-4a7e-4a6e-a8a1-a3304cbc7e69",
+      "name": "Guilty Pour Homme",
+      "concentration": "parfum"
+    },
+    {
+      "id": "03193d29-0e7d-425b-97f0-8a32138f43b6",
+      "name": "Guilty Pour Homme Intense",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "9c262f6f-d73e-48c2-94d9-12a9d606868f",
+      "name": "Guilty Essence Pour Homme",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "7e549509-bb06-43d1-bba5-6287e2161504",
+      "name": "Guilty Elixir Pour Homme",
+      "concentration": "parfum"
+    },
+    {
+      "id": "d2e89ec0-9981-40ea-aa9a-041283f6e24f",
+      "name": "Guilty Absolu Pour Homme",
+      "concentration": "parfum"
+    },
+    {
+      "id": "b7e961a9-18ee-4ea8-867e-2e45b8bf03a1",
+      "name": "Guilty Absolute Pour Homme",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "53679602-10a9-4673-8974-be0a75382d3c",
+      "name": "Guilty Love Edition Pour Homme",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "379f4bd2-c64e-4095-9e7c-d616fa618504",
+      "name": "Intense Oud",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "29462f56-5086-4d56-958b-e2ff6e9ae90a",
+      "name": "Ambrosia del Deserto",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "9d1f234b-00ca-499b-a673-66666f5f5de3",
+      "name": "Where My Heart Beats",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "86674fab-54af-4910-90ff-f8e9564794da",
+      "name": "Osmanthus Nectar",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "673cdf49-2d6d-4ae6-8a84-0cc92f99e808",
+      "name": "Fiori di Neroli",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "5df040c3-c220-4cf4-ada9-9e2b13cf7631",
+      "name": "Ylang Ambrato",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "9c0f81e1-78ea-46f0-8dc8-7369cbf8182c",
+      "name": "1921",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "03e9a54a-6c5b-4f69-af63-e68c0b0b8f0d",
+      "name": "Lignum Idealis",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "71a94380-9dc9-446e-b68e-0c1df9385bdd",
+      "name": "Muschio di Luce",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "ae874a8d-5d09-445d-875e-440acc7b91b6",
+      "name": "Rosa Sublime",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "870a282f-4256-473b-a8f1-3a515cf6114f",
+      "name": "Muschio Mineralis",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "23628cfb-0e13-43f2-a0c0-46052572c3bd",
+      "name": "Mandarino Assoluto",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "7d6e6dd7-18cb-4990-82a6-0864eeefd3fa",
+      "name": "A Gloaming Night",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "00bd0b4c-5a6d-4d3e-8051-e0539b413928",
+      "name": "A Floral Verse",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "170997ec-6509-4190-9d92-bba59ccf91b2",
+      "name": "The Voice of the Snake",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "0d6debba-3712-4cd4-8213-ab1761fc154f",
+      "name": "Vanilla Firenze",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f0cd4858-93cf-415f-bc44-f649188608c0",
+      "name": "Tears from the Moon",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "c4164f6a-f0cd-473f-9b8c-93532d730925",
+      "name": "Rosa Incandescente",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f4561f0a-0387-4e67-961a-322f9954fc8d",
+      "name": "The Heart of Leo",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "006070a2-dfc0-4f3c-9d2a-5e0a63797e45",
+      "name": "Rush",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "3af1e7dc-bade-4b44-b2cb-119b8aaf15cd",
+      "name": "Guilty Absolute Pour Femme",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "0350ed01-43c7-442b-9bc4-c0b5d1a5e3ce",
+      "name": "A Reason to Love",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "d1a8a6ef-1911-42f5-b5af-b4f9994e5836",
+      "name": "A Chant for the Nymph",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "42b52c41-0fe8-405f-9aa5-5a1c7b567fd9",
+      "name": "A Midnight Stroll",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "d44b54b9-5573-4828-9bf2-a3bf071f877c",
+      "name": "A Song for the Rose",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "641d2582-033f-4dff-8d78-dd0533949329",
+      "name": "Ode on Melancholy",
+      "concentration": "perfume_oil"
+    },
+    {
+      "id": "0ac1b568-28d8-444e-83d6-f8084a1b23ec",
+      "name": "A Nocturnal Whisper",
+      "concentration": "perfume_oil"
+    },
+    {
+      "id": "890bda1d-945a-45a8-b44b-97b1a173735d",
+      "name": "A Forgotten Rose",
+      "concentration": "perfume_oil"
+    }
+  ]
+}

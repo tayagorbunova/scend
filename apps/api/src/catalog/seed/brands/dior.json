@@ -581,6 +581,31 @@
       "id": "8b67e43b-0494-491e-a0b8-f4f848c43dde",
       "name": "Midnight Poison",
       "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "7f942acd-c8db-493d-bf38-75c1664b1d22",
+      "name": "Miss Dior",
+      "concentration": "solid_perfume"
+    },
+    {
+      "id": "00fd607d-4463-4fc9-be53-fb983c2ea1b3",
+      "name": "Miss Dior Blooming Bouquet",
+      "concentration": "solid_perfume"
+    },
+    {
+      "id": "b43b8bd3-4543-498b-a118-6f5a665a36b8",
+      "name": "Miss Dior Parfum",
+      "concentration": "solid_perfume"
+    },
+    {
+      "id": "fd0b95e5-794c-4299-808c-3dffd07d8f81",
+      "name": "J’adore",
+      "concentration": "solid_perfume"
+    },
+    {
+      "id": "886c4d06-5a26-4b3a-be0c-4447141b8025",
+      "name": "L’Or de J’adore",
+      "concentration": "solid_perfume"
     }
   ]
 }

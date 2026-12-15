@@ -12,6 +12,7 @@ const CONCENTRATION_SEARCH_WORDS: Record<Concentration, string> = {
   perfume_oil: "perfume oil attar",
   body_mist: "body mist body spray",
   hair_mist: "hair mist",
+  solid_perfume: "solid perfume balm",
   unknown: "",
 };
 

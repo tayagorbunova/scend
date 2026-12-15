@@ -6,6 +6,306 @@
       "id": "cef75aa3-a49d-4c0e-b66e-3ee404c3e69e",
       "name": "Acqua di Giò",
       "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "782d6eb5-f738-4340-88e9-ba3558163417",
+      "name": "Acqua di Giò",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "79ce915a-67f2-4b27-99d1-0696657e0efc",
+      "name": "Acqua di Giò",
+      "concentration": "parfum"
+    },
+    {
+      "id": "b762f89f-36b8-45e9-a208-d36b42b8a98a",
+      "name": "Acqua di Giò Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "97a2b251-db47-4721-a250-d6176f924826",
+      "name": "Acqua di Giò Profondo",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "40393f0c-6994-49c3-92ea-05570c266c66",
+      "name": "Acqua di Giò Profondo",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "33f5aef6-dad0-4377-a8f1-c50613db75e4",
+      "name": "Acqua di Giò Profondo",
+      "concentration": "parfum"
+    },
+    {
+      "id": "b7d3de29-099f-4f8e-b99d-8cbd5a069327",
+      "name": "Acqua di Giò Elixir",
+      "concentration": "parfum"
+    },
+    {
+      "id": "3847517e-8aea-4a91-bd30-2a31042a2810",
+      "name": "Acqua di Gioia",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "cdb94a06-f15e-4d0f-a963-60cbbee359a1",
+      "name": "Acqua di Gioia Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "2e8ac281-0213-4b5a-9ef2-e6ef9f86c886",
+      "name": "Armani Code",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "58e6616d-b7d4-4603-b810-4fbf634038d1",
+      "name": "Armani Code",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "b0b2882c-1d87-4e0f-825d-5e37aae43771",
+      "name": "Armani Code",
+      "concentration": "parfum"
+    },
+    {
+      "id": "23345b52-0e0d-4775-b4c5-5041d2e36179",
+      "name": "My Way",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "7b2e3371-b2ea-4776-8905-e2613f99b310",
+      "name": "My Way Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "2520cadd-6d5c-4bad-bd43-f5e32943936a",
+      "name": "My Way Nectar",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "5a7ecca0-3a8b-45f1-b362-49c0f7675f2b",
+      "name": "My Way Ylang",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "44fe8a12-6cb4-420c-b824-0b68ce6751b0",
+      "name": "My Way Parfum",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "de433151-79c5-4780-9a41-99c2a71d1ecd",
+      "name": "Sì",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "2fba06a4-d504-4c09-8c3a-b13ab38ce5db",
+      "name": "Sì",
+      "concentration": "parfum"
+    },
+    {
+      "id": "10233c6c-2bf7-4073-be0b-08dc2b6a5d0b",
+      "name": "Sì Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "e482cea4-2cfa-4069-b9a0-f822dc3d53a5",
+      "name": "Sì Passione",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "52071b77-944b-4b2f-a13f-df092d4814dc",
+      "name": "Sì Passione Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "30c50704-833a-4c5f-9d40-0da574f60109",
+      "name": "Sì Passione Red Musk",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "7fb7617e-e456-4f38-8f75-a18d67415ecc",
+      "name": "Sì Passione Red Bloom",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "54758f5b-8c6a-442b-95a1-7bed3665a35d",
+      "name": "Sì Passione Eclat",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "a9cca170-f2c2-450c-8641-0e87aea6a68c",
+      "name": "Sì Nude Bloom",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f7f38210-0c74-4696-9346-b5ec4f810315",
+      "name": "Sunny Vanilla",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "fa25b55b-7f6a-4585-b0ca-d266a6612b5c",
+      "name": "I Will",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "71cd7ad4-a599-4461-91a1-953cfbd83e76",
+      "name": "Orange Mediterranée",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "472682bf-e4ab-4f29-9800-f89823eeddc3",
+      "name": "Oud Nacreé",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "a61a5b57-aa21-4b98-98d8-788aaabbd31e",
+      "name": "Intense Sable Nuit",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "4e501262-bf30-4358-ab06-e6a802aeab72",
+      "name": "Intense Cuir Noir",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "50bce50f-aa44-4301-8bbc-d46479184b03",
+      "name": "Intense Cuir Zerzura",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "61164bbb-95c0-4529-8436-f089458551ac",
+      "name": "Intense Musc Shamal",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "bd9fe550-ecc2-4896-8117-f4ca0f559b38",
+      "name": "Intense Oud Royal",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "b83ec435-f210-4c27-a092-8bfb3cc585d8",
+      "name": "Intense Rose d'Arabie",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "4ce22682-8acc-4037-93d9-1ad937ebe4d1",
+      "name": "Blanc Kogane",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "89a24f39-7440-4145-bf6f-e068b31cc49e",
+      "name": "Noir Kogane",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "9541a2a1-e895-4b5e-a739-8865da51a750",
+      "name": "Bleu Lazuli",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "db3d690f-2d32-4bf6-a8da-f737668d3a62",
+      "name": "Bleu Turquoise",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "bdb70726-8c04-48d4-8bb5-c1cb837dea47",
+      "name": "Rouge Malachite",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "ee22af92-12a4-41bb-9d3c-0d9c4e686414",
+      "name": "Vert Malachite",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "d6d49b53-7610-46d1-91ce-52bcc0194910",
+      "name": "Indigo Tanzanite",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "7899e440-be13-4ab8-9259-7763894d70ea",
+      "name": "Magenta Tanzanite",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "9e367acb-eb85-47cf-8a6c-85abb332822d",
+      "name": "Bois d'Encens",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "10565693-1d0a-4605-a95e-234b717cfa02",
+      "name": "Cuir Nu",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "51527d04-941d-4421-90ee-088a799eff49",
+      "name": "Haute Couture En Jeu",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "3a679b63-d489-4622-bc86-dc2d3f4fcf43",
+      "name": "Cyprès Pantelleria",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "4fbc4c23-5264-449b-8804-2fee82551b10",
+      "name": "Figuier Eden",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "e599d558-9a57-41f0-b3b9-91ac71632ba7",
+      "name": "Gardénia Antigua",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "4c9d925e-19c9-4f5b-bd2c-27d77bfe4744",
+      "name": "Iris Bleu",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "1371c0f5-77e1-4b74-bc97-ebfecf5bef12",
+      "name": "Jasmin Kusamono",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "b2715ab7-bde9-4f5d-ae6d-85ab06a04f7c",
+      "name": "Orangerie Venise",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "5bb809b0-0e43-48d8-99b0-42c69b8ea0d2",
+      "name": "Pivoine Suzhou",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "1030695a-d074-43af-b796-58631078e63a",
+      "name": "Rose Alexandrie",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "f3cc6340-f17f-492c-826d-692d6ae43d2a",
+      "name": "Rose Milano",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "a1034e2c-162f-46ac-accc-1b57dbe51684",
+      "name": "Santal Dan Sha",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "198aee06-05a3-4c2f-920c-40094601d215",
+      "name": "Thé Yulong",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "28b0ab86-8f64-4de4-92ac-f737c84a4f54",
+      "name": "Thé Yulong Gold Leaves",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "0399359a-8c9d-492b-9bfb-a1b764bd094b",
+      "name": "Vétiver d'Hiver",
+      "concentration": "eau_de_toilette"
     }
   ]
 }

@@ -6,6 +6,661 @@
       "id": "94c73f83-8380-4694-aadb-2cdeb91be205",
       "name": "Shalimar",
       "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "118bfbd7-04b8-4d18-bfb4-a54c6a870656",
+      "name": "Shalimar",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "d008613c-d9b5-4f63-a120-03ac37da63ee",
+      "name": "Shalimar",
+      "concentration": "parfum"
+    },
+    {
+      "id": "68292d1a-4dce-47a7-9366-aaec95443fa8",
+      "name": "Shalimar Souffle de Parfum",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "284e4911-2d85-470e-b4f2-070452c860a3",
+      "name": "Shalimar L'Essence Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "a803291f-e06d-43e6-8a4e-69588cf1be4b",
+      "name": "La Petite Robe Noire",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "49b36595-73c9-4260-bcae-9e0832595cb3",
+      "name": "La Petite Robe Noire",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "3c73cf8b-5e27-41bc-b753-9d848af39f55",
+      "name": "La Petite Robe Noire Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "378eb63c-7cbf-4e1e-99c9-b32ccd11cdfd",
+      "name": "La Petite Robe Noire",
+      "concentration": "parfum"
+    },
+    {
+      "id": "11bafb42-f7fa-49c8-aab5-16f86ab4a884",
+      "name": "Idylle",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "69ce0f52-493d-49a3-8ca6-4c603c3781fc",
+      "name": "L'Instant de Guerlain",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "b122ebb2-9f06-48e6-91e8-bbc2a4dac92b",
+      "name": "L'Instant Magic",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f11f72e3-ffa9-4539-848b-a41aa7ec8478",
+      "name": "Mitsouko",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "5aaabbd1-c5a4-4d25-881b-fb45d8c7696d",
+      "name": "Mitsouko",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "6048866b-be86-4106-becc-38ea2e72cb5f",
+      "name": "L'Heure Bleue",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "a3cb1f8e-b9b7-47eb-ad4a-23080dffef45",
+      "name": "L'Heure Bleue 1912",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "01daa1b6-f5d9-4cf6-aaa6-3123d5f9abf6",
+      "name": "Jardins de Bagatelle",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "037d6248-e3fe-411e-b71e-d71cd160b46d",
+      "name": "Jardins de Bagatelle",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "5fbe0920-413f-4caf-a050-0721fa6fedaa",
+      "name": "Nahéma",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "55dab21d-e2da-4463-b16a-db12a505bf96",
+      "name": "Vol de Nuit",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "7085a139-3a45-41b0-ab0e-4f07eae4b32d",
+      "name": "Après l'Ondée",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "06eb9600-06b1-43be-bb00-155b14748260",
+      "name": "Jicky",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "8e3a3436-6465-4469-b30f-7a412f93c2db",
+      "name": "Samsara",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "36ad105d-86ad-4b40-b922-dc5dde951df1",
+      "name": "Samsara",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "67f6440d-b936-45a0-b833-4ef334aa5f43",
+      "name": "Champs-Élysées",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "4f4c261c-aefa-49ad-948a-3b08df98d7ed",
+      "name": "Chamade",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "e24d7899-0a53-47bc-ab88-41893646a13c",
+      "name": "Chant d'Arômes",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "6cc09758-7608-4f29-a252-f31e17b3fce7",
+      "name": "Liù",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "6e9e34db-a175-4927-b506-64473cbf35ab",
+      "name": "L'Initial",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "57fb95d7-fa48-4f57-9dac-d9e6a580d113",
+      "name": "Insolence",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "7c13a433-80c4-4a52-85ca-4b693eba215d",
+      "name": "Insolence",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "05e15d60-da02-42a3-8226-64e5d7f7c39b",
+      "name": "Mon Guerlain",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "05bf2abc-9967-4e8c-9de3-8b2d1f805148",
+      "name": "Mon Guerlain Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "92a40a9d-72e6-4646-b9d2-6ed4618d1d0a",
+      "name": "Mon Guerlain Sparkling Bouquet",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "860d2a9c-47db-46cf-a8b9-ddd1d3461f2f",
+      "name": "L'Homme Idéal",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "ddd96645-b599-42f3-8a93-9078d139fd63",
+      "name": "L'Homme Idéal",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "6c919c9b-79c0-4c55-bcea-212601df44d9",
+      "name": "L'Homme Idéal L'Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "2953c539-e6de-4cb7-94e5-59bf1e821862",
+      "name": "L'Homme Idéal Extrême",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "44bd5435-48ae-4150-b244-70ed975ec11d",
+      "name": "L'Homme Idéal Le Parfum",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "1a3d44d7-c54d-407d-a674-ca069ff08780",
+      "name": "L'Homme Idéal Vert d'Amande",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "925c9869-223e-4623-a98d-57d5dfb56b25",
+      "name": "Habit Rouge",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "9a63d68e-f089-4531-8a83-9ca2a660e68a",
+      "name": "Habit Rouge",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "c2589a8d-a4ed-4a4d-a3f2-0e6553a46a2e",
+      "name": "Habit Rouge Le Parfum",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "1483acbd-88cd-461c-b37c-d1eed6562eba",
+      "name": "Vétiver",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "05494459-5e95-4786-ae71-97a779a8ac18",
+      "name": "Vétiver Le Parfum",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "eb39e69a-ada1-4bcb-852e-96010e7dbc7c",
+      "name": "L'Instant de Guerlain pour Homme",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "db818ed0-35a4-45a2-8871-443a26be0e74",
+      "name": "L'Instant de Guerlain pour Homme",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "8176b153-d72d-4217-9338-27d23ce19e9d",
+      "name": "Héritage",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "ee961c45-d184-4986-8e7a-92ebbf9402f1",
+      "name": "Héritage",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "ba077eaa-f714-4b96-b06f-a5229d491ad5",
+      "name": "Guerlain Homme",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "9d101cf1-eeea-44c8-b757-d962ddf7f70e",
+      "name": "Du Coq",
+      "concentration": "eau_de_cologne"
+    },
+    {
+      "id": "ec4a13ad-4b46-4443-9016-b0255d59604a",
+      "name": "Impériale",
+      "concentration": "eau_de_cologne"
+    },
+    {
+      "id": "7bb06ec8-e1b4-4205-a6f1-a1399106b361",
+      "name": "Eau de Guerlain",
+      "concentration": "eau_de_cologne"
+    },
+    {
+      "id": "ea765744-a370-4777-8bf9-4e65019f66c2",
+      "name": "Eau de Fleurs de Cédrat",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "696b42e4-87ee-4c5e-9886-d04a66b3cbaf",
+      "name": "Bergamote Calabria",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "9c584e51-ed25-4fd6-92db-3371ea378d98",
+      "name": "Flora Cherrysia",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "328a4090-a7cb-46f7-af89-32d9893a33ef",
+      "name": "Granada Salvia",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "00d3615d-b160-446c-a04e-657a1a3b9ac6",
+      "name": "Herba Fresca",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "ac6923f0-4465-429a-bf3b-8ef7383bfa8d",
+      "name": "Mandarine Basilic",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "b2598d43-e49e-4416-89f6-50044af56d07",
+      "name": "Pamplelune",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "a4bc9f9d-1859-4657-baf6-7f1e8f9bbe4d",
+      "name": "Rosa Rossa",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "d18a659b-f7c8-4686-af6b-0c0169a0ec9d",
+      "name": "Nerolia Vetiver",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "5fe55cbc-32a7-43ea-bfb4-53d368584620",
+      "name": "Florabloom",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "11abc3b4-99c3-4f37-b427-4465d2bfff66",
+      "name": "Rosa Verde",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "aecb48d8-d7e7-41c8-8683-a023d2884ffd",
+      "name": "Pera Granita",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "871f6cf4-aede-42be-96ff-d4cbe645a23d",
+      "name": "Rosa Rossa Forte",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "7881749a-748b-4d4a-9859-e6490d7b7c46",
+      "name": "Mandarine Basilic Forte",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "6bf2f4e1-f216-422f-92d5-0d55a8ede38b",
+      "name": "Nerolia Vetiver Forte",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "6786983b-fe9c-48b3-921b-a344a1cfaac9",
+      "name": "Bosca Vanilla Forte",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "a7591d8c-aa96-40a8-8594-884e90bd1686",
+      "name": "Rosa Palissandro Forte",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "1ea24308-046e-49f2-825f-4dbee05af83a",
+      "name": "Oud Yuzu Forte",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "595ffb79-3d7b-44f1-bdda-dcceeb45cc0c",
+      "name": "Florabloom Forte",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "ac157998-36ad-40a4-a7c5-4ab4f899aeac",
+      "name": "Rose Amira",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "33b6a49d-21d1-4d70-94ed-ba2ff2c254c2",
+      "name": "Santal Royal",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "207c1b7a-399b-4b1b-acf4-ebc57ff6745d",
+      "name": "Oud Essentiel",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "51468f92-a2f5-4e42-b151-1ebcc7cbd398",
+      "name": "Cuir Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "85c3ee2c-c0c0-406b-9572-71d0312e1352",
+      "name": "Patchouli Ardent",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "80940a12-828b-47d1-b86f-aa5660e59dba",
+      "name": "Florabloom",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "3306140a-73b0-420e-8f07-834649c96afd",
+      "name": "Ambre Samar",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "84db9637-5fc6-4177-b932-84867ccf7c6f",
+      "name": "Tabac Sahara",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "3242edab-172d-4774-9621-c526c60cc48f",
+      "name": "Santal Royal",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "6bd18036-1333-49bc-8ae5-b661f0acff63",
+      "name": "Rose Amira",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "0246ea06-b623-44c4-930b-0286f3cfe5ab",
+      "name": "Oud Nude",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "ccd5afab-b657-4757-ba02-2190425e38be",
+      "name": "Cherry Oud",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "0f93c548-8df6-47fc-8064-78e83c4f46ce",
+      "name": "Oud Khol",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "46b9136f-7c59-47db-9bf6-a966c132b9a7",
+      "name": "Jasmin Bonheur",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "bbd5d14b-7569-42bb-96f0-2a7bb624dced",
+      "name": "Tobacco Honey",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "8162fef2-c6f8-4018-8061-6ca90fe19837",
+      "name": "Néroli Plein Sud",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "4905a382-ae7b-4335-bd86-ea777899bc99",
+      "name": "Fève Gourmande",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f9059997-d7c2-4f21-bc92-e9fe7a596a53",
+      "name": "Patchouli Paris",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f463a02b-3088-43bf-8901-bdc862fe9a8a",
+      "name": "Pêche Mirage",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f369ad65-edc5-4df8-8576-16431332b22c",
+      "name": "Angélique Noire",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "5dea13c2-1034-4572-9cf2-fff9c980670b",
+      "name": "Cruel Gardenia",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "c8f2e3a8-2f1b-4e3e-997e-bba54fcf5c3f",
+      "name": "Cuir Beluga",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "ff53f0b3-ac81-4664-b311-c1a9e8257055",
+      "name": "Spiritueuse Double Vanille",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "517b97de-2316-4b09-b777-77d0bdb2061b",
+      "name": "Joyeuse Tubéreuse",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "125d30cc-0dcf-4524-9b8f-d0558cb5f291",
+      "name": "Néroli Outrenoir",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "e2c78e23-9f6b-4fa7-b06e-1c16b8bb2329",
+      "name": "Rose Barbare",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "8eb5e75e-284b-4079-97f8-ae39963be688",
+      "name": "Épices Volées",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "656b942a-67ba-4825-be0c-edb9d5300c7c",
+      "name": "Herbes Troublantes",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "a9e302b6-3af1-4dc8-8b09-635e4562b266",
+      "name": "Rose Chérie",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "7811dc1d-83e9-4001-84c8-0c2735c07a2f",
+      "name": "Santal Pao Rosa",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "4ac198fe-d9ac-4908-8c72-0cea0507601f",
+      "name": "Musc Outreblanc",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "81ae05be-eced-4337-aeb7-04898f919726",
+      "name": "Vétiver Fauve",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "309b17d8-9b46-4981-a54c-ff2f6e5abf28",
+      "name": "Eau de Tulle",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "c1f960bc-46bd-4a37-a077-858932651354",
+      "name": "Eau de Coton",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "0b38e6f5-2acc-4907-b841-db88c50f05d5",
+      "name": "Eau de Popeline",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "df5254e9-077a-4796-a5be-983585bc5a36",
+      "name": "Eau de Lingerie",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "edc82039-ccff-44be-a8db-c2f6eeaacf1a",
+      "name": "Eau de Cashmere",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "74359b69-0132-4a84-97fd-4adcba4d33d6",
+      "name": "Bergamote Fantastico",
+      "concentration": "parfum"
+    },
+    {
+      "id": "82fd54f9-876a-4e27-8524-bea2e5b0dc06",
+      "name": "Jasmin Grandiflorum",
+      "concentration": "parfum"
+    },
+    {
+      "id": "bf5fb77c-4bed-4ad8-8199-6292ae448c0a",
+      "name": "Iris Pallida",
+      "concentration": "parfum"
+    },
+    {
+      "id": "6a89bdf1-10e2-469b-b1ae-d47398f8da8e",
+      "name": "Vanille Planifolia",
+      "concentration": "parfum"
+    },
+    {
+      "id": "a2feef0c-b1fe-432c-9717-4681bb5ac981",
+      "name": "Rose Centifolia",
+      "concentration": "parfum"
+    },
+    {
+      "id": "ef642ef4-abad-4d84-8f01-fbacf0eb0fc9",
+      "name": "Tonka Sarrapia",
+      "concentration": "parfum"
+    },
+    {
+      "id": "8e2bbcac-aaee-475c-83e1-710bfd8908fd",
+      "name": "Musc Outreblanc",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "9c202396-5729-46da-ae95-fb703e93ae03",
+      "name": "Néroli Outrenoir",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "51fa317d-2033-4109-a9b0-4ef682684c00",
+      "name": "Mitsouko",
+      "concentration": "parfum"
+    },
+    {
+      "id": "28827082-b6cb-4770-9869-1abf6d682889",
+      "name": "Terracotta",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "84b19770-cb71-4512-8b47-8f651705987d",
+      "name": "Habit Rouge Spirit",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "2bf7572e-dac6-4605-ab42-5689e3086db5",
+      "name": "Flora Salvaggia",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "8c2e29cd-0388-46de-a051-0f36a18b6449",
+      "name": "L'Heure Bleue 1912",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "67582d34-fbec-4ee8-81a6-0cc91a30e6d3",
+      "name": "Mon Guerlain",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "92b006ff-82e9-46eb-b3d1-3bbb9846dc40",
+      "name": "Iris Ganache",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "d853b27f-3851-42c6-ac2e-2a05612c57b4",
+      "name": "Quand Vient la Pluie",
+      "concentration": "unknown"
+    },
+    {
+      "id": "ba056579-4f58-4113-9c55-6d8a77d682bf",
+      "name": "Vétiver pour Elle",
+      "concentration": "unknown"
+    },
+    {
+      "id": "0bd01c51-907b-4624-938e-3fdc0ac2136d",
+      "name": "Coriolan",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "bf905b2c-f1d6-4e05-a314-22937e18029f",
+      "name": "Derby",
+      "concentration": "unknown"
+    },
+    {
+      "id": "cf3c62b6-a8d7-44ea-baf0-d8847f64528e",
+      "name": "Vega",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "e8f2fa4e-1ae6-42d0-925a-5c99a937d543",
+      "name": "Mouchoir de Monsieur",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "3181ecc2-63c2-4c4c-8106-757516c6da75",
+      "name": "Parure",
+      "concentration": "eau_de_cologne"
+    },
+    {
+      "id": "05d5736a-bb4c-4a00-9de3-71f1aad0aede",
+      "name": "Sous le Vent",
+      "concentration": "unknown"
     }
   ]
 }
