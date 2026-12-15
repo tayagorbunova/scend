@@ -1,25 +1,22 @@
-import { MAX_TEXT_BLOCKS } from "@scend/contracts";
 import { useRef } from "react";
 import { IconButton } from "@/ui/icon-button";
 import { EdgeIcon, EffectIcon, FrameIcon, ImageIcon, LayersIcon, TextIcon } from "@/ui/icons";
 import { PopoverTrigger } from "@/ui/popover";
 import { Toolbar } from "@/ui/toolbar";
 import type { PhotoUpload } from "../../../photos/hooks/use-photo-upload";
-import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
 import { EdgeControls } from "../edge-controls/edge-controls";
 import { FrameControls } from "../frame-controls/frame-controls";
 import { GrainControls } from "../grain-controls/grain-controls";
 import { AddImageButton } from "../add-image-button/add-image-button";
 import { ImagesControls } from "../images-controls/images-controls";
 import { LayersList } from "../layers-list/layers-list";
+import { TextControls } from "../text-controls/text-controls";
 
 type EditorToolbarProps = {
   photoUpload: PhotoUpload;
 };
 
 export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
-  const textCount = useEditorStore((state) => state.texts.length);
-  const { addText } = useEditorActions();
   const toolbarRef = useRef<HTMLDivElement>(null);
 
   return (
@@ -72,15 +69,18 @@ export function EditorToolbar({ photoUpload }: EditorToolbarProps) {
       >
         <FrameControls />
       </PopoverTrigger>
-      <IconButton
-        variant="ghost"
-        label="Add text"
-        tooltipPlacement="top"
-        isDisabled={textCount >= MAX_TEXT_BLOCKS}
-        onPress={() => addText(crypto.randomUUID())}
+      <PopoverTrigger
+        triggerRef={toolbarRef}
+        isNonModal
+        isFullBleed
+        trigger={
+          <IconButton variant="ghost" label="Text" tooltipPlacement="top">
+            <TextIcon />
+          </IconButton>
+        }
       >
-        <TextIcon />
-      </IconButton>
+        <TextControls />
+      </PopoverTrigger>
       <PopoverTrigger
         triggerRef={toolbarRef}
         isNonModal

@@ -1,7 +1,7 @@
 import { EvenFrameIcon, CaptionFrameIcon, LineFrameIcon, TextIcon } from "@/ui/icons";
 import { ListBox, type ListBoxOption } from "@/ui/list-box";
 import { Message } from "@/ui/message";
-import { getEmptyTextName, getPhotoName } from "../../../helpers/layer-names";
+import { getPhotoName, getTextName } from "../../../helpers/layer-names";
 import { getLayerStack } from "../../../helpers/layer-stack";
 import { useEditorActions, useEditorStore } from "../../../state/editor-provider";
 import { getSelectedTarget } from "../../../state/editor-selectors";
@@ -63,11 +63,9 @@ export function LayersList() {
     }
 
     if (layer.kind === "text") {
-      const label = layer.text.text.replace(/\s+/g, " ").trim();
-
       return {
         id,
-        label: label || getEmptyTextName(texts, layer.text),
+        label: getTextName(texts, layer.text),
         lead: { kind: "icon", icon: <TextIcon /> },
       };
     }
