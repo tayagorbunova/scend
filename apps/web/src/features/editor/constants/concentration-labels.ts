@@ -8,5 +8,6 @@ export const CONCENTRATION_LABELS: Record<Concentration, string> = {
   eau_fraiche: "Eau Fraîche",
   perfume_oil: "Perfume Oil / Attar",
   body_mist: "Body Mist / Body Spray",
+  hair_mist: "Hair Mist",
   unknown: "Unknown / Not specified",
 };

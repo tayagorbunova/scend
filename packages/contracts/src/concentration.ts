@@ -6,6 +6,7 @@ export const CONCENTRATIONS = [
   "eau_fraiche",
   "perfume_oil",
   "body_mist",
+  "hair_mist",
   "unknown",
 ] as const;
 

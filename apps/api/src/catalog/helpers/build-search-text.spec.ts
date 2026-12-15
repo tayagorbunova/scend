@@ -22,6 +22,16 @@ describe("buildSearchText", () => {
     expect(searchText).toBe("hermes terre d hermes parfum extrait");
   });
 
+  it("calls a hair mist a hair mist, so a body mist search leaves it out", () => {
+    const searchText = buildSearchText({
+      brandName: "Maison Francis Kurkdjian",
+      name: "Baccarat Rouge 540",
+      concentration: "hair_mist",
+    });
+
+    expect(searchText).toBe("maison francis kurkdjian baccarat rouge 540 hair mist");
+  });
+
   it("adds no search words for an unknown concentration", () => {
     const searchText = buildSearchText({
       brandName: "Le Labo",
