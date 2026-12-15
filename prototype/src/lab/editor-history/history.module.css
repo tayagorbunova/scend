@@ -1,0 +1,29 @@
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+}
+
+.pair {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.line {
+  align-self: stretch;
+  width: var(--border-width-thin);
+  margin: var(--space-2) var(--space-1);
+  background: var(--color-border-divider);
+}
+
+.space {
+  width: var(--space-3);
+}
