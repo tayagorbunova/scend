@@ -1,10 +1,7 @@
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { apiErrorSchema, stampSchema, type Fragrance } from "@scend/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import {
-  upsertSharedFragrances,
-  type SharedFragrance,
-} from "../../src/catalog/helpers/upsert-shared-fragrances.ts";
+import { upsertSharedFragrances, type SharedFragrance } from "../support/test-catalog.ts";
 import { DatabaseService } from "../../src/database/database.service.ts";
 import { createTestApp } from "../support/create-test-app.ts";
 import {
