@@ -17,7 +17,8 @@ Scend's shared catalog is the brand files in `apps/api/src/catalog/seed/brands/`
   - The names inside the brand's gift sets: some fragrances are only listed there.
   - Retailers' product feeds for the brand, such as a Shopify store's product list.
   - Wikipedia and the fragrance press, such as Now Smell This, for discontinued fragrances.
-- A fragrance the brand's own site lists needs no second source. Anything else, including every discontinued fragrance, needs two independent sources.
+  - The brand's old pages on the Wayback Machine (web.archive.org), for discontinued fragrances. Find captures through the archive's calendar and URL lists, prefer archived product pages over listings (listings often saved only their first products), and open at most one archive page every 5 seconds. For big sites such as chanel.com, the archive's URL lists fail: open the calendar of one exact address instead (from the brand's sitemap or a link on an archived page), and follow links from there.
+- A fragrance the brand's own site lists, now or in an archived copy, needs no second source. Anything else, including every discontinued fragrance, needs two independent sources.
 - A discontinued fragrance whose name two sources confirm, but whose concentration no source states, goes in as `unknown`.
 - Never use Fragrantica, Parfumo, or any API or dataset built from them (FragDB, ParfumDB, Fragella and the like). Their terms forbid copying their databases. Don't open their pages even to confirm one entry.
 - Only write what a page you opened says. A search result's title or snippet isn't a source. Barcode lookup sites, marketplace resellers and gift shops don't count either. Never add a fragrance from memory, and never guess a concentration.
@@ -27,6 +28,7 @@ Scend's shared catalog is the brand files in `apps/api/src/catalog/seed/brands/`
 - Perfumes in every concentration, limited editions and discontinued fragrances.
 - Body mists from every brand, as `body_mist`.
 - Hair mists, as `hair_mist`, including a hair mist of a perfume that's already in the file. A mist sold for both hair and body is a `body_mist`.
+- Solid perfumes and perfume balms, as `solid_perfume`, including the solid version of a perfume that's already in the file.
 - Not gift sets, minis, travel sizes, refills, body lotions, body oils, shower gels, deodorants or home scents, and not a special bottle or artist edition of a fragrance that's already in the file.
 
 ## How to write an entry
@@ -37,7 +39,8 @@ Scend's shared catalog is the brand files in `apps/api/src/catalog/seed/brands/`
 - **Flankers** are their own name: "Sauvage Elixir", "Libre Intense", "Good Girl Blush".
 - **Each concentration is its own entry:** Sauvage `eau_de_toilette` and Sauvage `eau_de_parfum` are two entries.
 - **Concentration words** stay out of the name when they name the entry's own concentration, even when the brand prints them as part of it: "Myrrh & Tonka" `eau_de_cologne`, not "Myrrh & Tonka Cologne Intense"; "Libre" `parfum`, not "Libre Le Parfum". A concentration word that differs from the entry's concentration is part of the name: Byredo's "Sunday Cologne" is an `eau_de_parfum`, so it keeps "Cologne". Keep them also when removing them would make two entries the same, as with "Sauvage Extrait" next to Sauvage `parfum`. Words that aren't concentrations, such as "Elixir", "Intense" or "L'Eau", are part of the name.
-- **Concentration** is one of: `parfum` (also extrait, extrait de parfum, pure perfume), `eau_de_parfum`, `eau_de_toilette`, `eau_de_cologne` (also cologne), `eau_fraiche`, `perfume_oil` (also attar, oil), `body_mist` (also body spray, fragrance mist, hair and body mist), `hair_mist`, `unknown` (only when no source states it).
+- **"Intense" after a concentration**, as in "Eau de Parfum Intense" or "Eau de Toilette Intense", describes the concentration and stays out of the name: "Ultra Male" `eau_de_toilette`, "The One Gold" `eau_de_parfum`. It stays in when the product's own name has it ("For Her Intense", "Scandal Intense"), or when leaving it out would make two entries the same: "L'Interdit Intense" next to "L'Interdit", both `eau_de_parfum`.
+- **Concentration** is one of: `parfum` (also extrait, extrait de parfum, pure perfume), `eau_de_parfum`, `eau_de_toilette`, `eau_de_cologne` (also cologne), `eau_fraiche`, `perfume_oil` (also attar, oil), `body_mist` (also body spray, fragrance mist, hair and body mist), `hair_mist`, `solid_perfume` (also solid, perfume balm), `unknown` (only when no source states it). A concentration the list doesn't have, such as "Essence de Parfum" or "Elixir de Parfum", is also written as `unknown`, and the report names it with its entries, so one that keeps coming up can become its own concentration.
 - Write names with their real accents and symbols, as the brand does: "Acqua di Giò", "N°5", "J'adore".
 - One entry per brand, name and concentration. Ignore bottle sizes and refillable versions.
 
@@ -66,6 +69,7 @@ A third agent, neither the researcher nor the checker, looks for gaps:
 
 ## Before a PR
 
-- Run `pnpm --dir apps/api db:seed` against a local database. It validates every file and stops on a duplicate, a reused id or a brand in two files.
+- After every change to a brand file, run `pnpm --dir apps/api seed:check`. It needs no database. It stops on a duplicate, a reused id, a brand in two files, a name that repeats its own concentration, or a gift set, mini, travel size or refill. Fix what it lists before going on.
+- Run `pnpm --dir apps/api db:seed` against a local database. It runs the same checks first.
 - Run `pnpm exec prettier --write` on the changed brand files from the repo root.
 - The PR description lists each brand's sources: the pages that confirmed its entries.
