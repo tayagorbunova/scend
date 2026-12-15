@@ -15,7 +15,7 @@ Type-check with `pnpm --dir prototype types`.
 - Data and images live in this browser's IndexedDB. Every account in the browser sees the same collection.
 - Photos are used as they are; backgrounds aren't removed. Drawn sample bottles are in `sample-photos/` to drag into the editor. `pnpm --dir prototype sample-photos` re-renders them from `sample-photos/source/`.
 - Writes take about 400 ms, photo uploads about 900 ms and fragrance searches about 120 ms, so pending states still show. Stamp reads are instant.
-- The fragrance catalog is a copy of the API's seed from before it was split into brand files in `apps/api/src/catalog/seed/brands/`.
+- The fragrance catalog is a copy of the API's seed from before it was split into brand files, which now live in the private `scend-catalog` repo.
 
 ## The Proto panel
 

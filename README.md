@@ -19,7 +19,7 @@ pnpm --dir apps/web exec playwright install --only-shell chromium
 
 The last command downloads the headless Chromium that runs the Storybook stories as tests.
 
-Set `BETTER_AUTH_SECRET` in `apps/api/.env` to a random value, for example the output of `openssl rand -base64 32`, `PHOTOROOM_API_KEY` to a Photoroom API key (a sandbox key is free and enough for development), and the four `R2_*` values to a private Cloudflare R2 bucket and an API token for it. Then create the tables, add the shared fragrance catalog and start everything:
+Set `BETTER_AUTH_SECRET` in `apps/api/.env` to a random value, for example the output of `openssl rand -base64 32`, `PHOTOROOM_API_KEY` to a Photoroom API key (a sandbox key is free and enough for development), and the four `R2_*` values to a private Cloudflare R2 bucket and an API token for it. The shared fragrance catalog lives in the private repo `tayagorbunova/scend-catalog`. If you have access, clone it next to this repo; `CATALOG_DIR` in `apps/api/.env` points to it, relative to `apps/api`. Then create the tables, add the catalog and start everything:
 
 ```bash
 docker compose up -d
