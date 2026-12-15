@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
 import { ColorFields } from "./color-fields";
 
 const meta = {
@@ -34,3 +34,20 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+const TEST_ONLY = ["!dev"];
+
+export const HueMovesOnWhite: Story = {
+  tags: TEST_ONLY,
+  args: { value: "#ffffff" },
+  play: async ({ canvas, userEvent }) => {
+    const hue = canvas.getByRole("slider", { name: "Hue" });
+
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}");
+
+    await expect(hue).toHaveFocus();
+    await expect(hue).toHaveValue("3");
+  },
+};
