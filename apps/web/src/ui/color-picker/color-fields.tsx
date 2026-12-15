@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   ColorArea,
   ColorField,
@@ -21,12 +22,17 @@ type ColorFieldsProps = {
 };
 
 export function ColorFields({ value, onChange }: ColorFieldsProps) {
-  function handleChange(color: Color) {
-    onChange(color.toString("hex").toLowerCase());
+  const [picked, setPicked] = useState(() => parseColor(value));
+  const valueColor = parseColor(value);
+  const color = picked.toString("hex") === valueColor.toString("hex") ? picked : valueColor;
+
+  function handleChange(next: Color) {
+    setPicked(next);
+    onChange(next.toString("hex").toLowerCase());
   }
 
   return (
-    <AriaColorPicker value={parseColor(value)} onChange={handleChange}>
+    <AriaColorPicker value={color} onChange={handleChange}>
       <div className={styles.fields}>
         <ColorArea
           className={styles.area}
