@@ -159,7 +159,7 @@ export const LeavePrompt: Story = {
   args: { initialDraft: FILLED_DRAFT },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: /Sunny/ }));
-    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Close" }));
   },
 };
 
@@ -170,7 +170,7 @@ export const Editing: Story = {
 export const DeleteConfirm: Story = {
   args: { mode: EDIT_MODE, initialDraft: FILLED_DRAFT },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Delete" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Delete wear" }));
   },
 };
 
@@ -188,7 +188,7 @@ function DeleteFails({ outcome }: { outcome: WearFormWrite }) {
 }
 
 const confirmDelete: Story["play"] = async ({ canvas, canvasElement, userEvent }) => {
-  await userEvent.click(canvas.getByRole("button", { name: "Delete" }));
+  await userEvent.click(canvas.getByRole("button", { name: "Delete wear" }));
 
   const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog");
 

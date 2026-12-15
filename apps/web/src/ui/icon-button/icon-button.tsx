@@ -12,7 +12,8 @@ type IconButtonProps = Pick<AriaButtonProps, "isDisabled" | "isPending" | "onPre
   PropsWithChildren<{
     ref?: Ref<HTMLButtonElement>;
     label: string;
-    variant?: "tertiary" | "brand" | "ghost" | "overlay" | "paper" | "paper-danger";
+    variant?:
+      "tertiary" | "secondary-danger" | "brand" | "ghost" | "overlay" | "paper" | "paper-danger";
     size?: "md" | "sm" | "xs" | "key";
     iconSize?: "md" | "lg";
     tooltipPlacement?: TooltipPlacement;
