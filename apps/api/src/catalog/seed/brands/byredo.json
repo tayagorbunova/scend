@@ -396,6 +396,11 @@
       "id": "cbe1f4b6-1491-4881-a9bd-f3274ac3a399",
       "name": "Rose of No Man's Land",
       "concentration": "body_mist"
+    },
+    {
+      "id": "36605284-3a1b-4f7c-867c-fe9ec786b43b",
+      "name": "Mojave Ghost",
+      "concentration": "solid_perfume"
     }
   ]
 }

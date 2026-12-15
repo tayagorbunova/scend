@@ -1,5 +1,5 @@
 CREATE EXTENSION IF NOT EXISTS pg_trgm;--> statement-breakpoint
-CREATE TYPE "public"."concentration" AS ENUM('parfum', 'eau_de_parfum', 'eau_de_toilette', 'eau_de_cologne', 'eau_fraiche', 'perfume_oil', 'body_mist', 'hair_mist', 'unknown');--> statement-breakpoint
+CREATE TYPE "public"."concentration" AS ENUM('parfum', 'eau_de_parfum', 'eau_de_toilette', 'eau_de_cologne', 'eau_fraiche', 'perfume_oil', 'body_mist', 'hair_mist', 'solid_perfume', 'unknown');--> statement-breakpoint
 CREATE TYPE "public"."image_kind" AS ENUM('photo', 'stamp_picture', 'diary_photo');--> statement-breakpoint
 CREATE TYPE "public"."stamp_status" AS ENUM('draft', 'saved');--> statement-breakpoint
 CREATE TYPE "public"."mood" AS ENUM('happy', 'calm', 'pensive', 'sad', 'energetic', 'tired', 'confident', 'romantic');--> statement-breakpoint

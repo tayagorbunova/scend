@@ -1,0 +1,296 @@
+{
+  "id": "e4b6a45f-488f-4ce1-84fa-251a18f959a2",
+  "name": "Burberry",
+  "fragrances": [
+    {
+      "id": "6a34d52b-c463-4e09-9274-b7206cff6742",
+      "name": "Her",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "fb7337ea-a23b-46c8-994a-d94fd51d770a",
+      "name": "Her",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "4b9f6cef-588e-4b2f-a94f-9fbbf013c333",
+      "name": "Her Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "63a91bcd-cab9-4c5e-8de7-14be5a306c5e",
+      "name": "Her Elixir",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "e319dfdf-67f5-444c-b782-7328fcef1faa",
+      "name": "Her",
+      "concentration": "parfum"
+    },
+    {
+      "id": "3f0b65b6-5b72-475f-9fa9-adb52c2012eb",
+      "name": "Her Wisteria",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "3cf6adf4-46e4-4cf0-8df2-fbedb305e6c0",
+      "name": "Goddess",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "a11acf55-6b5f-4286-9861-b9cd885dc634",
+      "name": "Goddess Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "3bc6b76c-72ee-476f-ac6a-b766beb1fc5c",
+      "name": "Goddess",
+      "concentration": "parfum"
+    },
+    {
+      "id": "d1be3cd5-bc6b-45a4-a9f8-7917074581bb",
+      "name": "Goddess Amber Vanilla Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "6672c92d-8dfd-450c-8f10-ef7352066e99",
+      "name": "Goddess",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "c060a482-4f73-4b61-bf26-2e6fab750ec4",
+      "name": "Hero",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "d93d85cc-d4e2-4264-9a87-d7ded824679c",
+      "name": "Hero",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "b0a72154-25e2-4b4d-8efe-812735906880",
+      "name": "Hero",
+      "concentration": "parfum"
+    },
+    {
+      "id": "642b668a-9b50-4939-9c76-592d47642c95",
+      "name": "Hero Intense",
+      "concentration": "parfum"
+    },
+    {
+      "id": "6729274e-6894-4d4a-9468-0e629dbacef8",
+      "name": "Hero Elixir",
+      "concentration": "unknown"
+    },
+    {
+      "id": "003a76a2-e936-4f6c-ac3e-877528a134e2",
+      "name": "Mr. Burberry",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "8ef9a852-cf88-41bd-afbe-4f157deb5c9b",
+      "name": "Mr. Burberry",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "40105295-4248-4f43-a1b3-c0d706e67d2c",
+      "name": "Weekend",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "d0a92a0d-16da-4d5c-8157-70fb74c7c232",
+      "name": "Weekend",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "9b09e99b-2e1f-4cf1-a01c-2d7c4fb45eec",
+      "name": "Burberry For Women",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "e8b02ad6-a8aa-449a-a654-4fcd278185b1",
+      "name": "Burberry For Men",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "c96e61b0-f9df-4782-8bf7-7cd0a0775bef",
+      "name": "London",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "c3e97b6c-934c-431f-830e-03256923ca16",
+      "name": "London",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "99e724a7-212f-4bbc-9a6d-cb274ac83687",
+      "name": "Brit For Her",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "e2c47219-1585-41de-b629-531f8b7f8945",
+      "name": "Brit For Her",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "c6130f99-7012-451e-8fbe-5ce9dca0451a",
+      "name": "Garden Rain",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "1ca3e55f-038e-4f95-927d-ab6318468cf0",
+      "name": "Open Skies",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "b95cf5aa-8d60-440c-b652-169b76863e5a",
+      "name": "Gabardine",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "ea028834-944f-41e2-8a00-33b3191bac48",
+      "name": "Cashmere Embrace",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "b7a55fd4-e692-492f-ba31-c84dd0efd605",
+      "name": "London Prorsum Collection",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "0404e66b-9ce1-491c-92bf-c0a5f74a2ec6",
+      "name": "Kensington Trench",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "b5edc0b3-d93f-45ac-b5e5-df43faca3915",
+      "name": "Knight",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "08a9cec0-d96b-4077-a2b2-6043834a605a",
+      "name": "Est. 1856",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "595dba33-cfce-4668-9eb1-7534381f9ea8",
+      "name": "Her Blossom",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "5541204a-3789-49aa-8e36-1e69a3d7465b",
+      "name": "Her London Dream",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "a1a9f831-ef7c-4661-9508-0c8e216e0ae2",
+      "name": "Brit For Him",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "42477678-309a-47d9-b979-cfdd5bc44985",
+      "name": "My Burberry",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "8c90c9f6-1a1b-48d8-81ee-1aeb85cc825b",
+      "name": "My Burberry Black",
+      "concentration": "parfum"
+    },
+    {
+      "id": "e36b429d-88e6-44a2-a180-06cff35c0b9e",
+      "name": "My Burberry Blush",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "cbe3b01e-5789-4a50-aaf2-cdb3abb4ec5d",
+      "name": "Touch For Men",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "78eae84e-db96-4311-ab79-5310de716d3d",
+      "name": "Touch For Women",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "fd9beabf-51c4-4a4a-a4a4-aceba32eb23a",
+      "name": "Brit Sheer",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "23161554-3b4a-4356-92c4-76f9b8d0a9fd",
+      "name": "Golden Haze",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "682e3986-d377-4378-be7c-7572ed79dc3f",
+      "name": "Rose Ember",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "8076b61d-48d7-4be4-a051-9efc2316e545",
+      "name": "Snow Blossom",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "97422ff9-d8df-4657-95e7-12e5d8ff42b3",
+      "name": "High Tea",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f0edf1a7-3654-4f49-b265-8e31a9f61a0b",
+      "name": "Oud Storm",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "adc4707e-118c-47da-a651-5d1d0af18cf4",
+      "name": "Hawthorn Bloom",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "c99870ab-8d55-4c4d-99d2-12fed1c769b8",
+      "name": "Amber Heath",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "c9b7c270-c284-488a-8331-50400ca1caba",
+      "name": "Midnight Journey",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f46d31e5-cd8b-4a61-b1c2-40fbc3e09080",
+      "name": "Garden Roses",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "99803e4f-5d72-4806-9c39-e0572d06ec69",
+      "name": "Windsor Tonic",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "776d592d-2bd3-432f-bdfb-d2266afa4fdb",
+      "name": "Tudor Rose",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "e4ad4b4c-9c9d-40d9-be1c-69d4e489f813",
+      "name": "Her London Dream",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "0b391c77-f37a-4d5f-9309-7a967a63cc88",
+      "name": "Her Petals",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "021ac577-ab54-48c7-b16c-c250d95dee8b",
+      "name": "Mr. Burberry Indigo",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "eb29b896-3fc0-4010-a0f3-fcac187975e0",
+      "name": "Mr. Burberry Element",
+      "concentration": "eau_de_toilette"
+    }
+  ]
+}

@@ -32,6 +32,16 @@ describe("buildSearchText", () => {
     expect(searchText).toBe("maison francis kurkdjian baccarat rouge 540 hair mist");
   });
 
+  it("finds a solid perfume by the words solid perfume or balm", () => {
+    const searchText = buildSearchText({
+      brandName: "Givenchy",
+      name: "L'Interdit",
+      concentration: "solid_perfume",
+    });
+
+    expect(searchText).toBe("givenchy l interdit solid perfume balm");
+  });
+
   it("adds no search words for an unknown concentration", () => {
     const searchText = buildSearchText({
       brandName: "Le Labo",

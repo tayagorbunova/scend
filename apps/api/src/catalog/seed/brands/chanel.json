@@ -16,6 +16,461 @@
       "id": "831d3111-d183-4962-97de-bfb71c1873d7",
       "name": "N°5",
       "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "3f30a94d-44ed-4ed0-bc70-cfddb44fc63c",
+      "name": "N°5",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "94e524e6-be1f-481f-bb40-712289756005",
+      "name": "N°5",
+      "concentration": "parfum"
+    },
+    {
+      "id": "fa00d28c-ace5-4ad4-a838-405192c33a10",
+      "name": "N°5 L'Eau",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "832bb1fb-1631-4b0a-aab8-accfcbc096cf",
+      "name": "N°5 Eau Première",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f39fb1fc-4246-41d5-b43d-818b9dc3c14d",
+      "name": "N°5",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "03e7fb2a-18d3-43dc-9127-77f2875af633",
+      "name": "Coco",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f3d9477e-6f7a-4fd6-a422-6f51e3467a2f",
+      "name": "Coco",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "98ddb721-bd3c-4dcd-9307-0c7a8ffff25b",
+      "name": "Coco Noir",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "aed38848-fdb0-40d8-876a-0e096668e208",
+      "name": "Coco Mademoiselle",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "13cc5ee6-6d65-4e2f-8688-c9a9f75966b3",
+      "name": "Coco Mademoiselle Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "cbea8683-5d74-47c3-ac90-b9a9146bcdde",
+      "name": "Coco Mademoiselle",
+      "concentration": "parfum"
+    },
+    {
+      "id": "caa26119-634d-4e02-b547-5ac33da60e76",
+      "name": "Coco Mademoiselle L'Eau Privée",
+      "concentration": "unknown"
+    },
+    {
+      "id": "61619e03-0c22-4742-ab89-4364611b4ee5",
+      "name": "Coco Mademoiselle",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "5dfcad21-2b91-478c-9338-e87fa933e004",
+      "name": "Chance",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "97477472-e5d2-4b40-92e8-7c5f694343d4",
+      "name": "Chance",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "a2673c75-12da-4375-a88f-68411bb4b5e5",
+      "name": "Chance",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "230efc8e-21ff-4e98-afe6-5052a6f3e1d9",
+      "name": "Chance Eau Tendre",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "0caf60ca-e941-4a22-8b97-14f5f76bcc82",
+      "name": "Chance Eau Tendre",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "b49b6c8c-f27a-4d02-b59e-186834399d14",
+      "name": "Chance Eau Tendre",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "c1659f11-9c35-4a80-b7b9-b47bdd89b0d8",
+      "name": "Chance Eau Fraîche",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "336725c9-95cd-4a24-ace3-5d1a67f7289a",
+      "name": "Chance Eau Fraîche",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "435f6132-9959-48ea-8e3f-3233332c8f91",
+      "name": "Chance Eau Fraîche",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "c9f77ada-e810-4a60-b674-bccb57c5e220",
+      "name": "Chance Eau Vive",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "33c3c00c-6799-4254-9857-d4818dbff0f7",
+      "name": "Chance Eau Splendide",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "fbababb6-f399-4ea7-af71-92878604e76d",
+      "name": "Gabrielle Chanel",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "2afb5ff7-5674-414b-b4ae-42f1bce0a1ed",
+      "name": "Gabrielle Chanel",
+      "concentration": "parfum"
+    },
+    {
+      "id": "42936932-30d0-43bf-973d-1a26a815c9e6",
+      "name": "Gabrielle Chanel Essence",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "d082cd61-1865-46a3-a54b-a0930147c2e8",
+      "name": "Gabrielle Chanel L'Eau",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "f4ab44c2-59fc-4b0e-b887-09db094515de",
+      "name": "Gabrielle Chanel",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "2944d734-a2e2-4896-8e0b-65d6e94a8775",
+      "name": "Bleu de Chanel",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "d910de66-192a-45bd-8de5-fa1d7daa6142",
+      "name": "Bleu de Chanel",
+      "concentration": "parfum"
+    },
+    {
+      "id": "fc24c802-d2dd-4d4f-a0b4-6ec45e1f29f6",
+      "name": "Bleu de Chanel L'Exclusif",
+      "concentration": "parfum"
+    },
+    {
+      "id": "1cc36746-ab5f-4276-a345-129e30613879",
+      "name": "Allure",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "3c2fd0c7-4344-4328-9678-b4527b5c82ef",
+      "name": "Allure",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "d400f312-4609-4877-b5cd-9988de8e3281",
+      "name": "Allure Tender",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "f01a86fc-6f43-41f8-aab7-37bfeb7f7a55",
+      "name": "Allure Sensuelle",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "e52c1274-c07e-4160-95f9-64872e55e9a4",
+      "name": "Allure Sensuelle",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "37dad292-0ee3-4495-93f0-e187f43daa1b",
+      "name": "Allure Homme",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "4161dcdf-0cc6-4a7b-9695-37d2555ed60f",
+      "name": "Allure Homme Édition Blanche",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "1c8ae9f3-f8c9-4b61-a854-d1b897f5537a",
+      "name": "Allure Homme Sport",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "bfa9860e-5f87-46f2-bbc7-317e46c80f3a",
+      "name": "Allure Homme Sport",
+      "concentration": "eau_de_cologne"
+    },
+    {
+      "id": "16d30618-2cd3-467c-b5d5-691b650bc21c",
+      "name": "Allure Homme Sport Eau Extrême",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "ad5cabe4-c4ce-4843-b7d7-9f661babfcc2",
+      "name": "Allure Homme Sport Superleggera",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "77985ba4-90e3-4034-97ef-dbf1fd4db9f0",
+      "name": "Antaeus",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "3e91ed65-4f98-45e3-8e74-51d61b42b68c",
+      "name": "Égoïste",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "2b5d96c1-1b93-44f1-951c-845ea409f4f0",
+      "name": "Platinum Égoïste",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "35c255ca-25de-44b9-acec-9615ddc797b7",
+      "name": "Pour Monsieur",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "2af23767-4f73-4217-8084-a2941d618949",
+      "name": "Pour Monsieur",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "d5dae1c5-e00f-4c64-9b34-3366aa119765",
+      "name": "Cristalle",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "4c58bfdd-6fc7-4479-bdb3-44d60a2a21fe",
+      "name": "Cristalle",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "57eb7ba3-f169-4888-a82d-e643e72bc772",
+      "name": "Cristalle Eau Verte",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "74e905c6-d069-446b-9075-af534b1a230e",
+      "name": "N°19",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "e6559823-00fe-48d5-83e3-a848115c2386",
+      "name": "N°19",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "c44cc655-ae82-40da-bc0e-68b07009f0e6",
+      "name": "N°19 Poudré",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "535a74b4-8662-4288-8359-62e25215a82b",
+      "name": "1932",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "c89ed16f-11b0-48a8-8b60-ae3ecddc6876",
+      "name": "1957",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "4a4bb03f-8b0b-4634-89b8-fd18f06f7b48",
+      "name": "31 Rue Cambon",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "ba210e26-6c96-4ffc-920f-5ef8bd826d60",
+      "name": "Bel Respiro",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "14571a5d-90b2-4a06-b288-62ba6bcbd4f6",
+      "name": "Beige",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f4312bd7-8e09-48fd-83f3-49037cdc0401",
+      "name": "Beige",
+      "concentration": "parfum"
+    },
+    {
+      "id": "449bd469-9466-43e5-8889-bdf9a4ee79ec",
+      "name": "Bois des Îles",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "216d5b9d-0b95-4c02-9019-24ced547ae8a",
+      "name": "Boy Chanel",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "ecf962af-2687-457c-91b4-4cae1bd09a70",
+      "name": "Comète",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "8bb2f7eb-de39-458d-8e64-9635d6d41eac",
+      "name": "Coromandel",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "3e3c474d-4f6e-4e4b-b1f2-9d6227146d55",
+      "name": "Cuir de Russie",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "5dedfc32-b1a0-41d2-bf33-6cf79dc18dce",
+      "name": "Gardénia",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "cd2a30bd-b9b0-40ce-baad-dde6ec517649",
+      "name": "Gardénia",
+      "concentration": "parfum"
+    },
+    {
+      "id": "27473c22-a7b4-48e1-8594-c8ff307c9687",
+      "name": "Jersey",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "8ee60474-f7a2-4d6d-9433-35b0cd978793",
+      "name": "La Pausa",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "ab632c90-5722-482f-a93b-2e0efa95afc4",
+      "name": "Le Lion de Chanel",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "544ebdb8-1814-4e6c-93a3-1d6706665aa5",
+      "name": "Misia",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f1050e38-5eb0-4157-95e9-d843ea3438b8",
+      "name": "N°18",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "0b123c34-1b34-4872-a450-f3701dbe52fb",
+      "name": "N°22",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "02cf86d0-68d0-4480-848b-5e94748e7f17",
+      "name": "Sycomore",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "9256b391-68d2-4c79-a9f6-4443ececb131",
+      "name": "Sycomore",
+      "concentration": "parfum"
+    },
+    {
+      "id": "8ea1cac6-05ab-46e4-91ed-0d04b3b97b36",
+      "name": "Eau de Cologne",
+      "concentration": "eau_de_cologne"
+    },
+    {
+      "id": "d70a3abf-ba12-4e08-a476-5ec1f69f2aca",
+      "name": "Paris-Deauville",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "ab43bd49-ffab-4818-b1ec-0283ea673193",
+      "name": "Paris-Biarritz",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "e56e7fb1-5c4e-4c49-80be-74460c224e30",
+      "name": "Paris-Venise",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "ec05819e-3747-4015-a412-5d0ee5ef64d4",
+      "name": "Paris-Riviera",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "f0b80aef-af44-4476-bc47-bcea47d23774",
+      "name": "Paris-Édimbourg",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "2f21cc8e-9893-4070-a06a-a5eb47889352",
+      "name": "Paris-Paris",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "9bca64ca-13c6-4962-842c-260ba554cb80",
+      "name": "Paris-St. Moritz",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "f66b1adc-f418-431b-b3ea-37d7236fde7a",
+      "name": "Coco Mademoiselle Crush Absolu",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "8b59257c-2c54-47a6-8f6b-66603ee1a274",
+      "name": "Chance Eau Tendre",
+      "concentration": "body_mist"
+    },
+    {
+      "id": "a9e74d99-de4d-4721-b59e-48d1e631550f",
+      "name": "Bleu de Chanel",
+      "concentration": "body_mist"
+    },
+    {
+      "id": "8b4aa57b-1b88-4883-8b63-93f21a0f972b",
+      "name": "N°19",
+      "concentration": "parfum"
+    },
+    {
+      "id": "aeb7fb6c-6e01-42fb-a819-bbf6d1415e02",
+      "name": "Coco Noir",
+      "concentration": "parfum"
+    },
+    {
+      "id": "b7fc5601-1023-4b80-a6e9-978c92a3fa85",
+      "name": "Bois des Îles",
+      "concentration": "parfum"
+    },
+    {
+      "id": "590e4e58-d9c8-4f59-815c-b2d5350806c4",
+      "name": "Coromandel",
+      "concentration": "parfum"
+    },
+    {
+      "id": "e81eab6e-b8f1-425e-8d89-220dfe68848e",
+      "name": "N°22",
+      "concentration": "parfum"
     }
   ]
 }

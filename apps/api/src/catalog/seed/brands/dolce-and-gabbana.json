@@ -1,0 +1,406 @@
+{
+  "id": "7f020ce6-5e10-4fe3-8db9-59716e7c9f9d",
+  "name": "Dolce & Gabbana",
+  "fragrances": [
+    {
+      "id": "605d8779-61b5-4a6d-a896-2e125297ab7d",
+      "name": "Dolce&Gabbana",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "441ffb8b-741e-4113-b661-d5500812eb48",
+      "name": "Pour Femme",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "40b6b4b8-7c5d-4cb6-9e00-c5ff021c300a",
+      "name": "Pour Homme",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "e31a750f-51e9-44bd-a13f-6e32868fad09",
+      "name": "Intenso",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "6bf44251-35f8-448d-9965-f3fd72dd053d",
+      "name": "L'Imperatrice",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "ec8f30a8-d35c-4ebb-9a52-9b403761e112",
+      "name": "Sicily Re-Edition",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "752a08f3-f1a9-4570-a129-db4512dd34d7",
+      "name": "Masculine Re-Edition",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "3b31b47b-f66c-492b-a076-7926c86d2cfa",
+      "name": "Light Blue",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "ccd77a6f-2e9c-42f8-99e1-402d2b2e8b71",
+      "name": "Light Blue",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f55133af-c11d-4497-affb-f8eaa66ce979",
+      "name": "Light Blue Capri In Love",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "1f8e9679-555c-4271-aa1e-ca60316e04e5",
+      "name": "Light Blue Pour Homme",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "7d38402c-4bd3-463c-961b-512ada520ed8",
+      "name": "Light Blue Pour Homme",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "7b792147-dc36-4f5b-9e30-07e69fd2e259",
+      "name": "Light Blue Capri In Love Pour Homme",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "924e0329-5c03-4ad3-9daf-af0db88d2dc0",
+      "name": "The One",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "d35a750c-acd3-4dbd-bc40-0a089516768e",
+      "name": "The One Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "ffedf2c1-c66d-426d-bc63-536bddaba503",
+      "name": "The One Gold",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "d0a84dc4-fe7a-4b3b-a0d0-a4bba74c5841",
+      "name": "The Only One",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "de371a61-ffb2-4c66-9a12-bbdb6dff7e59",
+      "name": "The Only One Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "ed1cd8c5-44f9-4a7f-9ad6-717491a2a395",
+      "name": "The One Elixir",
+      "concentration": "unknown"
+    },
+    {
+      "id": "2d7d6cae-3c8a-41b4-8f91-311ccb62a870",
+      "name": "The One For Men",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "f97e24f2-2469-484d-90e0-330f9a5dd933",
+      "name": "The One For Men",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "1fe64b51-4dee-42b5-a700-5f3de111fd76",
+      "name": "The One For Men",
+      "concentration": "parfum"
+    },
+    {
+      "id": "c10430e6-09e5-4bdb-9757-daf54751a13d",
+      "name": "The One For Men Gold",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "69d21209-e09f-4eda-841c-a3b5694ab9b1",
+      "name": "The One For Men Elixir",
+      "concentration": "unknown"
+    },
+    {
+      "id": "323500c6-72a5-4489-9bee-0a6db8f6c3d8",
+      "name": "K by Dolce&Gabbana",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "2989d4ea-b6b8-453a-a600-6edee61892c6",
+      "name": "K by Dolce&Gabbana",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "5d4d74e8-8d73-43c2-88bc-51e11dde4192",
+      "name": "K by Dolce&Gabbana Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "92f872bb-a90b-4ebd-8a16-866e65ac8ab2",
+      "name": "K by Dolce&Gabbana",
+      "concentration": "parfum"
+    },
+    {
+      "id": "0f263dc4-cb56-4552-99ac-dcd970d1c4b6",
+      "name": "K by Dolce&Gabbana Elixir",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f75f8339-4bdd-4334-9678-e7de81d9f041",
+      "name": "Q by Dolce&Gabbana",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "05caae96-d6e5-4f2f-8b12-0e2399d37375",
+      "name": "Q by Dolce&Gabbana Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "22a4dd0e-1e62-4c9e-bb17-e779dab7d34f",
+      "name": "Q by Dolce&Gabbana",
+      "concentration": "parfum"
+    },
+    {
+      "id": "31409389-a78f-4c3d-ac27-4ce02f439cf0",
+      "name": "Q by Dolce&Gabbana Elixir",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "125a3ff1-274a-4ef7-b618-d3b8b85e6e48",
+      "name": "Devotion",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "2b6788f8-6251-4d2b-b3e9-5fae1896cbb3",
+      "name": "Devotion Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "ef25b992-8141-48fc-8590-656b9449a897",
+      "name": "My Devotion Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "a5aafd62-c31e-48fa-867a-f1122da9a849",
+      "name": "Your Devotion Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "2dfa89d5-2f8a-4c1a-8670-275cebe8acc5",
+      "name": "Devotion For Men",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "d509f402-abbe-4c5e-97c5-2cdd38eea693",
+      "name": "Devotion For Men",
+      "concentration": "parfum"
+    },
+    {
+      "id": "4c6501bf-b2f5-45a7-a28f-9305c6da57df",
+      "name": "DGVIB3",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "d86cbd99-1723-4714-8096-38af6633cb39",
+      "name": "Dolce",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "7c004d61-1dd2-451d-b769-9c23c2239633",
+      "name": "Dolce Blue Jasmine",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "b251da3d-ded6-4694-8623-7f86355e2677",
+      "name": "Dolce Violet",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "8d4cf0e3-7bc0-4ead-aacf-489da61c036a",
+      "name": "Dolce Magnolia",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "93b493ed-2c43-4b34-9dfd-b434eec63e18",
+      "name": "Dolce Lily",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "4c41cf09-6c09-4dda-8812-ba2129ee1643",
+      "name": "Dolce Rose",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "071da68d-01dd-47f8-8771-bdf1d54351ac",
+      "name": "Dolce Shine",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "1b80770d-3b89-43b8-9f60-6dc040afbb1e",
+      "name": "Velvet Amber Sage",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "fef2b3cf-326d-4887-acb3-47b2a004bdb0",
+      "name": "Velvet Amber Skin",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "3aca76fa-38c3-4a57-8f0a-ad02736e6da8",
+      "name": "Velvet Amber Sun",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "85df5628-ec0d-41d7-a6ba-ee37f42f572a",
+      "name": "Velvet Blue Musk",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "1548946f-eb7e-457a-aab6-50a902d037fe",
+      "name": "Velvet Crystal Smoke",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "8c65f691-af89-459a-b06e-dca4209043f3",
+      "name": "Velvet Desert Oud",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "8c237cff-477e-4346-bf16-022550882d07",
+      "name": "Velvet Desire",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "814ffffb-941d-4e73-ad1f-b6a86c086874",
+      "name": "Velvet Exotic Leather",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "3c5c717b-9e29-4440-9756-c73a3228a4c2",
+      "name": "Velvet Honey Santal",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "ca7aafd8-b7f9-4f9f-861c-ccfefb6483a5",
+      "name": "Velvet Infusion",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "d0151caf-cd23-4068-b957-ec05b5fcb21d",
+      "name": "Velvet Mughetto",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "17c171d5-11c1-480e-b7c4-40981f4f4bdc",
+      "name": "Velvet Passion Oud",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "bcad8765-2a4d-4f35-b8ef-381fb1595675",
+      "name": "Velvet Tender Oud",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "4f8ef779-fec1-4170-af7e-79e6ce89d501",
+      "name": "Velvet Zafferano",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "dd994314-bbe8-4a9c-a572-88d4a1486e05",
+      "name": "Velvet Blue Musk",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "1b56a278-9c36-44e3-adc3-ae7c243aa2b4",
+      "name": "Velvet Desert Oud",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "4b110b96-1e2a-46ea-973d-b91276f557c1",
+      "name": "Velvet Passion Oud",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "7461dc0d-3747-40a4-998c-d3b6f844fee5",
+      "name": "Light Blue Eau Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "86b2607b-6074-4987-960b-66f6f88e02db",
+      "name": "Light Blue Eau Intense Pour Homme",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "88f5dc80-7d5d-4b04-9003-ab93852b419b",
+      "name": "Light Blue Summer Vibes",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "d9fba1c3-7e62-4295-9de0-00493fd5fd30",
+      "name": "Light Blue Summer Vibes Pour Homme",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "a898a463-a577-4cd4-a880-18398f117173",
+      "name": "Light Blue Dreaming in Portofino",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "89063268-2256-40a3-828c-d9972cdf5d60",
+      "name": "Light Blue Living Stromboli",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "d8696cfa-739d-4f7f-ae02-9035dc0d13a8",
+      "name": "Light Blue Discover Vulcano",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "d289e77b-8314-4161-8743-1ccd1a6a461e",
+      "name": "Light Blue Escape to Panarea",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "1602b3ce-7d12-4a45-88e6-d8ff6735ed5f",
+      "name": "Light Blue Sunset in Salina",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "d4d43396-180d-490d-91ec-6ec381c5653b",
+      "name": "Light Blue Swimming in Lipari",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "2d1113eb-7727-4f77-8626-efe646a06d1e",
+      "name": "The One Desire",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "bc071cce-2119-4e24-9701-6e0a0cfd8658",
+      "name": "The One Essence",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "d4b0a811-cb1d-4a30-9c9f-a08557e1e0b0",
+      "name": "Rose The One",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "cd6b6f67-5663-4341-84e2-59ffbaa4249a",
+      "name": "L'Eau The One",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "dbe250b5-f884-4d95-a07f-1e1c37d26a5c",
+      "name": "The One Sport",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "a59a56eb-d7ef-4252-ba7d-db181443ab8b",
+      "name": "Sicily",
+      "concentration": "eau_de_parfum"
+    }
+  ]
+}

@@ -411,6 +411,36 @@
       "id": "9ba8aeda-4f04-44ac-9a4f-afe3acf8345e",
       "name": "Velvet Rose & Oud",
       "concentration": "body_mist"
+    },
+    {
+      "id": "a85bd152-a24f-41b0-bbb5-961f3417b79b",
+      "name": "Basil & Neroli",
+      "concentration": "solid_perfume"
+    },
+    {
+      "id": "ac97c07d-9cdc-4b81-9858-26f5305bd82a",
+      "name": "Oud & Bergamot",
+      "concentration": "solid_perfume"
+    },
+    {
+      "id": "51ccf548-6b37-45cf-b169-5ae04572bb5c",
+      "name": "Lime Basil & Mandarin",
+      "concentration": "solid_perfume"
+    },
+    {
+      "id": "f71e97b8-77c1-47f1-9d9e-d7d1724d2951",
+      "name": "Blackberry & Bay",
+      "concentration": "solid_perfume"
+    },
+    {
+      "id": "cf6afc32-2e77-4419-8455-cd5814ad7c4d",
+      "name": "Nectarine Blossom & Honey",
+      "concentration": "solid_perfume"
+    },
+    {
+      "id": "084d8b49-526d-4d13-aeb4-6250ecd9f569",
+      "name": "Pomegranate Noir",
+      "concentration": "solid_perfume"
     }
   ]
 }

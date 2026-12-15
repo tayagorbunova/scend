@@ -1,0 +1,276 @@
+{
+  "id": "9ac466ec-27c2-4caf-bc75-0c059ef5a2fd",
+  "name": "Narciso Rodriguez",
+  "fragrances": [
+    {
+      "id": "101253bf-e631-44bf-805b-07a2e8c81a71",
+      "name": "All of Me",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "e1156053-035e-4860-80f6-e718eb94d365",
+      "name": "All of Me Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "12dd607f-c225-429c-8ff0-ad20153e2e5a",
+      "name": "All of Me Floral",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "bd945efc-82e4-4a1f-a42d-8609a4522a52",
+      "name": "All of Me Essentiel",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "d992dae3-9fff-4c29-9590-0a4ea81a4d18",
+      "name": "For Her",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f7990b1b-9147-4ecd-be5a-e2b41dde4bfb",
+      "name": "For Her",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "c98d4967-f61e-4951-a013-0fd1191349b7",
+      "name": "For Her Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "4ae68433-cdbf-4d9b-885f-0d71340a0145",
+      "name": "For Her Pure Musc",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "4fe84497-bb20-488e-ae87-0ca0d132782a",
+      "name": "For Her Pure Musc Blanc",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f1ef527b-45d6-44fc-b44a-245ec3ba7dfe",
+      "name": "For Her Musc Noir",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "1d459554-a0ec-42c4-a927-dc11b55a286a",
+      "name": "For Her Musc Noir Rose",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "bf93e09b-863f-4895-97d4-b5ffb92c10fc",
+      "name": "For Her Musc Nude",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "0b1200ab-ae3c-47d8-8863-3f4c0b29f5c0",
+      "name": "For Her",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "170105c2-10d2-4a9b-99ad-1e7a563e5bcc",
+      "name": "For Him Bleu Noir",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "cd1f018b-d479-45f8-ab85-1022cefe8232",
+      "name": "For Him Bleu Noir",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "0e5f26ad-6211-4bdb-8480-0b357fd8af3b",
+      "name": "For Him Bleu Noir",
+      "concentration": "parfum"
+    },
+    {
+      "id": "7f616ca9-036a-4508-9874-bed2f41f995c",
+      "name": "For Him Musc Santal",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "e277e986-824c-489c-8cc1-21674b2c5d12",
+      "name": "For Him Vetiver Musc",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "30b4177d-1bbd-463f-bfb7-9d8de5304453",
+      "name": "Narciso Ambrée",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "3a74c3b8-6bb8-4fa2-9b1e-aaeeababa727",
+      "name": "Narciso Cristal",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "6d16fc0a-9569-41f4-bbea-e84b1fdbf859",
+      "name": "Narciso Poudrée",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "09b6ea36-29f8-4180-809e-e3d6703717e1",
+      "name": "Narciso Radiante",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "0bafe4a8-2afe-4555-9cf0-63d7d325c89a",
+      "name": "Amber Musc",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "77028e2a-a935-46b9-847a-c4683a26ecd2",
+      "name": "Jasmine Musc",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "3b0bab0c-753c-40b8-9457-9fc52b4c67ac",
+      "name": "Musc Encens",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "eb06b0b2-41ce-47d3-8ea4-82ac6e90ff4b",
+      "name": "Musc Grenat",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "88407926-d80f-4e9e-a2b4-fae1892af510",
+      "name": "Neroli Essence",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "fc6112b8-7f35-4ef9-be46-8e82b42b1d06",
+      "name": "Oud Musc",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "88dabd7c-0cec-4e46-9d95-1288fc925527",
+      "name": "Patchouli Musc",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "11c4dc62-80c7-43d6-9828-9e8f8034c136",
+      "name": "Radiant Magnolia",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "38835431-601f-44a7-ab68-a2fb0b1f1576",
+      "name": "Rose Épicée",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "5b9249a6-f837-4dd9-81b1-e4468ddda6ff",
+      "name": "Rose Musc",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "8020d23f-ed6e-4a71-ac6f-49e40c8849c6",
+      "name": "Safran Musc",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "8797fc92-fa0e-44de-a2a7-2992e2d3de31",
+      "name": "Santal Musc",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "a1168253-a3b0-4954-9379-1fc5c6b8e711",
+      "name": "Wild Tuberose",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "e86d87f1-bef0-49e3-ab25-485ce6a0e430",
+      "name": "Essence",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "e7eb4106-e91a-42f5-b0e7-8e93c0dc38af",
+      "name": "Essence Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "c5603f8f-46a8-4d98-a7c2-339f4307596d",
+      "name": "Essence Eau de Musc",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "891aef7e-01b9-4050-8622-4ef70bf568a9",
+      "name": "Essence In Color",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "d257f552-fc26-495d-916e-55a3f9b138ba",
+      "name": "For Her In Color",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "8539e9e3-57b8-4d60-b07c-b641f39692a2",
+      "name": "Essence Iridescent",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "d503b205-7c15-43a2-a87e-0c7adc735135",
+      "name": "For Her Delicate",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "d59688d3-cec5-4aeb-9643-534df87e07f4",
+      "name": "L'Eau For Her",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "565046fb-800a-46dd-82be-3dc382f46e60",
+      "name": "For Her L'Absolu",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "623602d2-81a5-49c2-81a3-468a8cc385e5",
+      "name": "Narciso",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "1d2aa3ae-d604-4bf7-94c5-5515bf66d7b8",
+      "name": "Narciso",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "4936f879-07d9-4751-933c-de881bcc8a44",
+      "name": "Narciso Rouge",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "d94a2a83-50cd-4d51-80a6-f102b927d565",
+      "name": "Fleur Musc",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "94545302-184d-47fd-a7b8-29f24f846be0",
+      "name": "For Him",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "0f8c9c30-660b-416c-8916-77797603dded",
+      "name": "For Him",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "024790f9-6f1c-4b87-952e-805737b83319",
+      "name": "Musc for Her",
+      "concentration": "perfume_oil"
+    },
+    {
+      "id": "31768960-bbe1-4f37-bbe2-c1115357c039",
+      "name": "Narciso",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "24a53d39-3310-4a2a-b013-133717b3c6f9",
+      "name": "All of Me",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "248f86a0-90a1-49ad-8660-8e98481680a6",
+      "name": "Oriental Musc",
+      "concentration": "hair_mist"
+    }
+  ]
+}
