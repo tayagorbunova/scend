@@ -52,7 +52,8 @@ const CANVAS_INSTRUCTIONS =
   "Focus the canvas: Tab and Shift+Tab select objects, arrow keys move, plus and minus resize, " +
   "[ and ] rotate. Tab at the last object leaves the canvas; Shift+Tab at the first goes back. " +
   "Double-click or double-tap text, or press Enter, to type directly on the stamp. " +
-  "Delete removes the selected text or image.";
+  "Delete removes the selected text or image. " +
+  "Ctrl or Cmd with Z undoes, and with Shift and Z redoes.";
 
 const INLINE_TEXT_INSTRUCTIONS =
   "Enter adds a line. Click outside or press Ctrl or Cmd with Enter to save. Escape cancels.";

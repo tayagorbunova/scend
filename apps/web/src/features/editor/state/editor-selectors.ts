@@ -1,3 +1,4 @@
+import type { EditorHistory } from "../types/editor-history";
 import type { EditorPhoto, EditorState, EditorTarget } from "../types/editor-state";
 
 export function selectIsEditingText(state: Pick<EditorState, "interaction">) {
@@ -32,4 +33,12 @@ export function findPhoto(state: Pick<EditorState, "photos">, id: EditorPhoto["i
 
 export function selectSelectedPhoto(state: Pick<EditorState, "interaction" | "photos">) {
   return state.interaction.kind === "photo" ? findPhoto(state, state.interaction.id) : undefined;
+}
+
+export function selectUndoStep(state: { history: EditorHistory }) {
+  return state.history.past.at(-1)?.step;
+}
+
+export function selectRedoStep(state: { history: EditorHistory }) {
+  return state.history.future.at(-1)?.step;
 }

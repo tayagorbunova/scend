@@ -35,8 +35,11 @@ type Interaction =
   | { kind: "photo"; id: EditorPhoto["id"] }
   | { kind: "text"; id: StampText["id"]; isEditing: boolean };
 
-export type EditorState = Pick<StampDesign, "backgroundColor" | "noise" | "frame" | "texts"> & {
+export type EditorDesign = Pick<StampDesign, "backgroundColor" | "noise" | "frame" | "texts"> & {
   edge: EdgeChoice;
   photos: EditorPhoto[];
+};
+
+export type EditorState = EditorDesign & {
   interaction: Interaction;
 };
