@@ -11,6 +11,396 @@
       "id": "cf4f155a-90db-4b37-b601-ad2d2edc9687",
       "name": "Black Opium",
       "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "9510d40f-d02d-4869-a528-dc575da7b539",
+      "name": "Libre Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "06e79810-1ff7-4099-9df7-8be29b9eaa9a",
+      "name": "Libre",
+      "concentration": "parfum"
+    },
+    {
+      "id": "822c1e65-3364-4ad8-8381-34127767b160",
+      "name": "Libre",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "bf7a9d75-3b40-42bf-aa30-bc6a5304f8e9",
+      "name": "Libre Berry Crush",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "e6ba34fb-cfcf-4112-831d-d40505bbb2e1",
+      "name": "Libre Flowers & Flames",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "3ac4bb66-6626-48ab-ac84-d1468afa905e",
+      "name": "Libre Santal Couture",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "1e63b609-3b2a-4f48-9116-dc23d3b8a81e",
+      "name": "Libre Vanille Couture",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "39967c89-4867-4c19-be91-3e737f4765fc",
+      "name": "Libre L'Absolu Platine",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "259ac97a-26a9-44d4-a0bd-c054e6770298",
+      "name": "Libre L'Eau Nue",
+      "concentration": "unknown"
+    },
+    {
+      "id": "7a65d04d-3edf-4d56-9da3-2a2e7352ff79",
+      "name": "Black Opium",
+      "concentration": "parfum"
+    },
+    {
+      "id": "f993b551-0987-45e0-98d7-14ac3ca6943a",
+      "name": "Black Opium Pink Glaze",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "85497791-0b68-478b-9c6b-dfde04fc8397",
+      "name": "Black Opium Glitter",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "dc9bdec6-b682-4985-82e7-c1fed6d23402",
+      "name": "Black Opium Over Red",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "526930da-e1be-4132-8e38-bce96a9f3148",
+      "name": "Mon Paris",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "794f9e48-c21d-42f3-9a0a-04aa00b70269",
+      "name": "Mon Paris Intensément",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "3e8493c7-69e6-49aa-ab0b-95f6ad76769a",
+      "name": "Mon Paris Lumière",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "9f81e649-12ce-4441-99d9-91fc1f58e151",
+      "name": "Opium",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "a2407e4a-71de-472f-b0eb-be1a528e99e7",
+      "name": "Opium",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "2fdc6a25-fb36-4fa8-a425-8101952e8bd0",
+      "name": "Baby Doll",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "8f1ad7a0-5a50-48db-ada8-3b6c382045f3",
+      "name": "Parisienne L'Eau",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "ed0e5bf0-0adb-4c19-9ef8-8004def6bb9e",
+      "name": "Nu",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "c47cd9d2-aa5f-44c0-aef0-c4b95a7fb7fc",
+      "name": "Y",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "faea952b-06f8-4238-9ed8-da13c13a544b",
+      "name": "Y",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "209bc4e3-9e2a-4962-a264-1548d834b54c",
+      "name": "Y Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "01f0b159-4b66-4daf-8960-4e7c64b430f6",
+      "name": "Y",
+      "concentration": "parfum"
+    },
+    {
+      "id": "76f1b38d-9e83-43c1-bab8-7c9bb25a82ca",
+      "name": "Y Iced Cologne",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "3e9135ed-da28-44e4-843e-58d101d7e6a5",
+      "name": "Y L'Elixir",
+      "concentration": "parfum"
+    },
+    {
+      "id": "3b64050f-f61b-4f7b-a93a-3ae4bbb15508",
+      "name": "MYSLF",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "a65114a1-fee4-4f1a-a886-17ddb4b72602",
+      "name": "MYSLF Intense",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "350efb08-67d4-48c7-800b-9e30225ddfb8",
+      "name": "MYSLF",
+      "concentration": "parfum"
+    },
+    {
+      "id": "eeb1b7fd-c274-4c3e-8441-3ece3ca7f5bf",
+      "name": "MYSLF L'Absolu",
+      "concentration": "unknown"
+    },
+    {
+      "id": "67b3bef8-e55f-4a62-b21e-f62c17ca0639",
+      "name": "L'Homme",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "6a0b3f5e-f800-4cf8-9118-4761ee48076e",
+      "name": "L'Homme",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "bd7dacb4-4ae3-459b-821a-a5856bde659b",
+      "name": "L'Homme",
+      "concentration": "parfum"
+    },
+    {
+      "id": "d8efcada-18f2-42e8-9251-9a0fa40dd558",
+      "name": "La Nuit de L'Homme",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "8eb50d7d-4650-4b57-9ac3-dac51b53f383",
+      "name": "La Nuit de L'Homme",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "d7f149ed-bc58-44f2-b85f-0b80a3d10dd5",
+      "name": "La Nuit de L'Homme",
+      "concentration": "parfum"
+    },
+    {
+      "id": "05f2392b-1c9e-465c-aa02-a93308d895c8",
+      "name": "Opium Pour Homme",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "a59a9b61-732c-42ea-9d84-5478cd8ed409",
+      "name": "Kouros",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "47df5692-362b-4e5f-8605-02f4e000940c",
+      "name": "Muse",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "61e10a6b-8613-4f03-946f-d90f80f10e6f",
+      "name": "Tuxedo",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "97abfa33-de83-4ccb-bb8d-3fbfb199a1a8",
+      "name": "Blouse",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "69523029-686a-446c-bbcb-da8b13ca4ffd",
+      "name": "Babycat",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "c56149b5-a503-4fda-8934-77af4f012fd9",
+      "name": "Gold",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "0020d5e4-892c-4fbd-9afe-cc230a7d8bb8",
+      "name": "Velours",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "b3c69eda-63ae-40e7-853e-f82c17602df7",
+      "name": "Jumpsuit",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "47126264-92c6-4505-9f6f-dfc4614972a7",
+      "name": "24 Rue de l'Université",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "e07552dd-181f-4ff7-8c7c-2d9cdeb161ed",
+      "name": "37 Rue de Bellechasse",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "b67c750c-7dd6-4e0d-bc71-ae7adc692604",
+      "name": "6 Place Saint Sulpice",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "9a75705d-bda2-4cbc-ab33-587ff901058d",
+      "name": "Cœur",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f695a8e9-7760-490a-ae28-0d597f350b5c",
+      "name": "Trench",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f6a244f6-0ae4-41a5-9c35-6837f4f0b90b",
+      "name": "Capeline",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "b9b5a8da-54bf-4d4e-b6d8-1c6201f65739",
+      "name": "Caban",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "178eaf74-fa3f-4355-a304-d808047a9feb",
+      "name": "Lavallière",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "bc089aac-ad3a-4104-8939-9389dba22e3f",
+      "name": "Saharienne",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "64564267-17bb-4d7c-89c0-cf56f58b1bd5",
+      "name": "Cuir",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "d5ddee96-d1ae-41bd-acf4-53f6e1045962",
+      "name": "Tuxedo",
+      "concentration": "parfum"
+    },
+    {
+      "id": "883830bb-3ac5-4c0d-b57e-ee9faa335051",
+      "name": "Blouse",
+      "concentration": "parfum"
+    },
+    {
+      "id": "12c18e78-b21d-4688-9086-a432e5453b53",
+      "name": "Muse",
+      "concentration": "parfum"
+    },
+    {
+      "id": "b3d647c9-e20e-40f9-bd64-82017305d8eb",
+      "name": "Black Opium Nuit Blanche",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "b0b99865-62ae-483b-932c-68df0e9eff33",
+      "name": "Black Opium Illicit Green",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "160116f1-9431-4620-a4b8-a8a0da4c9734",
+      "name": "Black Opium Extreme",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "e5053e8c-a1b9-4d74-a5cb-f8a67e65221d",
+      "name": "Black Opium",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "152c7450-a0d0-4826-8a56-0c0318d69e00",
+      "name": "Libre",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "c1612d37-46f9-4f7d-ac57-d2d9a47ef545",
+      "name": "Mon Paris",
+      "concentration": "hair_mist"
+    },
+    {
+      "id": "0761f909-f530-4daf-974a-5e30e17accd0",
+      "name": "Cinéma",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "c03ee515-af10-4a0b-9a50-69cb0f5230e6",
+      "name": "Manifesto",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "6f4ecd72-d908-4fdb-8760-fbcfe37f9926",
+      "name": "Manifesto L'Elixir",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "c72f939b-2574-4d3e-9b91-c3feb52e9a9a",
+      "name": "Elle",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "9f9ce417-a0ae-4fc2-aa01-97a0591ff712",
+      "name": "Yvresse",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "252b667f-f92e-4dd3-93fa-cf61b0b64317",
+      "name": "Rive Gauche",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "d845e23e-9b55-4265-9d26-f884fc2017d9",
+      "name": "Rive Gauche pour Homme",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "877327e9-68ca-4b2f-8bf1-94e8d7d5d56d",
+      "name": "Jazz",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "479749e7-e53d-421b-b5e4-fa77a451109a",
+      "name": "Paris",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "f8f6b95f-bdab-47d8-8fb4-eac23e3530f5",
+      "name": "Paris",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "19d3ff6f-426d-494e-aabf-9f8c096c1c0a",
+      "name": "Parisienne",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "f5389648-4417-46b2-a9e5-a0e0d659aae6",
+      "name": "La Nuit de L'Homme L'Intense",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "42b89f60-3702-4265-8459-4a5d38247133",
+      "name": "L'Homme Parfum Intense",
+      "concentration": "unknown"
     }
   ]
 }
