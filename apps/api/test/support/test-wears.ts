@@ -25,7 +25,6 @@ export function wearBody(stampIds: string[], overrides: object = {}) {
     occasions: [],
     moods: [],
     weather: [],
-    temperatures: [],
     timesOfDay: [],
     note: "",
     ...overrides,

@@ -42,7 +42,6 @@ const STATES: { label: string; props: EntryProps; width?: string }[] = [
       occasions: ["travel", "special-occasion"],
       moods: ["happy", "energetic"],
       weather: ["sunny", "windy"],
-      temperatures: ["warm"],
       note: "Wore it on the train to Porto.",
     }),
   },

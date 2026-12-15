@@ -1,6 +1,6 @@
-import type { Mood, Occasion, Temperature, TimeOfDay, Weather } from "@scend/contracts";
+import type { Mood, Occasion, TimeOfDay, Weather } from "@scend/contracts";
 
-export const ANSWER_TINTS: Record<Occasion | Mood | Weather | Temperature | TimeOfDay, string> = {
+export const ANSWER_TINTS: Record<Occasion | Mood | Weather | TimeOfDay, string> = {
   "at-home": "oklch(0.8981 0.0433 51.21)",
   casual: "oklch(0.9078 0.0377 229.37)",
   work: "oklch(0.8484 0.0302 75.65)",
@@ -24,12 +24,6 @@ export const ANSWER_TINTS: Record<Occasion | Mood | Weather | Temperature | Time
   windy: "oklch(0.9130 0.0290 177.68)",
   foggy: "oklch(0.9120 0.0138 299.78)",
   humid: "oklch(0.8485 0.0623 217.00)",
-  freezing: "oklch(0.8746 0.0544 241.66)",
-  cold: "oklch(0.8996 0.0380 239.62)",
-  cool: "oklch(0.9220 0.0397 161.59)",
-  mild: "oklch(0.9249 0.0843 96.70)",
-  warm: "oklch(0.8700 0.1006 70.18)",
-  hot: "oklch(0.7951 0.1192 33.08)",
   morning: "oklch(0.9043 0.0842 77.47)",
   afternoon: "oklch(0.9159 0.1280 94.13)",
   evening: "oklch(0.8078 0.0937 26.61)",

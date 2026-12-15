@@ -1,10 +1,10 @@
-import { MOODS, OCCASIONS, TEMPERATURES, TIMES_OF_DAY, WEATHER, type Wear } from "@scend/contracts";
+import { MOODS, OCCASIONS, TIMES_OF_DAY, WEATHER, type Wear } from "@scend/contracts";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { WearTags } from "./wear-tags";
 
-type Answers = Pick<Wear, "timesOfDay" | "occasions" | "moods" | "weather" | "temperatures">;
+type Answers = Pick<Wear, "timesOfDay" | "occasions" | "moods" | "weather">;
 
-const NONE: Answers = { timesOfDay: [], occasions: [], moods: [], weather: [], temperatures: [] };
+const NONE: Answers = { timesOfDay: [], occasions: [], moods: [], weather: [] };
 
 const STATES: { label: string; wear: Answers }[] = [
   {
@@ -14,7 +14,6 @@ const STATES: { label: string; wear: Answers }[] = [
       occasions: [...OCCASIONS],
       moods: [...MOODS],
       weather: [...WEATHER],
-      temperatures: [...TEMPERATURES],
     },
   },
   { label: "One answer", wear: { ...NONE, occasions: ["night-out"] } },

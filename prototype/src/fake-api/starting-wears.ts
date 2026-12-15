@@ -2,12 +2,10 @@ import { getLocalTimeZone, today } from "@internationalized/date";
 import {
   MOODS,
   OCCASIONS,
-  TEMPERATURES,
   TIMES_OF_DAY,
   WEATHER,
   type Mood,
   type Occasion,
-  type Temperature,
   type TimeOfDay,
   type Wear,
   type Weather,
@@ -30,7 +28,6 @@ type Seed = [
   occasion: Occasion | null,
   moods: Mood[],
   weather: Weather[],
-  temperature: Temperature | null,
   timeOfDay: TimeOfDay | null,
   note?: string,
 ];
@@ -38,23 +35,23 @@ type Seed = [
 const HOURS: Record<TimeOfDay, number> = { morning: 8, afternoon: 14, evening: 19, night: 22 };
 
 const SEEDS: Seed[] = [
-  [0, [STAMP.coco], "work", ["energetic"], ["sunny"], "cool", "morning"],
-  [1, [STAMP.baccarat, STAMP.oud], "date", ["romantic", "confident"], ["cloudy"], "mild", "evening", "Layered for dinner at Rua da Rosa. Got asked what I was wearing twice."],
-  [1, [STAMP.bleu], "work", ["tired"], ["rainy", "windy"], "cold", "morning", "Needed something fresh for the 9am."],
-  [2, [STAMP.woodSage], "at-home", ["calm"], ["rainy"], "cool", "afternoon"],
-  [3, [STAMP.jadore], "casual", ["happy"], ["sunny"], "warm", "afternoon"],
-  [4, [STAMP.n5], "special-occasion", ["confident"], ["cloudy"], "cool", "evening", "Mum's birthday."],
-  [4, [STAMP.lime], "sport", ["energetic"], ["sunny", "windy"], "mild", "morning"],
-  [5, [STAMP.coco, STAMP.lime, STAMP.baccarat, STAMP.n5, STAMP.oud], "night-out", ["energetic"], ["humid"], "warm", "night", "Testing a five-way layer. Too much!"],
-  [6, [STAMP.coco], "work", ["pensive"], ["foggy"], "cold", "morning"],
-  [7, [STAMP.oud, STAMP.n5], "night-out", ["confident"], ["cloudy", "humid"], "warm", "night"],
-  [7, [STAMP.jadore], "casual", ["happy"], ["sunny"], "warm", "afternoon"],
-  [7, [STAMP.lime], "sport", ["energetic"], ["sunny"], "mild", "morning"],
-  [8, [STAMP.woodSage], "travel", ["calm"], ["sunny"], "warm", "morning", "Airport. It lasted the whole flight."],
-  [9, [STAMP.bleu], null, [], [], null, null],
-  [10, [STAMP.jadore, STAMP.coco], "casual", ["happy", "romantic"], ["sunny"], "hot", "afternoon"],
-  [12, [STAMP.lime], "at-home", ["tired"], ["rainy"], "mild", null],
-  [13, [STAMP.baccarat], "work", ["confident"], ["snowy"], "freezing", "morning"],
+  [0, [STAMP.coco], "work", ["energetic"], ["sunny"], "morning"],
+  [1, [STAMP.baccarat, STAMP.oud], "date", ["romantic", "confident"], ["cloudy"], "evening", "Layered for dinner at Rua da Rosa. Got asked what I was wearing twice."],
+  [1, [STAMP.bleu], "work", ["tired"], ["rainy", "windy"], "morning", "Needed something fresh for the 9am."],
+  [2, [STAMP.woodSage], "at-home", ["calm"], ["rainy"], "afternoon"],
+  [3, [STAMP.jadore], "casual", ["happy"], ["sunny"], "afternoon"],
+  [4, [STAMP.n5], "special-occasion", ["confident"], ["cloudy"], "evening", "Mum's birthday."],
+  [4, [STAMP.lime], "sport", ["energetic"], ["sunny", "windy"], "morning"],
+  [5, [STAMP.coco, STAMP.lime, STAMP.baccarat, STAMP.n5, STAMP.oud], "night-out", ["energetic"], ["humid"], "night", "Testing a five-way layer. Too much!"],
+  [6, [STAMP.coco], "work", ["pensive"], ["foggy"], "morning"],
+  [7, [STAMP.oud, STAMP.n5], "night-out", ["confident"], ["cloudy", "humid"], "night"],
+  [7, [STAMP.jadore], "casual", ["happy"], ["sunny"], "afternoon"],
+  [7, [STAMP.lime], "sport", ["energetic"], ["sunny"], "morning"],
+  [8, [STAMP.woodSage], "travel", ["calm"], ["sunny"], "morning", "Airport. It lasted the whole flight."],
+  [9, [STAMP.bleu], null, [], [], null],
+  [10, [STAMP.jadore, STAMP.coco], "casual", ["happy", "romantic"], ["sunny"], "afternoon"],
+  [12, [STAMP.lime], "at-home", ["tired"], ["rainy"], null],
+  [13, [STAMP.baccarat], "work", ["confident"], ["snowy"], "morning"],
 ];
 
 const ALL_STAMPS = Object.values(STAMP);
@@ -78,7 +75,6 @@ function olderSeeds(): Seed[] {
       days % 5 === 0 ? null : pick(OCCASIONS, days),
       days % 4 === 0 ? [] : [pick(MOODS, days * 3)],
       days % 6 === 0 ? [] : [pick(WEATHER, days * 7)],
-      pick(TEMPERATURES, days * 2),
       days % 9 === 0 ? null : pick(TIMES_OF_DAY, days),
       days % 11 === 0 ? "Smelled it on my coat the next morning." : undefined,
     ]);
@@ -103,7 +99,7 @@ function list<T>(value: T | null) {
   return value === null ? [] : [value];
 }
 
-function toWear([days, stampIds, occasion, moods, weather, temperature, timeOfDay, note]: Seed, index: number): Wear {
+function toWear([days, stampIds, occasion, moods, weather, timeOfDay, note]: Seed, index: number): Wear {
   const wornOn = today(getLocalTimeZone()).subtract({ days }).toString();
   const createdAt = new Date(
     new Date(`${wornOn}T00:00:00`).getTime() + (timeOfDay ? HOURS[timeOfDay] : 12) * 3_600_000 + index,
@@ -116,7 +112,6 @@ function toWear([days, stampIds, occasion, moods, weather, temperature, timeOfDa
     occasions: list(occasion),
     moods,
     weather,
-    temperatures: list(temperature),
     timesOfDay: list(timeOfDay),
     note: note ?? "",
     createdAt,

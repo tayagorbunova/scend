@@ -37,7 +37,6 @@ const WEARS = [
   }),
   createStoryWear(2, "2026-11-10", [JADORE], {
     weather: ["rainy"],
-    temperatures: ["cool"],
     note: "Smelled even better in the rain.",
   }),
   createStoryWear(3, "2026-11-06", [BACCARAT, SANTAL, COCO], { occasions: ["night-out"] }),
@@ -52,7 +51,6 @@ const STRESS_WEARS = [
     occasions: ["travel", "special-occasion", "night-out"],
     moods: ["happy", "energetic", "confident", "romantic"],
     weather: ["sunny", "windy", "humid"],
-    temperatures: ["warm"],
     note: "First wear after the summer, and it feels completely different in the cold: Donaudampfschifffahrtsgesellschaftskapitänsmütze.",
   }),
   createStoryWear(11, "2026-11-10", [LONG_NAME], { note: "ok" }),

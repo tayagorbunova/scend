@@ -48,7 +48,6 @@ function toWearValues(request: WriteWearRequest) {
     occasions: request.occasions,
     moods: request.moods,
     weather: request.weather,
-    temperatures: request.temperatures,
     timesOfDay: request.timesOfDay,
     note: request.note,
   };
@@ -107,7 +106,6 @@ export class WearsService {
       occasions: row.occasions,
       moods: row.moods,
       weather: row.weather,
-      temperatures: row.temperatures,
       timesOfDay: row.timesOfDay,
       note: row.note,
       createdAt: row.createdAt.toISOString(),

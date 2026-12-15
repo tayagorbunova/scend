@@ -37,7 +37,7 @@ const WEARS = [
     note: "Testing a five-way layer. Too much!",
   }),
   createStoryWear(2, "2026-11-05", [JADORE, COCO], { moods: ["happy"], weather: ["sunny"] }),
-  createStoryWear(3, "2026-10-30", [COCO], { occasions: ["at-home"], temperatures: ["cool"] }),
+  createStoryWear(3, "2026-10-30", [COCO], { occasions: ["at-home"] }),
   createStoryWear(4, "2026-10-22", [COCO, SANTAL]),
   createStoryWear(5, "2025-12-31", [COCO], { note: "From last winter." }),
 ];
@@ -57,7 +57,6 @@ const STRESS_WEARS = [
     ],
     moods: ["happy", "calm", "pensive", "sad", "energetic", "tired", "confident", "romantic"],
     weather: ["sunny", "cloudy", "rainy", "snowy", "windy", "foggy", "humid"],
-    temperatures: ["freezing", "cold", "cool", "mild", "warm", "hot"],
     note: "Sprayed twice on the wrist and once on the scarf before the long walk across the city in the rain, and it still came through at the dinner table hours later.",
   }),
   createStoryWear(11, "2026-11-09", [COCO]),

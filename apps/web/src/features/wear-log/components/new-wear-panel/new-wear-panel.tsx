@@ -25,7 +25,6 @@ function createEmptyDraft(stampIds: Stamp["id"][]): WriteWearRequest {
     occasions: [],
     moods: [],
     weather: [],
-    temperatures: [],
     timesOfDay: [],
     note: "",
   };
