@@ -34,11 +34,10 @@ export function EditorScreen({ editedStamp }: EditorScreenProps) {
   const fragrance = getFragrance(editedStamp);
   const artwork = getArtworkFields(state);
   const isLocked = write.isPending || write.isSuccess;
-  const exploration = useExploration("editor-history");
-  const { values } = exploration;
-  const rail = exploration.current === "rail" && (
+  const { values } = useExploration("editor-history");
+  const rail = (
     <div className={historyStyles.rail}>
-      <HistoryButtons values={values} variant="ghost" tooltipPlacement="left" />
+      <HistoryButtons values={values} />
     </div>
   );
   let placeholderUrl = null;
@@ -63,16 +62,7 @@ export function EditorScreen({ editedStamp }: EditorScreenProps) {
         </h1>
         <p className={styles.brand}>{fragrance.brand.name}</p>
       </div>
-      <div className={`${styles.close} ${historyStyles.header}`} style={{ gap: `${values.gap}px` }}>
-        {exploration.current === "header" && (
-          <div className={historyStyles.pair} inert={isLocked}>
-            <HistoryButtons
-              values={values}
-              variant={values.style === "Ghost" ? "ghost" : "tertiary"}
-              tooltipPlacement="bottom"
-            />
-          </div>
-        )}
+      <div className={styles.close}>
         <IconButtonLink href={panelHref(getClosePanel(editedStamp))} label="Close">
           <CloseIcon />
         </IconButtonLink>

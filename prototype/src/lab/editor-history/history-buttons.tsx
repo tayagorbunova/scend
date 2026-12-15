@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { IconButton } from "@/ui/icon-button";
-import type { TooltipPlacement } from "@/ui/tooltip-trigger";
 import { useEditorActions, useEditorStore } from "@/features/editor/state/editor-provider";
 import { setGroupingTime } from "@/features/editor/state/editor-store";
 import type { Values } from "../types";
@@ -8,15 +7,13 @@ import { RedoIcon, UndoIcon } from "./history-icons";
 
 type HistoryButtonsProps = {
   values: Values;
-  variant: "ghost" | "tertiary";
-  tooltipPlacement: TooltipPlacement;
 };
 
 function sentence(verb: string, step: string | undefined, isNamed: boolean) {
   return step && isNamed ? `${verb} ${step}` : verb;
 }
 
-export function HistoryButtons({ values, variant, tooltipPlacement }: HistoryButtonsProps) {
+export function HistoryButtons({ values }: HistoryButtonsProps) {
   const undoStep = useEditorStore((state) => state.history.past.at(-1)?.step.label);
   const redoStep = useEditorStore((state) => state.history.future.at(-1)?.step.label);
   const { undo, redo } = useEditorActions();
@@ -25,18 +22,18 @@ export function HistoryButtons({ values, variant, tooltipPlacement }: HistoryBut
   return (
     <>
       <IconButton
-        variant={variant}
+        variant="ghost"
         label={sentence("Undo", undoStep, isNamed)}
-        tooltipPlacement={tooltipPlacement}
+        tooltipPlacement="left"
         isDisabled={undoStep === undefined}
         onPress={undo}
       >
         <UndoIcon />
       </IconButton>
       <IconButton
-        variant={variant}
+        variant="ghost"
         label={sentence("Redo", redoStep, isNamed)}
-        tooltipPlacement={tooltipPlacement}
+        tooltipPlacement="left"
         isDisabled={redoStep === undefined}
         onPress={redo}
       >
