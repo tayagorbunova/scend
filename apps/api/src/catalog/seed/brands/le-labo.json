@@ -1,0 +1,11 @@
+{
+  "id": "4b165494-c667-4770-9ae0-c9365b747196",
+  "name": "Le Labo",
+  "fragrances": [
+    {
+      "id": "ce22fd72-5561-460d-8eeb-a37733c0a746",
+      "name": "Santal 33",
+      "concentration": "eau_de_parfum"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "55e239af-78d1-416b-8ba1-96daa3d6d408",
+  "name": "Tom Ford",
+  "fragrances": [
+    {
+      "id": "73256d63-4184-4c0a-b208-dac97bd57aa8",
+      "name": "Oud Wood",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "30fcbb7d-3c3c-45f3-bd06-ffb7216c834e",
+      "name": "Black Orchid",
+      "concentration": "eau_de_parfum"
+    }
+  ]
+}

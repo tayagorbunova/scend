@@ -1,0 +1,11 @@
+{
+  "id": "d53cb73f-ef5e-4f78-bea3-e62fd70e042f",
+  "name": "Creed",
+  "fragrances": [
+    {
+      "id": "4cf7b1a2-6749-4ca5-9397-2627121218a5",
+      "name": "Aventus",
+      "concentration": "eau_de_parfum"
+    }
+  ]
+}

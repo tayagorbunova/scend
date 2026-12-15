@@ -1,0 +1,11 @@
+{
+  "id": "d0a6bd25-0775-48d6-b4e2-8218efed03f3",
+  "name": "Milano Fragranze",
+  "fragrances": [
+    {
+      "id": "a39fd36c-d2f4-40b1-9972-b8d030e05a5d",
+      "name": "Basilica",
+      "concentration": "eau_de_parfum"
+    }
+  ]
+}

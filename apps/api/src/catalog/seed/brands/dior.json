@@ -1,0 +1,21 @@
+{
+  "id": "ad20c0f0-d998-4144-866d-061a3f950260",
+  "name": "Dior",
+  "fragrances": [
+    {
+      "id": "87c6e53f-2a11-46ce-abba-b1f50268e353",
+      "name": "Sauvage",
+      "concentration": "eau_de_toilette"
+    },
+    {
+      "id": "72bdec33-f606-45a2-a679-4441cf21c50d",
+      "name": "J’Adore",
+      "concentration": "eau_de_parfum"
+    },
+    {
+      "id": "a6a8e5f0-6b9c-4674-85dd-7a314b4d67b9",
+      "name": "Miss Dior",
+      "concentration": "eau_de_parfum"
+    }
+  ]
+}

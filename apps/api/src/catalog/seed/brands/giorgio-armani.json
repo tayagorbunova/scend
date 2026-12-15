@@ -1,0 +1,11 @@
+{
+  "id": "c9e5c959-27b6-4578-976d-bcdb296e0a97",
+  "name": "Giorgio Armani",
+  "fragrances": [
+    {
+      "id": "cef75aa3-a49d-4c0e-b66e-3ee404c3e69e",
+      "name": "Acqua di Giò",
+      "concentration": "eau_de_toilette"
+    }
+  ]
+}

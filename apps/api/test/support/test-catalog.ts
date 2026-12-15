@@ -1,6 +1,10 @@
-import type { Database } from "../../database/database-types.ts";
-import { brands, fragrances } from "../catalog.schema.ts";
-import { toBrandValues, toFragranceValues, type FragranceDetails } from "./catalog-rows.ts";
+import type { Database } from "../../src/database/database-types.ts";
+import { brands, fragrances } from "../../src/catalog/catalog.schema.ts";
+import {
+  toBrandValues,
+  toFragranceValues,
+  type FragranceDetails,
+} from "../../src/catalog/helpers/catalog-rows.ts";
 
 export type SharedFragrance = FragranceDetails & {
   brand: string;

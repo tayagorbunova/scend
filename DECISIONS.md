@@ -19,6 +19,13 @@ Non-obvious decisions behind the code, moved here from code comments on 21 Novem
 - `test/auth/session.e2e-spec.ts`: Better Auth allows 3 sign-ups per 10 seconds from one IP, and every test request comes from 127.0.0.1.
 - `test/auth/rate-limits.e2e-spec.ts`, `SESSION_CHECKS = 150`: more than Better Auth's default limit of 100 requests per 10 seconds for routes without their own rule.
 
+### Catalog
+
+- `seed-catalog.ts`: fragrances removed from the seed are deleted before the rest is written, so a new entry can take a removed entry's name. Removed brands are deleted after it, so a brand whose fragrances moved to another brand can go in the same run.
+- `seed-catalog.ts`, `RESTRICT_VIOLATION`: the catalog's foreign keys are `on delete restrict`, which Postgres reports as 23001, not 23503. Each delete runs in its own savepoint, so a refused one doesn't abort the seed.
+- `vitest.config.ts`, the `seed` project runs after the `e2e` project: the seed deletes every shared fragrance it isn't given, so running beside other test files would delete their fixtures.
+- `src/catalog/seed/brands/`: the first 46 brands and 57 fragrances took the ids they had in the owner's dev database on 15 December 2026, so existing stamps stayed linked.
+
 ### Images
 
 - `MAX_PHOTO_PIXELS` (`photo-processing.ts`) and `MAX_STAMP_PICTURE_PIXELS` (`stamp-picture-processing.ts`) guard against decompression bombs. sharp's own default allows about 268 megapixels.

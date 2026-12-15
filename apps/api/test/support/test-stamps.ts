@@ -17,7 +17,7 @@ import {
 } from "@scend/contracts";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
-import { upsertSharedFragrances } from "../../src/catalog/helpers/upsert-shared-fragrances.ts";
+import { upsertSharedFragrances } from "./test-catalog.ts";
 import { DatabaseService } from "../../src/database/database.service.ts";
 import { WEB_ORIGIN } from "./test-environment.ts";
 import type { TestUser } from "./test-users.ts";
@@ -72,11 +72,11 @@ export async function findFragrances(user: TestUser, query: string) {
   return fragranceSearchResultListSchema.parse(response.body).items;
 }
 
-export async function addOwnFragrance(user: TestUser) {
+export async function addOwnFragrance(user: TestUser, brandName = "Home Studio") {
   const response = await user.agent
     .post("/stamps/fragrances")
     .set("Origin", WEB_ORIGIN)
-    .send({ brandName: "Home Studio", name: `Blend ${randomUUID()}`, concentration: "unknown" })
+    .send({ brandName, name: `Blend ${randomUUID()}`, concentration: "unknown" })
     .expect(201);
 
   return addFragranceResultSchema.parse(response.body).fragrance;
