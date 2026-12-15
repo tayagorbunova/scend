@@ -8,7 +8,6 @@ export const editorHistory: Exploration = {
     kind: "states",
     controls: {
       grouping: { kind: "range", label: "Group repeats within", min: 0, max: 2000, step: 100, unit: "ms", default: 800 },
-      tooltip: { kind: "choice", label: "Tooltip", options: ["Names the step", "Just Undo"], default: "Names the step" },
       position: { kind: "choice", label: "Position", options: ["Above color", "Below grid"], default: "Above color" },
     },
     states: [

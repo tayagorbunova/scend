@@ -52,13 +52,8 @@ export function HistoryRail({ isLocked }: HistoryRailProps) {
   const undoRef = useRef<HTMLButtonElement>(null);
   const redoRef = useRef<HTMLButtonElement>(null);
   const [announcement, setAnnouncement] = useState({ text: "", count: 0 });
-  const isNamed = values.tooltip === "Names the step";
   const grouping = Number(values.grouping);
   const focusOnOpen = findHistoryFixture(current).focus;
-
-  function label(verb: string, step: string | undefined) {
-    return step && isNamed ? `${verb} ${step}` : verb;
-  }
 
   function run(command: Command) {
     const step = command === "undo" ? undoStep : redoStep;
@@ -119,7 +114,7 @@ export function HistoryRail({ isLocked }: HistoryRailProps) {
       <IconButton
         ref={undoRef}
         variant="ghost"
-        label={label("Undo", undoStep)}
+        label="Undo"
         tooltipPlacement="left"
         isDisabled={undoStep === undefined}
         onPress={() => run("undo")}
@@ -129,7 +124,7 @@ export function HistoryRail({ isLocked }: HistoryRailProps) {
       <IconButton
         ref={redoRef}
         variant="ghost"
-        label={label("Redo", redoStep)}
+        label="Redo"
         tooltipPlacement="left"
         isDisabled={redoStep === undefined}
         onPress={() => run("redo")}
