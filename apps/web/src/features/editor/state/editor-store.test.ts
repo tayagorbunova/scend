@@ -179,6 +179,23 @@ describe("moving, rotating and scaling the selection", () => {
     expect(store.getState().texts[0]).toMatchObject({ scaleX: 0.25, scaleY: 0.25 });
   });
 
+  it("keeps a text within its size limits when asked for a size beyond them", () => {
+    const store = createStore("without photo");
+    const { actions } = store.getState();
+
+    actions.setTextSize(TEXT.id, 60);
+
+    expect(store.getState().texts[0]).toMatchObject({ scaleX: 1.5, scaleY: 1.5 });
+
+    actions.setTextSize(TEXT.id, 1000);
+
+    expect(store.getState().texts[0]).toMatchObject({ scaleX: 5, scaleY: 5 });
+
+    actions.setTextSize(TEXT.id, 1);
+
+    expect(store.getState().texts[0]).toMatchObject({ scaleX: 0.25, scaleY: 0.25 });
+  });
+
   it("doesn't scale the photo until its size is known", () => {
     const store = createStore("with photo");
     const before = store.getState();

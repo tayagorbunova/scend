@@ -37,11 +37,25 @@ type PopoverTriggerProps = PropsWithChildren<{
 
 type PopoverPanelProps = Omit<PopoverTriggerProps, "trigger">;
 
+type PopoverHeaderProps = {
+  title: string;
+  action?: ReactNode;
+};
+
 export function PopoverTitle({ children }: PropsWithChildren) {
   return (
     <Heading slot="title" className={styles.title}>
       {children}
     </Heading>
+  );
+}
+
+export function PopoverHeader({ title, action }: PopoverHeaderProps) {
+  return (
+    <div className={styles.header}>
+      <PopoverTitle>{title}</PopoverTitle>
+      {action}
+    </div>
   );
 }
 
@@ -90,12 +104,7 @@ function PopoverPanel({
       className={`${surfaceStyles.surface} ${styles.panel}`}
     >
       <AriaDialog className={styles.dialog} data-full-bleed={isFullBleed || undefined}>
-        {title && (
-          <div className={styles.header}>
-            <PopoverTitle>{title}</PopoverTitle>
-            {titleAction}
-          </div>
-        )}
+        {title && <PopoverHeader title={title} action={titleAction} />}
         {children}
       </AriaDialog>
     </AriaPopover>

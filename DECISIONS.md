@@ -79,6 +79,8 @@ Non-obvious decisions behind the code, moved here from code comments on 21 Novem
 - `use-alignment-guide.ts`: hints match within half an arrow step (`MOVE_STEP / 2`), so only the position nearest the line lights up. An arrow move is applied with `flushSync`, because react-konva updates the canvas nodes during React's commit; the moved node can then be measured in the same key press.
 - `stamp-grid.tsx`, `CELL = 35`: picked by eye in the editor-grid prototype. Cells count out from the centre, so the centre lines are always grid lines.
 - `grid-ink.ts`, `LIGHT_FROM = 150` (brightness out of 255): picked in the editor-grid prototype. It doesn't reuse the collection's `isLightColour`, which marks only very light stamps and would put white lines on mid greys.
+- `text-controls.tsx`, `MIN_SIZE = 8` and `MAX_SIZE = 96`: picked in the text-popover prototype, because the editor's full range up to 200 px made small sizes hard to set. The slider stretches to fit a text that's outside it and keeps that range while the text is selected, because React Aria places each drag step against the current range: a range that followed the value would run away from the pointer. The editor's `rows` follow the line count, so it shows every line in every supported browser without `field-sizing`. Removing a row and finishing an edit use `flushSync`, so the row that takes focus exists when `focus()` runs.
+- `text-controls.stories.tsx`, the accessibility check skips the "Aa" chips: they show each text in the stamp's own colours, so their contrast is the stamp's. They're hidden from screen readers, and [WCAG's contrast rule](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) exempts pure decoration.
 
 ### Diary
 

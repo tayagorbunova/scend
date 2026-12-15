@@ -32,6 +32,8 @@ export type EditorActions = {
   startEditing: (id: StampText["id"]) => void;
   finishEditing: (edit: EditResult) => void;
   addText: (id: StampText["id"]) => void;
+  setText: (id: StampText["id"], text: StampText["text"]) => void;
+  setTextSize: (id: StampText["id"], size: number) => void;
   setTextColor: (id: StampText["id"], color: StampText["fill"]) => void;
   deleteText: (id: StampText["id"]) => void;
   moveSelection: (dx: number, dy: number) => void;
@@ -253,6 +255,24 @@ export function createEditorStore(initialState: EditorState) {
 
             state.texts.push({ ...NEW_TEXT, id, zIndex: getZIndexOnTop(state) });
             state.interaction = { kind: "text", id, isEditing: false };
+          }),
+
+        setText: (id, text) =>
+          set((state) => {
+            const item = findText(state, id);
+
+            if (item) {
+              item.text = text;
+            }
+          }),
+
+        setTextSize: (id, size) =>
+          set((state) => {
+            const item = findText(state, id);
+
+            if (item) {
+              transformText(item, (transform) => ({ ...transform, scale: size / item.fontSize }));
+            }
           }),
 
         setTextColor: (id, color) =>

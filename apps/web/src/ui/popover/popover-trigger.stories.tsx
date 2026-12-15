@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen } from "storybook/test";
 import { IconButton } from "../icon-button";
 import { EdgeIcon, EffectIcon, PlusIcon } from "../icons";
-import { PopoverTrigger } from "./popover-trigger";
+import { PopoverHeader, PopoverTrigger } from "./popover-trigger";
 
 const meta = {
   component: PopoverTrigger,
@@ -111,6 +111,33 @@ export const NonModalClosesOnPressOutside: Story = {
     await userEvent.click(canvas.getByText("Stamp"));
 
     await expect(screen.queryByRole("dialog", { name: "Effects" })).not.toBeInTheDocument();
+  },
+};
+
+export const HeaderInContent: Story = {
+  name: "Content draws its own header, which names the popover",
+  tags: TEST_ONLY,
+  args: {
+    title: undefined,
+    isFullBleed: true,
+    children: (
+      <>
+        <PopoverHeader
+          title="Text"
+          action={
+            <IconButton label="Add text" variant="ghost" size="sm" iconSize="lg">
+              <PlusIcon />
+            </IconButton>
+          }
+        />
+        <p style={{ margin: 0, padding: "0 0.75rem 1rem" }}>Content that owns the header</p>
+      </>
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button"));
+
+    await expect(await screen.findByRole("dialog", { name: "Text" })).toBeVisible();
   },
 };
 
