@@ -24,7 +24,6 @@ function isSameDraft(a: WriteWearRequest, b: WriteWearRequest) {
     isSameList(a.occasions, b.occasions) &&
     isSameList(a.moods, b.moods) &&
     isSameList(a.weather, b.weather) &&
-    isSameList(a.temperatures, b.temperatures) &&
     isSameList(a.timesOfDay, b.timesOfDay)
   );
 }

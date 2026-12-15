@@ -197,7 +197,6 @@ describe("wears", () => {
         occasions: ["work", "date"],
         moods: ["romantic", "calm", "tired"],
         weather: ["windy", "sunny"],
-        temperatures: ["cool", "mild"],
         timesOfDay: ["evening", "morning"],
         note: "  Dinner after work.  ",
       };

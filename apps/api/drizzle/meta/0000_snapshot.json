@@ -1491,14 +1491,6 @@
           "notNull": true,
           "default": "'{}'"
         },
-        "temperatures": {
-          "name": "temperatures",
-          "type": "temperature[]",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'"
-        },
         "times_of_day": {
           "name": "times_of_day",
           "type": "time_of_day[]",
@@ -1644,18 +1636,6 @@
         "special-occasion",
         "travel",
         "sport"
-      ]
-    },
-    "public.temperature": {
-      "name": "temperature",
-      "schema": "public",
-      "values": [
-        "freezing",
-        "cold",
-        "cool",
-        "mild",
-        "warm",
-        "hot"
       ]
     },
     "public.time_of_day": {

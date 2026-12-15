@@ -10,7 +10,6 @@ function wear(id: string, wornOn: string): Wear {
     occasions: [],
     moods: [],
     weather: [],
-    temperatures: [],
     timesOfDay: [],
     note: "",
     createdAt: "2026-11-03T12:00:00.000Z",

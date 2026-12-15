@@ -30,7 +30,6 @@ const EMPTY_DRAFT: WriteWearRequest = {
   occasions: [],
   moods: [],
   weather: [],
-  temperatures: [],
   timesOfDay: [],
   note: "",
 };
@@ -61,7 +60,6 @@ const STRESS_DRAFT: WriteWearRequest = {
   ],
   moods: ["happy", "calm", "pensive", "sad", "energetic", "tired", "confident", "romantic"],
   weather: ["sunny", "cloudy", "rainy", "snowy", "windy", "foggy", "humid"],
-  temperatures: ["freezing", "cold", "cool", "mild", "warm", "hot"],
   note: `${"Donaudampfschifffahrtsgesellschaftskapitänsmütze, 雨の日にちょうどいい香り 🌧️ ".repeat(12)}`,
 };
 

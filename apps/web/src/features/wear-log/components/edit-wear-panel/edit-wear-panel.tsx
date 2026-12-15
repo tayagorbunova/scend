@@ -31,7 +31,6 @@ function toDraft(wear: Wear, stamps: Stamp[]): WriteWearRequest {
     occasions: wear.occasions,
     moods: wear.moods,
     weather: wear.weather,
-    temperatures: wear.temperatures,
     timesOfDay: wear.timesOfDay,
     note: wear.note,
   };

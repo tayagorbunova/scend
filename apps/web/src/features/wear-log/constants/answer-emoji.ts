@@ -1,6 +1,6 @@
-import type { Mood, Occasion, Temperature, TimeOfDay, Weather } from "@scend/contracts";
+import type { Mood, Occasion, TimeOfDay, Weather } from "@scend/contracts";
 
-export const ANSWER_EMOJI: Record<Occasion | Mood | Weather | Temperature | TimeOfDay, string> = {
+export const ANSWER_EMOJI: Record<Occasion | Mood | Weather | TimeOfDay, string> = {
   "at-home": "🏠",
   casual: "👟",
   work: "💼",
@@ -24,12 +24,6 @@ export const ANSWER_EMOJI: Record<Occasion | Mood | Weather | Temperature | Time
   windy: "🌬️",
   foggy: "🌫️",
   humid: "💧",
-  freezing: "🥶",
-  cold: "🧣",
-  cool: "🍃",
-  mild: "🌤️",
-  warm: "🌞",
-  hot: "🔥",
   morning: "🌅",
   afternoon: "🕑",
   evening: "🌆",

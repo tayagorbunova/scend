@@ -1,4 +1,4 @@
-import { MOODS, OCCASIONS, TEMPERATURES, TIMES_OF_DAY, WEATHER } from "@scend/contracts";
+import { MOODS, OCCASIONS, TIMES_OF_DAY, WEATHER } from "@scend/contracts";
 import { sql } from "drizzle-orm";
 import {
   date,
@@ -17,7 +17,6 @@ import { stamps } from "./stamps.schema.ts";
 export const occasion = pgEnum("occasion", OCCASIONS);
 export const mood = pgEnum("mood", MOODS);
 export const weather = pgEnum("weather", WEATHER);
-export const temperature = pgEnum("temperature", TEMPERATURES);
 export const timeOfDay = pgEnum("time_of_day", TIMES_OF_DAY);
 
 export const wears = pgTable(
@@ -37,10 +36,6 @@ export const wears = pgTable(
       .notNull()
       .default(sql`'{}'`),
     weather: weather("weather")
-      .array()
-      .notNull()
-      .default(sql`'{}'`),
-    temperatures: temperature("temperatures")
       .array()
       .notNull()
       .default(sql`'{}'`),

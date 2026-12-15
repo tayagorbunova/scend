@@ -3,7 +3,6 @@ import { uniqueList } from "./unique-list.ts";
 import {
   MOODS,
   OCCASIONS,
-  TEMPERATURES,
   TIMES_OF_DAY,
   WEAR_NOTE_MAX_LENGTH,
   WEAR_STAMPS_MAX,
@@ -16,7 +15,6 @@ const answers = {
   occasions: uniqueList(z.enum(OCCASIONS), ONCE),
   moods: uniqueList(z.enum(MOODS), ONCE),
   weather: uniqueList(z.enum(WEATHER), ONCE),
-  temperatures: uniqueList(z.enum(TEMPERATURES), ONCE),
   timesOfDay: uniqueList(z.enum(TIMES_OF_DAY), ONCE),
 };
 

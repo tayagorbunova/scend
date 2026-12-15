@@ -4,7 +4,6 @@ CREATE TYPE "public"."image_kind" AS ENUM('photo', 'stamp_picture', 'diary_photo
 CREATE TYPE "public"."stamp_status" AS ENUM('draft', 'saved');--> statement-breakpoint
 CREATE TYPE "public"."mood" AS ENUM('happy', 'calm', 'pensive', 'sad', 'energetic', 'tired', 'confident', 'romantic');--> statement-breakpoint
 CREATE TYPE "public"."occasion" AS ENUM('at-home', 'casual', 'work', 'date', 'night-out', 'special-occasion', 'travel', 'sport');--> statement-breakpoint
-CREATE TYPE "public"."temperature" AS ENUM('freezing', 'cold', 'cool', 'mild', 'warm', 'hot');--> statement-breakpoint
 CREATE TYPE "public"."time_of_day" AS ENUM('morning', 'afternoon', 'evening', 'night');--> statement-breakpoint
 CREATE TYPE "public"."weather" AS ENUM('sunny', 'cloudy', 'rainy', 'snowy', 'windy', 'foggy', 'humid');--> statement-breakpoint
 CREATE TABLE "accounts" (
@@ -164,7 +163,6 @@ CREATE TABLE "wears" (
 	"occasions" "occasion"[] DEFAULT '{}' NOT NULL,
 	"moods" "mood"[] DEFAULT '{}' NOT NULL,
 	"weather" "weather"[] DEFAULT '{}' NOT NULL,
-	"temperatures" "temperature"[] DEFAULT '{}' NOT NULL,
 	"times_of_day" time_of_day[] DEFAULT '{}' NOT NULL,
 	"note" text DEFAULT '' NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,

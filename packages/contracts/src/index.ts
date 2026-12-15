@@ -103,7 +103,6 @@ export {
 export {
   MOODS,
   OCCASIONS,
-  TEMPERATURES,
   TIMES_OF_DAY,
   WEAR_NOTE_MAX_LENGTH,
   WEAR_STAMPS_MAX,
@@ -111,7 +110,6 @@ export {
   WEATHER,
   type Mood,
   type Occasion,
-  type Temperature,
   type TimeOfDay,
   type Weather,
 } from "./wear-options.ts";
