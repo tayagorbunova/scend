@@ -1,5 +1,5 @@
 import type { Stamp, StampArtwork } from "@scend/contracts";
-import type { EditorPhoto, EditorState } from "../types/editor-state";
+import type { EditorDesign, EditorPhoto, EditorState } from "../types/editor-state";
 import { getStampEdge, toEdgeChoice } from "./edge-choice";
 import { getLayerStack, getZIndex } from "./layer-stack";
 
@@ -30,13 +30,13 @@ export function createEditorState(stamp: Pick<Stamp, "design" | "photos">): Edit
 
 export type EditorArtwork = Pick<StampArtwork, "design" | "photoImageIds">;
 
-function getStackPosition(state: EditorState) {
+function getStackPosition(state: EditorDesign) {
   const zIndexes = getLayerStack(state).map(getZIndex);
 
   return (zIndex: number) => zIndexes.indexOf(zIndex);
 }
 
-export function getArtworkFields(state: EditorState): EditorArtwork {
+export function getArtworkFields(state: EditorDesign): EditorArtwork {
   const toStackPosition = getStackPosition(state);
 
   return {

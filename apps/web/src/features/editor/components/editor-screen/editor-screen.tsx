@@ -5,9 +5,11 @@ import { CloseIcon } from "@/ui/icons";
 import { StampCanvas } from "../../canvas/components/stamp-canvas/stamp-canvas";
 import { EditorToolbar } from "../../controls/components/editor-toolbar/editor-toolbar";
 import { GridToggle } from "../../controls/components/grid-toggle/grid-toggle";
+import { HistoryRail } from "../../controls/components/history-rail/history-rail";
+import { useHistoryCommands } from "../../hooks/use-history-commands";
 import { SelectionColorPicker } from "../../controls/components/selection-color-picker/selection-color-picker";
 import { usePhotoUpload } from "../../photos/hooks/use-photo-upload";
-import { isSameArtwork } from "./is-same-artwork";
+import { isSameArtwork } from "../../helpers/is-same-artwork";
 import { SaveActions } from "../../saving/components/save-actions/save-actions";
 import { useStampWrite } from "../../saving/hooks/use-stamp-write";
 import { getArtworkFields, getOpenedArtwork } from "../../helpers/editor-artwork";
@@ -31,6 +33,7 @@ export function EditorScreen({ editedStamp }: EditorScreenProps) {
   const fragrance = getFragrance(editedStamp);
   const artwork = getArtworkFields(state);
   const isLocked = write.isPending || write.isSuccess;
+  const { handleKeyDown, ...historyRail } = useHistoryCommands(isLocked);
   let placeholderUrl = null;
   let hasUnsavedChanges = true;
 
@@ -44,7 +47,7 @@ export function EditorScreen({ editedStamp }: EditorScreenProps) {
   }, []);
 
   return (
-    <div className={styles.screen}>
+    <div className={styles.screen} onKeyDown={handleKeyDown}>
       <div className={styles.header}>
         <h1 ref={headingRef} className={styles.title} tabIndex={-1}>
           {fragrance.name}
@@ -60,6 +63,7 @@ export function EditorScreen({ editedStamp }: EditorScreenProps) {
         <StampCanvas ref={canvasRef} placeholderUrl={placeholderUrl} />
       </div>
       <div className={styles.sideTools} inert={isLocked}>
+        <HistoryRail {...historyRail} />
         <SelectionColorPicker />
         <GridToggle />
       </div>

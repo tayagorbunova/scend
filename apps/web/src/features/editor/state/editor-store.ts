@@ -5,6 +5,7 @@ import { clampScale, getPhotoScaleLimits, getTextScaleLimits } from "../helpers/
 import { DEFAULT_PHOTO_PLACEMENT, NEW_FRAME, NEW_TEXT } from "../constants/editor-defaults";
 import { getFittedPhotoSize } from "../helpers/fit-photo";
 import { getLayerStack, getZIndex } from "../helpers/layer-stack";
+import { getDesign, keepMeasuredSizes, looksTheSame } from "../helpers/editor-history";
 import type {
   EdgeChoice,
   EditorPhoto,
@@ -17,6 +18,7 @@ import type {
   StampText,
 } from "../types/editor-state";
 import type { EditResult } from "../types/edit-result";
+import type { EditorHistory, HistoryStep } from "../types/editor-history";
 import type { ElementTransform } from "../types/element-transform";
 import type { PhotoSize } from "../types/photo-size";
 import {
@@ -53,13 +55,27 @@ export type EditorActions = {
   setFrameThickness: (thickness: StampFrame["thickness"]) => void;
   setCaptionRatio: (captionRatio: StampFrame["captionRatio"]) => void;
   setFrameColor: (color: StampFrame["color"]) => void;
+  undo: () => void;
+  redo: () => void;
 };
 
 export type EditorStore = EditorState & {
+  history: EditorHistory;
   actions: EditorActions;
 };
 
 type TransformUpdate = (transform: ElementTransform) => ElementTransform;
+
+type Change = HistoryStep & {
+  repeatKey?: string;
+};
+
+type TransformVerb = "move" | "rotate" | "resize";
+
+type HistoryDirection = "past" | "future";
+
+const MAX_HISTORY_STEPS = 100;
+const REPEAT_WINDOW_MS = 800;
 
 type AddedPlacement = Omit<EditorPhoto["placement"], "zIndex">;
 
@@ -151,8 +167,16 @@ function hasTarget(state: EditorState, target: EditorTarget) {
   return findText(state, target.id) !== undefined;
 }
 
+function getTextTransform(text: StampText): ElementTransform {
+  return { x: text.x, y: text.y, rotation: text.rotation, scale: text.scaleX };
+}
+
+function getPhotoTransform(photo: EditorPhoto): ElementTransform {
+  return { ...photo.placement, scale: photo.placement.scaleX };
+}
+
 function transformText(text: StampText, update: TransformUpdate) {
-  const next = update({ x: text.x, y: text.y, rotation: text.rotation, scale: text.scaleX });
+  const next = update(getTextTransform(text));
   const scale = clampScale(next.scale, getTextScaleLimits(text.fontSize));
 
   Object.assign(text, {
@@ -166,7 +190,7 @@ function transformText(text: StampText, update: TransformUpdate) {
 
 function transformPhoto(photo: EditorPhoto, update: TransformUpdate) {
   const { placement } = photo;
-  const next = update({ ...placement, scale: placement.scaleX });
+  const next = update(getPhotoTransform(photo));
   let scale = placement.scaleX;
 
   if (photo.naturalSize) {
@@ -200,243 +224,404 @@ function transformTarget(state: EditorState, target: EditorTarget | null, update
   }
 }
 
+function getTargetTransform(state: EditorState, target: EditorTarget) {
+  if (target.kind === "text") {
+    const text = findText(state, target.id);
+
+    return text && getTextTransform(text);
+  }
+
+  const photo = findPhoto(state, target.id);
+
+  return photo && getPhotoTransform(photo);
+}
+
+function getTransformVerb(before: ElementTransform | undefined, after: ElementTransform) {
+  if (before && before.rotation !== after.rotation) {
+    return "rotate";
+  }
+
+  if (before && before.scale !== after.scale) {
+    return "resize";
+  }
+
+  return "move";
+}
+
+function getSelectionChange(state: EditorState, verb: TransformVerb): Change {
+  const target = getSelectedTarget(state);
+
+  if (!target) {
+    return { name: verb };
+  }
+
+  return {
+    name: `${verb} ${target.kind}`,
+    target,
+    repeatKey: `${verb}:${target.kind}:${target.id}`,
+  };
+}
+
+function getPlaceChange(state: EditorState, target: EditorTarget, transform: ElementTransform) {
+  const verb = getTransformVerb(getTargetTransform(state, target), transform);
+
+  return { name: `${verb} ${target.kind}`, target };
+}
+
+function getLayerChange(layer: LayerTarget): Change {
+  return { name: "reorder layers", target: layer.kind === "frame" ? undefined : layer };
+}
+
+function selectAfterRestore(state: EditorState, target: EditorTarget | undefined) {
+  if (target && hasTarget(state, target)) {
+    state.interaction =
+      target.kind === "photo"
+        ? { kind: "photo", id: target.id }
+        : { kind: "text", id: target.id, isEditing: false };
+
+    return;
+  }
+
+  const selected = getSelectedTarget(state);
+
+  if (selected && !hasTarget(state, selected)) {
+    state.interaction = { kind: "none" };
+  }
+}
+
+function isRepeat(history: EditorHistory, change: Change, now: number) {
+  return (
+    change.repeatKey !== undefined &&
+    history.lastRepeat?.key === change.repeatKey &&
+    now - history.lastRepeat.at < REPEAT_WINDOW_MS
+  );
+}
+
 export function createEditorStore(initialState: EditorState) {
   return createStore<EditorStore>()(
-    immer((set) => ({
-      ...initialState,
-      actions: {
-        select: (target) =>
-          set((state) => {
-            if (selectIsEditingText(state) || !hasTarget(state, target)) {
-              return;
-            }
+    immer((set, get) => {
+      function addStep(before: EditorStore, change: Change) {
+        const { repeatKey, ...step } = change;
+        const now = Date.now();
+        const after = get();
+        const previous = after.history.past.at(-1);
+        const isRepeatOfPrevious = previous !== undefined && isRepeat(after.history, change, now);
 
-            if (target.kind === "photo") {
-              state.interaction = { kind: "photo", id: target.id };
-            } else {
-              state.interaction = { kind: "text", id: target.id, isEditing: false };
-            }
-          }),
+        set((state) => {
+          state.history.future = [];
 
-        clearSelection: () =>
-          set((state) => {
-            if (!selectIsEditingText(state)) {
-              state.interaction = { kind: "none" };
-            }
-          }),
+          if (isRepeatOfPrevious && looksTheSame(previous.design, after)) {
+            state.history.past.pop();
+            state.history.lastRepeat = null;
 
-        startEditing: (id) =>
-          set((state) => {
-            if (findText(state, id)) {
-              state.interaction = { kind: "text", id, isEditing: true };
-            }
-          }),
+            return;
+          }
 
-        finishEditing: (edit) =>
-          set((state) => {
-            if (state.interaction.kind !== "text" || !state.interaction.isEditing) {
-              return;
-            }
+          state.history.lastRepeat = repeatKey === undefined ? null : { key: repeatKey, at: now };
 
-            const item = findText(state, state.interaction.id);
+          if (isRepeatOfPrevious) {
+            return;
+          }
 
-            if (item && edit.result === "save") {
-              item.text = edit.text;
-            }
+          state.history.past.push({ design: getDesign(before), step });
 
-            state.interaction.isEditing = false;
-          }),
+          if (state.history.past.length > MAX_HISTORY_STEPS) {
+            state.history.past.shift();
+          }
+        });
+      }
 
-        addText: (id) =>
-          set((state) => {
-            if (state.texts.length >= MAX_TEXT_BLOCKS) {
-              return;
-            }
+      function record(change: Change, recipe: (state: EditorStore) => void) {
+        const before = get();
 
-            state.texts.push({ ...NEW_TEXT, id, zIndex: getZIndexOnTop(state) });
-            state.interaction = { kind: "text", id, isEditing: false };
-          }),
+        set(recipe);
 
-        setText: (id, text) =>
-          set((state) => {
-            const item = findText(state, id);
+        if (!looksTheSame(before, get())) {
+          addStep(before, change);
+        }
+      }
 
-            if (item) {
-              item.text = text;
-            }
-          }),
+      function restore(from: HistoryDirection, to: HistoryDirection) {
+        const current = get();
+        const entry = current.history[from].at(-1);
 
-        setTextSize: (id, size) =>
-          set((state) => {
-            const item = findText(state, id);
+        if (!entry) {
+          return;
+        }
 
-            if (item) {
-              transformText(item, (transform) => ({ ...transform, scale: size / item.fontSize }));
-            }
-          }),
+        const design = keepMeasuredSizes(entry.design, current);
 
-        setTextColor: (id, color) =>
-          set((state) => {
-            const item = findText(state, id);
+        set((state) => {
+          state.history[from].pop();
+          state.history[to].push({ design: getDesign(current), step: entry.step });
+          state.history.lastRepeat = null;
+          Object.assign(state, design);
+          selectAfterRestore(state, entry.step.target);
+        });
+      }
 
-            if (item) {
-              item.fill = color;
-            }
-          }),
+      return {
+        ...initialState,
+        history: { past: [], future: [], lastRepeat: null },
+        actions: {
+          select: (target) =>
+            set((state) => {
+              if (selectIsEditingText(state) || !hasTarget(state, target)) {
+                return;
+              }
 
-        deleteText: (id) =>
-          set((state) => {
-            state.texts = state.texts.filter((text) => text.id !== id);
+              if (target.kind === "photo") {
+                state.interaction = { kind: "photo", id: target.id };
+              } else {
+                state.interaction = { kind: "text", id: target.id, isEditing: false };
+              }
+            }),
 
-            if (state.interaction.kind === "text" && state.interaction.id === id) {
-              state.interaction = { kind: "none" };
-            }
-          }),
+          clearSelection: () =>
+            set((state) => {
+              if (!selectIsEditingText(state)) {
+                state.interaction = { kind: "none" };
+              }
+            }),
 
-        moveSelection: (dx, dy) =>
-          set((state) => {
-            transformTarget(state, getSelectedTarget(state), (transform) => ({
-              ...transform,
-              x: transform.x + dx,
-              y: transform.y + dy,
-            }));
-          }),
+          startEditing: (id) =>
+            set((state) => {
+              if (findText(state, id)) {
+                state.interaction = { kind: "text", id, isEditing: true };
+              }
+            }),
 
-        rotateSelection: (degrees) =>
-          set((state) => {
-            transformTarget(state, getSelectedTarget(state), (transform) => ({
-              ...transform,
-              rotation: transform.rotation + degrees,
-            }));
-          }),
+          finishEditing: (edit) =>
+            record(
+              { name: "edit text", target: getSelectedTarget(get()) ?? undefined },
+              (state) => {
+                if (state.interaction.kind !== "text" || !state.interaction.isEditing) {
+                  return;
+                }
 
-        scaleSelection: (factor) =>
-          set((state) => {
-            if (state.interaction.kind === "photo" && !selectSelectedPhoto(state)?.naturalSize) {
-              return;
-            }
+                const item = findText(state, state.interaction.id);
 
-            transformTarget(state, getSelectedTarget(state), (transform) => ({
-              ...transform,
-              scale: transform.scale * factor,
-            }));
-          }),
+                if (item && edit.result === "save") {
+                  item.text = edit.text;
+                }
 
-        placeElement: (target, transform) =>
-          set((state) => {
-            transformTarget(state, target, () => transform);
-          }),
-
-        moveLayer: (layer, target, position) =>
-          set((state) => {
-            const layers = getLayerStack(state);
-            const moved = layers.find((candidate) => isLayerTarget(candidate, layer));
-            const rest = layers.filter((candidate) => candidate !== moved);
-            const targetIndex = rest.findIndex((candidate) => isLayerTarget(candidate, target));
-
-            if (!moved || targetIndex === -1) {
-              return;
-            }
-
-            restack(rest.toSpliced(position === "above" ? targetIndex + 1 : targetIndex, 0, moved));
-          }),
-
-        addPhoto: (photo) =>
-          set((state) => {
-            if (state.photos.length >= MAX_PHOTOS) {
-              return;
-            }
-
-            state.photos.push({
-              id: photo.id,
-              url: photo.url,
-              warning: photo.warning,
-              naturalSize: { width: photo.width, height: photo.height },
-              placement: {
-                ...getAddedPlacement(state.photos),
-                zIndex: makeRoomAboveTopPhoto(state),
+                state.interaction.isEditing = false;
               },
-            });
+            ),
 
-            if (!selectIsEditingText(state)) {
-              state.interaction = { kind: "photo", id: photo.id };
-            }
-          }),
+          addText: (id) =>
+            record({ name: "add text", target: { kind: "text", id } }, (state) => {
+              if (state.texts.length >= MAX_TEXT_BLOCKS) {
+                return;
+              }
 
-        measurePhoto: (id, size) =>
-          set((state) => {
-            const photo = findPhoto(state, id);
+              state.texts.push({ ...NEW_TEXT, id, zIndex: getZIndexOnTop(state) });
+              state.interaction = { kind: "text", id, isEditing: false };
+            }),
 
-            if (photo) {
-              photo.naturalSize = size;
-            }
-          }),
+          setText: (id, text) =>
+            record(
+              { name: "edit text", target: { kind: "text", id }, repeatKey: `text:${id}` },
+              (state) => {
+                const item = findText(state, id);
 
-        removePhoto: (id) =>
-          set((state) => {
-            state.photos = state.photos.filter((photo) => photo.id !== id);
+                if (item) {
+                  item.text = text;
+                }
+              },
+            ),
 
-            if (state.interaction.kind === "photo" && state.interaction.id === id) {
-              state.interaction = { kind: "none" };
-            }
-          }),
+          setTextSize: (id, size) =>
+            record(
+              { name: "resize text", target: { kind: "text", id }, repeatKey: `text-size:${id}` },
+              (state) => {
+                const item = findText(state, id);
 
-        setBackgroundColor: (color) =>
-          set((state) => {
-            state.backgroundColor = color;
-          }),
+                if (item) {
+                  transformText(item, (transform) => ({
+                    ...transform,
+                    scale: size / item.fontSize,
+                  }));
+                }
+              },
+            ),
 
-        setNoise: (noise) =>
-          set((state) => {
-            state.noise = noise;
-          }),
+          setTextColor: (id, color) =>
+            record(
+              {
+                name: "change text color",
+                target: { kind: "text", id },
+                repeatKey: `text-color:${id}`,
+              },
+              (state) => {
+                const item = findText(state, id);
 
-        setEdgeKind: (kind) =>
-          set((state) => {
-            state.edge.kind = kind;
-          }),
+                if (item) {
+                  item.fill = color;
+                }
+              },
+            ),
 
-        setEdgeSize: (size) =>
-          set((state) => {
-            state.edge.sizes[state.edge.kind] = size;
-          }),
+          deleteText: (id) =>
+            record({ name: "delete text", target: { kind: "text", id } }, (state) => {
+              state.texts = state.texts.filter((text) => text.id !== id);
 
-        setFrameKind: (kind) =>
-          set((state) => {
-            if (state.frame) {
-              state.frame.kind = kind;
-            } else {
-              state.frame = { ...NEW_FRAME, kind, zIndex: makeRoomAboveTopPhoto(state) };
-            }
-          }),
+              if (state.interaction.kind === "text" && state.interaction.id === id) {
+                state.interaction = { kind: "none" };
+              }
+            }),
 
-        removeFrame: () =>
-          set((state) => {
-            state.frame = null;
-          }),
+          moveSelection: (dx, dy) =>
+            record(getSelectionChange(get(), "move"), (state) => {
+              transformTarget(state, getSelectedTarget(state), (transform) => ({
+                ...transform,
+                x: transform.x + dx,
+                y: transform.y + dy,
+              }));
+            }),
 
-        setFrameThickness: (thickness) =>
-          set((state) => {
-            if (state.frame) {
-              state.frame.thickness = thickness;
-            }
-          }),
+          rotateSelection: (degrees) =>
+            record(getSelectionChange(get(), "rotate"), (state) => {
+              transformTarget(state, getSelectedTarget(state), (transform) => ({
+                ...transform,
+                rotation: transform.rotation + degrees,
+              }));
+            }),
 
-        setCaptionRatio: (captionRatio) =>
-          set((state) => {
-            if (state.frame) {
-              state.frame.captionRatio = captionRatio;
-            }
-          }),
+          scaleSelection: (factor) =>
+            record(getSelectionChange(get(), "resize"), (state) => {
+              if (state.interaction.kind === "photo" && !selectSelectedPhoto(state)?.naturalSize) {
+                return;
+              }
 
-        setFrameColor: (color) =>
-          set((state) => {
-            if (state.frame) {
-              state.frame.color = color;
-            }
-          }),
-      },
-    })),
+              transformTarget(state, getSelectedTarget(state), (transform) => ({
+                ...transform,
+                scale: transform.scale * factor,
+              }));
+            }),
+
+          placeElement: (target, transform) =>
+            record(getPlaceChange(get(), target, transform), (state) => {
+              transformTarget(state, target, () => transform);
+            }),
+
+          moveLayer: (layer, target, position) =>
+            record(getLayerChange(layer), (state) => {
+              const layers = getLayerStack(state);
+              const moved = layers.find((candidate) => isLayerTarget(candidate, layer));
+              const rest = layers.filter((candidate) => candidate !== moved);
+              const targetIndex = rest.findIndex((candidate) => isLayerTarget(candidate, target));
+
+              if (!moved || targetIndex === -1) {
+                return;
+              }
+
+              restack(
+                rest.toSpliced(position === "above" ? targetIndex + 1 : targetIndex, 0, moved),
+              );
+            }),
+
+          addPhoto: (photo) =>
+            record({ name: "add photo", target: { kind: "photo", id: photo.id } }, (state) => {
+              if (state.photos.length >= MAX_PHOTOS) {
+                return;
+              }
+
+              state.photos.push({
+                id: photo.id,
+                url: photo.url,
+                warning: photo.warning,
+                naturalSize: { width: photo.width, height: photo.height },
+                placement: {
+                  ...getAddedPlacement(state.photos),
+                  zIndex: makeRoomAboveTopPhoto(state),
+                },
+              });
+
+              if (!selectIsEditingText(state)) {
+                state.interaction = { kind: "photo", id: photo.id };
+              }
+            }),
+
+          measurePhoto: (id, size) =>
+            set((state) => {
+              const photo = findPhoto(state, id);
+
+              if (photo) {
+                photo.naturalSize = size;
+              }
+            }),
+
+          removePhoto: (id) =>
+            record({ name: "remove photo", target: { kind: "photo", id } }, (state) => {
+              state.photos = state.photos.filter((photo) => photo.id !== id);
+
+              if (state.interaction.kind === "photo" && state.interaction.id === id) {
+                state.interaction = { kind: "none" };
+              }
+            }),
+
+          setBackgroundColor: (color) =>
+            record({ name: "change background color", repeatKey: "background-color" }, (state) => {
+              state.backgroundColor = color;
+            }),
+
+          setNoise: (noise) =>
+            record({ name: "change grain", repeatKey: "grain" }, (state) => {
+              state.noise = noise;
+            }),
+
+          setEdgeKind: (kind) =>
+            record({ name: "change edge" }, (state) => {
+              state.edge.kind = kind;
+            }),
+
+          setEdgeSize: (size) =>
+            record({ name: "change edge size", repeatKey: "edge-size" }, (state) => {
+              state.edge.sizes[state.edge.kind] = size;
+            }),
+
+          setFrameKind: (kind) =>
+            record({ name: get().frame ? "change frame" : "add frame" }, (state) => {
+              if (state.frame) {
+                state.frame.kind = kind;
+              } else {
+                state.frame = { ...NEW_FRAME, kind, zIndex: makeRoomAboveTopPhoto(state) };
+              }
+            }),
+
+          removeFrame: () =>
+            record({ name: "remove frame" }, (state) => {
+              state.frame = null;
+            }),
+
+          setFrameThickness: (thickness) =>
+            record({ name: "change frame thickness", repeatKey: "frame-thickness" }, (state) => {
+              if (state.frame) {
+                state.frame.thickness = thickness;
+              }
+            }),
+
+          setCaptionRatio: (captionRatio) =>
+            record({ name: "change caption height", repeatKey: "caption-height" }, (state) => {
+              if (state.frame) {
+                state.frame.captionRatio = captionRatio;
+              }
+            }),
+
+          setFrameColor: (color) =>
+            record({ name: "change frame color", repeatKey: "frame-color" }, (state) => {
+              if (state.frame) {
+                state.frame.color = color;
+              }
+            }),
+
+          undo: () => restore("past", "future"),
+
+          redo: () => restore("future", "past"),
+        },
+      };
+    }),
   );
 }
 

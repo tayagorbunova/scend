@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { EditorArtwork } from "../../helpers/editor-artwork";
-import type { StampText } from "../../types/editor-state";
+import type { EditorArtwork } from "./editor-artwork";
+import type { StampText } from "../types/editor-state";
 import { isSameArtwork } from "./is-same-artwork";
 
 const BRAND: StampText = {

@@ -21,6 +21,8 @@ export { PencilIcon } from "./pencil-icon";
 export { PerforatedEdgeIcon } from "./perforated-edge-icon";
 export { PlainEdgeIcon } from "./plain-edge-icon";
 export { PlusIcon } from "./plus-icon";
+export { RedoIcon } from "./redo-icon";
 export { SearchIcon } from "./search-icon";
 export { TextIcon } from "./text-icon";
+export { UndoIcon } from "./undo-icon";
 export { WavyEdgeIcon } from "./wavy-edge-icon";

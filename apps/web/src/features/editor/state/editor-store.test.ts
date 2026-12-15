@@ -1,10 +1,11 @@
 import { MAX_PHOTOS, MAX_TEXT_BLOCKS, type Stamp } from "@scend/contracts";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_PHOTO_PLACEMENT, NEW_TEXT } from "../constants/editor-defaults";
-import { isSameArtwork } from "../components/editor-screen/is-same-artwork";
+import { isSameArtwork } from "../helpers/is-same-artwork";
 import { createEditorState, getArtworkFields, getOpenedArtwork } from "../helpers/editor-artwork";
 import { getLayerStack } from "../helpers/layer-stack";
 import { createEditorStore, type EditorStoreApi } from "./editor-store";
+import { selectRedoStep, selectUndoStep } from "./editor-selectors";
 
 const PHOTO_ID = "11111111-1111-4111-8111-111111111111";
 const OTHER_PHOTO_ID = "22222222-2222-4222-8222-222222222222";
@@ -446,5 +447,149 @@ describe("edge", () => {
     store.getState().actions.setEdgeKind("wavy");
 
     expect(getArtworkFields(store.getState()).design.edge).toEqual({ kind: "wavy", size: 4 });
+  });
+});
+
+describe("history", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function countUndoSteps(store: EditorStoreApi) {
+    let count = 0;
+
+    while (selectUndoStep(store.getState())) {
+      store.getState().actions.undo();
+      count += 1;
+    }
+
+    return count;
+  }
+
+  it("undoes and redoes a change to the stamp", () => {
+    const store = createStore("with photo");
+    const { actions } = store.getState();
+
+    actions.setBackgroundColor("#2f5d50");
+    actions.undo();
+
+    expect(store.getState().backgroundColor).toBe("#e0458b");
+
+    actions.redo();
+
+    expect(store.getState().backgroundColor).toBe("#2f5d50");
+  });
+
+  it("clears redo when a new change follows an undo", () => {
+    const store = createStore("with photo");
+    const { actions } = store.getState();
+
+    actions.setBackgroundColor("#2f5d50");
+    actions.undo();
+    actions.setNoise(0.5);
+
+    expect(selectRedoStep(store.getState())).toBeUndefined();
+  });
+
+  it("groups repeats of one change within 800 ms into one step", () => {
+    vi.useFakeTimers();
+    const store = createStore("with photo");
+    const { actions } = store.getState();
+
+    actions.setNoise(0.3);
+    vi.advanceTimersByTime(700);
+    actions.setNoise(0.4);
+    vi.advanceTimersByTime(700);
+    actions.setNoise(0.5);
+
+    expect(countUndoSteps(store)).toBe(1);
+    expect(store.getState().noise).toBe(0.25);
+  });
+
+  it("keeps repeats more than 800 ms apart as separate steps", () => {
+    vi.useFakeTimers();
+    const store = createStore("with photo");
+    const { actions } = store.getState();
+
+    actions.setNoise(0.3);
+    vi.advanceTimersByTime(801);
+    actions.setNoise(0.4);
+    actions.undo();
+
+    expect(store.getState().noise).toBe(0.3);
+  });
+
+  it("leaves no step when repeats end where they started", () => {
+    vi.useFakeTimers();
+    const store = createStore("with photo");
+    const { actions } = store.getState();
+
+    actions.setText(TEXT.id, "Le Labo Santal");
+    actions.setText(TEXT.id, "Le Labo");
+
+    expect(selectUndoStep(store.getState())).toBeUndefined();
+  });
+
+  it("doesn't record a change that leaves the stamp looking the same, such as a layer move that keeps the order", () => {
+    const store = createStore("with photo");
+    const { actions } = store.getState();
+
+    actions.addText("new");
+    actions.deleteText(TEXT.id);
+    actions.moveLayer({ kind: "text", id: "new" }, { kind: "photo", id: PHOTO_ID }, "above");
+
+    expect(selectUndoStep(store.getState())?.name).toBe("delete text");
+  });
+
+  it("keeps only the last 100 steps", () => {
+    const store = createStore("without photo");
+    const text = { kind: "text", id: TEXT.id } as const;
+
+    for (let x = 1; x <= 120; x += 1) {
+      store.getState().actions.placeElement(text, { x, y: 0, rotation: 0, scale: 1 });
+    }
+
+    expect(countUndoSteps(store)).toBe(100);
+    expect(store.getState().texts[0]?.x).toBe(20);
+  });
+
+  it("doesn't record selecting or measuring a photo", () => {
+    const store = createStore("with photo");
+    const { actions } = store.getState();
+
+    selectText(store);
+    actions.clearSelection();
+    actions.measurePhoto(PHOTO_ID, { width: 300, height: 1200 });
+    actions.startEditing(TEXT.id);
+    actions.finishEditing({ result: "cancel" });
+
+    expect(selectUndoStep(store.getState())).toBeUndefined();
+  });
+
+  it("selects the item an undo changed and clears a selection whose item is gone", () => {
+    const store = createStore("with photo");
+    const { actions } = store.getState();
+
+    actions.setTextColor(TEXT.id, "#000000");
+    actions.select({ kind: "photo", id: PHOTO_ID });
+    actions.undo();
+
+    expect(store.getState().interaction).toEqual({ kind: "text", id: TEXT.id, isEditing: false });
+
+    actions.addText("new");
+    actions.undo();
+
+    expect(store.getState().interaction).toEqual({ kind: "none" });
+  });
+
+  it("keeps a photo's measured size when undoing a change made before it loaded", () => {
+    const store = createStore("with photo");
+    const { actions } = store.getState();
+
+    actions.setNoise(0.5);
+    actions.measurePhoto(PHOTO_ID, { width: 300, height: 1200 });
+    actions.undo();
+
+    expect(store.getState().photos[0]?.naturalSize).toEqual({ width: 300, height: 1200 });
   });
 });
